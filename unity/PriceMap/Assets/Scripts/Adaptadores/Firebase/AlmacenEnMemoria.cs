@@ -1,0 +1,130 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using PriceMap.Aplicacion;
+
+namespace PriceMap.Adaptadores.Firebase
+{
+    /// <summary>
+    /// Almacén de mentira (PC, editor y captura de pruebas; historia 3.4): los documentos viven en memoria mientras dura la
+    /// app y nunca tocan Firebase. Responde al momento y como si fuera el servidor (DelMovil falso): Escuchar avisa ya con el
+    /// documento de ahora y Escribir avisa a quien escucha antes de acabar. HoraServidor se guarda como la hora UTC de ahora
+    /// y los números enteros como long, igual que al leer de Firestore.
+    /// </summary>
+    public sealed class AlmacenEnMemoria : IAlmacen
+    {
+        readonly Dictionary<string, Dictionary<string, object>> documentos = new Dictionary<string, Dictionary<string, object>>();
+        readonly List<(string ruta, Action<Resultado<Documento>> alCambiar, Escucha escucha)> escuchas =
+            new List<(string, Action<Resultado<Documento>>, Escucha)>();
+
+        /// <summary>Escrituras hechas (ruta y campos tal como llegaron), en orden.</summary>
+        public List<(string ruta, IReadOnlyDictionary<string, object> campos)> Escrituras { get; } =
+            new List<(string, IReadOnlyDictionary<string, object>)>();
+
+        /// <summary>Escuchas que siguen abiertas.</summary>
+        public int Escuchando => escuchas.Count;
+
+        public Task<Resultado<Documento>> Leer(string ruta)
+        {
+            if (!AlmacenFirestore.EsDeDocumento(ruta)) return Task.FromResult(Resultado<Documento>.Fallo(ErroresServidor.NoValido));
+            return Task.FromResult(Resultado<Documento>.Exito(Ver(ruta)));
+        }
+
+        public Task<Resultado<bool>> Escribir(string ruta, IReadOnlyDictionary<string, object> campos)
+        {
+            if (!AlmacenFirestore.EsDeDocumento(ruta) || campos == null || campos.Count == 0)
+                return Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.NoValido));
+            Escrituras.Add((ruta, campos));
+            if (!documentos.TryGetValue(ruta, out var guardado)) documentos[ruta] = guardado = new Dictionary<string, object>();
+            Juntar(guardado, campos);
+            Avisar(ruta);
+            return Task.FromResult(Resultado<bool>.Exito(true));
+        }
+
+        public IDisposable Escuchar(string ruta, Action<Resultado<Documento>> alCambiar)
+        {
+            if (alCambiar == null) throw new ArgumentNullException(nameof(alCambiar));
+            var escucha = new Escucha(this);
+            if (!AlmacenFirestore.EsDeDocumento(ruta))
+            {
+                alCambiar(Resultado<Documento>.Fallo(ErroresServidor.NoValido));
+                return escucha;
+            }
+            escuchas.Add((ruta, alCambiar, escucha));
+            alCambiar(Resultado<Documento>.Exito(Ver(ruta)));
+            return escucha;
+        }
+
+        /// <summary>Pone el documento entero (null: lo borra), como si cambiara en el servidor desde otro sitio, y avisa.</summary>
+        public void Poner(string ruta, IReadOnlyDictionary<string, object> campos)
+        {
+            if (campos == null) documentos.Remove(ruta);
+            else
+            {
+                var nuevo = new Dictionary<string, object>();
+                Juntar(nuevo, campos);
+                documentos[ruta] = nuevo;
+            }
+            Avisar(ruta);
+        }
+
+        Documento Ver(string ruta) =>
+            documentos.TryGetValue(ruta, out var campos)
+                ? new Documento(true, Copia(campos), delMovil: false)
+                : new Documento(false, null, delMovil: false);
+
+        void Avisar(string ruta)
+        {
+            foreach (var (r, alCambiar, escucha) in escuchas.ToArray())
+                if (r == ruta && !escucha.Parada) alCambiar(Resultado<Documento>.Exito(Ver(ruta)));
+        }
+
+        static void Juntar(Dictionary<string, object> destino, IReadOnlyDictionary<string, object> campos)
+        {
+            foreach (var par in campos)
+            {
+                if (par.Value is IReadOnlyDictionary<string, object> mapa)
+                {
+                    if (!(destino.TryGetValue(par.Key, out var antes) && antes is Dictionary<string, object> dentro))
+                        destino[par.Key] = dentro = new Dictionary<string, object>();
+                    Juntar(dentro, mapa);
+                }
+                else destino[par.Key] = Valor(par.Value);
+            }
+        }
+
+        static object Valor(object valor)
+        {
+            switch (valor)
+            {
+                case HoraServidor _: return DateTime.UtcNow;
+                case int i: return (long)i;
+                case short s: return (long)s;
+                case float f: return (double)f;
+                default: return valor;
+            }
+        }
+
+        static Dictionary<string, object> Copia(Dictionary<string, object> campos)
+        {
+            var copia = new Dictionary<string, object>();
+            foreach (var par in campos)
+                copia[par.Key] = par.Value is Dictionary<string, object> mapa ? Copia(mapa) : par.Value;
+            return copia;
+        }
+
+        sealed class Escucha : IDisposable
+        {
+            readonly AlmacenEnMemoria almacen;
+            public Escucha(AlmacenEnMemoria almacen) => this.almacen = almacen;
+            public bool Parada { get; private set; }
+
+            public void Dispose()
+            {
+                if (Parada) return;
+                Parada = true;
+                almacen.escuchas.RemoveAll(e => e.escucha == this);
+            }
+        }
+    }
+}

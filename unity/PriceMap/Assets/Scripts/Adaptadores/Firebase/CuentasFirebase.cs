@@ -59,6 +59,14 @@ namespace PriceMap.Adaptadores.Firebase
             return true;
         }, ct, abreSesion: false), CodigosAuth.DeCorreo, ct, "enviar el correo de la contraseña");
 
+        public void Salir()
+        {
+            if (Usuario == null) return;
+            try { acceso.Salir(); }
+            catch (Exception e) { Debug.LogWarning($"PriceMap: no se pudo cerrar la sesión ({e.GetType().Name})."); }
+            Leer();
+        }
+
         async Task<Resultado<T>> Pedir<T>(Func<Task<Resultado<T>>> pedir, Func<Exception, string> codigoDe, CancellationToken ct,
             string que = "entrar en la cuenta")
         {

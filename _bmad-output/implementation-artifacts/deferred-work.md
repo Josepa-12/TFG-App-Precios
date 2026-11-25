@@ -248,3 +248,12 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-hoja-del-buscador-en-el-movil.md`
   summary: La lista del buscador no deja sitio al teclado: los resultados de abajo quedan tapados hasta cerrarlo.
   evidence: Ya era así; con la app dibujando durante el teclado ahora se nota. `FormularioCuenta.PonerTeclado` es el modelo.
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-4-elegir-cuenta-de-cliente-o-de-negocio.md`
+  summary: Historia 3.4, parte 2 (3.4b): la pantalla «¿Cómo vas a usar PriceMap?» sobre `ServicioCuentas.Eligiendo/Marcar/Continuar/Atras` — maqueta A aprobada (25/11, https://claude.ai/artifact/PkbRkWH2ihwzJeaY8gCUWJ): pantalla completa como «Crea tu cuenta», logo, título, dos tarjetas en columna con icono, frase y círculo de selección (Cliente: «Descubre precios y gana monedas aportando.»; Negocio: «Gestiona los precios de tu local.»), aviso «No podrás cambiarlo después.» con icono de información y «Continuar» activo al elegir; atrás cierra sesión; TalkBack como botones de opción, 48 dp, 200 %, modal exclusiva tras bienvenida y entrada; capturas `tipo-cuenta(-oscuro)`, `tipo-cuenta-200`.
+  evidence: El spec de la 3.4 medía unos 2.300 tokens; el usuario eligió partirlo (25/11): la parte 1 deja reglas, tipo, servicio y guardado.
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-4-elegir-cuenta-de-cliente-o-de-negocio.md`
+  summary: Probar `CuentasFirebase.Salir` cuando `IAccesoAuth.Salir` lanza (no sale la excepción y se vuelve a leer la sesión) y decidir qué hace entonces `CancelarEleccion`; con la pantalla de la 3.4b.
+  evidence: El `AuthFalso` de las pruebas nunca lanza; hasta la 3.4b nadie llama a `CancelarEleccion` (revisión del 25/11).
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-4-elegir-cuenta-de-cliente-o-de-negocio.md`
+  summary: Poner al día `CLAUDE.md` y `docs/memoria-tfg.md` con `TipoCuenta`, `AlmacenEnMemoria`, `ICuentas.Salir`, lo nuevo de `ServicioCuentas` y `PruebasCuentasTipo`.
+  evidence: Archivos de contexto; se hace al cerrar la parte 1 (revisión del 25/11).

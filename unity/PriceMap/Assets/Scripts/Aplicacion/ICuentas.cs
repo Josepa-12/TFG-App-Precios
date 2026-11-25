@@ -30,6 +30,9 @@ namespace PriceMap.Aplicacion
 
         /// <summary>Pide el correo para poner otra contraseña; sale bien aunque no haya cuenta con ese correo.</summary>
         Task<Resultado<bool>> EnviarContrasena(string correo, CancellationToken ct);
+
+        /// <summary>Cierra la sesión (historia 3.4: atrás al elegir el tipo de cuenta). Sin sesión, nada.</summary>
+        void Salir();
     }
 
     /// <summary>Quién ha entrado. Sus datos nunca van al registro.</summary>

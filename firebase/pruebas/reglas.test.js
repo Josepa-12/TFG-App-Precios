@@ -10,6 +10,11 @@ const {
   assertFails,
   assertSucceeds,
 } = require('@firebase/rules-unit-testing');
+const firebase = require('firebase/compat/app').default;
+require('firebase/compat/firestore');
+
+// Hora del servidor al escribir (la que deben llevar «creado»).
+const horaServidor = () => firebase.firestore.FieldValue.serverTimestamp();
 
 const PROYECTO = 'demo-pricemap';
 
@@ -43,8 +48,10 @@ beforeEach(async () => {
   await entorno.clearFirestore();
   await entorno.withSecurityRulesDisabled(async (contexto) => {
     const db = contexto.firestore();
+    // A es cliente y B, negocio (historia 3.4)
+    await db.doc('usuarios/A').set({ nombre: 'A', tipo: 'cliente', creado: new Date(), monedas: 0, xp: 0 });
+    await db.doc('usuarios/B').set({ nombre: 'B', tipo: 'negocio', creado: new Date() });
     for (const uid of ['A', 'B']) {
-      await db.doc(`usuarios/${uid}`).set({ nombre: uid });
       for (const sub of SUBCOLECCIONES) await db.doc(`usuarios/${uid}/${sub}/x`).set({ nombre: 'Casa' });
     }
     for (const col of OTRAS_COLECCIONES) {
@@ -82,9 +89,78 @@ test('escribir lo propio: permitido', async () => {
   await assertSucceeds(de('A').doc('usuarios/A').update({ nombre: 'Ana María' }));
 });
 
-test('crear lo propio por primera vez: permitido', async () => {
-  await assertSucceeds(de('nuevo').doc('usuarios/nuevo').set({ nombre: 'Nuevo' }));
+test('crear lo propio por primera vez como cliente: permitido', async () => {
+  const db = de('nuevo');
+  await assertSucceeds(db.doc('usuarios/nuevo').set({ tipo: 'cliente', creado: horaServidor(), monedas: 0, xp: 0 }, { merge: true }));
+  await assertSucceeds(db.doc('usuarios/nuevo/favoritos/x').set({ nombre: 'Casa' }));
+});
+
+test('crear lo propio por primera vez como negocio: permitido', async () => {
+  await assertSucceeds(de('nuevo').doc('usuarios/nuevo').set({ tipo: 'negocio', creado: horaServidor() }, { merge: true }));
+});
+
+test('crear lo propio como cliente sin monedas ni XP: permitido', async () => {
+  await assertSucceeds(de('nuevo').doc('usuarios/nuevo').set({ tipo: 'cliente', creado: horaServidor() }));
+});
+
+// Resquicio aceptado (LEEME.md): borrar lo propio y crearlo con el otro tipo, perdiendo monedas y XP
+test('borrar lo propio y volver a crearlo con el otro tipo: permitido', async () => {
+  await assertSucceeds(de('A').doc('usuarios/A').delete());
+  await assertSucceeds(de('A').doc('usuarios/A').set({ tipo: 'negocio', creado: horaServidor() }));
+});
+
+test('subcolección antes que el documento: permitido', async () => {
   await assertSucceeds(de('nuevo').doc('usuarios/nuevo/favoritos/x').set({ nombre: 'Casa' }));
+});
+
+// Al crear, cada uno de estos datos: denegado
+const CREACIONES_MALAS = {
+  'sin tipo': () => ({ nombre: 'Nuevo', creado: horaServidor() }),
+  'con un tipo que no existe': () => ({ tipo: 'mixta', creado: horaServidor() }),
+  'sin «creado»': () => ({ tipo: 'negocio' }),
+  'con «creado» que no es la hora del servidor': () => ({ tipo: 'negocio', creado: new Date(2020, 0, 1) }),
+  'cliente con monedas': () => ({ tipo: 'cliente', creado: horaServidor(), monedas: 500, xp: 0 }),
+  'cliente con XP': () => ({ tipo: 'cliente', creado: horaServidor(), monedas: 0, xp: 10 }),
+  'negocio con monedas': () => ({ tipo: 'negocio', creado: horaServidor(), monedas: 500 }),
+  'negocio con monedas a cero': () => ({ tipo: 'negocio', creado: horaServidor(), monedas: 0 }),
+  'negocio con XP': () => ({ tipo: 'negocio', creado: horaServidor(), xp: 0 }),
+};
+for (const [caso, datos] of Object.entries(CREACIONES_MALAS)) {
+  test(`crear lo propio ${caso}: denegado`, async () => {
+    await assertFails(de('nuevo').doc('usuarios/nuevo').set(datos()));
+    await assertFails(de('nuevo').doc('usuarios/nuevo').set(datos(), { merge: true }));
+  });
+}
+
+test('crear el de otro usuario (B siendo A): denegado', async () => {
+  await entorno.withSecurityRulesDisabled((contexto) => contexto.firestore().doc('usuarios/B').delete());
+  await assertFails(de('A').doc('usuarios/B').set({ tipo: 'cliente', creado: horaServidor(), monedas: 0, xp: 0 }));
+  await assertFails(sinSesion().doc('usuarios/B').set({ tipo: 'cliente', creado: horaServidor(), monedas: 0, xp: 0 }));
+});
+
+// Al actualizar, cambiar cualquiera de estos campos: denegado (A es cliente; B, negocio)
+const CAMBIOS_MALOS = {
+  'el tipo': { A: { tipo: 'negocio' }, B: { tipo: 'cliente' } },
+  'las monedas': { A: { monedas: 500 }, B: { monedas: 0 } },
+  'la XP': { A: { xp: 10 }, B: { xp: 0 } },
+  '«creado»': { A: { creado: new Date(2020, 0, 1) }, B: { creado: new Date(2020, 0, 1) } },
+};
+for (const [caso, porUsuario] of Object.entries(CAMBIOS_MALOS)) {
+  test(`cambiar ${caso} de lo propio: denegado`, async () => {
+    for (const [uid, cambio] of Object.entries(porUsuario)) {
+      await assertFails(de(uid).doc(`usuarios/${uid}`).update(cambio));
+      await assertFails(de(uid).doc(`usuarios/${uid}`).set(cambio, { merge: true }));
+    }
+  });
+}
+
+test('quitar el tipo de lo propio: denegado', async () => {
+  await assertFails(de('A').doc('usuarios/A').update({ tipo: firebase.firestore.FieldValue.delete() }));
+  await assertFails(de('A').doc('usuarios/A').set({ nombre: 'Ana' }));
+});
+
+test('volver a poner el mismo tipo: permitido (no cambia)', async () => {
+  await assertSucceeds(de('A').doc('usuarios/A').set({ tipo: 'cliente', nombre: 'Ana' }, { merge: true }));
 });
 
 test('borrar lo propio: permitido', async () => {
@@ -107,7 +183,7 @@ test('listar usuarios: denegado', async () => {
 test('lote con lo propio y lo ajeno: denegado entero', async () => {
   const db = de('A');
   const lote = db.batch();
-  lote.set(db.doc('usuarios/A'), { nombre: 'Cambiado' });
+  lote.set(db.doc('usuarios/A'), { nombre: 'Cambiado' }, { merge: true });
   lote.set(db.doc('usuarios/B/favoritos/x'), { nombre: 'Cambiado' });
   await assertFails(lote.commit());
 

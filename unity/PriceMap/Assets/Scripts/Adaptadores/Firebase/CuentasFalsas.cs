@@ -60,6 +60,15 @@ namespace PriceMap.Adaptadores.Firebase
             return r;
         }
 
+        /// <summary>Veces que se ha llamado a Salir.</summary>
+        public int Salidas { get; private set; }
+
+        public void Salir()
+        {
+            Salidas++;
+            if (Usuario != null) Poner(null);
+        }
+
         /// <summary>Cambia la sesión, como al recuperar la guardada (null: sin sesión).</summary>
         public void Poner(UsuarioCuenta usuario)
         {

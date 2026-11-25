@@ -138,11 +138,15 @@ namespace PriceMap.Arranque
         /// <summary>Empieza a preparar Firebase, sin esperarlo; sin él, nada.</summary>
         internal static void IniciarServidor(IServidor servidor) => (servidor as InicioFirebase)?.Iniciar();
 
-        /// <summary>Las cuentas de Firebase o, sin él (PC y editor), las falsas, que no esperan a ningún servidor.</summary>
+        /// <summary>
+        /// Las cuentas de Firebase o, sin él (PC y editor), las falsas, que no esperan a ningún servidor. El tipo de cuenta
+        /// (historia 3.4) se lee de Firestore o, sin él, de un almacén en memoria.
+        /// </summary>
         internal static ServicioCuentas CrearCuentas(IServidor servidor, IPreferencias preferencias) =>
             servidor is ServidorNulo
-                ? new ServicioCuentas(new CuentasFalsas(), null, preferencias, Task.Delay)
-                : new ServicioCuentas(new CuentasFirebase(servidor), servidor, preferencias, Task.Delay);
+                ? new ServicioCuentas(new CuentasFalsas(), null, preferencias, Task.Delay, new AlmacenEnMemoria(), m => Debug.LogWarning(m))
+                : new ServicioCuentas(new CuentasFirebase(servidor), servidor, preferencias, Task.Delay,
+                    new AlmacenFirestore(servidor), m => Debug.LogWarning(m));
 
         /// <summary>Lo compartido con la app y aún no leído va al buscador de la pantalla. Sin nada, nada.</summary>
         internal static void PasarCompartido(IEntradaCompartida entrada, PantallaMapa pantalla)

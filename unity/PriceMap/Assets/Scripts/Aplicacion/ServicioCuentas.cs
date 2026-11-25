@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using PriceMap.Dominio;
 
 namespace PriceMap.Aplicacion
 {
@@ -46,22 +48,90 @@ namespace PriceMap.Aplicacion
         readonly IServidor servidor;
         readonly IPreferencias preferencias;
         readonly Func<TimeSpan, CancellationToken, Task> esperar;
+        readonly IAlmacen almacen;
+        readonly Action<string> registrar;
         CancellationTokenSource peticion; // la de entrar en curso; null si no hay ninguna
         Action pendiente;                 // la acción que espera a que se entre; null si ninguna
+        Action esperaTipo;                // la acción que, ya con sesión, espera a que haya tipo; null si ninguna
+        IDisposable escucha;              // la del documento del usuario; null sin sesión o sin almacén
+        string uidEscuchado;              // de quién es la escucha (null sin sesión)
+        bool lecturaFallida;              // la escucha de esta sesión ha fallado: el tipo no llegará
 
         /// <param name="servidor">Se espera a que esté Listo para entrar; null: no hay que esperar a nadie (cuentas falsas).</param>
         /// <param name="esperar">Espera cancelable (en la app, Task.Delay).</param>
-        public ServicioCuentas(ICuentas cuentas, IServidor servidor, IPreferencias preferencias, Func<TimeSpan, CancellationToken, Task> esperar)
+        /// <param name="almacen">
+        /// Donde está «usuarios/&lt;uid&gt;» con el tipo de cuenta (historia 3.4). Null: no se sigue el tipo (Tipo siempre null,
+        /// nunca Eligiendo) y las acciones que exigen cuenta siguen al entrar, como antes.
+        /// </param>
+        /// <param name="registrar">Avisos para el registro (solo códigos, nunca el uid); null: ninguno.</param>
+        public ServicioCuentas(ICuentas cuentas, IServidor servidor, IPreferencias preferencias, Func<TimeSpan, CancellationToken, Task> esperar,
+            IAlmacen almacen = null, Action<string> registrar = null)
         {
             this.cuentas = cuentas ?? throw new ArgumentNullException(nameof(cuentas));
             this.servidor = servidor;
             this.preferencias = preferencias ?? throw new ArgumentNullException(nameof(preferencias));
             this.esperar = esperar ?? throw new ArgumentNullException(nameof(esperar));
+            this.almacen = almacen;
+            this.registrar = registrar;
             cuentas.Cambiado += AlCambiarSesion;
+            SeguirTipo(); // la sesión que ya hubiera
         }
+
+        /// <summary>Ruta del documento del usuario, con su tipo de cuenta.</summary>
+        public static string RutaUsuario(string uid) => "usuarios/" + uid;
 
         /// <summary>Quién ha entrado; null sin sesión.</summary>
         public UsuarioCuenta Usuario => cuentas.Usuario;
+
+        /// <summary>
+        /// Cómo usa la cuenta PriceMap (historia 3.4); null sin sesión o mientras no se sabe (sin leer aún, sin poder leerlo o
+        /// sin elegir). En una sesión, una vez sabido no cambia.
+        /// </summary>
+        public TipoCuenta? Tipo { get; private set; }
+
+        /// <summary>La cuenta es de cliente (monedas, XP, aportes). Falso sin sesión, sin tipo o siendo negocio.</summary>
+        public bool EsCliente => Tipo == TipoCuenta.Cliente;
+
+        /// <summary>
+        /// Hay que preguntar el tipo: con sesión, el servidor dice que su documento no tiene tipo (la copia del móvil no basta).
+        /// Se sale con Elegir o CancelarEleccion.
+        /// </summary>
+        public bool Eligiendo { get; private set; }
+
+        /// <summary>Ha cambiado Tipo o Eligiendo.</summary>
+        public event Action TipoCambiado;
+
+        /// <summary>
+        /// Elige el tipo (solo Eligiendo): queda ya puesto y se guarda por campos en «usuarios/&lt;uid&gt;» sin esperar a que el
+        /// servidor lo confirme (sin conexión, se queda en la cola). Sigue la acción que esperaba a tener cuenta.
+        /// </summary>
+        public void Elegir(TipoCuenta tipo)
+        {
+            if (!Eligiendo || Usuario == null || almacen == null) return;
+            var campos = new Dictionary<string, object>
+            {
+                ["tipo"] = TiposCuenta.Texto(tipo),
+                ["creado"] = HoraServidor.Ahora,
+            };
+            if (tipo == TipoCuenta.Cliente)
+            {
+                campos["monedas"] = 0;
+                campos["xp"] = 0;
+            }
+            Tipo = tipo;
+            Eligiendo = false;
+            _ = Guardar(RutaUsuario(Usuario.Uid), campos);
+            TipoCambiado?.Invoke();
+            SeguirConLaAccion();
+        }
+
+        /// <summary>Atrás en la elección: se cierra la sesión y se sigue sin cuenta; la acción que esperaba no se hace.</summary>
+        public void CancelarEleccion()
+        {
+            if (!Eligiendo) return;
+            esperaTipo = null;
+            cuentas.Salir();
+        }
 
         public EntradaCuenta Entrada { get; private set; }
 
@@ -107,12 +177,18 @@ namespace PriceMap.Aplicacion
 
         /// <summary>
         /// Para una acción que necesita cuenta: con sesión la hace ya; sin ella abre la hoja y la hace al entrar. Si se
-        /// cierra sin entrar, no se hace. Una pendiente a la vez: la nueva sustituye a la anterior.
+        /// cierra sin entrar, no se hace. Con almacén, además espera a que la cuenta tenga tipo (historia 3.4); si se cancela
+        /// la elección o cambia la sesión, no se hace. Una pendiente a la vez: la nueva sustituye a la anterior.
         /// </summary>
         public void ExigirCuenta(Action alEntrar)
         {
             if (alEntrar == null) throw new ArgumentNullException(nameof(alEntrar));
-            if (Usuario != null) { alEntrar(); return; }
+            if (Usuario != null)
+            {
+                if (TipoSabido) alEntrar();
+                else Aparcar(alEntrar);
+                return;
+            }
             pendiente = alEntrar;
             Abrir();
         }
@@ -240,6 +316,7 @@ namespace PriceMap.Aplicacion
 
         void AlCambiarSesion()
         {
+            SeguirTipo();
             SesionCambiada?.Invoke();
             // La sesión guardada llega con la entrada abierta (el servidor acababa de prepararse): ya no hace falta.
             // Si se está entrando, la cierra Pedir
@@ -257,7 +334,88 @@ namespace PriceMap.Aplicacion
             AcabarPeticion();
             EntradaCambiada?.Invoke();
             if (saludar != null) HaEntrado?.Invoke(saludar);
+            if (accion == null) return;
+            if (TipoSabido) accion();
+            else Aparcar(accion); // primera vez: tras Elegir
+        }
+
+        // Espera al tipo; si la lectura de esta sesión ya ha fallado, el tipo no llegará: se tira
+        void Aparcar(Action accion) => esperaTipo = lecturaFallida ? null : accion;
+
+        /// <summary>Se sigue el tipo de cuenta (hay almacén).</summary>
+        internal bool SigueTipo => almacen != null;
+
+        // Sin almacén no se sigue el tipo: no hay que esperarlo
+        bool TipoSabido => almacen == null || Tipo != null;
+
+        void SeguirConLaAccion()
+        {
+            var accion = esperaTipo;
+            esperaTipo = null;
             accion?.Invoke();
+        }
+
+        // Escucha el documento de la sesión de ahora; la de otra sesión se deja, y con ella su tipo y su acción
+        void SeguirTipo()
+        {
+            string uid = Usuario?.Uid;
+            if (uid == uidEscuchado) return;
+            escucha?.Dispose();
+            escucha = null;
+            uidEscuchado = uid;
+            esperaTipo = null;
+            lecturaFallida = false;
+            bool habia = Tipo != null || Eligiendo;
+            Tipo = null;
+            Eligiendo = false;
+            if (habia) TipoCambiado?.Invoke();
+            if (uid == null || almacen == null || uid != uidEscuchado) return; // (otra sesión ha llegado en el aviso)
+            var nueva = almacen.Escuchar(RutaUsuario(uid), r => AlLeerUsuario(uid, r));
+            if (uid == uidEscuchado) escucha = nueva;
+            else nueva.Dispose();
+        }
+
+        void AlLeerUsuario(string uid, Resultado<Documento> r)
+        {
+            if (uid != uidEscuchado) return; // de una sesión anterior
+            if (!r.Ok)
+            {
+                // Ni tipo ni Eligiendo: la escucha ya no avisa más; la siguiente sesión empieza de nuevo. La acción que
+                // esperaba al tipo (y las que lleguen en esta sesión) se tiran
+                lecturaFallida = true;
+                esperaTipo = null;
+                registrar?.Invoke($"PriceMap: no se pudo leer el tipo de cuenta ({r.Error}).");
+                return;
+            }
+            if (Tipo != null) return; // ya sabido (o elegido aquí): no cambia en la sesión
+
+            var documento = r.Valor;
+            TipoCuenta? leido = null;
+            if (documento.Campos.TryGetValue("tipo", out var valor) && valor != null)
+            {
+                if (valor is string texto && TiposCuenta.Leer(texto, out var tipo)) leido = tipo;
+                else registrar?.Invoke("PriceMap: el tipo de cuenta guardado no se entiende (tipo-desconocido); cuenta como sin tipo.");
+            }
+
+            if (leido != null)
+            {
+                Tipo = leido;
+                Eligiendo = false;
+                TipoCambiado?.Invoke();
+                SeguirConLaAccion();
+                return;
+            }
+            if (documento.DelMovil || Eligiendo) return; // la copia del móvil sin tipo no dice nada: se espera al servidor
+            Eligiendo = true;
+            TipoCambiado?.Invoke();
+        }
+
+        async Task Guardar(string ruta, IReadOnlyDictionary<string, object> campos)
+        {
+            Resultado<bool> r;
+            try { r = await almacen.Escribir(ruta, campos); }
+            catch (Exception) { r = Resultado<bool>.Fallo(ErroresServidor.Desconocido); }
+            if (!r.Ok) registrar?.Invoke($"PriceMap: no se pudo guardar el tipo de cuenta ({r.Error}).");
         }
 
         void AcabarPeticion()

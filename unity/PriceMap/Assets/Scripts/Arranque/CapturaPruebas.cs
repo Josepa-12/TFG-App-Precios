@@ -53,14 +53,15 @@ namespace PriceMap.Arranque
 
         /// <summary>
         /// Cuentas falsas con sus preferencias en memoria (historia 3.3). La pantalla completa ya se ha ofrecido: solo sale en
-        /// la captura "cuenta-bienvenida", que lo olvida.
+        /// la captura "cuenta-bienvenida", que lo olvida. El tipo de cuenta (historia 3.4), en un almacén en memoria.
         /// </summary>
         public static ServicioCuentas CuentasFalsas()
         {
             cuentasCaptura = new CuentasFalsas();
             preferenciasCuenta = new PreferenciasCaptura();
             preferenciasCuenta.Guardar(ServicioCuentas.ClaveOfrecida, "1");
-            return new ServicioCuentas(cuentasCaptura, null, preferenciasCuenta, System.Threading.Tasks.Task.Delay);
+            return new ServicioCuentas(cuentasCaptura, null, preferenciasCuenta, System.Threading.Tasks.Task.Delay,
+                new AlmacenEnMemoria(), m => Debug.LogWarning(m));
         }
 
         /// <summary>

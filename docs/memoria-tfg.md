@@ -4,7 +4,7 @@
 >
 > **Estado de cada apartado:** **[Redactado]** contenido estable · **[Parcial]** falta información · **[Pendiente]** aún no se ha llegado ahí.
 >
-> **Última actualización:** 24/11/2026
+> **Última actualización:** 25/11/2026
 
 ---
 
@@ -984,6 +984,12 @@ Todo se hizo en la rama `revision`, sin integrarlo en `main` hasta la revisión 
     - **Solución:** crear cuenta, entrar y recuperar la contraseña con Firebase, que es quien la guarda; formularios a pantalla completa con los errores junto a su campo y los botones por encima del teclado. Al recuperarla no se dice si el correo tiene cuenta.
     - **Comprobación:** tras la revisión de código (14 arreglos) pasan 1787 pruebas y las capturas salen sin cortes, también al 200 %.
     - **Pendiente:** probar el teclado y el correo en el móvil; la 8.1 tendrá que verificar el correo.
+  - *Historia 3.4 (parte 1): el tipo de cuenta, cliente o negocio (25/11/2026).* **[Parcial]**
+    - **Motivo:** un negocio no debe aportar como cliente ni tener monedas (FR-39), y eso lo tiene que impedir el servidor, no solo la app.
+    - **Solución:** el tipo se guarda una vez en `usuarios/<uid>` (`tipo`, `creado` con la hora del servidor y, si es cliente, monedas y XP a cero). `ServicioCuentas` escucha ese documento con la sesión abierta y solo pregunta cuando el servidor confirma que no hay tipo: la copia del móvil no basta, para no preguntar otra vez en un segundo móvil. Al elegir, el tipo vale ya aunque no haya conexión. Una acción que pedía cuenta espera a que se elija. Las reglas de Firestore separan el documento de sus subcolecciones: se crea solo con un tipo válido y sin monedas regaladas, y luego no cambian ni el tipo ni la fecha, las monedas o la XP; `esCliente()` y `esNegocio()` quedan listas para las épicas 4 y 7.
+    - **Decisión aceptada:** borrar el propio documento sigue permitido (lo necesita el borrado de cuenta de la 3.5), así que se puede volver a crear con el otro tipo perdiendo todo; está documentado y probado.
+    - **Comprobación:** tras la revisión de código (3 arreglos) pasan 1846 pruebas y 42 de reglas con el emulador; la APK, la build de PC y las capturas salen bien. La revisión encontró que ninguna prueba fallaba si el móvil dejaba de seguir el tipo y que una acción podía quedarse esperando para siempre si no se podía leer el documento.
+    - **Pendiente:** la pantalla para elegir (parte 2, maqueta A: pantalla completa con dos tarjetas); publicar las reglas en la consola; probarlo en el móvil.
   - *Brújula más calmada (24/11/2026).* **[Parcial]**
     - **Motivo:** el cono de la posición seguía a la brújula al instante y con un grado de cambio ya se movía, así que temblaba sin parar.
     - **Solución:** un filtro puro del dominio (`FiltroBrujula`) quita primero el temblor del sensor con un suavizado exponencial corto (0,15 s) y deja el rumbo quieto hasta que el móvil gira 10°; entonces gira suave por el lado corto, en alrededor de medio segundo, y vuelve a quedarse quieto. A cambio, el cono puede apuntar hasta 10° desviado. La cámara al navegar a pie usa el mismo rumbo.
@@ -1181,3 +1187,5 @@ Ideas de trabajo futuro ya identificadas:
 | 24/11/2026 | Historia 3.3 parte 2 implementada y revisada (14 arreglos, 1787 pruebas en verde, APK y captura bien); FR-37 matizado: la contraseña la guarda Firebase, nunca la app | La revisión encontró que el hueco del teclado podía quedarse puesto, que cancelar «He olvidado la contraseña» podía cerrar una sesión y que se podían cambiar crear y entrar sin que fallara ninguna prueba |
 | 24/11/2026 | El cono de la brújula no se mueve hasta que el móvil gira unos 10° (entre 5°, 10° y 20°) y entonces gira suave | Decisión del usuario: se movía demasiado; 10° es poco más que el balanceo de la mano al andar |
 | 24/11/2026 | La hoja del buscador y la de la ruta escuchan el gesto en toda la cadena de elementos; el campo se enfoca al soltar un toque; con el teclado abierto los toques de fuera llegan a la app | Prueba del usuario en el móvil: hoja lenta, arrastre que fallaba una de cada dos veces y hoja que se abría al cerrar el teclado |
+| 25/11/2026 | Historia 3.4 partida en dos (decisión del usuario): el tipo de cuenta en el servidor y en el servicio, y la pantalla para elegirlo; para la pantalla, maqueta A (pantalla completa con dos tarjetas) | El spec entero era demasiado largo; elegir el tipo no se puede deshacer, así que la pantalla completa lo hace más claro que una hoja sobre el mapa |
+| 25/11/2026 | Historia 3.4 parte 1 implementada y revisada (3 arreglos, 1846 pruebas y 42 de reglas en verde, APK y captura bien). Solo se pregunta el tipo cuando el servidor confirma que no hay; borrar el propio documento sigue permitido aunque deje cambiar de tipo perdiéndolo todo | Así un segundo móvil no vuelve a preguntar, y el borrado de cuenta (RGPD, 3.5) lo necesita |

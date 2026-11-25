@@ -4,7 +4,9 @@ PriceMap no tiene servidor propio: usa Firebase en el plan gratuito (Spark), sol
 
 ## Qué hay
 
-- `firestore.rules`: reglas de seguridad. Todo está denegado salvo `usuarios/<uid>` y sus subcolecciones, que solo lee y escribe su dueño. Cada historia que necesite otra colección la abre aquí, con sus pruebas. Los permisos se suman: cuando lleguen `visitas` y `aportes` (épica 4), la regla de `usuarios` se sustituye por subcolecciones con nombre, porque añadir otra al lado no la recorta.
+- `firestore.rules`: reglas de seguridad. Todo está denegado salvo `usuarios/<uid>` y sus subcolecciones, que solo lee y escribe su dueño. Cada historia que necesite otra colección la abre aquí, con sus pruebas. Los permisos se suman: cuando lleguen `visitas` y `aportes` (épica 4), la regla de las subcolecciones de `usuarios` se sustituye por subcolecciones con nombre, porque añadir otra al lado no la recorta.
+  - **Tipo de cuenta (historia 3.4).** `usuarios/<uid>` se crea con `tipo` (`cliente` o `negocio`) y `creado` (la hora del servidor); un cliente, con `monedas` y `xp` a 0 (o sin ellos); un negocio, sin `monedas` ni `xp`. Al actualizar no pueden cambiar `tipo`, `creado`, `monedas` ni `xp` (la épica 5 abrirá el incremento de monedas); los demás campos sí. `esCliente()` y `esNegocio()` leen el tipo de quien pide, para las reglas de las épicas 4 y 7.
+  - **Resquicio conocido:** el dueño puede borrar su documento (lo necesita la historia 3.5, RGPD) y crearlo de nuevo con el otro tipo; pierde así sus monedas y XP, y se acepta. Si algún día importa, hará falta un registro aparte que no se pueda borrar.
 - `firebase.json`: dónde están las reglas y cómo arranca el emulador.
 - `.firebaserc`: el proyecto de Firebase (`pricemap-98f78`).
 - `pruebas/`: pruebas de las reglas con el emulador de Firestore.
