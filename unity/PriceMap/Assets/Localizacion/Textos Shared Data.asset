@@ -1151,6 +1151,50 @@ MonoBehaviour:
     m_Key: cuenta.error.servidor.correo
     m_Metadata:
       m_Items: []
+  - m_Id: 2905672587927552
+    m_Key: tipocuenta.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259200
+    m_Key: tipocuenta.para
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259201
+    m_Key: tipocuenta.cliente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259202
+    m_Key: tipocuenta.cliente.para
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259203
+    m_Key: tipocuenta.negocio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259204
+    m_Key: tipocuenta.negocio.para
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259205
+    m_Key: tipocuenta.aviso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259206
+    m_Key: tipocuenta.continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259207
+    m_Key: tipocuenta.inactivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259208
+    m_Key: tipocuenta.opcion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259209
+    m_Key: tipocuenta.marcada
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

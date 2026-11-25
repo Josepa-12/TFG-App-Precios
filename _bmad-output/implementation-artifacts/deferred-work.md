@@ -257,3 +257,6 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-4-elegir-cuenta-de-cliente-o-de-negocio.md`
   summary: Poner al día `CLAUDE.md` y `docs/memoria-tfg.md` con `TipoCuenta`, `AlmacenEnMemoria`, `ICuentas.Salir`, lo nuevo de `ServicioCuentas` y `PruebasCuentasTipo`.
   evidence: Archivos de contexto; se hace al cerrar la parte 1 (revisión del 25/11).
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-4b-elegir-el-tipo-de-cuenta-en-pantalla.md`
+  summary: Probar en el móvil la pantalla del tipo de cuenta: TalkBack (opciones con estado seleccionado, «Continuar» no disponible), atrás de Android que cierra la sesión y la elección real en Firestore con las reglas publicadas.
+  evidence: Solo probada en EditMode y en la captura de PC (revisión del 25/11).

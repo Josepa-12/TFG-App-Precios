@@ -116,6 +116,10 @@ namespace PriceMap.UI
         bool entrandoCuenta;
         PasoCuenta pasoCuenta;
         int fallosCuenta;
+        // El tipo de cuenta (historia 3.4, parte 2)
+        PantallaTipoCuenta vistaTipo;          // a la vista; null si no
+        VisualElement origenTipo;              // dónde estaba el foco al abrirla
+        string saludoPendiente;                // «Hola, …» de quien acaba de entrar, que se da al elegir
         // Indicaciones por voz (historia 2.8)
         ServicioVoz voz;                       // null = sin botón de voz
         BotonRedondo botonVoz;                 // en la columna, encima de "Volver a centrar"; solo se ve navegando
@@ -337,6 +341,7 @@ namespace PriceMap.UI
 
             // Primer arranque: la bienvenida, ya puesta debajo de la pantalla de inicio
             if (bienvenida != null && bienvenida.Pendiente) AbrirBienvenida(bienvenida);
+            AjustarTipoCuenta(); // la sesión guardada ya podía estar eligiendo (con la bienvenida, al cerrarla)
         }
 
         // ───────────────────────── Bienvenida (historia 3.1) ─────────────────────────
@@ -422,6 +427,7 @@ namespace PriceMap.UI
             accesibilidad.Modal = false; // reconstruye: vuelven los botones y los marcadores
             accesibilidad.PedirFoco(botonUbicacion);
             cuentas?.Ofrecer(); // «Crea tu cuenta», una sola vez; al cerrarla, el foco también va ahí
+            AjustarTipoCuenta(); // una cuenta sin tipo que esperaba a que se cerrara
         }
 
         void OlvidarBienvenida()
@@ -444,6 +450,7 @@ namespace PriceMap.UI
             cuentas.EntradaCambiada += AlCambiarEntrada;
             cuentas.SesionCambiada += AlCambiarSesion;
             cuentas.HaEntrado += AlEntrar;
+            cuentas.TipoCambiado += AjustarTipoCuenta; // la sesión guardada que ya estuviera eligiendo, al final de Inicializar
             if (buscador == null) return;
             buscador.AvatarPulsado += TocarAvatar;
             var usuario = cuentas.Usuario;
@@ -550,12 +557,14 @@ namespace PriceMap.UI
             else accesibilidad.Modal = false;
             if (LlegadaVisible) EnfocarLlegada(); // ha llegado con ella delante
             else accesibilidad.PedirFoco(origen ?? (VisualElement)botonUbicacion);
+            AjustarTipoCuenta(); // ha entrado una cuenta nueva: ahora, su tipo
             AbrirSiToca(); // un enlace compartido que se ha resuelto con ella delante
         }
 
         void AlCambiarSesion()
         {
             var usuario = cuentas.Usuario;
+            if (usuario == null) saludoPendiente = null;
             if (buscador == null) return;
             buscador.PonerSesion(usuario != null, usuario?.Inicial);
             accesibilidad.RefrescarEtiqueta(buscador.ZonaAvatar);
@@ -565,6 +574,8 @@ namespace PriceMap.UI
         void AlEntrar(UsuarioCuenta usuario)
         {
             string hola = Textos.T(ClavesTexto.CuentaHola, usuario.Saludo);
+            saludoPendiente = cuentas.Tipo == null ? hola : null; // si después sale la pantalla del tipo, se repite al elegir
+            if (TipoCuentaAbierta) return; // ya delante: el saludo, al elegir
             PonerToast(hola);
             accesibilidad.PedirFoco(accesibilidad.Enfocado, anuncio: hola);
         }
@@ -578,12 +589,112 @@ namespace PriceMap.UI
                 (Screen.width - segura.xMax) * escala, segura.yMin * escala);
         }
 
+        // ───────────────────────── El tipo de cuenta (historia 3.4, parte 2) ─────────────────────────
+
+        /// <summary>«¿Cómo vas a usar PriceMap?» está a la vista.</summary>
+        public bool TipoCuentaAbierta => vistaTipo != null;
+
+        /// <summary>La pantalla del tipo de cuenta; null si no está a la vista.</summary>
+        public PantallaTipoCuenta VistaTipoCuenta => vistaTipo;
+
+        /// <summary>
+        /// La pone mientras ServicioCuentas.Eligiendo, salvo con otra ventana modal delante (la bienvenida, la entrada en la
+        /// cuenta o la explicación o el aviso de la ubicación: entonces, al cerrarse), y la quita cuando deja de serlo (al elegir o al cancelar).
+        /// </summary>
+        void AjustarTipoCuenta()
+        {
+            if (cuentas == null || raiz == null) return;
+            if (!cuentas.Eligiendo)
+            {
+                if (cuentas.Tipo != null && vistaTipo == null) saludoPendiente = null; // ya sabido: no hay nada que esperar
+                CerrarTipoCuenta();
+                return;
+            }
+            // Con otra ventana modal delante (bienvenida, cuenta, explicación o aviso de la ubicación), al cerrarse
+            if (vistaTipo == null && !ModalUbicacionAbierta) AbrirTipoCuenta();
+        }
+
+        // Opaca, encima de todo menos la bienvenida; modal exclusiva y el foco en su título. El toast del saludo se quita
+        void AbrirTipoCuenta()
+        {
+            origenTipo = accesibilidad.UltimoFoco;
+            if (MenuAbierto) Cerrar(enfocar: false, porNavegacion: false);
+            if (FilaVozAbierta) CerrarFilaVoz();
+            PlegarBuscadorPorOtraVentana();
+            toast?.Ocultar();
+            vistaTipo = new PantallaTipoCuenta(cuentas);
+            (raiz.Q("hueco-tipo-cuenta") ?? raiz).Add(vistaTipo);
+            foreach (var c in vistaTipo.Controles())
+            {
+                var control = c;
+                var vista = vistaTipo;
+                Func<bool> visible = () => vista == vistaTipo && control.Visible();
+                Action alEnfocar = () => vista.DesplazarHasta(control.Elemento);
+                if (control.Accion == null)
+                    accesibilidad.Texto(control.Elemento, control.Etiqueta, visible, enModal: true, grupo: vista, alEnfocar: alEnfocar);
+                else
+                    accesibilidad.Boton(control.Elemento, control.Etiqueta, control.Accion, control.Valor, visible, control.Seleccionado,
+                        enModal: true, grupo: vista, alEnfocar: alEnfocar);
+            }
+            vistaTipo.MarcaCambiada += AlMarcarTipo;
+            AjustarZonaTipo();
+            accesibilidad.Exclusivo = vistaTipo;
+            ModalNuevo();
+            accesibilidad.PedirFoco(vistaTipo.Titulo);
+        }
+
+        // Cambia el estado de las dos tarjetas y el valor de «Continuar»; TalkBack dice la marcada
+        void AlMarcarTipo()
+        {
+            var vista = vistaTipo;
+            if (vista == null || vista.Marcado == null) return;
+            accesibilidad.RefrescarEtiqueta(vista.Cliente);
+            accesibilidad.RefrescarEtiqueta(vista.Negocio);
+            accesibilidad.RefrescarEtiqueta(vista.Continuar);
+            AccesibilidadPantalla.Anunciar(vista.AnuncioMarcada(vista.Marcado.Value));
+        }
+
+        // Se quita. Elegido: el saludo y el foco al avatar; cancelado (atrás): sin aviso, el foco al avatar sin letra
+        void CerrarTipoCuenta()
+        {
+            if (vistaTipo == null) return;
+            var vista = vistaTipo;
+            var origen = origenTipo;
+            vistaTipo = null;
+            origenTipo = null;
+            vista.MarcaCambiada -= AlMarcarTipo;
+            EscalaFuente.Olvidar(vista);
+            vista.RemoveFromHierarchy();
+            accesibilidad.QuitarControles(vista);
+            accesibilidad.Exclusivo = null;
+            if (FichaAbierta || ModalUbicacionAbierta) accesibilidad.Reconstruir(); // sigue siendo modal, la de debajo
+            else accesibilidad.Modal = false;
+            string hola = cuentas.Tipo != null ? saludoPendiente : null;
+            saludoPendiente = null;
+            if (hola != null) PonerToast(hola);
+            // El avatar solo si la cápsula se ve (con una ruta está oculta); si no, donde estaba el foco
+            VisualElement foco = !FichaAbierta && buscador != null && buscador.Visible ? buscador.ZonaAvatar : origen ?? botonUbicacion;
+            if (LlegadaVisible) EnfocarLlegada();
+            else accesibilidad.PedirFoco(foco, anuncio: hola);
+            AbrirSiToca(); // un enlace compartido que se ha resuelto con ella delante
+        }
+
+        void AjustarZonaTipo()
+        {
+            float escala = EscalaDp;
+            if (vistaTipo == null || escala <= 0f) return;
+            var segura = Screen.safeArea;
+            vistaTipo.PonerZonaSegura(segura.xMin * escala, (Screen.height - segura.yMax) * escala,
+                (Screen.width - segura.xMax) * escala, segura.yMin * escala);
+        }
+
         void OlvidarCuenta()
         {
             if (cuentas == null) return;
             cuentas.EntradaCambiada -= AlCambiarEntrada;
             cuentas.SesionCambiada -= AlCambiarSesion;
             cuentas.HaEntrado -= AlEntrar;
+            cuentas.TipoCambiado -= AjustarTipoCuenta;
             if (buscador != null) buscador.AvatarPulsado -= TocarAvatar;
             cuentas.AhoraNo(); // sin pantalla no se puede acabar de entrar
             vistaCuenta?.Formulario.VaciarContrasena();
@@ -675,7 +786,7 @@ namespace PriceMap.UI
         public bool AvisoAbierto => aviso != null && aviso.Abierta;
 
         /// <summary>True con alguna ventana modal de la ubicación (explicación o aviso), la bienvenida o la cuenta a la vista.</summary>
-        public bool ModalUbicacionAbierta => ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta;
+        public bool ModalUbicacionAbierta => ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta;
 
         /// <summary>
         /// Lo que hace el botón de ubicación (ServicioUbicacion.AlTocarBoton): sin permiso vuelve a salir la
@@ -798,6 +909,7 @@ namespace PriceMap.UI
             accesibilidad.Modal = false; // reconstruye: vuelven los botones y los marcadores
             if (LlegadaVisible) EnfocarLlegada(); // ha llegado con el aviso delante
             else if (botonUbicacion != null) accesibilidad.PedirFoco(botonUbicacion);
+            AjustarTipoCuenta(); // una cuenta sin tipo que esperaba a que se cerrara (historia 3.4)
         }
 
         /// <summary>Muestra la explicación (modal).</summary>
@@ -829,6 +941,7 @@ namespace PriceMap.UI
             accesibilidad.Modal = false; // reconstruye: vuelven los botones y los marcadores
             if (LlegadaVisible) EnfocarLlegada();
             else if (botonUbicacion != null) accesibilidad.PedirFoco(botonUbicacion);
+            AjustarTipoCuenta(); // una cuenta sin tipo que esperaba a que se cerrara (historia 3.4)
         }
 
         /// <summary>True con la ficha de un lugar a la vista.</summary>
@@ -1143,7 +1256,7 @@ namespace PriceMap.UI
             if (abrirSolo == null || buscador == null) return;
             if (cercaActiva || abrirSolo != buscador.Campo.value || abrirSolo != textoEnlace) { abrirSolo = null; return; }
             if (peticionEnlace != null) return; // se abrirá al llegar la respuesta (ResolverEnlace)
-            if (CuentaAbierta) return;          // se abrirá al cerrarla (CerrarCuenta)
+            if (CuentaAbierta || TipoCuentaAbierta) return; // se abrirá al cerrarla (CerrarCuenta, CerrarTipoCuenta)
             abrirSolo = null;
             if (FichaAbierta) return; // el usuario ya ha abierto otra ficha mientras se resolvía: se queda la suya
             if (enlaceLocales != null && enlaceLocales.Count == 1 && enlaceLocales[0].Tipo == TipoResultado.Coordenada)
@@ -3367,7 +3480,7 @@ namespace PriceMap.UI
         }
 
         /// <summary>
-        /// Botón atrás de Android (KeyCode.Escape): con la bienvenida vuelve al paso anterior (en el primero, nada), con un formulario de la cuenta vuelve a sus botones y con la cuenta o la explicación de la ubicación abiertas es "Ahora no"; con la
+        /// Botón atrás de Android (KeyCode.Escape): con la bienvenida vuelve al paso anterior (en el primero, nada), con un formulario de la cuenta vuelve a sus botones y con la cuenta o la explicación de la ubicación abiertas es "Ahora no"; con el tipo de cuenta, cierra la sesión (historia 3.4); con la
         /// hoja del buscador desplegada la pliega; con «Cómo llegar» abierta, vuelve la ficha; con la ficha del lugar abierta la cierra; con la hoja de la ruta
         /// desplegada la pliega; con el menú abierto lo cierra sin cambiar el filtro. Con una ruta iniciada y nada
         /// encima (también al llegar) no hace nada: la ruta solo se termina con «Finalizar ruta» (historia 2.9). Si no,
@@ -3377,6 +3490,7 @@ namespace PriceMap.UI
         {
             if (BienvenidaAbierta) { bienvenida.Atras(); return true; }
             if (CuentaAbierta) { cuentas.Atras(); return true; }
+            if (TipoCuentaAbierta) { cuentas.CancelarEleccion(); return true; } // historia 3.4: sin cuenta
             if (ExplicacionAbierta) { AhoraNoUbicacion(); return true; }
             if (AvisoAbierto) { CerrarAviso(); return true; }
             if (FilaVozAbierta) { CerrarFilaVoz(); return true; } // historia 2.8
@@ -3601,6 +3715,7 @@ namespace PriceMap.UI
                 hojaComoLlegar?.Repintar();
                 vistaBienvenida?.Repintar();
                 vistaCuenta?.Repintar();
+                vistaTipo?.Repintar();
             });
         }
 
@@ -3610,6 +3725,7 @@ namespace PriceMap.UI
             EscalaFuente.Aplicar(raiz, EscalaFuente.Sistema);
             AjustarBienvenida();
             AjustarCuenta();
+            AjustarZonaTipo();
 
             var segura = Screen.safeArea;
             float ancho = raiz.layout.width;

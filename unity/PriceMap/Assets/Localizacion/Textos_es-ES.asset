@@ -1174,6 +1174,50 @@ MonoBehaviour:
       sin cuenta."
     m_Metadata:
       m_Items: []
+  - m_Id: 2905672587927552
+    m_Localized: "\xBFC\xF3mo vas a usar PriceMap?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259200
+    m_Localized: Elige el tipo de cuenta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259201
+    m_Localized: Cliente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259202
+    m_Localized: Descubre precios y gana monedas aportando.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259203
+    m_Localized: Negocio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259204
+    m_Localized: Gestiona los precios de tu local.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259205
+    m_Localized: "No podr\xE1s cambiarlo despu\xE9s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259206
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259207
+    m_Localized: No disponible hasta que elijas un tipo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259208
+    m_Localized: '{0}. {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2905672638259209
+    m_Localized: '{0}, seleccionado'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

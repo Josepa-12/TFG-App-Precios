@@ -227,6 +227,21 @@
     --google-icono: 20px;            /* «G» del botón de Google (historia 3.3) */
     --asa-ancho: 36px;
     --asa-alto: 4px;
+    /* Tipo de cuenta (historia 3.4, parte 2; maqueta A del 25/11/2026): logo en un cuadro, tarjetas con su icono y su círculo */
+    --tipo-cuenta-logo: 72px;
+    --radio-tipo-cuenta-logo: 22px;
+    --tipo-cuenta-pin-ancho: 34px;
+    --tipo-cuenta-pin-alto: 40px;
+    --radio-tipo-cuenta-tarjeta: 20px;
+    --tipo-cuenta-icono: 52px;
+    --radio-tipo-cuenta-icono: 16px;
+    --tipo-cuenta-glifo: 26px;
+    --tipo-cuenta-anillo: 24px;
+    --radio-tipo-cuenta-anillo: 12px;  /* 24 / 2 */
+    --tipo-cuenta-punto: 10px;
+    --radio-tipo-cuenta-punto: 5px;    /* 10 / 2 */
+    --tipo-cuenta-info: 20px;
+    --color-boton-inactivo: #D3DCF2;   /* «Continuar» sin elegir (maqueta: border en claro, surface-2 en oscuro) */
 
     -unity-font: url("../Fuentes/NunitoSans-Regular.ttf");
     color: var(--color-text);
@@ -300,6 +315,7 @@
     --color-tarjeta-maniobra-meta: #3E4D78;
     --color-toast: #E6ECFA;        /* text oscuro */
     --color-toast-texto: #0F1424;  /* bg oscuro */
+    --color-boton-inactivo: #232D49; /* surface-2 */
 }
 
 /* Tipografía: Varela Round para títulos, Nunito Sans para el resto (tamaños en dp, escalados a sp) */

@@ -3,7 +3,8 @@ using UnityEngine.UIElements;
 
 namespace PriceMap.UI
 {
-    public enum GlifoBienvenida { Mapa, Personas, Navegar, Pin, Flecha, Persona, Campana, Hecho, Atras }
+    /// <summary>Bolsa (cliente), Tienda (negocio) e Info: tipo de cuenta (historia 3.4, parte 2; maqueta A del 25/11/2026).</summary>
+    public enum GlifoBienvenida { Mapa, Personas, Navegar, Pin, Flecha, Persona, Campana, Hecho, Atras, Bolsa, Tienda, Info }
 
     /// <summary>
     /// Iconos de la bienvenida (historia 3.1; maqueta A del 23/11/2026), dibujados con vectores en su caja (viewBox de 24)
@@ -32,7 +33,8 @@ namespace PriceMap.UI
             Vector2 V(float x, float y) => c + new Vector2(x - 12f, y - 12f) * s;
             var p = mgc.painter2D;
             p.strokeColor = resolvedStyle.color;
-            p.lineWidth = (Glifo == GlifoBienvenida.Hecho ? 3f : 2f) * s;
+            bool fino = Glifo == GlifoBienvenida.Bolsa || Glifo == GlifoBienvenida.Tienda || Glifo == GlifoBienvenida.Info;
+            p.lineWidth = (Glifo == GlifoBienvenida.Hecho ? 3f : fino ? 1.8f : 2f) * s;
             p.lineCap = LineCap.Round;
             p.lineJoin = LineJoin.Round;
 
@@ -117,6 +119,29 @@ namespace PriceMap.UI
                     break;
                 case GlifoBienvenida.Atras:
                     Linea(false, V(15, 5), V(8, 12), V(15, 19));
+                    break;
+                case GlifoBienvenida.Bolsa:
+                    Linea(true, V(6, 7), V(18, 7), V(17, 20), V(7, 20));
+                    p.BeginPath(); // el asa: medio círculo por arriba
+                    p.Arc(V(12, 7), 3f * s, 180f, 360f, ArcDirection.Clockwise);
+                    p.Stroke();
+                    break;
+                case GlifoBienvenida.Tienda:
+                    Linea(false, V(4, 9), V(5.5f, 4), V(18.5f, 4), V(20, 9));
+                    // El toldo: tres medios círculos colgando
+                    foreach (float x in new[] { 6.65f, 12f, 17.35f })
+                    {
+                        p.BeginPath();
+                        p.Arc(V(x, 9), 2.65f * s, 180f, 0f, ArcDirection.CounterClockwise);
+                        p.Stroke();
+                    }
+                    Linea(false, V(5, 11), V(5, 20), V(19, 20), V(19, 11));
+                    Linea(false, V(10, 20), V(10, 15), V(14, 15), V(14, 20));
+                    break;
+                case GlifoBienvenida.Info:
+                    Circulo(12, 12, 9);
+                    Linea(false, V(12, 11), V(12, 17));
+                    Linea(false, V(12, 7.5f), V(12, 8));
                     break;
             }
         }

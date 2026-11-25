@@ -314,6 +314,18 @@ namespace PriceMap.EditorTools
             [ClavesTexto.CuentaErrorCrear] = "No se pudo crear la cuenta. Inténtalo de nuevo.",
             [ClavesTexto.CuentaErrorEnviar] = "No se pudo enviar el correo. Inténtalo de nuevo.",
             [ClavesTexto.CuentaErrorServidorCorreo] = "Ahora no se pueden usar las cuentas en este móvil. Puedes seguir sin cuenta.",
+            // Tipo de cuenta (historia 3.4, parte 2)
+            [ClavesTexto.TipoCuentaTitulo] = "¿Cómo vas a usar PriceMap?",
+            [ClavesTexto.TipoCuentaPara] = "Elige el tipo de cuenta.",
+            [ClavesTexto.TipoCuentaCliente] = "Cliente",
+            [ClavesTexto.TipoCuentaClientePara] = "Descubre precios y gana monedas aportando.",
+            [ClavesTexto.TipoCuentaNegocio] = "Negocio",
+            [ClavesTexto.TipoCuentaNegocioPara] = "Gestiona los precios de tu local.",
+            [ClavesTexto.TipoCuentaAviso] = "No podrás cambiarlo después.",
+            [ClavesTexto.TipoCuentaContinuar] = "Continuar",
+            [ClavesTexto.TipoCuentaInactivo] = "No disponible hasta que elijas un tipo",
+            [ClavesTexto.TipoCuentaOpcion] = "{0}. {1}",
+            [ClavesTexto.TipoCuentaMarcada] = "{0}, seleccionado",
         };
 
         [MenuItem("PriceMap/Preparar interfaz")]

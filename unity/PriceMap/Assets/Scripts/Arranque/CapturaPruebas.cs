@@ -60,9 +60,20 @@ namespace PriceMap.Arranque
             cuentasCaptura = new CuentasFalsas();
             preferenciasCuenta = new PreferenciasCaptura();
             preferenciasCuenta.Guardar(ServicioCuentas.ClaveOfrecida, "1");
+            almacenCaptura = new AlmacenEnMemoria();
             return new ServicioCuentas(cuentasCaptura, null, preferenciasCuenta, System.Threading.Tasks.Task.Delay,
-                new AlmacenEnMemoria(), m => Debug.LogWarning(m));
+                almacenCaptura, m => Debug.LogWarning(m));
         }
+
+        static AlmacenEnMemoria almacenCaptura;
+
+        /// <summary>
+        /// El documento de la cuenta falsa con tipo (las capturas de la cuenta, como antes de la historia 3.4) o sin él (las del
+        /// tipo de cuenta: al entrar sale la pantalla para elegirlo).
+        /// </summary>
+        static void PonerTipoCaptura(bool conTipo) =>
+            almacenCaptura?.Poner(ServicioCuentas.RutaUsuario(PriceMap.Adaptadores.Firebase.CuentasFalsas.Ana.Uid),
+                conTipo ? new Dictionary<string, object> { ["tipo"] = "cliente" } : null);
 
         /// <summary>
         /// Ubicación para la captura: Activa desde el principio, en la Plaza del Cabildo salvo cuando la captura
@@ -321,6 +332,7 @@ namespace PriceMap.Arranque
             yield return Bienvenida();
             yield return Cuenta();
             yield return CuentaCorreo();
+            yield return TipoDeCuenta();
 
             // Recorrido: unos 5,5 km al norte y vuelta; las teselas lejanas se liberan (nunca más de 7×7)
             Debug.Log($"PriceMap: teselas cargadas al inicio: {mapa.TeselasCargadas} (cámara a {FindFirstObjectByType<CamaraMapa>().distancia:F0} m, inclinación {FindFirstObjectByType<CamaraMapa>().inclinacion:F0}°)");
@@ -2555,6 +2567,7 @@ namespace PriceMap.Arranque
             if (cuentas == null || cuentasCaptura == null) { Debug.LogError("PriceMap: no hay cuentas que capturar."); yield break; }
             var temaGuardado = preferencias.Leer(ServicioTema.ClavePreferencia);
             var responder = cuentasCaptura.Responder;
+            PonerTipoCaptura(conTipo: true); // al entrar no se pregunta el tipo (sus capturas, en TipoDeCuenta)
             void Abrir(bool completa)
             {
                 cuentas.AhoraNo();
@@ -2655,6 +2668,7 @@ namespace PriceMap.Arranque
             if (cuentas == null || cuentasCaptura == null) yield break;
             var temaGuardado = preferencias.Leer(ServicioTema.ClavePreferencia);
             var responder = cuentasCaptura.ResponderCorreo;
+            PonerTipoCaptura(conTipo: true); // al entrar no se pregunta el tipo
             void Fallar(string error) =>
                 cuentasCaptura.ResponderCorreo = (_, __, ___) => System.Threading.Tasks.Task.FromResult(Resultado<UsuarioCuenta>.Fallo(error));
             void Abrir(PasoCuenta paso, string contrasena)
@@ -2774,6 +2788,122 @@ namespace PriceMap.Arranque
                 else preferencias.Guardar(ServicioTema.ClavePreferencia, temaGuardado);
             }
             yield return new WaitForSeconds(0.5f);
+        }
+
+        /// <summary>
+        /// Historia 3.4, parte 2: capturas "tipo-cuenta" (nada marcado), "tipo-cuenta-marcada" (con «Negocio») y sus "-oscuro" y,
+        /// con el texto al 200 %, "tipo-cuenta-200". En cada una, que ningún texto se corta ni se sale y que los botones y las
+        /// tarjetas llegan a 48 dp; al 200 %, también con 360 dp de ancho y desplazando hasta el final. Atrás cierra la sesión
+        /// y «Continuar» la deja con su tipo y saluda.
+        /// </summary>
+        IEnumerator TipoDeCuenta()
+        {
+            var cuentas = pantalla != null ? pantalla.Cuentas : null;
+            if (cuentas == null || cuentasCaptura == null) { Debug.LogError("PriceMap: no hay cuentas para el tipo de cuenta."); yield break; }
+            var temaGuardado = preferencias.Leer(ServicioTema.ClavePreferencia);
+            void Entrar()
+            {
+                cuentas.AhoraNo();
+                if (cuentas.Usuario != null) cuentasCaptura.Poner(null);
+                PonerTipoCaptura(conTipo: false); // cuenta nueva
+                pantalla.TocarAvatar();
+                pantalla.Cuenta?.PulsarEntrar();
+            }
+            try
+            {
+                if (tema.Actual != Tema.Claro) tema.Alternar();
+                foreach (var sufijo in new[] { "", "-oscuro" })
+                {
+                    if (sufijo != "") { tema.Alternar(); yield return new WaitForSeconds(1f); }
+                    Entrar();
+                    yield return new WaitForSeconds(0.7f);
+                    if (!pantalla.TipoCuentaAbierta) { Debug.LogError("PriceMap: al entrar con una cuenta nueva no sale el tipo de cuenta."); yield break; }
+                    if (pantalla.Toast.Visible) Debug.LogError("PriceMap: el saludo se ve con el tipo de cuenta delante.");
+                    ComprobarTipoCuenta("sin marcar" + sufijo, cabeEntera: true);
+                    yield return Capturar("tipo-cuenta" + sufijo);
+                    pantalla.VistaTipoCuenta.Marcar(TipoCuenta.Negocio);
+                    yield return new WaitForSeconds(0.5f);
+                    ComprobarTipoCuenta("negocio" + sufijo, cabeEntera: true);
+                    yield return Capturar("tipo-cuenta-marcada" + sufijo);
+                    pantalla.Atras();
+                    yield return new WaitForSeconds(0.5f);
+                    if (pantalla.TipoCuentaAbierta || cuentas.Usuario != null) Debug.LogError("PriceMap: atrás no cierra la sesión en el tipo de cuenta.");
+                }
+                tema.Alternar();
+                yield return new WaitForSeconds(1f);
+
+                // «Continuar»: con su tipo y el saludo
+                Entrar();
+                yield return new WaitForSeconds(0.5f);
+                pantalla.VistaTipoCuenta?.PulsarContinuar();
+                if (!pantalla.TipoCuentaAbierta) Debug.LogError("PriceMap: «Continuar» sin marca ha hecho algo.");
+                pantalla.VistaTipoCuenta?.Marcar(TipoCuenta.Cliente);
+                pantalla.VistaTipoCuenta?.PulsarContinuar();
+                yield return new WaitForSeconds(0.5f);
+                if (pantalla.TipoCuentaAbierta || cuentas.Tipo != TipoCuenta.Cliente || !pantalla.Toast.Visible)
+                    Debug.LogError($"PriceMap: tras «Continuar», abierta {pantalla.TipoCuentaAbierta}, tipo {cuentas.Tipo}, saludo {pantalla.Toast.Visible}.");
+                cuentasCaptura.Poner(null);
+
+                // Con el texto del sistema al 200 %: la página se desplaza y lo de abajo se ve entero
+                EscalaFuente.Forzada = () => 2f;
+                foreach (float ancho in new[] { AnchoMovilDp, 360f })
+                {
+                    CambiarAnchoPanel(ancho);
+                    Entrar();
+                    yield return new WaitForSeconds(0.8f);
+                    var vista = pantalla.VistaTipoCuenta;
+                    if (vista == null) { Debug.LogError("PriceMap: al 200 % no sale el tipo de cuenta."); break; }
+                    vista.Marcar(TipoCuenta.Negocio);
+                    yield return new WaitForSeconds(0.4f);
+                    ComprobarTipoCuenta($"al 200 % con {ancho:F0} dp", cabeEntera: false);
+                    if (ancho == AnchoMovilDp) yield return Capturar("tipo-cuenta-200");
+                    vista.Pagina.scrollOffset = new Vector2(0f, 100000f);
+                    yield return new WaitForSeconds(0.3f);
+                    if (vista.Negocio.worldBound.yMax > vista.Pagina.contentViewport.worldBound.yMax + 0.5f)
+                        Debug.LogError($"PriceMap: al 200 % con {ancho:F0} dp, «Negocio» no se ve ni desplazando ({vista.Negocio.worldBound}).");
+                    pantalla.Atras();
+                    yield return new WaitForSeconds(0.3f);
+                }
+            }
+            finally
+            {
+                if (pantalla.TipoCuentaAbierta) cuentas.CancelarEleccion();
+                cuentas.AhoraNo();
+                if (cuentas.Usuario != null) cuentasCaptura.Poner(null);
+                PonerTipoCaptura(conTipo: false);
+                RestaurarAnchoYFuente();
+                if (tema.Actual != Tema.Claro) tema.Alternar();
+                if (temaGuardado == null) preferencias.Borrar(ServicioTema.ClavePreferencia);
+                else preferencias.Guardar(ServicioTema.ClavePreferencia, temaGuardado);
+            }
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        /// <summary>Los textos, tarjetas y botones del tipo de cuenta (RevisarTextos), el pie dentro de la pantalla y, si toca, sin desplazar.</summary>
+        void ComprobarTipoCuenta(string caso, bool cabeEntera)
+        {
+            var vista = pantalla.VistaTipoCuenta;
+            if (vista == null) { Debug.LogError($"PriceMap: el tipo de cuenta ({caso}) no está abierto."); return; }
+            int malos = 0;
+            string ejemplo = "-";
+            void Mal(string que) { malos++; if (ejemplo == "-") ejemplo = que; }
+            int textos = RevisarTextos(vista, Mal);
+            float contenido = vista.Pagina.contentContainer.layout.height, visto = vista.Pagina.contentViewport.layout.height;
+            if (vista.Continuar.worldBound.yMax > vista.worldBound.yMax + 0.5f) Mal($"«Continuar» se sale ({vista.Continuar.worldBound})");
+            if (visto < 100f) Mal($"la página solo tiene {visto:F0} dp");
+            if (cabeEntera && contenido > visto + 0.5f) Mal($"la página mide {contenido:F0} dp y se ven {visto:F0}");
+            // Los iconos y los círculos no encogen con el texto grande (1 dp de margen: con 360 dp de ancho el dp no cae en
+            // píxel entero y el redondeo los mueve hasta 0,9 dp)
+            foreach (var (e, lado) in new (VisualElement, float)[]
+            {
+                (vista.Cliente.Icono, 52f), (vista.Cliente.Glifo, 26f), (vista.Cliente.Anillo, 24f),
+                (vista.Negocio.Icono, 52f), (vista.Negocio.Glifo, 26f), (vista.Negocio.Anillo, 24f), (vista.Info, 20f),
+            })
+                if (Mathf.Abs(e.worldBound.width - lado) > 1f || Mathf.Abs(e.worldBound.height - lado) > 1f) Mal($"{e.name} mide {e.worldBound.size} y no {lado}");
+            Debug.Log($"PriceMap: tipo de cuenta ({caso}): icono {vista.Cliente.Glifo.worldBound.size}, info {vista.Info.worldBound.size}, círculo {vista.Cliente.Anillo.worldBound.size}");
+            Debug.Log($"PriceMap: tipo de cuenta ({caso}): {textos} textos; contenido {contenido:F0} en {visto:F0} dp; mal {malos} ({ejemplo}); " +
+                      $"TalkBack: {string.Join(" | ", pantalla.Accesibilidad.Recorrido())}");
+            if (textos == 0 || malos > 0) Debug.LogError($"PriceMap: el tipo de cuenta ({caso}) tiene {malos} fallos: {ejemplo}");
         }
 
         /// <summary>Los textos y botones del formulario a la vista (RevisarTextos) y, si toca, todo sin desplazar.</summary>

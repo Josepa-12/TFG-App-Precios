@@ -154,6 +154,22 @@ namespace PriceMap.UI
         public const string CuentaAvatar = "cuenta.avatar";
         public const string CuentaSinSesion = "cuenta.sinsesion";
 
+        /// <summary>Elegir el tipo de cuenta, cliente o negocio (historia 3.4, parte 2).</summary>
+        public const string TipoCuentaTitulo = "tipocuenta.titulo";
+        public const string TipoCuentaPara = "tipocuenta.para";
+        public const string TipoCuentaCliente = "tipocuenta.cliente";
+        public const string TipoCuentaClientePara = "tipocuenta.cliente.para";
+        public const string TipoCuentaNegocio = "tipocuenta.negocio";
+        public const string TipoCuentaNegocioPara = "tipocuenta.negocio.para";
+        public const string TipoCuentaAviso = "tipocuenta.aviso";
+        public const string TipoCuentaContinuar = "tipocuenta.continuar";
+        /// <summary>TalkBack: valor de «Continuar» sin ninguna tarjeta marcada.</summary>
+        public const string TipoCuentaInactivo = "tipocuenta.inactivo";
+        /// <summary>TalkBack de una tarjeta: {0} nombre, {1} frase.</summary>
+        public const string TipoCuentaOpcion = "tipocuenta.opcion";
+        /// <summary>Aviso de TalkBack al marcar una tarjeta: {0} nombre.</summary>
+        public const string TipoCuentaMarcada = "tipocuenta.marcada";
+
         /// <summary>Botón de ubicación para TalkBack (con posición).</summary>
         public const string UbicacionCentrar = "ubicacion.centrar";
         /// <summary>Explicación antes de pedir el permiso de ubicación.</summary>
@@ -497,6 +513,8 @@ namespace PriceMap.UI
             CuentaOlvidadaPara, CuentaEnviar, CuentaEnviando, CuentaEnviarOtro, CuentaEnviado, CuentaVolverEntrar,
             CuentaErrorCorreo, CuentaErrorCorreoUsado, CuentaErrorContrasena, CuentaErrorNoCoinciden, CuentaErrorIntentos,
             CuentaErrorContrasenaVacia, CuentaErrorCrear, CuentaErrorEnviar, CuentaErrorServidorCorreo,
+            TipoCuentaTitulo, TipoCuentaPara, TipoCuentaCliente, TipoCuentaClientePara, TipoCuentaNegocio, TipoCuentaNegocioPara,
+            TipoCuentaAviso, TipoCuentaContinuar, TipoCuentaInactivo, TipoCuentaOpcion, TipoCuentaMarcada,
             ComoLlegarTitulo, ComoLlegarA, ComoLlegarCerrar, ComoLlegarCalculando, ComoLlegarDetalle, ComoLlegarMasRapida,
             ComoLlegarIniciar, ComoLlegarAnuncio, ComoLlegarAnuncioMinuto, ComoLlegarAnuncioAprox, ComoLlegarAnuncioAproxMinuto,
             ComoLlegarAnuncioRapida, ComoLlegarElegida,

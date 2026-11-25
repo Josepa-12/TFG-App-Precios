@@ -2939,3 +2939,227 @@
 .cuenta-form--teclado .cuenta-form__hueco {
     flex-grow: 0;
 }
+
+/* ───────── Tipo de cuenta, cliente o negocio (historia 3.4, parte 2; maqueta A del 25/11/2026) ─────────
+   A pantalla completa y opaca, como «Crea tu cuenta»: la página (logo, título y tarjetas) se desplaza si no cabe; el aviso y
+   «Continuar», siempre abajo. Nada se anima: marcar cambia los colores al momento. */
+.tipo-cuenta {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: column;
+    background-color: var(--color-bg);
+}
+
+.tipo-cuenta__pagina {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.tipo-cuenta__pagina .unity-scroll-view__content-and-vertical-scroll-container {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.tipo-cuenta__pagina .unity-scroll-view__content-viewport {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+.tipo-cuenta__pagina .unity-scroll-view__content-container {
+    flex-shrink: 0;
+    padding: var(--espacio-6) var(--espacio-5) var(--espacio-4) var(--espacio-5);
+}
+
+.tipo-cuenta__logo {
+    width: var(--tipo-cuenta-logo);
+    height: var(--tipo-cuenta-logo);
+    flex-shrink: 0;
+    align-self: center;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radio-tipo-cuenta-logo);
+    background-color: var(--color-surface);
+}
+
+.tipo-cuenta__pin {
+    width: var(--tipo-cuenta-pin-ancho);
+    height: var(--tipo-cuenta-pin-alto);
+    background-image: url("Imagenes/pin.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.tipo-cuenta__titulo,
+.tipo-cuenta__para,
+.tipo-cuenta__nombre,
+.tipo-cuenta__frase,
+.tipo-cuenta__aviso {
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    white-space: normal;
+    color: var(--color-text);
+}
+
+.tipo-cuenta__titulo {
+    margin: var(--espacio-5) 0 var(--espacio-2) 0;
+    -unity-text-align: upper-center;
+}
+
+.tipo-cuenta__para {
+    margin-bottom: var(--espacio-5);
+    color: var(--color-muted);
+    -unity-text-align: upper-center;
+}
+
+.tipo-cuenta__tarjeta,
+.tipo-cuenta__tarjeta:hover,
+.tipo-cuenta__tarjeta:active {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: var(--zona-tactil-min);
+    margin: 0 0 var(--espacio-3) 0;
+    padding: var(--espacio-4);
+    border-width: 2px;
+    border-radius: var(--radio-tipo-cuenta-tarjeta);
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    white-space: normal;
+}
+
+.tipo-cuenta__tarjeta--ultima,
+.tipo-cuenta__tarjeta--ultima:hover,
+.tipo-cuenta__tarjeta--ultima:active {
+    margin-bottom: 0;
+}
+
+.tipo-cuenta__tarjeta--marcada,
+.tipo-cuenta__tarjeta--marcada:hover,
+.tipo-cuenta__tarjeta--marcada:active {
+    border-color: var(--color-accent);
+    background-color: var(--color-surface-2);
+}
+
+.tipo-cuenta__tarjeta:focus {
+    border-width: 3px;
+    border-color: var(--color-focus);
+}
+
+.tipo-cuenta__icono {
+    width: var(--tipo-cuenta-icono);
+    height: var(--tipo-cuenta-icono);
+    min-width: var(--tipo-cuenta-icono);   /* con el texto al 200 %, el texto no los aplasta */
+    min-height: var(--tipo-cuenta-icono);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-right: var(--espacio-3);
+    border-radius: var(--radio-tipo-cuenta-icono);
+    background-color: var(--color-surface-2);
+    color: var(--color-accent-text);
+}
+
+.bienvenida__glifo.tipo-cuenta__glifo {
+    width: var(--tipo-cuenta-glifo);
+    height: var(--tipo-cuenta-glifo);
+    min-width: var(--tipo-cuenta-glifo);
+    min-height: var(--tipo-cuenta-glifo);
+    flex-shrink: 0;
+}
+
+.tipo-cuenta__textos {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.tipo-cuenta__nombre {
+    margin-bottom: var(--espacio-1);
+    -unity-text-align: upper-left;
+}
+
+.tipo-cuenta__frase {
+    color: var(--color-muted);
+    -unity-text-align: upper-left;
+}
+
+.tipo-cuenta__anillo {
+    width: var(--tipo-cuenta-anillo);
+    height: var(--tipo-cuenta-anillo);
+    min-width: var(--tipo-cuenta-anillo);
+    min-height: var(--tipo-cuenta-anillo);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-left: var(--espacio-3);
+    border-width: 2px;
+    border-radius: var(--radio-tipo-cuenta-anillo);
+    border-color: var(--color-control-edge);
+}
+
+.tipo-cuenta__punto {
+    width: var(--tipo-cuenta-punto);
+    height: var(--tipo-cuenta-punto);
+    flex-shrink: 0;
+    border-radius: var(--radio-tipo-cuenta-punto);
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.tipo-cuenta__tarjeta--marcada .tipo-cuenta__anillo {
+    border-color: var(--color-accent);
+}
+
+.tipo-cuenta__tarjeta--marcada .tipo-cuenta__punto {
+    background-color: var(--color-accent);
+}
+
+.tipo-cuenta__pie {
+    flex-shrink: 0;
+    padding: var(--espacio-2) var(--espacio-5) var(--espacio-4) var(--espacio-5);
+}
+
+.tipo-cuenta__aviso-fila {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    margin: 0 var(--espacio-1) var(--espacio-4) var(--espacio-1);
+    color: var(--color-muted);
+}
+
+.bienvenida__glifo.tipo-cuenta__info {
+    width: var(--tipo-cuenta-info);
+    height: var(--tipo-cuenta-info);
+    min-width: var(--tipo-cuenta-info);
+    min-height: var(--tipo-cuenta-info);
+    flex-shrink: 0;
+    margin-right: var(--espacio-2);
+}
+
+.tipo-cuenta__aviso {
+    flex-shrink: 1;
+    color: var(--color-muted);
+}
+
+.explicacion-ubicacion__boton.cuenta__boton.tipo-cuenta__continuar {
+    margin: 0;
+}
+
+/* Sin tarjeta marcada: apagado (TalkBack dice que aún no está disponible) */
+.explicacion-ubicacion__boton--principal.tipo-cuenta__continuar--inactivo,
+.explicacion-ubicacion__boton--principal.tipo-cuenta__continuar--inactivo:hover,
+.explicacion-ubicacion__boton--principal.tipo-cuenta__continuar--inactivo:active {
+    background-color: var(--color-boton-inactivo);
+    border-color: var(--color-boton-inactivo);
+    color: var(--color-muted);
+}
+
+.explicacion-ubicacion__boton--principal.tipo-cuenta__continuar--inactivo:focus {
+    border-color: var(--color-focus);
+}

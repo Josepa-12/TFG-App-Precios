@@ -57,6 +57,8 @@
         <ui:VisualElement name="hueco-explicacion" class="hueco-explicacion" picking-mode="Ignore" />
         <!-- Entrar en la cuenta (HojaCuenta, historia 3.3): hoja con su velo o pantalla completa; vacío cerrada -->
         <ui:VisualElement name="hueco-cuenta" class="hueco-explicacion" picking-mode="Ignore" />
+        <!-- Tipo de cuenta, cliente o negocio (PantallaTipoCuenta, historia 3.4): opaca, tras entrar con una cuenta nueva -->
+        <ui:VisualElement name="hueco-tipo-cuenta" class="hueco-explicacion" picking-mode="Ignore" />
         <!-- Bienvenida del primer arranque (PantallaBienvenida, historia 3.1): opaca y encima de todo; vacío después -->
         <ui:VisualElement name="hueco-bienvenida" class="hueco-explicacion" picking-mode="Ignore" />
     </ui:VisualElement>

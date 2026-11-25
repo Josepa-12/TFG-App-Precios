@@ -41,6 +41,8 @@ namespace PriceMap.UI
             public Func<string> Valor;
             public Action Accion;
             public Func<bool> Visible;
+            /// <summary>Estado seleccionado de una opción (las tarjetas del tipo de cuenta); null si no tiene.</summary>
+            public Func<bool> Seleccionado;
         }
 
         readonly ServicioBienvenida servicio;
