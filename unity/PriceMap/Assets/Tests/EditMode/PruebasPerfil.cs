@@ -841,7 +841,7 @@ namespace PriceMap.Tests.EditMode
         public void Perfil_TextosDeLaMaquetaEnEspanol()
         {
             var claves = ClavesTexto.Todas.Where(c => c.StartsWith("perfil.")).ToList();
-            Assert.AreEqual(29, claves.Count);
+            Assert.AreEqual(30, claves.Count); // 29 de la parte 1 y la sección «Aplicación» (3.5b)
             foreach (var c in claves) Assert.IsNotEmpty(T(c), c);
             Assert.AreEqual("Necesitas conexión para borrar la cuenta.", T(ClavesTexto.PerfilErrorConexion));
             Assert.AreEqual("Borrar mi cuenta", T(ClavesTexto.PerfilBorrarBoton));

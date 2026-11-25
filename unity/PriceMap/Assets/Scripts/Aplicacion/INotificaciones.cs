@@ -29,5 +29,11 @@ namespace PriceMap.Aplicacion
 
         /// <summary>Lanza la petición de permiso de Android. Si ya está concedido, solo avisa con Cambiado.</summary>
         void PedirPermiso();
+
+        /// <summary>
+        /// Abre la pantalla de la app en los Ajustes del móvil (APPLICATION_DETAILS_SETTINGS), para activarlas cuando Android
+        /// ya no pregunta (Ajustes de la app, historia 3.5, parte 2). Fuera de Android, nada.
+        /// </summary>
+        void AbrirAjustes() { }
     }
 }

@@ -1307,6 +1307,150 @@ MonoBehaviour:
     m_Key: perfil.error
     m_Metadata:
       m_Items: []
+  - m_Id: 2980248504229888
+    m_Key: perfil.seccion.app
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395712
+    m_Key: ajustes.fila
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395713
+    m_Key: ajustes.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395714
+    m_Key: ajustes.apariencia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395715
+    m_Key: ajustes.tema
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395716
+    m_Key: ajustes.sistema
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395717
+    m_Key: ajustes.claro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395718
+    m_Key: ajustes.oscuro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395719
+    m_Key: ajustes.navegacion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395720
+    m_Key: ajustes.irpordefecto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395721
+    m_Key: ajustes.voz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395722
+    m_Key: ajustes.voz.todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395723
+    m_Key: ajustes.voz.importante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395724
+    m_Key: ajustes.voz.nada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395725
+    m_Key: ajustes.notificaciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395726
+    m_Key: ajustes.notificaciones.si
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395727
+    m_Key: ajustes.notificaciones.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395728
+    m_Key: ajustes.notificaciones.para
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395729
+    m_Key: ajustes.activar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395730
+    m_Key: ajustes.activar.notificaciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395731
+    m_Key: ajustes.activar.ubicacion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395732
+    m_Key: ajustes.privacidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395733
+    m_Key: ajustes.ubicacion.si
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395734
+    m_Key: ajustes.ubicacion.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395735
+    m_Key: ajustes.ubicacion.apagada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395736
+    m_Key: ajustes.accesibilidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395737
+    m_Key: ajustes.reducir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395738
+    m_Key: ajustes.si
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395739
+    m_Key: ajustes.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395740
+    m_Key: ajustes.reducir.para
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395741
+    m_Key: ajustes.idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395742
+    m_Key: ajustes.espanol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395743
+    m_Key: ajustes.masidiomas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395744
+    m_Key: ajustes.ayuda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395745
+    m_Key: ajustes.version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395746
+    m_Key: ajustes.contacto
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

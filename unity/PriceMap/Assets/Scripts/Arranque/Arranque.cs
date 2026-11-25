@@ -57,7 +57,11 @@ namespace PriceMap.Arranque
             IUbicacion fuenteUbicacion = CapturaPruebas.SePide() ? CapturaPruebas.UbicacionFalsa() : gameObject.AddComponent<UbicacionUnity>();
             ubicacion = new ServicioUbicacion(fuenteUbicacion, preferencias);
             // Bienvenida del primer arranque (historia 3.1); en la captura de pruebas la pone ella
-            var bienvenida = CapturaPruebas.SePide() ? null : new ServicioBienvenida(preferencias, ubicacion, new NotificacionesAndroid());
+            // El permiso de notificaciones: el mismo para la bienvenida y para Ajustes (historia 3.5, parte 2)
+            var notificaciones = new NotificacionesAndroid();
+            var bienvenida = CapturaPruebas.SePide() ? null : new ServicioBienvenida(preferencias, ubicacion, notificaciones);
+            // Ajustes de la app sin servicio propio: modo de viaje por defecto y «Reducir animaciones»
+            var ajustes = new ServicioAjustes(preferencias);
 
             // Servidor (historia 3.2), sin empezar aún, y la cuenta (historia 3.3), que lo espera
             servidor = CrearServidor();
@@ -93,7 +97,7 @@ namespace PriceMap.Arranque
             if (!Componer(mapa != null ? mapa : null, pantallaMapa, tema, lugares, filtro, DateTime.UtcNow, ubicacion,
                     accesibilidadSistema, direcciones: direcciones, geocodificador: photon, resolutorEnlaces: resolutor, rutas: rutas,
                     navegacion: navegacion, pantallaSistema: new PantallaSistemaUnity(), voz: voz, calles: calles, inicio: inicio,
-                    cuentas: cuentas, bienvenida: bienvenida))
+                    cuentas: cuentas, bienvenida: bienvenida, ajustes: ajustes, notificaciones: notificaciones))
             { inicio?.Irse(null); enabled = false; return; }
 
             mapa.EntradaBloqueada = pantallaMapa.TapaPunto;
@@ -250,12 +254,15 @@ namespace PriceMap.Arranque
         /// <param name="inicio">Pantalla de inicio (spec pantalla-de-inicio); sin él, no hay.</param>
         /// <param name="bienvenida">Bienvenida del primer arranque (historia 3.1); sin él, no sale.</param>
         /// <param name="cuentas">Cuenta del usuario (historia 3.3); sin él, el avatar no hace nada.</param>
+        /// <param name="ajustes">Ajustes de la app (historia 3.5, parte 2); sin él, el perfil no los tiene.</param>
+        /// <param name="notificaciones">Permiso de notificaciones para Ajustes.</param>
         public static bool Componer(IMapa mapa, PantallaMapa pantallaMapa, ServicioTema tema, ServicioLugares lugares,
             ServicioFiltro filtro, DateTime ahora, ServicioUbicacion ubicacion = null, IAccesibilidadSistema accesibilidadSistema = null,
             ServicioBusqueda busqueda = null, BuscadorDirecciones direcciones = null, ServicioCerca cerca = null,
             IGeocodificador geocodificador = null, IResolutorEnlaces resolutorEnlaces = null, ServicioRutas rutas = null,
             ServicioNavegacion navegacion = null, IPantallaSistema pantallaSistema = null, ServicioVoz voz = null,
-            BuscadorCalles calles = null, ServicioInicio inicio = null, ServicioBienvenida bienvenida = null, ServicioCuentas cuentas = null)
+            BuscadorCalles calles = null, ServicioInicio inicio = null, ServicioBienvenida bienvenida = null, ServicioCuentas cuentas = null,
+            ServicioAjustes ajustes = null, INotificaciones notificaciones = null)
         {
             if (mapa == null || pantallaMapa == null || tema == null || lugares == null || filtro == null)
             {
@@ -277,7 +284,7 @@ namespace PriceMap.Arranque
             // La pantalla no se apaga mientras se navega (historia 2.7, parte 2b; FR20)
             if (navegacion != null && pantallaSistema != null) _ = new PantallaEncendida(navegacion, pantallaSistema);
             pantallaMapa.Inicializar(mapa, tema, lugares, ahora, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca, geocodificador,
-                resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas);
+                resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones);
             tema.Iniciar();
             filtro.Iniciar(); // filtro "Precios" guardado; Ninguno la primera vez (FR-2)
             ubicacion?.Iniciar(); // GPS y brújula, si ya hay permiso

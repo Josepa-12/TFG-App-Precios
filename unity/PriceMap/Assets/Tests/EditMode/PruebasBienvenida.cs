@@ -1102,8 +1102,9 @@ namespace PriceMap.Tests.EditMode
         public void Arranque_LaComponeSalvoEnLaCaptura()
         {
             string codigo = File.ReadAllText("Assets/Scripts/Arranque/Arranque.cs");
-            StringAssert.Contains("CapturaPruebas.SePide() ? null : new ServicioBienvenida(preferencias, ubicacion, new NotificacionesAndroid())", codigo);
-            StringAssert.Contains("bienvenida: bienvenida))", codigo);
+            StringAssert.Contains("var notificaciones = new NotificacionesAndroid();", codigo);
+            StringAssert.Contains("CapturaPruebas.SePide() ? null : new ServicioBienvenida(preferencias, ubicacion, notificaciones)", codigo);
+            StringAssert.Contains("bienvenida: bienvenida, ajustes: ajustes", codigo);
         }
     }
 }

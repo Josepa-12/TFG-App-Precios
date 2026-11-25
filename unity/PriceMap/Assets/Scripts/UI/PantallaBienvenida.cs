@@ -146,16 +146,10 @@ namespace PriceMap.UI
 
             // El aviso completo
             PonerTitulo(PaginaAviso, ClavesTexto.AvisoTitulo);
-            Apartado(ClavesTexto.AvisoDatosTitulo, ClavesTexto.AvisoDatos);
-            Apartado(ClavesTexto.AvisoSaleTitulo, ClavesTexto.AvisoSale);
-            Apartado(ClavesTexto.AvisoGuardaTitulo, ClavesTexto.AvisoGuarda);
-            Responsable = Apartado(ClavesTexto.AvisoResponsableTitulo, ClavesTexto.AvisoResponsable);
-            Responsable.AddToClassList("bienvenida__responsable");
-            Correo = Texto("bienvenida-correo", "bienvenida__parrafo", "t-body", ClavesTexto.AvisoCorreo);
-            paginas[PaginaAviso].Add(Correo);
-            Declarar(PaginaAviso, Correo);
-            Seleccionable(Responsable);
-            Seleccionable(Correo);
+            var aviso = AvisoPrivacidad.Poner(paginas[PaginaAviso], this.textos); // el mismo de Ajustes (historia 3.5, parte 2)
+            foreach (var texto in aviso.Textos) Declarar(PaginaAviso, texto);
+            Responsable = aviso.Responsable;
+            Correo = aviso.Correo;
 
             var pie = Nuevo("bienvenida-pie", "bienvenida__pie");
             Add(pie);
@@ -242,24 +236,6 @@ namespace PriceMap.UI
             Declarar(() => EnPaso() && t.AhoraNoVisible, t.AhoraNo, () => Anuncio(t.AhoraNo.text), alAhoraNo);
             Declarar(() => EnPaso() && t.PermitirVisible, t.Permitir, () => Anuncio(t.Permitir.text), alPermitir);
             return t;
-        }
-
-        Label Apartado(string claveTitulo, string claveTexto)
-        {
-            var pagina = paginas[PaginaAviso];
-            var titulo = Texto("bienvenida-apartado", "bienvenida__apartado", "t-heading", claveTitulo);
-            pagina.Add(titulo);
-            Declarar(PaginaAviso, titulo);
-            var parrafo = Texto("bienvenida-parrafo", "bienvenida__parrafo", "t-body", claveTexto);
-            pagina.Add(parrafo);
-            Declarar(PaginaAviso, parrafo);
-            return parrafo;
-        }
-
-        static void Seleccionable(Label l)
-        {
-            l.pickingMode = PickingMode.Position;
-            l.selection.isSelectable = true;
         }
 
         void Declarar(int pagina, Label texto) => Declarar(() => Pagina == pagina, texto, () => texto.text);

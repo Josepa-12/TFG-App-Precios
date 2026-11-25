@@ -159,6 +159,7 @@ namespace PriceMap.UI
         void CerrarPerfil(bool enfocar = true, string aviso = null)
         {
             if (vistaPerfil == null) return;
+            CerrarAjustes(enfocar: false); // Ajustes va encima del perfil: se va con él
             var vista = vistaPerfil;
             var origen = origenPerfil;
             vistaPerfil = null;

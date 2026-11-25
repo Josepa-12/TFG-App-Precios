@@ -1335,6 +1335,150 @@ MonoBehaviour:
     m_Localized: "No se pudo borrar la cuenta. Int\xE9ntalo de nuevo."
     m_Metadata:
       m_Items: []
+  - m_Id: 2980248504229888
+    m_Localized: "Aplicaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395712
+    m_Localized: Ajustes de la app
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395713
+    m_Localized: Ajustes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395714
+    m_Localized: Apariencia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395715
+    m_Localized: Tema
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395716
+    m_Localized: Sistema
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395717
+    m_Localized: Claro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395718
+    m_Localized: Oscuro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395719
+    m_Localized: "Navegaci\xF3n y voz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395720
+    m_Localized: Ir por defecto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395721
+    m_Localized: Indicaciones por voz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395722
+    m_Localized: Todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395723
+    m_Localized: Lo importante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395724
+    m_Localized: Nada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395725
+    m_Localized: Notificaciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395726
+    m_Localized: Permitidas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395727
+    m_Localized: No permitidas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395728
+    m_Localized: Solo se usan para la ruta en curso.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395729
+    m_Localized: Activar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395730
+    m_Localized: Activar las notificaciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395731
+    m_Localized: "Activar la ubicaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395732
+    m_Localized: "Privacidad y ubicaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395733
+    m_Localized: "Ubicaci\xF3n permitida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395734
+    m_Localized: "Ubicaci\xF3n no permitida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395735
+    m_Localized: "Ubicaci\xF3n del m\xF3vil apagada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395736
+    m_Localized: Accesibilidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395737
+    m_Localized: Reducir animaciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395738
+    m_Localized: "S\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395739
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395740
+    m_Localized: "Quita el movimiento de las hojas y de la c\xE1mara."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395741
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395742
+    m_Localized: "Espa\xF1ol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395743
+    m_Localized: "M\xE1s idiomas pr\xF3ximamente"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395744
+    m_Localized: Ayuda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395745
+    m_Localized: "Versi\xF3n {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395746
+    m_Localized: Contacto
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

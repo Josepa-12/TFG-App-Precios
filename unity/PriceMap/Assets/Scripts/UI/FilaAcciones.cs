@@ -56,11 +56,14 @@ namespace PriceMap.UI
             Reiniciar("");
         }
 
-        /// <summary>Al abrir una ficha: coche elegido, los dos sin tiempo y el anuncio de Ir con su destino.</summary>
+        /// <summary>El modo elegido al abrir una ficha: el de Ajustes ▸ «Ir por defecto» (historia 3.5, parte 2); si no, coche.</summary>
+        public ModoViaje ModoInicial { get; set; } = ModoViaje.Coche;
+
+        /// <summary>Al abrir una ficha: el modo inicial elegido, los dos sin tiempo y el anuncio de Ir con su destino.</summary>
         public void Reiniciar(string anuncioIr)
         {
             AnuncioIr = anuncioIr ?? "";
-            Elegir(ModoViaje.Coche);
+            Elegir(ModoInicial);
             PonerSinTiempo(ModoViaje.Coche);
             PonerSinTiempo(ModoViaje.APie);
         }

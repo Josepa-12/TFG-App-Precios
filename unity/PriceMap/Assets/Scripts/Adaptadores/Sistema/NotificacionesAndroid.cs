@@ -47,6 +47,28 @@ namespace PriceMap.Adaptadores.Sistema
             });
         }
 
+        /// <summary>La pantalla de PriceMap en los Ajustes del móvil (como UbicacionGps con el permiso bloqueado).</summary>
+        public void AbrirAjustes()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using var jugador = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var actividad = jugador.GetStatic<AndroidJavaObject>("currentActivity");
+                using var intent = new AndroidJavaObject("android.content.Intent", "android.settings.APPLICATION_DETAILS_SETTINGS");
+                using var claseUri = new AndroidJavaClass("android.net.Uri");
+                using var uri = claseUri.CallStatic<AndroidJavaObject>("parse", "package:" + actividad.Call<string>("getPackageName"));
+                intent.Call<AndroidJavaObject>("setData", uri)?.Dispose();
+                intent.Call<AndroidJavaObject>("addFlags", 0x10000000)?.Dispose(); // FLAG_ACTIVITY_NEW_TASK
+                actividad.Call("startActivity", intent);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("PriceMap: no se pudieron abrir los ajustes de la app: " + e.Message);
+            }
+#endif
+        }
+
         // null: diálogo cerrado sin responder (queda como estaba)
         void Responder(bool? concedido)
         {

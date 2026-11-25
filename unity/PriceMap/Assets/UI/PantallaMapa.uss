@@ -3603,3 +3603,217 @@
     border-radius: var(--radio-avatar-foto);
     background-size: cover;
 }
+
+/* ───────── Ajustes de la app (historia 3.5, parte 2; maqueta A del 25/11/2026) ─────────
+   Encima del perfil, con sus mismas páginas («‹» y lo demás se desplaza). Cada sección es una tarjeta con bloques
+   separados por una raya; las opciones van en segmentados de dos o tres (en columna con el texto grande). Nada se anima. */
+.ajustes__tarjeta {
+    flex-shrink: 0;
+    margin-bottom: var(--espacio-4);
+    overflow: hidden;
+    border-radius: var(--radio-perfil-lista);
+    background-color: var(--color-surface);
+}
+
+.ajustes__bloque {
+    flex-shrink: 0;
+    padding: var(--espacio-3) var(--espacio-4);
+}
+
+.ajustes__bloque--separado {
+    border-top-width: 1px;
+    border-color: var(--color-border);
+}
+
+.ajustes__nombre,
+.ajustes__ayuda,
+.ajustes__ayuda-arriba {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    color: var(--color-text);
+}
+
+.ajustes__segmentado .ajustes__nombre,
+.ajustes__bloque > .ajustes__nombre {
+    margin-bottom: var(--espacio-2);
+}
+
+.ajustes__bloque > .ajustes__nombre:last-child {
+    margin-bottom: 0;
+}
+
+.ajustes__ayuda {
+    margin-top: var(--espacio-2);
+    color: var(--color-muted);
+}
+
+.ajustes__ayuda-arriba {
+    margin-bottom: var(--espacio-1);
+    color: var(--color-muted);
+}
+
+.ajustes__segmentado {
+    flex-direction: row;
+    flex-shrink: 0;
+    padding: 3px;
+    border-radius: var(--radio-md);
+    background-color: var(--color-surface-2);
+}
+
+.ajustes__opcion,
+.ajustes__opcion:hover,
+.ajustes__opcion:active {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: var(--zona-tactil-min);
+    margin: 0 3px 0 0;
+    padding: var(--espacio-1) var(--espacio-1);
+    border-width: 0;
+    border-radius: var(--radio-sm);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--color-muted);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.ajustes__opcion.ajustes__opcion--ultima {
+    margin-right: 0;
+}
+
+.ajustes__opcion.ajustes__opcion--elegida,
+.ajustes__opcion.ajustes__opcion--elegida:hover,
+.ajustes__opcion.ajustes__opcion--elegida:active {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+}
+
+.ajustes__opcion:focus {
+    border-width: 2px;
+    border-color: var(--color-focus);
+}
+
+/* Con el texto grande, una opción debajo de otra */
+.ajustes--grande .ajustes__segmentado {
+    flex-direction: column;
+}
+
+.ajustes--grande .ajustes__opcion,
+.ajustes--grande .ajustes__opcion:hover,
+.ajustes--grande .ajustes__opcion:active {
+    flex-basis: auto;
+    flex-shrink: 0;
+    margin: 0 0 3px 0;
+    padding: var(--espacio-2) var(--espacio-2);
+}
+
+.ajustes--grande .ajustes__opcion.ajustes__opcion--ultima {
+    margin-bottom: 0;
+}
+
+/* Estado de un permiso y «Activar» a la derecha (debajo si no cabe) */
+.ajustes__estado {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.ajustes__estado .ajustes__nombre {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0 var(--espacio-3) 0 0;
+}
+
+.ajustes__activar,
+.ajustes__activar:hover,
+.ajustes__activar:active {
+    flex-shrink: 0;
+    min-height: var(--zona-tactil-min);
+    margin: 0;
+    padding: 0 var(--espacio-4);
+    border-width: 2px;
+    border-radius: var(--radio-pill);
+    border-color: var(--color-accent);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--color-accent-text);
+    white-space: normal;
+}
+
+.ajustes__activar:active {
+    background-color: var(--color-surface-2);
+}
+
+.ajustes__activar:focus {
+    border-color: var(--color-focus);
+}
+
+/* «Aviso de privacidad ›» */
+.ajustes__fila,
+.ajustes__fila:hover,
+.ajustes__fila:active {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: var(--perfil-fila-alto);
+    margin: 0;
+    padding: var(--espacio-2) var(--espacio-4);
+    border-width: 0;
+    border-radius: 0;
+    border-color: var(--color-border);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--color-text);
+    white-space: normal;
+}
+
+.ajustes__fila.ajustes__bloque--separado {
+    border-top-width: 1px;
+}
+
+.ajustes__fila:active {
+    background-color: var(--color-surface-2);
+}
+
+.ajustes__fila:focus {
+    border-width: 2px;
+    border-color: var(--color-focus);
+}
+
+.ajustes__fila-texto {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    color: var(--color-text);
+    -unity-text-align: middle-left;
+}
+
+.bienvenida__glifo.ajustes__flecha {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    min-height: 18px;
+    margin-left: var(--espacio-2);
+    rotate: 180deg;
+    color: var(--color-muted);
+}
+
+/* Sitio para el consentimiento de la evaluación (historia 6.2): sin dibujar */
+.ajustes__hueco-evaluacion {
+    flex-shrink: 0;
+    height: 0;
+}
+
+/* El aviso dentro de Ajustes: el contenido con el margen de la bienvenida */
+.ajustes .bienvenida__apartado {
+    margin-top: var(--espacio-2);
+}
+
+/* Con el texto grande, más sitio a lo ancho dentro de las tarjetas (el correo de contacto no se parte) */
+.ajustes--grande .ajustes__bloque {
+    padding-left: var(--espacio-2);
+    padding-right: var(--espacio-2);
+}

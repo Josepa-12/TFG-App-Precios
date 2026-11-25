@@ -124,6 +124,10 @@ namespace PriceMap.UI
         ServicioVoz voz;                       // null = sin botón de voz
         BotonRedondo botonVoz;                 // en la columna, encima de "Volver a centrar"; solo se ve navegando
         FilaVoz filaVoz;                       // los tres modos, a la derecha del botón
+        // Ajustes de la app (historia 3.5, parte 2)
+        ServicioAjustes ajustes;               // null = sin «Ajustes de la app» (y animaciones solo del sistema)
+        INotificaciones notificaciones;        // permiso de notificaciones en Ajustes; null = sin su sección
+        ServicioVoz vozAjustes;                // «Indicaciones por voz» en Ajustes (aunque no haya botón de voz)
 
         /// <param name="lugares">Lugares que se dibujan como marcadores (vacío si la carga falló).</param>
         /// <param name="ahora">Momento con el que se calcula el resumen del precio (AD-12: lo da el Arranque).</param>
@@ -142,18 +146,20 @@ namespace PriceMap.UI
         /// <param name="inicio">Pantalla de inicio que tapa la app (spec pantalla-de-inicio); sin él, no hay.</param>
         /// <param name="bienvenida">Bienvenida del primer arranque (historia 3.1); sin él, o ya vista, no sale.</param>
         /// <param name="cuentas">Cuenta del usuario (historia 3.3); sin él, el avatar no hace nada.</param>
+        /// <param name="ajustes">Ajustes de la app (historia 3.5, parte 2); sin él, el perfil no tiene «Ajustes de la app».</param>
+        /// <param name="notificaciones">Permiso de notificaciones para Ajustes; sin él, no sale su sección.</param>
         public void Inicializar(IMapa mapa, ServicioTema tema, ServicioLugares lugares, DateTime ahora, ServicioFiltro filtro,
             ServicioUbicacion ubicacion = null, IAccesibilidadSistema accesibilidadSistema = null, ServicioBusqueda busqueda = null,
             BuscadorDirecciones direcciones = null, ServicioCerca cerca = null, IGeocodificador geocodificador = null,
             IResolutorEnlaces resolutorEnlaces = null, ServicioRutas rutas = null, ServicioNavegacion navegacion = null,
             ServicioVoz voz = null, BuscadorCalles calles = null, ServicioInicio inicio = null, ServicioBienvenida bienvenida = null,
-            ServicioCuentas cuentas = null)
+            ServicioCuentas cuentas = null, ServicioAjustes ajustes = null, INotificaciones notificaciones = null)
         {
             var documento = GetComponent<UIDocument>();
             var raizDocumento = documento != null ? documento.rootVisualElement : null;
             if (raizDocumento != null) raizDocumento.pickingMode = PickingMode.Ignore; // la raíz no tapa el mapa
             Inicializar(mapa, tema, lugares, ahora, raizDocumento, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca,
-                geocodificador, resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas);
+                geocodificador, resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones);
         }
 
         /// <summary>Igual, con el árbol de la interfaz dado (las pruebas lo construyen sin panel).</summary>
@@ -162,9 +168,13 @@ namespace PriceMap.UI
             ServicioBusqueda busqueda = null, BuscadorDirecciones direcciones = null, ServicioCerca cerca = null,
             IGeocodificador geocodificador = null, IResolutorEnlaces resolutorEnlaces = null, ServicioRutas rutas = null,
             ServicioNavegacion navegacion = null, ServicioVoz voz = null, BuscadorCalles calles = null, ServicioInicio inicio = null,
-            ServicioBienvenida bienvenida = null, ServicioCuentas cuentas = null)
+            ServicioBienvenida bienvenida = null, ServicioCuentas cuentas = null, ServicioAjustes ajustes = null,
+            INotificaciones notificaciones = null)
         {
             this.mapa = mapa;
+            this.ajustes = ajustes;
+            this.notificaciones = notificaciones;
+            this.vozAjustes = voz;
             this.navegacion = rutas != null ? navegacion : null; // sin rutas no hay Ir
             this.geocodificador = geocodificador;
             this.rutas = rutas;
@@ -178,7 +188,7 @@ namespace PriceMap.UI
             this.calles = calles;
             this.accesibilidadSistema = accesibilidadSistema;
             this.ahora = ahora;
-            this.animacionesQuitadas = accesibilidadSistema != null && accesibilidadSistema.AnimacionesQuitadas;
+            this.animacionesQuitadas = AnimacionesQuitadasAhora();
             seguimiento = new SeguimientoCamara(() => RelojCamara());
             rumboMarcha = new ReglaRumbo(() => RelojCamara());
             this.mapa.Centrar(ubicacion?.UltimaConocida ?? VistaInicial); // ya donde está; CentrarAlAbrir lo afina con el GPS
@@ -332,6 +342,7 @@ namespace PriceMap.UI
             }
 
             this.tema.Cambiado += AlCambiarTema;
+            CrearAjustes();
             AssistiveSupport.screenReaderStatusChanged += AlCambiarLector;
             AccessibilitySettings.fontScaleChanged += AlCambiarEscalaFuente;
             raiz.RegisterCallback<GeometryChangedEvent>(_ => AjustarDisposicion());
@@ -1673,8 +1684,10 @@ namespace PriceMap.UI
         public void LeerAccesibilidadSistema()
         {
             // También la cámara que sigue al navegar (historia 2.7, parte 2b): sin transición al iniciar ni al seguir
-            animacionesQuitadas = accesibilidadSistema != null && accesibilidadSistema.AnimacionesQuitadas;
+            animacionesQuitadas = AnimacionesQuitadasAhora();
             bienvenida?.Refrescar(); // al volver de los Ajustes del móvil, los permisos pueden haber cambiado
+            tema?.ReleerSistema();   // con el tema «Sistema», el modo oscuro del móvil puede haber cambiado (historia 3.5b)
+            vistaAjustes?.Actualizar();
             if (buscador == null) return;
             buscador.SinTransicion = animacionesQuitadas;
         }
@@ -3493,6 +3506,7 @@ namespace PriceMap.UI
             if (BienvenidaAbierta) { bienvenida.Atras(); return true; }
             if (CuentaAbierta) { cuentas.Atras(); return true; }
             if (TipoCuentaAbierta) { cuentas.CancelarEleccion(); return true; } // historia 3.4: sin cuenta
+            if (AjustesAbiertos) return vistaAjustes.Atras(); // historia 3.5b: del aviso a Ajustes; de Ajustes, al perfil
             if (PerfilAbierto) return vistaPerfil.Atras(); // historia 3.5: de un paso al anterior; del perfil, al mapa
             if (ExplicacionAbierta) { AhoraNoUbicacion(); return true; }
             if (AvisoAbierto) { CerrarAviso(); return true; }
@@ -3526,6 +3540,7 @@ namespace PriceMap.UI
         void OnDestroy()
         {
             if (tema != null) tema.Cambiado -= AlCambiarTema;
+            OlvidarAjustes();
             if (filtro != null) filtro.Cambiado -= AlCambiarFiltro;
             if (voz != null) voz.ModoCambiado -= AlCambiarModoVoz;
             if (capaPuntos != null && mapa != null) mapa.PuntosInteresCambiados -= AlCambiarPuntos;
@@ -3697,6 +3712,7 @@ namespace PriceMap.UI
         {
             if (raiz != null) EscalaFuente.Aplicar(raiz, escala);
             vistaBienvenida?.PonerEscala(escala);
+            vistaAjustes?.PonerEscala(escala);
             capaPuntos?.OlvidarMedidas(); // los nombres cambian de tamaño: las cajas de los solapes también
         }
 
@@ -3720,6 +3736,7 @@ namespace PriceMap.UI
                 vistaCuenta?.Repintar();
                 vistaTipo?.Repintar();
                 vistaPerfil?.Repintar();
+                vistaAjustes?.Repintar();
             });
         }
 
@@ -3731,6 +3748,7 @@ namespace PriceMap.UI
             AjustarCuenta();
             AjustarZonaTipo();
             AjustarZonaPerfil();
+            AjustarAjustes();
 
             var segura = Screen.safeArea;
             float ancho = raiz.layout.width;

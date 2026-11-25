@@ -213,6 +213,46 @@ namespace PriceMap.UI
         public const string PerfilErrorOtraCuenta = "perfil.error.otracuenta";
         public const string PerfilError = "perfil.error";
 
+        /// <summary>Ajustes de la app (historia 3.5, parte 2): la fila del perfil, su sección y la pantalla.</summary>
+        public const string PerfilSeccionApp = "perfil.seccion.app";
+        public const string AjustesFila = "ajustes.fila";
+        public const string AjustesTitulo = "ajustes.titulo";
+        public const string AjustesApariencia = "ajustes.apariencia";
+        public const string AjustesTema = "ajustes.tema";
+        public const string AjustesSistema = "ajustes.sistema";
+        public const string AjustesClaro = "ajustes.claro";
+        public const string AjustesOscuro = "ajustes.oscuro";
+        public const string AjustesNavegacion = "ajustes.navegacion";
+        public const string AjustesIrPorDefecto = "ajustes.irpordefecto";
+        public const string AjustesVoz = "ajustes.voz";
+        public const string AjustesVozTodo = "ajustes.voz.todo";
+        public const string AjustesVozImportante = "ajustes.voz.importante";
+        public const string AjustesVozNada = "ajustes.voz.nada";
+        public const string AjustesNotificaciones = "ajustes.notificaciones";
+        public const string AjustesNotificacionesSi = "ajustes.notificaciones.si";
+        public const string AjustesNotificacionesNo = "ajustes.notificaciones.no";
+        public const string AjustesNotificacionesPara = "ajustes.notificaciones.para";
+        public const string AjustesActivar = "ajustes.activar";
+        /// <summary>«Activar» para TalkBack, con lo que activa.</summary>
+        public const string AjustesActivarNotificaciones = "ajustes.activar.notificaciones";
+        public const string AjustesActivarUbicacion = "ajustes.activar.ubicacion";
+        public const string AjustesPrivacidad = "ajustes.privacidad";
+        public const string AjustesUbicacionSi = "ajustes.ubicacion.si";
+        public const string AjustesUbicacionNo = "ajustes.ubicacion.no";
+        public const string AjustesUbicacionApagada = "ajustes.ubicacion.apagada";
+        public const string AjustesAccesibilidad = "ajustes.accesibilidad";
+        public const string AjustesReducir = "ajustes.reducir";
+        public const string AjustesSi = "ajustes.si";
+        public const string AjustesNo = "ajustes.no";
+        public const string AjustesReducirPara = "ajustes.reducir.para";
+        public const string AjustesIdioma = "ajustes.idioma";
+        public const string AjustesEspanol = "ajustes.espanol";
+        public const string AjustesMasIdiomas = "ajustes.masidiomas";
+        public const string AjustesAyuda = "ajustes.ayuda";
+        /// <summary>{0} la versión de la app.</summary>
+        public const string AjustesVersion = "ajustes.version";
+        public const string AjustesContacto = "ajustes.contacto";
+
         /// <summary>Botón de ubicación para TalkBack (con posición).</summary>
         public const string UbicacionCentrar = "ubicacion.centrar";
         /// <summary>Explicación antes de pedir el permiso de ubicación.</summary>
@@ -564,6 +604,12 @@ namespace PriceMap.UI
             PerfilNoSeBorra, PerfilNoSeBorraPara, PerfilBorrarContinuar, PerfilConfirmarTitulo,
             PerfilConfirmarParaGoogle, PerfilConfirmarParaCorreo, PerfilBorrarBoton, PerfilBorrando,
             PerfilCuentaBorrada, PerfilErrorConexion, PerfilErrorContrasena, PerfilErrorOtraCuenta, PerfilError,
+            PerfilSeccionApp, AjustesFila, AjustesTitulo, AjustesApariencia, AjustesTema, AjustesSistema, AjustesClaro, AjustesOscuro,
+            AjustesNavegacion, AjustesIrPorDefecto, AjustesVoz, AjustesVozTodo, AjustesVozImportante, AjustesVozNada,
+            AjustesNotificaciones, AjustesNotificacionesSi, AjustesNotificacionesNo, AjustesNotificacionesPara, AjustesActivar,
+            AjustesActivarNotificaciones, AjustesActivarUbicacion, AjustesPrivacidad, AjustesUbicacionSi, AjustesUbicacionNo,
+            AjustesUbicacionApagada, AjustesAccesibilidad, AjustesReducir, AjustesSi, AjustesNo, AjustesReducirPara,
+            AjustesIdioma, AjustesEspanol, AjustesMasIdiomas, AjustesAyuda, AjustesVersion, AjustesContacto,
             ComoLlegarTitulo, ComoLlegarA, ComoLlegarCerrar, ComoLlegarCalculando, ComoLlegarDetalle, ComoLlegarMasRapida,
             ComoLlegarIniciar, ComoLlegarAnuncio, ComoLlegarAnuncioMinuto, ComoLlegarAnuncioAprox, ComoLlegarAnuncioAproxMinuto,
             ComoLlegarAnuncioRapida, ComoLlegarElegida,

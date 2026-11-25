@@ -272,3 +272,6 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-5-perfil-y-ajustes.md`
   summary: Probar en el móvil la 3.5 parte 1: confirmar con Google antes de borrar, `ClearPersistence` al cerrar sesión, borrar sin conexión y la foto de Google real recortada en la cápsula y el perfil (descarga por `PuenteRed.datos`).
   evidence: Revisión de la 3.5 (25/11): la descarga de la foto solo se comprueba leyendo el código y la captura de PC no tiene foto; Google y Firestore reales solo existen en Android.
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-5b-ajustes.md`
+  summary: `NotificacionesAndroid.Concedido` debería mirar también `NotificationManagerCompat.areNotificationsEnabled()`, para que Ajustes no diga «Permitidas» con las notificaciones apagadas en el sistema.
+  evidence: Revisión de la 3.5b (26/11): `Concedido` es `Version < 33 || permiso.Concedido` (lógica de la 3.1); en Android < 13 o con el interruptor del sistema apagado sale «Permitidas» sin «Activar».
