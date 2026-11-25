@@ -40,12 +40,14 @@ Tras build de PC: borrar `Assets/AddressableAssetsData/link.xml` (y su `.meta`) 
 - **BMAD completo:** no saltar ningún paso de un flujo, aunque se pida ir rápido (rápido = menos preguntas, no menos pasos).
 - **Commits:** commit de seguridad en cuanto una historia está implementada y ha pasado la revisión de código de BMAD; el usuario lo revisa después (si pide cambios, otro commit). Un commit por historia o parte. Push a `origin/unity` solo cuando lo pida; `main` no se toca.
 - **Cambios visuales:** enseñar antes una maqueta (página Artifact); al cerrar cada historia, una página con las capturas reales de la build de PC (claro y oscuro, tamaño móvil) y una lista corta de cambios.
+- **Pruebas por épica (25/11):** durante una épica, solo las pruebas de esa épica (épica 3: `-testFilter "PruebasCuentas|PruebasTipoCuenta|PruebasBienvenida|PruebasFirebase|PruebasArranque"`), también los subagentes (ponerlo en la Verification del spec). Suite entera, APK y captura completa de PC, al cerrar la épica; en cada historia, la captura con `-solo` de sus grupos. `npm test` solo si se toca `firebase/`.
 - **Al explicar:** opciones con palabras sencillas, en español.
 - **Memoria del TFG:** actualizar `docs/memoria-tfg.md` (capítulo, marcas [Redactado]/[Parcial]/[Pendiente], fecha y anexo de decisiones) tras cada decisión o avance.
 - **Nombre:** la app es **PriceMap** (`com.pricemap.app`); `PrecioLocal.*` solo en namespaces internos, no renombrar sin preguntar. Mapa OSM/OpenFreeMap, sin Cesium.
 
 ## Trucos del entorno
 - Unity por lotes solo con el editor cerrado; las clases del editor con su namespace completo (`PriceMap.EditorTools.ConfigurarAndroid.CompilarPcPruebas`).
+- Captura de una historia: `PriceMap.exe -captura <carpeta> -solo TipoDeCuenta,Cuenta` (nombres de las rutinas de `CapturaPruebas`; unos 25 s, sin el recorrido lejano). Sin `-solo`, la entera (al cerrar la épica).
 - La captura de PC (`PriceMap.exe -captura`) se queda en pausa si la ventana pierde el foco: lanzarla con `timeout` y repetir si se cuelga.
 - Pruebas que llamen a `MapaVectorial.Update` deben poner `sombras = false` (si no, escriben `shadowDistance` en `ProjectSettings/QualitySettings.asset`).
 

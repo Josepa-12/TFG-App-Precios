@@ -40,6 +40,18 @@ namespace PriceMap.Arranque
 #endif
         }
 
+        /// <summary>
+        /// Grupos de "-solo Grupo1,Grupo2" (nombres de las rutinas de captura, p. ej. TipoDeCuenta): solo esos, tras las dos
+        /// capturas del mapa y sin el recorrido lejano. Null sin el argumento: todas.
+        /// </summary>
+        static string[] GruposPedidos()
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-solo");
+            if (i < 0 || i + 1 >= args.Length) return null;
+            return args[i + 1].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToArray();
+        }
+
         /// <summary>True si se ha lanzado con "-captura &lt;carpeta&gt;" (el Arranque usa entonces la ubicación falsa).</summary>
         public static bool SePide() => CarpetaPedida() != null;
 
@@ -309,30 +321,32 @@ namespace PriceMap.Arranque
             else preferencias.Guardar(ServicioTema.ClavePreferencia, temaGuardado);
             yield return new WaitForSeconds(1f); // CaptureScreenshot escribe el fichero al acabar el fotograma
 
-            yield return Marcadores();
-            yield return FiltroAbierto();
-            yield return Puntos();
-            yield return Posicion();
-            yield return Ficha();
-            yield return Variantes();
-            yield return Buscador();
-            yield return BuscadorMitad();
-            yield return Busqueda();
-            yield return Cerca();
-            yield return Punto();
-            yield return ComoLlegar();
-            yield return Ruta();
-            yield return RutaAproximada();
-            yield return Navegacion();
-            yield return RutaDesplegada();
-            yield return NavegacionSigue();
-            yield return NavegacionFlecha();
-            yield return NavegacionVoz();
-            yield return Llegada();
-            yield return Bienvenida();
-            yield return Cuenta();
-            yield return CuentaCorreo();
-            yield return TipoDeCuenta();
+            var grupos = new (string nombre, Func<IEnumerator> capturar)[]
+            {
+                (nameof(Marcadores), Marcadores), (nameof(FiltroAbierto), FiltroAbierto), (nameof(Puntos), Puntos),
+                (nameof(Posicion), Posicion), (nameof(Ficha), Ficha), (nameof(Variantes), Variantes),
+                (nameof(Buscador), Buscador), (nameof(BuscadorMitad), BuscadorMitad), (nameof(Busqueda), Busqueda),
+                (nameof(Cerca), Cerca), (nameof(Punto), Punto), (nameof(ComoLlegar), ComoLlegar), (nameof(Ruta), Ruta),
+                (nameof(RutaAproximada), RutaAproximada), (nameof(Navegacion), Navegacion), (nameof(RutaDesplegada), RutaDesplegada),
+                (nameof(NavegacionSigue), NavegacionSigue), (nameof(NavegacionFlecha), NavegacionFlecha),
+                (nameof(NavegacionVoz), NavegacionVoz), (nameof(Llegada), Llegada), (nameof(Bienvenida), Bienvenida),
+                (nameof(Cuenta), Cuenta), (nameof(CuentaCorreo), CuentaCorreo), (nameof(TipoDeCuenta), TipoDeCuenta),
+            };
+            var solo = GruposPedidos();
+            if (solo != null)
+                foreach (var pedido in solo)
+                    if (Array.FindIndex(grupos, g => g.nombre == pedido) < 0)
+                        Debug.LogError($"PriceMap: no hay ningún grupo de capturas «{pedido}» (-solo).");
+            foreach (var (nombre, capturar) in grupos)
+                if (solo == null || solo.Contains(nombre)) yield return capturar();
+            if (solo != null)
+            {
+                // Solo esos grupos: sin el recorrido lejano
+                yield return new WaitForSeconds(1f);
+                Debug.Log("PriceMap: capturas guardadas en " + carpeta + " (solo " + string.Join(", ", solo) + ")");
+                Application.Quit();
+                yield break;
+            }
 
             // Recorrido: unos 5,5 km al norte y vuelta; las teselas lejanas se liberan (nunca más de 7×7)
             Debug.Log($"PriceMap: teselas cargadas al inicio: {mapa.TeselasCargadas} (cámara a {FindFirstObjectByType<CamaraMapa>().distancia:F0} m, inclinación {FindFirstObjectByType<CamaraMapa>().inclinacion:F0}°)");
