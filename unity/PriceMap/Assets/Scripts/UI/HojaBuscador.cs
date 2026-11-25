@@ -92,6 +92,11 @@ namespace PriceMap.UI
         public VisualElement ZonaAvatar { get; }
         /// <summary>Con sesión, la letra del usuario en lugar del glifo genérico.</summary>
         public Label Inicial { get; }
+        /// <summary>Con sesión y foto (historia 3.5), la foto en lugar de la letra.</summary>
+        public VisualElement FotoAvatar { get; }
+        bool conSesionAvatar;
+        string inicialAvatar;
+        Texture2D fotoAvatar;
         /// <summary>El toque del avatar, para las pruebas.</summary>
         internal Clickable ToqueAvatar { get; }
         readonly VisualElement glifoAvatar;
@@ -226,6 +231,11 @@ namespace PriceMap.UI
             Inicial.AddToClassList("t-heading");
             Inicial.style.display = DisplayStyle.None;
             Avatar.Add(Inicial);
+            // La foto de la cuenta (historia 3.5), encima de la letra
+            FotoAvatar = new VisualElement { name = "buscador-avatar-foto", pickingMode = PickingMode.Ignore };
+            FotoAvatar.AddToClassList("buscador__avatar-foto");
+            FotoAvatar.style.display = DisplayStyle.None;
+            Avatar.Add(FotoAvatar);
             // El círculo mide 40 dp: 4 más por cada lado recogen también el toque (48 dp) y dan el marco de TalkBack
             ZonaAvatar = new VisualElement { name = "buscador-avatar-zona", pickingMode = PickingMode.Position };
             ZonaAvatar.AddToClassList("buscador__avatar-zona");
@@ -658,11 +668,31 @@ namespace PriceMap.UI
         /// <param name="conSesion">Con sesión va en el color de acento, también sin letra.</param>
         public void PonerSesion(bool conSesion, string inicial)
         {
-            bool letra = conSesion && !string.IsNullOrEmpty(inicial);
-            Avatar.EnableInClassList(ClaseAvatarSesion, conSesion);
-            Inicial.text = letra ? inicial : "";
+            conSesionAvatar = conSesion;
+            inicialAvatar = inicial;
+            PintarAvatar();
+        }
+
+        /// <summary>La foto de la cuenta (historia 3.5) en lugar de la letra; null: la letra (o el glifo).</summary>
+        public void PonerFoto(Texture2D foto)
+        {
+            fotoAvatar = foto;
+            PintarAvatar();
+        }
+
+        /// <summary>Con sesión se ve la foto.</summary>
+        public bool ConFoto => conSesionAvatar && fotoAvatar != null;
+
+        void PintarAvatar()
+        {
+            bool conFoto = ConFoto;
+            bool letra = conSesionAvatar && !conFoto && !string.IsNullOrEmpty(inicialAvatar);
+            Avatar.EnableInClassList(ClaseAvatarSesion, conSesionAvatar);
+            Inicial.text = letra ? inicialAvatar : "";
             Inicial.style.display = letra ? DisplayStyle.Flex : DisplayStyle.None;
-            glifoAvatar.style.display = letra ? DisplayStyle.None : DisplayStyle.Flex;
+            glifoAvatar.style.display = letra || conFoto ? DisplayStyle.None : DisplayStyle.Flex;
+            FotoAvatar.style.backgroundImage = conFoto ? new StyleBackground(fotoAvatar) : new StyleBackground(StyleKeyword.None);
+            FotoAvatar.style.display = conFoto ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         public const string ClaseAvatarSesion = "buscador__avatar--sesion";

@@ -68,6 +68,7 @@ public final class PuenteRed {
         volatile String texto = "";
         volatile String location = "";
         volatile String error = "";
+        volatile byte[] datos = new byte[0]; // los bytes de la respuesta (una imagen: la foto de la cuenta)
         volatile HttpURLConnection conexion;
         volatile boolean cancelada;
         volatile boolean agotada;
@@ -135,8 +136,8 @@ public final class PuenteRed {
                         "HTTP/1.1 " + codigo + (mensaje == null || mensaje.isEmpty() ? "" : " " + mensaje));
             } else {
                 // Una redirección sin seguir no hace falta leerla (y su cuerpo puede no existir)
-                String texto = codigo < 300 ? leer(c.getInputStream()) : "";
-                terminar(p, HECHA, codigo, texto, location, "");
+                byte[] bytes = codigo < 300 ? leerBytes(c.getInputStream()) : new byte[0];
+                terminar(p, HECHA, codigo, new String(bytes, UTF8), location, "", bytes);
             }
         } catch (Throwable e) { // también los Error (OutOfMemoryError…): nunca se queda EN_CURSO
             if (p.cancelada) {
@@ -162,10 +163,16 @@ public final class PuenteRed {
      * o cancelar), y el hilo que acaba después no lo cambia. Devuelve si lo ha puesto.
      */
     private static boolean terminar(Peticion p, int estado, int codigo, String texto, String location, String error) {
+        return terminar(p, estado, codigo, texto, location, error, null);
+    }
+
+    private static boolean terminar(Peticion p, int estado, int codigo, String texto, String location, String error,
+                                    byte[] datos) {
         synchronized (p) {
             if (p.estado != EN_CURSO) return false;
             p.codigo = codigo;
             p.texto = texto == null ? "" : texto;
+            p.datos = datos == null ? new byte[0] : datos;
             p.location = location == null ? "" : location;
             p.error = error == null ? "" : error;
             p.estado = estado;
@@ -179,13 +186,17 @@ public final class PuenteRed {
     }
 
     private static String leer(InputStream entrada) throws IOException {
-        if (entrada == null) return "";
+        return new String(leerBytes(entrada), UTF8);
+    }
+
+    private static byte[] leerBytes(InputStream entrada) throws IOException {
+        if (entrada == null) return new byte[0];
         try {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             byte[] trozo = new byte[16 * 1024];
             int n;
             while ((n = entrada.read(trozo)) != -1) bytes.write(trozo, 0, n);
-            return new String(bytes.toByteArray(), UTF8);
+            return bytes.toByteArray();
         } finally {
             entrada.close();
         }
@@ -213,6 +224,9 @@ public final class PuenteRed {
     public static String location(int id) { Peticion p = buscar(id); return p == null ? "" : p.location; }
 
     public static String error(int id) { Peticion p = buscar(id); return p == null ? "" : p.error; }
+
+    /** Los bytes de la respuesta (para una imagen; el texto es lo mismo leído como UTF-8). */
+    public static byte[] datos(int id) { Peticion p = buscar(id); return p == null ? new byte[0] : p.datos; }
 
     /** Corta la petición: la deja en CANCELADA al momento (si no había acabado) y desconecta. */
     public static void cancelar(int id) {

@@ -235,6 +235,16 @@ namespace PriceMap.Tests.EditMode
 
         static bool SeVe(VisualElement e) => e.style.display.value == DisplayStyle.Flex;
 
+        /// <summary>
+        /// Sin sesión, el avatar abre el perfil (historia 3.5) y su «Entrar o crear cuenta», la hoja de la cuenta. Con otra
+        /// ventana delante, el avatar no abre nada.
+        /// </summary>
+        void AbrirEntrada()
+        {
+            pantalla.TocarAvatar();
+            pantalla.Perfil?.PulsarEntrar();
+        }
+
         // ───────────────────────── Matriz ─────────────────────────
 
         [Test]
@@ -242,7 +252,7 @@ namespace PriceMap.Tests.EditMode
         {
             Abrir();
             Assert.IsFalse(SeVe(pantalla.Buscador.Inicial));
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             Assert.IsTrue(pantalla.CuentaAbierta);
             Assert.IsFalse(pantalla.Cuenta.Completa);
             Assert.AreEqual("Entra en PriceMap", pantalla.Cuenta.Titulo.text);
@@ -261,16 +271,17 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
-        public void ConSesion_ElAvatarDiceComoQuienYNoAbreNada()
+        public void ConSesion_ElAvatarAbreElPerfilYNoLaEntrada()
         {
             google.Poner(CuentasFalsas.Ana);
             Abrir();
             Assert.AreEqual("A", pantalla.Buscador.Inicial.text, "La letra, ya al abrir.");
             pantalla.TocarAvatar();
             Assert.IsFalse(pantalla.CuentaAbierta);
-            Assert.AreEqual("Has entrado como ana@example.com", pantalla.Toast.Texto.text);
-            Assert.IsTrue(pantalla.Toast.Visible);
-            Assert.AreEqual(PantallaMapa.AbajoSupuestoControlesDp + 12f, pantalla.Toast.style.top.value.value, 1e-3f, "Sin ruta, bajo los controles.");
+            Assert.IsTrue(pantalla.PerfilAbierto, "Historia 3.5: el perfil, en lugar del toast «Has entrado como…».");
+            Assert.IsFalse(pantalla.Toast.Visible);
+            Assert.IsTrue(pantalla.Atras());
+            Assert.IsFalse(pantalla.PerfilAbierto);
             google.Poner(null);
             Assert.IsFalse(SeVe(pantalla.Buscador.Inicial));
             Assert.IsFalse(pantalla.Buscador.Avatar.ClassListContains(HojaBuscador.ClaseAvatarSesion));
@@ -280,7 +291,7 @@ namespace PriceMap.Tests.EditMode
         public void GoogleCancelado_LaHojaSigueSinError()
         {
             Abrir();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             ContestarFallo(ErroresCuenta.Cancelado);
             pantalla.Cuenta.PulsarEntrar();
             Assert.IsTrue(pantalla.CuentaAbierta);
@@ -305,7 +316,7 @@ namespace PriceMap.Tests.EditMode
             Assert.IsFalse(pantalla.CuentaAbierta);
             Assert.IsEmpty(arbol.Q("hueco-cuenta").Children());
             Assert.IsFalse(pantalla.Atras());
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             pantalla.Cuenta.PulsarEntrar();
             Assert.IsNotNull(cuentas.Usuario);
             Assert.AreEqual(0, hechas, "La de antes ya no.");
@@ -358,7 +369,7 @@ namespace PriceMap.Tests.EditMode
         public void ConUnFallo_SuMensajeYReintentar(string error, string texto)
         {
             Abrir();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             ContestarFallo(error);
             pantalla.Cuenta.PulsarEntrar();
             var c = pantalla.Cuenta;
@@ -387,7 +398,7 @@ namespace PriceMap.Tests.EditMode
         public void ReintentarYCancelar_SeVaElErrorYVuelveGoogle()
         {
             Abrir();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             ContestarFallo(ErroresCuenta.SinConexion);
             pantalla.Cuenta.PulsarEntrar();
             ContestarFallo(ErroresCuenta.Cancelado);
@@ -410,7 +421,7 @@ namespace PriceMap.Tests.EditMode
         public void DobleToque_UnaSolaPeticion()
         {
             Abrir();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             var respuesta = ContestarDespues();
             pantalla.Cuenta.PulsarEntrar();
             Assert.IsTrue(cuentas.Entrando);
@@ -426,7 +437,7 @@ namespace PriceMap.Tests.EditMode
         public void AhoraNoConLaPeticionEnCurso_SeCancelaYNoEntra()
         {
             Abrir();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             var respuesta = ContestarDespues();
             var ct = default(CancellationToken);
             var responder = google.Responder;
@@ -435,7 +446,7 @@ namespace PriceMap.Tests.EditMode
             cuentas.AhoraNo();
             Assert.IsTrue(ct.IsCancellationRequested);
             Assert.IsFalse(pantalla.CuentaAbierta || cuentas.Entrando);
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             respuesta.SetResult(Ok(CuentasFalsas.Ana));
             Assert.IsNull(cuentas.Usuario);
             Assert.IsTrue(pantalla.CuentaAbierta, "La nueva no se entera.");
@@ -514,7 +525,7 @@ namespace PriceMap.Tests.EditMode
         {
             servidor.Estado = EstadoServidor.NoDisponible;
             Abrir();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             pantalla.Cuenta.PulsarEntrar();
             Assert.AreEqual(T(ClavesTexto.CuentaErrorServidor), pantalla.Cuenta.Aviso.text);
             Assert.AreEqual(0, google.Peticiones);
@@ -586,12 +597,14 @@ namespace PriceMap.Tests.EditMode
         {
             Abrir();
             google.Responder = _ => Task.FromResult(Ok(new UsuarioCuenta("u", " ", "zoe@example.com")));
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             pantalla.Cuenta.PulsarEntrar();
             Assert.AreEqual("Hola, zoe@example.com", pantalla.Toast.Texto.text);
             Assert.AreEqual("Z", pantalla.Buscador.Inicial.text);
             pantalla.TocarAvatar();
-            Assert.AreEqual("Has entrado como zoe@example.com", pantalla.Toast.Texto.text);
+            Assert.AreEqual("zoe@example.com", pantalla.Perfil.Nombre.text.Replace(PantallaPerfil.Corte, ""), "En el perfil, el correo en lugar del nombre.");
+            Assert.IsFalse(SeVe(pantalla.Perfil.Correo), "Y no repetido debajo.");
+            Assert.AreEqual("Z", pantalla.Perfil.Inicial.text);
         }
 
         [TestCase("ana maría", "a@b.es", "ana", "A", "a@b.es")]
@@ -612,7 +625,7 @@ namespace PriceMap.Tests.EditMode
         public void ConLaHoja_NadaDeDebajoResponde()
         {
             Abrir();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             Assert.IsTrue(pantalla.ModalUbicacionAbierta);
             Assert.IsTrue(pantalla.TapaPunto(new Vector2(10f, 10f)));
             Assert.AreEqual(PickingMode.Position, pantalla.Cuenta.pickingMode);
@@ -662,7 +675,7 @@ namespace PriceMap.Tests.EditMode
             Abrir();
             pantalla.AbrirBuscadorConLector();
             CollectionAssert.Contains(Recorrido(), T(ClavesTexto.CuentaAvatar), "El avatar, también en la hoja.");
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             Assert.IsFalse(pantalla.BuscadorAbierto);
             pantalla.ActualizarCapas(1f);
             Assert.IsTrue(pantalla.Accesibilidad.Modal);
@@ -675,14 +688,16 @@ namespace PriceMap.Tests.EditMode
         [Test]
         public void ElToastSeQuitaAlAbrirUnaFichaYAlDesplegarElBuscador()
         {
-            google.Poner(CuentasFalsas.Ana);
             Abrir();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
+            pantalla.Cuenta.PulsarEntrar();
             Assert.IsTrue(pantalla.Toast.Visible);
             pantalla.AbrirFicha(BarPepe);
             Assert.IsFalse(pantalla.Toast.Visible);
             pantalla.CerrarFicha();
-            pantalla.TocarAvatar();
+            google.Poner(null);
+            AbrirEntrada();
+            pantalla.Cuenta.PulsarEntrar();
             Assert.IsTrue(pantalla.Toast.Visible);
             pantalla.AbrirBuscadorConLector();
             Assert.IsFalse(pantalla.Toast.Visible);
@@ -713,7 +728,7 @@ namespace PriceMap.Tests.EditMode
             Abrir();
             var delMapa = Recorrido();
             pantalla.AlternarMenu();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             Assert.IsFalse(pantalla.MenuAbierto);
             Assert.IsTrue(pantalla.CuentaAbierta);
             cuentas.AhoraNo();
@@ -784,7 +799,7 @@ namespace PriceMap.Tests.EditMode
         {
             cuentas = null;
             Abrir();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             pantalla.Buscador.PulsarAvatar();
             Assert.IsFalse(pantalla.CuentaAbierta);
             CollectionAssert.DoesNotContain(Recorrido(), T(ClavesTexto.CuentaAvatar));
@@ -809,7 +824,7 @@ namespace PriceMap.Tests.EditMode
         {
             Abrir();
             CollectionAssert.Contains(Recorrido(), "Tu cuenta");
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             var acc = pantalla.Accesibilidad;
             Assert.IsTrue(acc.Modal);
             Assert.AreSame(pantalla.Cuenta.Titulo, acc.Enfocado);
@@ -832,12 +847,15 @@ namespace PriceMap.Tests.EditMode
             if (AssistiveSupport.activeHierarchy == null) Assert.Ignore("En este editor no se puede activar una jerarquía de accesibilidad.");
             Assert.AreEqual("Sin sesión", Nodo(pantalla.Buscador.ZonaAvatar).value);
             Activar(pantalla.Buscador.ZonaAvatar);
+            Assert.IsTrue(pantalla.PerfilAbierto, "Historia 3.5: primero el perfil.");
+            Activar(pantalla.Perfil.Entrar);
             Assert.IsTrue(pantalla.CuentaAbierta);
             foreach (var n in AssistiveSupport.activeHierarchy.rootNodes)
                 Assert.AreEqual(new[] { "Continuar con Google", "Con correo", "Ahora no" }.Contains(n.label) ? AccessibilityRole.Button : AccessibilityRole.StaticText, n.role, n.label);
             Activar(pantalla.Cuenta.AhoraNo);
             Assert.IsFalse(pantalla.CuentaAbierta);
             Activar(pantalla.Buscador.ZonaAvatar);
+            Activar(pantalla.Perfil.Entrar);
             Activar(pantalla.Cuenta.Google);
             Assert.IsNotNull(cuentas.Usuario);
             Assert.AreEqual("ana@example.com", Nodo(pantalla.Buscador.ZonaAvatar).value);
@@ -849,7 +867,7 @@ namespace PriceMap.Tests.EditMode
             AccesibilidadPantalla.LectorForzado = () => true;
             Abrir();
             if (AssistiveSupport.activeHierarchy == null) Assert.Ignore("En este editor no se puede activar una jerarquía de accesibilidad.");
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             var respuesta = ContestarDespues();
             pantalla.Cuenta.PulsarEntrar();
             Assert.AreEqual("Entrando…", Nodo(pantalla.Cuenta.Google).label);
@@ -882,7 +900,7 @@ namespace PriceMap.Tests.EditMode
         public void TalkBack_ElSaludoVaConElFocoYNoAntes()
         {
             ComponerConPanel();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             anuncios.Clear();
             pantalla.Cuenta.PulsarEntrar();
             Assert.IsTrue(pantalla.Toast.Visible);
@@ -921,6 +939,8 @@ namespace PriceMap.Tests.EditMode
         {
             Abrir();
             Tocar(pantalla.Buscador.Avatar, pantalla.Buscador.ToqueAvatar);
+            Assert.IsTrue(pantalla.PerfilAbierto, "Historia 3.5: el perfil.");
+            Tocar(pantalla.Perfil.Entrar, pantalla.Perfil.Entrar.clickable);
             Assert.IsTrue(pantalla.CuentaAbierta);
             Assert.IsFalse(pantalla.BuscadorAbierto, "El toque del avatar no despliega la hoja.");
             ContestarFallo(ErroresCuenta.Desconocido);
@@ -947,7 +967,7 @@ namespace PriceMap.Tests.EditMode
         {
             StringAssert.Contains("Si creas una cuenta, Google (Firebase) guarda tu correo y, según cómo entres, tu nombre y tu foto o tu contraseña cifrada.", T(ClavesTexto.AvisoGuarda));
             var claves = ClavesTexto.Todas.Where(c => c.StartsWith("cuenta.")).ToList();
-            Assert.AreEqual(42, claves.Count);
+            Assert.AreEqual(41, claves.Count); // sin «Has entrado como…» (historia 3.5: el avatar abre el perfil)
             foreach (var c in claves) Assert.IsNotEmpty(T(c), c);
         }
 
@@ -1044,6 +1064,27 @@ namespace PriceMap.Tests.EditMode
                 return alEnviar != null ? alEnviar() : Task.CompletedTask;
             }
             public void Salir() { salidas++; guardado = null; alCambiar?.Invoke(); }
+            /// <summary>Historia 3.5: lo último confirmado ("google" con su token, o "correo" con su correo y contraseña) y lo que contestan.</summary>
+            public (string que, string dato, string contrasena) confirmado;
+            public Func<Task> alConfirmar, alBorrar;
+            public int borradas;
+            public Task ConfirmarConGoogle(string idToken)
+            {
+                confirmado = ("google", idToken, null);
+                return alConfirmar != null ? alConfirmar() : Task.CompletedTask;
+            }
+            public Task ConfirmarConCorreo(string correo, string contrasena)
+            {
+                confirmado = ("correo", correo, contrasena);
+                return alConfirmar != null ? alConfirmar() : Task.CompletedTask;
+            }
+            public async Task Borrar()
+            {
+                if (alBorrar != null) await alBorrar();
+                borradas++;
+                guardado = null;
+                alCambiar?.Invoke();
+            }
         }
 
         class SelectorFalso : ISelectorGoogle

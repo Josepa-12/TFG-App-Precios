@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using PriceMap.Adaptadores.Busqueda;
 using PriceMap.Adaptadores.Datos;
 using PriceMap.Adaptadores.Firebase;
+using PriceMap.Adaptadores.Fotos;
 using PriceMap.Adaptadores.Gps;
 using PriceMap.Adaptadores.Rutas;
 using PriceMap.Adaptadores.Sistema;
@@ -146,7 +147,7 @@ namespace PriceMap.Arranque
             servidor is ServidorNulo
                 ? new ServicioCuentas(new CuentasFalsas(), null, preferencias, Task.Delay, new AlmacenEnMemoria(), m => Debug.LogWarning(m))
                 : new ServicioCuentas(new CuentasFirebase(servidor), servidor, preferencias, Task.Delay,
-                    new AlmacenFirestore(servidor), m => Debug.LogWarning(m));
+                    new AlmacenFirestore(servidor), m => Debug.LogWarning(m), new DescargaFotosWeb());
 
         /// <summary>Lo compartido con la app y aún no leído va al buscador de la pantalla. Sin nada, nada.</summary>
         internal static void PasarCompartido(IEntradaCompartida entrada, PantallaMapa pantalla)

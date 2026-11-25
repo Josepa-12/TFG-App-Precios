@@ -3163,3 +3163,443 @@
 .explicacion-ubicacion__boton--principal.tipo-cuenta__continuar--inactivo:focus {
     border-color: var(--color-focus);
 }
+
+/* ───────── Perfil, cerrar sesión y borrar la cuenta (historia 3.5, parte 1; maqueta del 25/11/2026) ─────────
+   A pantalla completa y opaco. Cada página (perfil, borrar paso 1 y paso 2) tiene su barra con «‹» y lo demás se desplaza;
+   en los pasos de borrar, los botones van al final de la página (abajo del todo si cabe). La hoja «¿Cerrar sesión?» va
+   encima del perfil con su velo. Nada se anima. */
+.perfil {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--color-bg);
+}
+
+.perfil__pagina {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: column;
+    background-color: var(--color-bg);
+}
+
+.perfil__barra {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: var(--zona-tactil-min);
+    padding: var(--espacio-1) var(--espacio-4) var(--espacio-1) var(--espacio-2);
+}
+
+.perfil__titulo {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0 0 0 var(--espacio-1);
+    padding: 0;
+    white-space: normal;
+    color: var(--color-text);
+}
+
+.perfil__contenido {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.perfil__contenido .unity-scroll-view__content-and-vertical-scroll-container {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.perfil__contenido .unity-scroll-view__content-viewport {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+.perfil__contenido .unity-scroll-view__content-container {
+    flex-shrink: 0;
+    min-height: 100%;
+    padding: var(--espacio-2) var(--espacio-4) var(--espacio-4) var(--espacio-4);
+}
+
+.perfil__tarjeta {
+    flex-shrink: 0;
+    margin-bottom: var(--espacio-4);
+    padding: var(--espacio-5) var(--espacio-4);
+    border-radius: var(--radio-perfil-tarjeta);
+    background-color: var(--color-surface);
+}
+
+/* Sin cuenta: la invitación, centrada */
+.perfil__invitacion {
+    align-items: center;
+}
+
+.perfil__avatar-generico {
+    width: var(--perfil-avatar-generico);
+    height: var(--perfil-avatar-generico);
+    min-width: var(--perfil-avatar-generico);
+    min-height: var(--perfil-avatar-generico);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--espacio-3);
+    border-radius: var(--radio-perfil-avatar-generico);
+    background-color: var(--color-surface-2);
+    color: var(--color-accent-text);
+}
+
+.bienvenida__glifo.perfil__avatar-glifo {
+    width: var(--perfil-avatar-glifo);
+    height: var(--perfil-avatar-glifo);
+    min-width: var(--perfil-avatar-glifo);
+    min-height: var(--perfil-avatar-glifo);
+}
+
+.perfil__invitacion-titulo,
+.perfil__invitacion-para {
+    flex-shrink: 0;
+    align-self: stretch;
+    margin: 0 0 var(--espacio-3) 0;
+    padding: 0;
+    white-space: normal;
+    color: var(--color-text);
+    -unity-text-align: upper-center;
+}
+
+.perfil__invitacion-para {
+    color: var(--color-muted);
+}
+
+.explicacion-ubicacion__boton.cuenta__boton.perfil__entrar {
+    align-self: stretch;
+    margin: var(--espacio-1) 0 0 0;
+}
+
+/* Con cuenta: avatar (foto o inicial), nombre, correo y tipo */
+.perfil__cabecera {
+    flex-direction: row;
+    align-items: center;
+}
+
+.perfil__avatar {
+    width: var(--perfil-avatar);
+    height: var(--perfil-avatar);
+    min-width: var(--perfil-avatar);
+    min-height: var(--perfil-avatar);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-right: var(--espacio-4);
+    overflow: hidden;
+    border-radius: var(--radio-perfil-avatar);
+    background-color: var(--color-accent);
+}
+
+.perfil__inicial {
+    margin: 0;
+    padding: 0;
+    color: var(--color-accent-ink);
+    -unity-text-align: middle-center;
+}
+
+.perfil__foto {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: var(--radio-perfil-avatar);
+    background-size: cover;
+}
+
+.perfil__datos {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.perfil__nombre,
+.perfil__correo,
+.perfil__tipo {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    color: var(--color-text);
+}
+
+.perfil__correo {
+    margin-top: var(--espacio-1);
+    color: var(--color-muted);
+}
+
+.perfil__tipo {
+    align-self: flex-start;
+    margin-top: var(--espacio-2);
+    padding: 3px 10px;
+    border-radius: var(--radio-perfil-tipo);
+    background-color: var(--color-surface-2);
+    color: var(--color-accent-text);
+}
+
+/* Sitio para el nivel y la reputación (épicas 4 y 5): sin dibujar */
+.perfil__progreso {
+    flex-shrink: 0;
+    height: 0;
+}
+
+.perfil__seccion {
+    flex-shrink: 0;
+    margin: var(--espacio-2) var(--espacio-2) var(--espacio-2) var(--espacio-2);
+    padding: 0;
+    white-space: normal;
+    color: var(--color-muted);
+}
+
+.perfil__lista {
+    flex-shrink: 0;
+    margin-bottom: var(--espacio-4);
+    overflow: hidden;
+    border-radius: var(--radio-perfil-lista);
+    background-color: var(--color-surface);
+}
+
+.perfil__fila,
+.perfil__fila:hover,
+.perfil__fila:active {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: var(--perfil-fila-alto);
+    margin: 0;
+    padding: var(--espacio-2) var(--espacio-4);
+    border-width: 0 0 1px 0;
+    border-radius: 0;
+    border-color: var(--color-border);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--color-text);
+    white-space: normal;
+}
+
+.perfil__fila:active {
+    background-color: var(--color-surface-2);
+}
+
+.perfil__fila.perfil__fila--ultima,
+.perfil__fila.perfil__fila--ultima:hover,
+.perfil__fila.perfil__fila--ultima:active {
+    border-bottom-width: 0;
+}
+
+.perfil__fila:focus,
+.perfil__fila.perfil__fila--ultima:focus {
+    border-width: 2px;
+    border-color: var(--color-focus);
+}
+
+.bienvenida__glifo.perfil__fila-icono {
+    width: var(--perfil-fila-icono);
+    height: var(--perfil-fila-icono);
+    min-width: var(--perfil-fila-icono);
+    min-height: var(--perfil-fila-icono);
+    margin-right: 14px;
+    color: var(--color-muted);
+}
+
+.perfil__fila-texto {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    color: var(--color-text);
+    -unity-text-align: middle-left;
+}
+
+.perfil__fila--peligro .perfil__fila-texto,
+.perfil__fila--peligro .bienvenida__glifo.perfil__fila-icono {
+    color: var(--color-peligro);
+}
+
+/* ¿Cerrar sesión?: hoja desde abajo sobre un velo */
+.perfil-hoja {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    justify-content: flex-end;
+    background-color: var(--color-velo-modal);
+}
+
+.perfil-hoja__tarjeta {
+    flex-shrink: 1;
+    max-height: 100%;
+    border-top-left-radius: var(--radio-sheet);
+    border-top-right-radius: var(--radio-sheet);
+    border-top-width: 1px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+}
+
+.perfil-hoja__texto {
+    flex-shrink: 1;
+}
+
+.perfil-hoja__texto .unity-scroll-view__content-and-vertical-scroll-container {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.perfil-hoja__texto .unity-scroll-view__content-viewport {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+.perfil-hoja__texto .unity-scroll-view__content-container {
+    flex-shrink: 0;
+    padding: var(--espacio-4) var(--espacio-5) 0 var(--espacio-5);
+}
+
+.perfil-hoja__titulo,
+.perfil-hoja__para {
+    flex-shrink: 0;
+    margin: 0 0 var(--espacio-3) 0;
+    padding: 0;
+    white-space: normal;
+    color: var(--color-text);
+}
+
+.perfil-hoja__para {
+    color: var(--color-muted);
+}
+
+.perfil__pie {
+    flex-shrink: 0;
+    padding: var(--espacio-2) var(--espacio-5) var(--espacio-4) var(--espacio-5);
+}
+
+/* Borrar la cuenta: los dos pasos */
+.perfil-borrar__titulo {
+    flex-shrink: 0;
+    margin: var(--espacio-2) 0 var(--espacio-4) 0;
+    padding: 0;
+    white-space: normal;
+    color: var(--color-text);
+}
+
+.perfil__tarjeta.perfil-borrar__caja {
+    padding: var(--espacio-4);
+    border-radius: var(--radio-perfil-lista);
+}
+
+.perfil-borrar__que,
+.perfil-borrar__lista,
+.perfil-borrar__para {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    color: var(--color-text);
+}
+
+.perfil-borrar__que {
+    margin-bottom: var(--espacio-2);
+}
+
+.perfil-borrar__lista {
+    color: var(--color-muted);
+}
+
+.perfil-borrar__para {
+    margin-bottom: var(--espacio-4);
+    color: var(--color-muted);
+}
+
+.perfil__hueco {
+    flex-grow: 1;
+    flex-shrink: 0;
+    min-height: var(--espacio-4);
+}
+
+/* Con el campo de la contraseña enfocado: «Borrar mi cuenta» justo debajo, sitio para el teclado */
+.perfil--teclado .perfil__hueco {
+    flex-grow: 0;
+}
+
+.perfil-confirmar__icono {
+    width: var(--perfil-aviso);
+    height: var(--perfil-aviso);
+    min-width: var(--perfil-aviso);
+    min-height: var(--perfil-aviso);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin: var(--espacio-2) 0 var(--espacio-2) 0;
+    border-radius: var(--radio-perfil-aviso);
+    background-color: var(--color-peligro-suave);
+    color: var(--color-peligro);
+}
+
+.bienvenida__glifo.perfil-confirmar__glifo {
+    width: var(--perfil-aviso-glifo);
+    height: var(--perfil-aviso-glifo);
+    min-width: var(--perfil-aviso-glifo);
+    min-height: var(--perfil-aviso-glifo);
+}
+
+.explicacion-ubicacion__boton.cuenta__boton.perfil__boton-peligro-borde,
+.explicacion-ubicacion__boton.cuenta__boton.perfil__boton-peligro {
+    margin: 0 0 var(--espacio-2) 0;
+}
+
+/* «Continuar» hacia borrar: con borde rojo */
+.explicacion-ubicacion__boton--secundario.perfil__boton-peligro-borde,
+.explicacion-ubicacion__boton--secundario.perfil__boton-peligro-borde:hover {
+    border-width: 2px;
+    border-color: var(--color-peligro);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--color-peligro);
+}
+
+.explicacion-ubicacion__boton--secundario.perfil__boton-peligro-borde:active {
+    background-color: var(--color-peligro-suave);
+}
+
+.explicacion-ubicacion__boton--secundario.perfil__boton-peligro-borde:focus {
+    border-color: var(--color-focus);
+}
+
+/* «Borrar mi cuenta»: rojo */
+.explicacion-ubicacion__boton--principal.perfil__boton-peligro,
+.explicacion-ubicacion__boton--principal.perfil__boton-peligro:hover,
+.explicacion-ubicacion__boton--principal.perfil__boton-peligro:active {
+    background-color: var(--color-peligro);
+    border-color: var(--color-peligro);
+    color: var(--color-peligro-tinta);
+}
+
+.explicacion-ubicacion__boton--principal.perfil__boton-peligro:focus {
+    border-color: var(--color-text);
+}
+
+/* La foto de la cuenta en el avatar de la cápsula (historia 3.5) */
+.buscador__avatar-foto {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: var(--radio-avatar-foto);
+    background-size: cover;
+}

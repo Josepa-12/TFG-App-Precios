@@ -148,8 +148,6 @@ namespace PriceMap.UI
         public const string CuentaErrorServidorCorreo = "cuenta.error.servidor.correo";
         /// <summary>Toast al entrar: {0} nombre o, sin nombre, correo.</summary>
         public const string CuentaHola = "cuenta.hola";
-        /// <summary>Toast del avatar con sesión: {0} correo.</summary>
-        public const string CuentaComoQuien = "cuenta.comoquien";
         /// <summary>TalkBack del avatar y su valor sin sesión.</summary>
         public const string CuentaAvatar = "cuenta.avatar";
         public const string CuentaSinSesion = "cuenta.sinsesion";
@@ -169,6 +167,51 @@ namespace PriceMap.UI
         public const string TipoCuentaOpcion = "tipocuenta.opcion";
         /// <summary>Aviso de TalkBack al marcar una tarjeta: {0} nombre.</summary>
         public const string TipoCuentaMarcada = "tipocuenta.marcada";
+
+        /// <summary>Perfil (historia 3.5, parte 1): pantalla, invitación sin cuenta y cabecera.</summary>
+        public const string PerfilTitulo = "perfil.titulo";
+        public const string PerfilInvitacion = "perfil.invitacion";
+        public const string PerfilInvitacionPara = "perfil.invitacion.para";
+        public const string PerfilEntrar = "perfil.entrar";
+        public const string PerfilCliente = "perfil.cliente";
+        public const string PerfilNegocio = "perfil.negocio";
+
+        /// <summary>Sección «Cuenta» y sus filas.</summary>
+        public const string PerfilSeccionCuenta = "perfil.seccion.cuenta";
+        public const string PerfilCerrarSesion = "perfil.cerrarsesion";
+        public const string PerfilBorrarCuenta = "perfil.borrarcuenta";
+        public const string PerfilCancelar = "perfil.cancelar";
+
+        /// <summary>Hoja «¿Cerrar sesión?».</summary>
+        public const string PerfilCerrarTitulo = "perfil.cerrar.titulo";
+        public const string PerfilCerrarPara = "perfil.cerrar.para";
+
+        /// <summary>Toast al cerrar la sesión.</summary>
+        public const string PerfilSesionCerrada = "perfil.sesioncerrada";
+
+        /// <summary>Borrar la cuenta, paso 1.</summary>
+        public const string PerfilBorrarTitulo = "perfil.borrar.titulo";
+        public const string PerfilSeBorra = "perfil.seborra";
+        public const string PerfilSeBorraPara = "perfil.seborra.para";
+        public const string PerfilNoSeBorra = "perfil.noseborra";
+        public const string PerfilNoSeBorraPara = "perfil.noseborra.para";
+        public const string PerfilBorrarContinuar = "perfil.borrar.continuar";
+
+        /// <summary>Borrar la cuenta, paso 2: confirmar con Google o con la contraseña.</summary>
+        public const string PerfilConfirmarTitulo = "perfil.confirmar.titulo";
+        public const string PerfilConfirmarParaGoogle = "perfil.confirmar.para.google";
+        public const string PerfilConfirmarParaCorreo = "perfil.confirmar.para.correo";
+        public const string PerfilBorrarBoton = "perfil.borrar.boton";
+        public const string PerfilBorrando = "perfil.borrando";
+
+        /// <summary>Toast al acabar de borrar.</summary>
+        public const string PerfilCuentaBorrada = "perfil.cuentaborrada";
+
+        /// <summary>Errores al borrar.</summary>
+        public const string PerfilErrorConexion = "perfil.error.conexion";
+        public const string PerfilErrorContrasena = "perfil.error.contrasena";
+        public const string PerfilErrorOtraCuenta = "perfil.error.otracuenta";
+        public const string PerfilError = "perfil.error";
 
         /// <summary>Botón de ubicación para TalkBack (con posición).</summary>
         public const string UbicacionCentrar = "ubicacion.centrar";
@@ -507,7 +550,7 @@ namespace PriceMap.UI
             BienvenidaAnuncioPermiso, AvisoTitulo, AvisoDatosTitulo, AvisoDatos, AvisoSaleTitulo, AvisoSale,
             AvisoGuardaTitulo, AvisoGuarda, AvisoResponsableTitulo, AvisoResponsable, AvisoCorreo,
             CuentaTitulo, CuentaTituloCompleta, CuentaPara, CuentaGoogle, CuentaEntrando, CuentaReintentar,
-            CuentaErrorConexion, CuentaErrorServidor, CuentaError, CuentaHola, CuentaComoQuien, CuentaAvatar, CuentaSinSesion,
+            CuentaErrorConexion, CuentaErrorServidor, CuentaError, CuentaHola, CuentaAvatar, CuentaSinSesion,
             CuentaConCorreo, CuentaCorreo, CuentaContrasena, CuentaContrasenaAyuda, CuentaVer, CuentaOcultar, CuentaVerLector,
             CuentaOcultarLector, CuentaCrear, CuentaCreando, CuentaYaTengo, CuentaEntrar, CuentaOlvidada, CuentaNuevaContrasena,
             CuentaOlvidadaPara, CuentaEnviar, CuentaEnviando, CuentaEnviarOtro, CuentaEnviado, CuentaVolverEntrar,
@@ -515,6 +558,12 @@ namespace PriceMap.UI
             CuentaErrorContrasenaVacia, CuentaErrorCrear, CuentaErrorEnviar, CuentaErrorServidorCorreo,
             TipoCuentaTitulo, TipoCuentaPara, TipoCuentaCliente, TipoCuentaClientePara, TipoCuentaNegocio, TipoCuentaNegocioPara,
             TipoCuentaAviso, TipoCuentaContinuar, TipoCuentaInactivo, TipoCuentaOpcion, TipoCuentaMarcada,
+            PerfilTitulo, PerfilInvitacion, PerfilInvitacionPara, PerfilEntrar, PerfilCliente, PerfilNegocio,
+            PerfilSeccionCuenta, PerfilCerrarSesion, PerfilBorrarCuenta, PerfilCancelar, PerfilCerrarTitulo,
+            PerfilCerrarPara, PerfilSesionCerrada, PerfilBorrarTitulo, PerfilSeBorra, PerfilSeBorraPara,
+            PerfilNoSeBorra, PerfilNoSeBorraPara, PerfilBorrarContinuar, PerfilConfirmarTitulo,
+            PerfilConfirmarParaGoogle, PerfilConfirmarParaCorreo, PerfilBorrarBoton, PerfilBorrando,
+            PerfilCuentaBorrada, PerfilErrorConexion, PerfilErrorContrasena, PerfilErrorOtraCuenta, PerfilError,
             ComoLlegarTitulo, ComoLlegarA, ComoLlegarCerrar, ComoLlegarCalculando, ComoLlegarDetalle, ComoLlegarMasRapida,
             ComoLlegarIniciar, ComoLlegarAnuncio, ComoLlegarAnuncioMinuto, ComoLlegarAnuncioAprox, ComoLlegarAnuncioAproxMinuto,
             ComoLlegarAnuncioRapida, ComoLlegarElegida,

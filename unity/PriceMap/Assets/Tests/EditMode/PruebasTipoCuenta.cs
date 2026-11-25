@@ -29,7 +29,7 @@ namespace PriceMap.Tests.EditMode
             ConAlmacen(almacen);
             Abrir(bienvenidaVista);
             anuncios.Clear();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             pantalla.Cuenta.PulsarEntrar();
         }
 
@@ -113,7 +113,7 @@ namespace PriceMap.Tests.EditMode
             Assert.IsNull(pantalla.Accesibilidad.Exclusivo);
 
             // Al volver a entrar, otra vez sin marca y, al elegir, el saludo
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             pantalla.Cuenta.PulsarEntrar();
             Assert.IsTrue(pantalla.TipoCuentaAbierta);
             Assert.IsNull(Eleccion.Marcado);
@@ -200,7 +200,7 @@ namespace PriceMap.Tests.EditMode
         public void TipoPantalla_ElAvatarNoAbreNadaConEllaDelante()
         {
             EntrarConAlmacen(new AlmacenEnMemoria());
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             Assert.IsFalse(pantalla.CuentaAbierta);
             Assert.IsFalse(pantalla.Toast.Visible);
             Assert.IsTrue(pantalla.TipoCuentaAbierta);
@@ -369,7 +369,7 @@ namespace PriceMap.Tests.EditMode
             ConAlmacen(new AlmacenEnMemoria());
             Abrir();
             if (AssistiveSupport.activeHierarchy == null) Assert.Ignore("En este editor no se puede activar una jerarquía de accesibilidad.");
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             pantalla.Cuenta.PulsarEntrar();
             Assert.IsTrue(pantalla.TipoCuentaAbierta);
             Assert.AreEqual(6, AssistiveSupport.activeHierarchy.rootNodes.Count, "Solo sus elementos.");

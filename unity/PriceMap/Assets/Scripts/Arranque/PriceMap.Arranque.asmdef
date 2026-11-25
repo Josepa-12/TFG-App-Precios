@@ -12,7 +12,8 @@
         "PriceMap.Adaptadores.Gps",
         "PriceMap.Adaptadores.Busqueda",
         "PriceMap.Adaptadores.Rutas",
-        "PriceMap.Adaptadores.Voz"
+        "PriceMap.Adaptadores.Voz",
+        "PriceMap.Adaptadores.Fotos"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

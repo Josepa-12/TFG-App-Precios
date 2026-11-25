@@ -1043,10 +1043,6 @@ MonoBehaviour:
     m_Localized: Hola, {0}
     m_Metadata:
       m_Items: []
-  - m_Id: 2543020103688201
-    m_Localized: Has entrado como {0}
-    m_Metadata:
-      m_Items: []
   - m_Id: 2543020103688202
     m_Localized: Tu cuenta
     m_Metadata:
@@ -1216,6 +1212,127 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2905672638259209
     m_Localized: '{0}, seleccionado'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391835303936
+    m_Localized: Perfil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469760
+    m_Localized: Entra para guardar tu progreso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469761
+    m_Localized: "Sin cuenta puedes usar el mapa, las fichas y la navegaci\xF3n.
+      Con ella guardas favoritos y aportas precios."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469762
+    m_Localized: Entrar o crear cuenta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469763
+    m_Localized: Cuenta de cliente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469764
+    m_Localized: Cuenta de negocio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469765
+    m_Localized: Cuenta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469766
+    m_Localized: "Cerrar sesi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469767
+    m_Localized: Borrar cuenta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469768
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469769
+    m_Localized: "\xBFCerrar sesi\xF3n?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469770
+    m_Localized: "Seguir\xE1s usando el mapa sin cuenta. Tus favoritos y tu progreso
+      siguen guardados en tu cuenta para cuando vuelvas a entrar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469771
+    m_Localized: "Has cerrado la sesi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469772
+    m_Localized: Borrar tu cuenta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469773
+    m_Localized: Se borra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469774
+    m_Localized: Tu cuenta, tu tipo de cuenta, tu progreso (monedas y nivel), tus
+      favoritos y los ajustes guardados en la nube.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469775
+    m_Localized: No se borra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469776
+    m_Localized: "Los precios que has aportado: son an\xF3nimos y nadie puede saber
+      que fueron tuyos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469777
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469778
+    m_Localized: "\xBFSeguro que quieres borrarla?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469779
+    m_Localized: "No se puede deshacer. Por seguridad, conf\xEDrmalo eligiendo tu
+      cuenta de Google."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469780
+    m_Localized: "No se puede deshacer. Por seguridad, conf\xEDrmalo con tu contrase\xF1a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469781
+    m_Localized: Borrar mi cuenta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469782
+    m_Localized: "Borrando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469783
+    m_Localized: Tu cuenta se ha borrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469784
+    m_Localized: "Necesitas conexi\xF3n para borrar la cuenta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469785
+    m_Localized: "La contrase\xF1a no es correcta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469786
+    m_Localized: Esa no es la cuenta con la que has entrado. Elige la tuya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469787
+    m_Localized: "No se pudo borrar la cuenta. Int\xE9ntalo de nuevo."
     m_Metadata:
       m_Items: []
   references:

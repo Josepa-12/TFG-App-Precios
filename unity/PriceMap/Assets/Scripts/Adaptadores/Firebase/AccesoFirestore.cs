@@ -44,6 +44,40 @@ namespace PriceMap.Adaptadores.Firebase
             catch (Exception e) { throw Traducido(e); }
         }
 
+        public async Task Borrar(string ruta)
+        {
+            try { await Referencia(ruta).DeleteAsync(); }
+            catch (Exception e) { throw Traducido(e); }
+        }
+
+        // ClearPersistenceAsync solo vale con la instancia parada: tras TerminateAsync. La siguiente que se pida (otra
+        // instancia) se prepara con la misma copia en el móvil que al principio (PreparacionFirebase)
+        public async Task OlvidarCopia()
+        {
+            bool parada = false;
+            try
+            {
+                var instancia = FirebaseFirestore.DefaultInstance;
+                await instancia.TerminateAsync();
+                parada = true;
+                await instancia.ClearPersistenceAsync();
+            }
+            catch (Exception e) { throw Traducido(e); }
+            finally
+            {
+                // Sin parar, la instancia sigue en uso: sus ajustes ya no se pueden tocar (y taparía el error de verdad)
+                if (parada) PrepararOtra();
+            }
+        }
+
+        // La instancia nueva, con la misma copia en el móvil que al prepararse
+        static void PrepararOtra()
+        {
+            var ajustes = FirebaseFirestore.DefaultInstance.Settings;
+            ajustes.PersistenceEnabled = true;
+            ajustes.CacheSizeBytes = PreparacionFirebase.BytesCopia;
+        }
+
         static Documento Leido(DocumentSnapshot foto) => new Documento(foto.Exists,
             // La hora del servidor que aún no ha llegado, estimada (AD-12)
             foto.Exists ? ValoresFirestore.Campos(foto.ToDictionary(ServerTimestampBehavior.Estimate)) : null,

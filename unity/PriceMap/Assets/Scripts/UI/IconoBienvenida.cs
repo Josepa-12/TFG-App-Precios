@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace PriceMap.UI
 {
     /// <summary>Bolsa (cliente), Tienda (negocio) e Info: tipo de cuenta (historia 3.4, parte 2; maqueta A del 25/11/2026).</summary>
-    public enum GlifoBienvenida { Mapa, Personas, Navegar, Pin, Flecha, Persona, Campana, Hecho, Atras, Bolsa, Tienda, Info }
+    public enum GlifoBienvenida { Mapa, Personas, Navegar, Pin, Flecha, Persona, Campana, Hecho, Atras, Bolsa, Tienda, Info, Salir, Papelera, Aviso }
 
     /// <summary>
     /// Iconos de la bienvenida (historia 3.1; maqueta A del 23/11/2026), dibujados con vectores en su caja (viewBox de 24)
@@ -33,7 +33,8 @@ namespace PriceMap.UI
             Vector2 V(float x, float y) => c + new Vector2(x - 12f, y - 12f) * s;
             var p = mgc.painter2D;
             p.strokeColor = resolvedStyle.color;
-            bool fino = Glifo == GlifoBienvenida.Bolsa || Glifo == GlifoBienvenida.Tienda || Glifo == GlifoBienvenida.Info;
+            bool fino = Glifo == GlifoBienvenida.Bolsa || Glifo == GlifoBienvenida.Tienda || Glifo == GlifoBienvenida.Info
+                || Glifo == GlifoBienvenida.Salir || Glifo == GlifoBienvenida.Papelera || Glifo == GlifoBienvenida.Aviso;
             p.lineWidth = (Glifo == GlifoBienvenida.Hecho ? 3f : fino ? 1.8f : 2f) * s;
             p.lineCap = LineCap.Round;
             p.lineJoin = LineJoin.Round;
@@ -142,6 +143,22 @@ namespace PriceMap.UI
                     Circulo(12, 12, 9);
                     Linea(false, V(12, 11), V(12, 17));
                     Linea(false, V(12, 7.5f), V(12, 8));
+                    break;
+                // Perfil (historia 3.5; maqueta del 25/11/2026)
+                case GlifoBienvenida.Salir: // una puerta y la flecha que sale hacia la izquierda
+                    Linea(false, V(15, 4), V(19, 4), V(19, 20), V(15, 20));
+                    Linea(false, V(10, 8), V(6, 12), V(10, 16));
+                    Linea(false, V(6, 12), V(16, 12));
+                    break;
+                case GlifoBienvenida.Papelera:
+                    Linea(false, V(4, 7), V(20, 7));
+                    Linea(false, V(9, 7), V(9, 4), V(15, 4), V(15, 7));
+                    Linea(false, V(6, 7), V(7, 20), V(17, 20), V(18, 7));
+                    break;
+                case GlifoBienvenida.Aviso:
+                    Linea(true, V(12, 3), V(21, 19), V(3, 19));
+                    Linea(false, V(12, 10), V(12, 14));
+                    Linea(false, V(12, 17), V(12, 17.5f));
                     break;
             }
         }

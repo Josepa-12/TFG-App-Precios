@@ -14,6 +14,7 @@
         "PriceMap.Adaptadores.Red",
         "PriceMap.Adaptadores.Sistema",
         "PriceMap.Adaptadores.Voz",
+        "PriceMap.Adaptadores.Fotos",
         "PriceMap.UI",
         "PriceMap.Arranque",
         "PriceMap.Vectorial",

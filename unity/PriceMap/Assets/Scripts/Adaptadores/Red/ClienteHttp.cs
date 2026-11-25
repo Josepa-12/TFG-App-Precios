@@ -21,6 +21,8 @@ namespace PriceMap.Adaptadores.Red
         public int SegundosMaximo = 10;
         /// <summary>false para los enlaces cortos: los saltos los cuenta ResolutorEnlacesWeb.</summary>
         public bool SeguirRedirecciones = true;
+        /// <summary>true para una imagen (la foto de la cuenta, historia 3.5): la respuesta trae también sus bytes (Datos).</summary>
+        public bool Binaria;
 
         public static PeticionHttp Get(string url, string agente) => new PeticionHttp { Url = url }.Con("User-Agent", agente);
 
@@ -52,14 +54,17 @@ namespace PriceMap.Adaptadores.Red
         /// <summary>La cabecera Location (vacía si no hay).</summary>
         public readonly string Location;
         public readonly string Error;
+        /// <summary>Los bytes de la respuesta, solo con PeticionHttp.Binaria (vacío si no).</summary>
+        public readonly byte[] Datos;
 
-        public RespuestaHttp(string resultado, long codigo, string texto, string location, string error)
+        public RespuestaHttp(string resultado, long codigo, string texto, string location, string error, byte[] datos = null)
         {
             Resultado = resultado ?? ErrorConexion;
             Codigo = codigo;
             Texto = texto ?? "";
             Location = location ?? "";
             Error = error ?? "";
+            Datos = datos ?? Array.Empty<byte>();
         }
 
         public bool Ok => Resultado == Exito;
@@ -136,8 +141,18 @@ namespace PriceMap.Adaptadores.Red
                     : estado == Protocolo ? RespuestaHttp.ErrorProtocolo : RespuestaHttp.ErrorConexion;
                 string error = estado == Hecha ? "" : Puente.CallStatic<string>("error", id);
                 if (estado != Hecha && string.IsNullOrEmpty(error)) error = "petición sin respuesta";
-                return new RespuestaHttp(resultado, Puente.CallStatic<int>("codigo", id), Puente.CallStatic<string>("texto", id),
-                    Puente.CallStatic<string>("location", id), error);
+                byte[] datos = null;
+                if (p.Binaria && estado == Hecha)
+                {
+                    var leidos = Puente.CallStatic<sbyte[]>("datos", id);
+                    if (leidos != null)
+                    {
+                        datos = new byte[leidos.Length];
+                        Buffer.BlockCopy(leidos, 0, datos, 0, leidos.Length);
+                    }
+                }
+                return new RespuestaHttp(resultado, Puente.CallStatic<int>("codigo", id), p.Binaria ? "" : Puente.CallStatic<string>("texto", id),
+                    Puente.CallStatic<string>("location", id), error, datos);
             }
             finally
             {
@@ -166,8 +181,8 @@ namespace PriceMap.Adaptadores.Red
             using (ct.Register(req.Abort))
                 await req.SendWebRequest();
             ct.ThrowIfCancellationRequested();
-            return new RespuestaHttp(req.result.ToString(), req.responseCode, req.downloadHandler?.text,
-                req.GetResponseHeader("Location"), req.error);
+            return new RespuestaHttp(req.result.ToString(), req.responseCode, p.Binaria ? "" : req.downloadHandler?.text,
+                req.GetResponseHeader("Location"), req.error, p.Binaria ? req.downloadHandler?.data : null);
         }
 #endif
     }

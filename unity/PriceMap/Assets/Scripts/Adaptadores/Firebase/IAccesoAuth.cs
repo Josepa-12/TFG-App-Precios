@@ -17,6 +17,12 @@ namespace PriceMap.Adaptadores.Firebase
         /// <summary>El correo de Firebase para poner otra contraseña, en español.</summary>
         Task EnviarContrasena(string correo);
         void Salir();
+        /// <summary>Vuelve a confirmar la sesión de ahora con el idToken de Google (historia 3.5).</summary>
+        Task ConfirmarConGoogle(string idToken);
+        /// <summary>Vuelve a confirmar la sesión de ahora con su contraseña (historia 3.5).</summary>
+        Task ConfirmarConCorreo(string correo, string contrasena);
+        /// <summary>Borra la cuenta de la sesión de ahora (recién confirmada).</summary>
+        Task Borrar();
     }
 
     /// <summary>Un error de Firebase Auth con su código (AuthError).</summary>
@@ -58,8 +64,18 @@ namespace PriceMap.Adaptadores.Firebase
             }
         }
 
+        /// <summary>Al confirmar antes de borrar (historia 3.5): con Google, otra cuenta; con correo, la contraseña.</summary>
+        public static string DeConfirmar(Exception e, bool conGoogle)
+        {
+            if ((e as FalloAuth)?.Codigo == "UserMismatch") return ErroresCuenta.OtraCuenta;
+            return conGoogle ? De(e) : DeCorreo(e);
+        }
+
         /// <summary>No hay cuenta con ese correo.</summary>
         public const string UsuarioDesconocido = "UserNotFound";
+
+        /// <summary>No hay sesión que confirmar o borrar (código propio, no de AuthError).</summary>
+        public const string SinSesion = "SinSesion";
     }
 
     internal enum EstadoGoogle

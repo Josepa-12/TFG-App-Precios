@@ -17,7 +17,7 @@ namespace PriceMap.UI
     /// y envía comandos (AD-15). Las siguientes historias le añaden sus controles.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
-    public class PantallaMapa : MonoBehaviour
+    public partial class PantallaMapa : MonoBehaviour
     {
         /// <summary>Plaza del Cabildo, Sanlúcar de Barrameda: vista inicial del mapa.</summary>
         public static readonly Coordenada VistaInicial = new Coordenada(36.7779, -6.3528);
@@ -451,6 +451,7 @@ namespace PriceMap.UI
             cuentas.SesionCambiada += AlCambiarSesion;
             cuentas.HaEntrado += AlEntrar;
             cuentas.TipoCambiado += AjustarTipoCuenta; // la sesión guardada que ya estuviera eligiendo, al final de Inicializar
+            CrearPerfil();
             if (buscador == null) return;
             buscador.AvatarPulsado += TocarAvatar;
             var usuario = cuentas.Usuario;
@@ -461,13 +462,11 @@ namespace PriceMap.UI
                 visible: () => buscador.Visible && !ModalUbicacionAbierta && !FichaAbierta && !MenuAbierto, enModal: true);
         }
 
-        /// <summary>El avatar de la cápsula: sin sesión abre la hoja de la cuenta; con ella dice con qué se ha entrado.</summary>
+        /// <summary>El avatar de la cápsula: abre el perfil (historia 3.5), con la invitación a entrar si no hay sesión.</summary>
         public void TocarAvatar()
         {
             if (cuentas == null || ModalUbicacionAbierta) return;
-            if (cuentas.Usuario != null) { MostrarToast(Textos.T(ClavesTexto.CuentaComoQuien, cuentas.Usuario.Identidad)); return; }
-            origenCuenta = buscador.ZonaAvatar;
-            cuentas.Abrir();
+            AbrirPerfil();
         }
 
         void AlCambiarEntrada()
@@ -565,6 +564,7 @@ namespace PriceMap.UI
         {
             var usuario = cuentas.Usuario;
             if (usuario == null) saludoPendiente = null;
+            AlCambiarSesionPerfil();
             if (buscador == null) return;
             buscador.PonerSesion(usuario != null, usuario?.Inicial);
             accesibilidad.RefrescarEtiqueta(buscador.ZonaAvatar);
@@ -695,6 +695,7 @@ namespace PriceMap.UI
             cuentas.SesionCambiada -= AlCambiarSesion;
             cuentas.HaEntrado -= AlEntrar;
             cuentas.TipoCambiado -= AjustarTipoCuenta;
+            OlvidarPerfil();
             if (buscador != null) buscador.AvatarPulsado -= TocarAvatar;
             cuentas.AhoraNo(); // sin pantalla no se puede acabar de entrar
             vistaCuenta?.Formulario.VaciarContrasena();
@@ -786,7 +787,8 @@ namespace PriceMap.UI
         public bool AvisoAbierto => aviso != null && aviso.Abierta;
 
         /// <summary>True con alguna ventana modal de la ubicación (explicación o aviso), la bienvenida o la cuenta a la vista.</summary>
-        public bool ModalUbicacionAbierta => ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta;
+        public bool ModalUbicacionAbierta => ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
+            || PerfilAbierto;
 
         /// <summary>
         /// Lo que hace el botón de ubicación (ServicioUbicacion.AlTocarBoton): sin permiso vuelve a salir la
@@ -1256,7 +1258,7 @@ namespace PriceMap.UI
             if (abrirSolo == null || buscador == null) return;
             if (cercaActiva || abrirSolo != buscador.Campo.value || abrirSolo != textoEnlace) { abrirSolo = null; return; }
             if (peticionEnlace != null) return; // se abrirá al llegar la respuesta (ResolverEnlace)
-            if (CuentaAbierta || TipoCuentaAbierta) return; // se abrirá al cerrarla (CerrarCuenta, CerrarTipoCuenta)
+            if (CuentaAbierta || TipoCuentaAbierta || PerfilAbierto) return; // se abrirá al cerrarla (CerrarCuenta, CerrarTipoCuenta, CerrarPerfil)
             abrirSolo = null;
             if (FichaAbierta) return; // el usuario ya ha abierto otra ficha mientras se resolvía: se queda la suya
             if (enlaceLocales != null && enlaceLocales.Count == 1 && enlaceLocales[0].Tipo == TipoResultado.Coordenada)
@@ -3491,6 +3493,7 @@ namespace PriceMap.UI
             if (BienvenidaAbierta) { bienvenida.Atras(); return true; }
             if (CuentaAbierta) { cuentas.Atras(); return true; }
             if (TipoCuentaAbierta) { cuentas.CancelarEleccion(); return true; } // historia 3.4: sin cuenta
+            if (PerfilAbierto) return vistaPerfil.Atras(); // historia 3.5: de un paso al anterior; del perfil, al mapa
             if (ExplicacionAbierta) { AhoraNoUbicacion(); return true; }
             if (AvisoAbierto) { CerrarAviso(); return true; }
             if (FilaVozAbierta) { CerrarFilaVoz(); return true; } // historia 2.8
@@ -3716,6 +3719,7 @@ namespace PriceMap.UI
                 vistaBienvenida?.Repintar();
                 vistaCuenta?.Repintar();
                 vistaTipo?.Repintar();
+                vistaPerfil?.Repintar();
             });
         }
 
@@ -3726,6 +3730,7 @@ namespace PriceMap.UI
             AjustarBienvenida();
             AjustarCuenta();
             AjustarZonaTipo();
+            AjustarZonaPerfil();
 
             var segura = Screen.safeArea;
             float ancho = raiz.layout.width;

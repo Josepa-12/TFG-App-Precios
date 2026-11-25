@@ -29,6 +29,18 @@ namespace PriceMap.Aplicacion
         /// Un fallo inmediato puede avisar antes de que Escuchar devuelva.
         /// </summary>
         IDisposable Escuchar(string ruta, Action<Resultado<Documento>> alCambiar);
+
+        /// <summary>
+        /// Borra el documento (historia 3.5: al borrar la cuenta). Como Escribir, se ve al momento y la tarea acaba cuando lo
+        /// confirma el servidor. Las subcolecciones no se borran con él.
+        /// </summary>
+        Task<Resultado<bool>> Borrar(string ruta);
+
+        /// <summary>
+        /// Quita la copia del móvil (historia 3.5: al cerrar sesión o borrar la cuenta). Lo que aún no había llegado al
+        /// servidor se pierde. Hay que llamarlo sin nada escuchando.
+        /// </summary>
+        Task<Resultado<bool>> OlvidarCopia();
     }
 
     /// <summary>Un documento tal como está ahora (historia 3.2).</summary>

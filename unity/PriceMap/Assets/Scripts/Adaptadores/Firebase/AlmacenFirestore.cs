@@ -45,6 +45,28 @@ namespace PriceMap.Adaptadores.Firebase
             catch (Exception e) { return Resultado<bool>.Fallo(Codigo(e, "escribir")); }
         }
 
+        public async Task<Resultado<bool>> Borrar(string ruta)
+        {
+            if (Impedimento(ruta) is string error) return Resultado<bool>.Fallo(error);
+            try
+            {
+                await acceso.Borrar(ruta);
+                return Resultado<bool>.Exito(true);
+            }
+            catch (Exception e) { return Resultado<bool>.Fallo(Codigo(e, "borrar")); }
+        }
+
+        public async Task<Resultado<bool>> OlvidarCopia()
+        {
+            if (servidor.Estado != EstadoServidor.Listo) return Resultado<bool>.Fallo(ErroresServidor.NoDisponible);
+            try
+            {
+                await acceso.OlvidarCopia();
+                return Resultado<bool>.Exito(true);
+            }
+            catch (Exception e) { return Resultado<bool>.Fallo(Codigo(e, "quitar la copia del móvil")); }
+        }
+
         public IDisposable Escuchar(string ruta, Action<Resultado<Documento>> alCambiar)
         {
             if (alCambiar == null) throw new ArgumentNullException(nameof(alCambiar));

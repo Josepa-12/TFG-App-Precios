@@ -242,6 +242,24 @@
     --radio-tipo-cuenta-punto: 5px;    /* 10 / 2 */
     --tipo-cuenta-info: 20px;
     --color-boton-inactivo: #D3DCF2;   /* «Continuar» sin elegir (maqueta: border en claro, surface-2 en oscuro) */
+    /* Perfil (historia 3.5, parte 1; maqueta del 25/11/2026): avatar, tarjetas, filas de 56 dp y el rojo de borrar */
+    --perfil-avatar: 64px;
+    --radio-perfil-avatar: 32px;           /* 64 / 2 */
+    --perfil-avatar-generico: 72px;
+    --radio-perfil-avatar-generico: 36px;  /* 72 / 2 */
+    --perfil-avatar-glifo: 34px;
+    --radio-perfil-tarjeta: 22px;
+    --radio-perfil-lista: 18px;
+    --perfil-fila-alto: 56px;
+    --perfil-fila-icono: 22px;
+    --radio-perfil-tipo: 12px;
+    --perfil-aviso: 64px;
+    --radio-perfil-aviso: 20px;
+    --perfil-aviso-glifo: 30px;
+    --radio-avatar-foto: 18px;             /* la foto, dentro del borde de 2 del avatar de 40 */
+    --color-peligro: #C42A40;       /* borrar: texto y botón (≥ 4,5:1 sobre surface y bg; blanco encima, 5,6:1) */
+    --color-peligro-tinta: #FFFFFF; /* texto sobre --color-peligro */
+    --color-peligro-suave: #FBE3E7; /* cuadro del aviso de borrar */
 
     -unity-font: url("../Fuentes/NunitoSans-Regular.ttf");
     color: var(--color-text);
@@ -316,6 +334,9 @@
     --color-toast: #E6ECFA;        /* text oscuro */
     --color-toast-texto: #0F1424;  /* bg oscuro */
     --color-boton-inactivo: #232D49; /* surface-2 */
+    --color-peligro: #FF6B81;
+    --color-peligro-tinta: #0B1020; /* el blanco no llega a 4,5:1 sobre el rojo claro del oscuro */
+    --color-peligro-suave: #3A1E2A;
 }
 
 /* Tipografía: Varela Round para títulos, Nunito Sans para el resto (tamaños en dp, escalados a sp) */

@@ -50,7 +50,12 @@ namespace PriceMap.Aplicacion
         readonly Func<TimeSpan, CancellationToken, Task> esperar;
         readonly IAlmacen almacen;
         readonly Action<string> registrar;
+        readonly IDescargaFotos fotos;
         CancellationTokenSource peticion; // la de entrar en curso; null si no hay ninguna
+        CancellationTokenSource borrado;  // el borrado de la cuenta en curso; null si no hay ninguno
+        bool sinVuelta;                   // el borrado ya ha empezado a borrar: no se cancela
+        string fotoDe;                    // «uid foto» de la foto ya pedida en esta sesión; null sin foto que pedir
+        CancellationTokenSource pidiendoFoto;
         Action pendiente;                 // la acción que espera a que se entre; null si ninguna
         Action esperaTipo;                // la acción que, ya con sesión, espera a que haya tipo; null si ninguna
         IDisposable escucha;              // la del documento del usuario; null sin sesión o sin almacén
@@ -64,8 +69,9 @@ namespace PriceMap.Aplicacion
         /// nunca Eligiendo) y las acciones que exigen cuenta siguen al entrar, como antes.
         /// </param>
         /// <param name="registrar">Avisos para el registro (solo códigos, nunca el uid); null: ninguno.</param>
+        /// <param name="fotos">Descarga la foto de la cuenta (historia 3.5); null: el avatar, siempre con la inicial.</param>
         public ServicioCuentas(ICuentas cuentas, IServidor servidor, IPreferencias preferencias, Func<TimeSpan, CancellationToken, Task> esperar,
-            IAlmacen almacen = null, Action<string> registrar = null)
+            IAlmacen almacen = null, Action<string> registrar = null, IDescargaFotos fotos = null)
         {
             this.cuentas = cuentas ?? throw new ArgumentNullException(nameof(cuentas));
             this.servidor = servidor;
@@ -73,8 +79,10 @@ namespace PriceMap.Aplicacion
             this.esperar = esperar ?? throw new ArgumentNullException(nameof(esperar));
             this.almacen = almacen;
             this.registrar = registrar;
+            this.fotos = fotos;
             cuentas.Cambiado += AlCambiarSesion;
             SeguirTipo(); // la sesión que ya hubiera
+            SeguirFoto();
         }
 
         /// <summary>Ruta del documento del usuario, con su tipo de cuenta.</summary>
@@ -108,6 +116,16 @@ namespace PriceMap.Aplicacion
         public void Elegir(TipoCuenta tipo)
         {
             if (!Eligiendo || Usuario == null || almacen == null) return;
+            Tipo = tipo;
+            Eligiendo = false;
+            _ = Guardar(RutaUsuario(Usuario.Uid), CamposNuevos(tipo));
+            TipoCambiado?.Invoke();
+            SeguirConLaAccion();
+        }
+
+        // El documento de una cuenta recién creada (las reglas solo dejan crearlo así)
+        static Dictionary<string, object> CamposNuevos(TipoCuenta tipo)
+        {
             var campos = new Dictionary<string, object>
             {
                 ["tipo"] = TiposCuenta.Texto(tipo),
@@ -118,11 +136,7 @@ namespace PriceMap.Aplicacion
                 campos["monedas"] = 0;
                 campos["xp"] = 0;
             }
-            Tipo = tipo;
-            Eligiendo = false;
-            _ = Guardar(RutaUsuario(Usuario.Uid), campos);
-            TipoCambiado?.Invoke();
-            SeguirConLaAccion();
+            return campos;
         }
 
         /// <summary>Atrás en la elección: se cierra la sesión y se sigue sin cuenta; la acción que esperaba no se hace.</summary>
@@ -317,6 +331,7 @@ namespace PriceMap.Aplicacion
         void AlCambiarSesion()
         {
             SeguirTipo();
+            SeguirFoto();
             SesionCambiada?.Invoke();
             // La sesión guardada llega con la entrada abierta (el servidor acababa de prepararse): ya no hace falta.
             // Si se está entrando, la cierra Pedir
@@ -408,6 +423,220 @@ namespace PriceMap.Aplicacion
             if (documento.DelMovil || Eligiendo) return; // la copia del móvil sin tipo no dice nada: se espera al servidor
             Eligiendo = true;
             TipoCambiado?.Invoke();
+        }
+
+        // ───────────────────────── Cerrar sesión y borrar la cuenta (historia 3.5) ─────────────────────────
+
+        /// <summary>Lo que se espera a que el servidor confirme que ha borrado un documento de la cuenta.</summary>
+        public static readonly TimeSpan EsperaBorrado = TimeSpan.FromSeconds(20);
+
+        /// <summary>
+        /// Los documentos que se borran con la cuenta: «usuarios/&lt;uid&gt;» y los de sus subcolecciones conocidas (hoy
+        /// ninguna; las épicas que las creen las añaden aquí).
+        /// </summary>
+        public static IReadOnlyList<string> DocumentosDe(string uid) => new[] { RutaUsuario(uid) };
+
+        /// <summary>Hay un borrado de la cuenta en curso (confirmando o borrando).</summary>
+        public bool Borrando => borrado != null;
+
+        /// <summary>Código de ErroresCuenta del último intento de borrar; null si no hay que decir nada.</summary>
+        public string ErrorBorrado { get; private set; }
+
+        /// <summary>Fallos al borrar que ha habido que decir (para distinguir dos iguales seguidos).</summary>
+        public int FallosBorrado { get; private set; }
+
+        /// <summary>Ha cambiado Borrando o ErrorBorrado.</summary>
+        public event Action BorradoCambiado;
+
+        /// <summary>La cuenta se ha borrado y ya no hay sesión.</summary>
+        public event Action CuentaBorrada;
+
+        /// <summary>
+        /// «Cerrar sesión»: se sigue sin cuenta y se quita la copia del móvil de los datos de la nube; si eso falla, la sesión
+        /// queda cerrada igualmente. Sin sesión o borrando, nada.
+        /// </summary>
+        public void CerrarSesion()
+        {
+            if (Usuario == null || Borrando) return;
+            cuentas.Salir();
+            if (Usuario != null) return; // no se ha podido salir: la sesión y su escucha siguen, la copia también
+            _ = OlvidarCopia();
+        }
+
+        /// <summary>
+        /// «Borrar mi cuenta»: confirma con la cuenta (Google: elegirla; correo: esa contraseña), borra sus documentos y luego
+        /// la cuenta, y se sigue sin cuenta. Si la confirmación falla o se cancela, no se ha borrado nada. Una vez empieza a
+        /// borrar llega hasta el final. Un borrado a la vez; sin sesión, nada.
+        /// </summary>
+        public async Task BorrarCuenta(string contrasena)
+        {
+            var usuario = Usuario;
+            if (usuario == null || Borrando) return;
+            if (!usuario.ConGoogle && string.IsNullOrEmpty(contrasena)) { FallarBorrado(ErroresCuenta.ContrasenaVacia); return; }
+            var esta = new CancellationTokenSource();
+            borrado = esta;
+            sinVuelta = false;
+            ErrorBorrado = null;
+            BorradoCambiado?.Invoke();
+
+            string error;
+            try { error = await Borrar(usuario, usuario.ConGoogle ? null : contrasena, esta.Token); }
+            catch (OperationCanceledException) { error = ErroresCuenta.Cancelado; }
+            catch (Exception) { error = ErroresCuenta.Desconocido; }
+            borrado = null; // sin Dispose: puede acabar dentro de su propio Cancel (CancelarBorrado)
+            sinVuelta = false;
+
+            if (error == null)
+            {
+                ErrorBorrado = null;
+                BorradoCambiado?.Invoke();
+                _ = OlvidarCopia();
+                CuentaBorrada?.Invoke();
+                return;
+            }
+            if (error == ErroresCuenta.Cancelado)
+            {
+                ErrorBorrado = null;
+                BorradoCambiado?.Invoke();
+                return;
+            }
+            registrar?.Invoke($"PriceMap: no se pudo borrar la cuenta ({error}).");
+            FallarBorrado(error);
+        }
+
+        /// <summary>
+        /// Sale del paso de borrar: cancela la confirmación en curso (si aún no ha empezado a borrar) y olvida el error.
+        /// </summary>
+        public void CancelarBorrado()
+        {
+            if (Borrando)
+            {
+                if (!sinVuelta) borrado.Cancel();
+                return;
+            }
+            if (ErrorBorrado == null) return;
+            ErrorBorrado = null;
+            BorradoCambiado?.Invoke();
+        }
+
+        /// <summary>Ya no se puede cancelar: ha empezado a borrar.</summary>
+        public bool BorradoSinVuelta => Borrando && sinVuelta;
+
+        // null si ha ido bien; si no, el código
+        async Task<string> Borrar(UsuarioCuenta usuario, string contrasena, CancellationToken ct)
+        {
+            // 1. Confirmar: si falla o se cancela, no se ha borrado nada
+            var confirmada = await cuentas.Confirmar(contrasena, ct);
+            if (!confirmada.Ok) return Codigo(confirmada.Error);
+            if (ct.IsCancellationRequested || Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
+            sinVuelta = true;
+            var tipo = Tipo; // para devolverle su documento si la cuenta no llega a borrarse
+            // 2. Sus documentos, antes que la cuenta: sin ella, las reglas ya no dejarían borrarlos
+            if (almacen != null)
+                foreach (var ruta in DocumentosDe(usuario.Uid))
+                {
+                    var r = await ConPlazo(almacen.Borrar(ruta));
+                    if (r.Ok) continue;
+                    // Sin conexión el borrado puede seguir en la cola de Firestore y llegar después
+                    if (r.Error == ErroresServidor.SinConexion) Restaurar(usuario.Uid, tipo);
+                    return DeServidor(r.Error);
+                }
+            // 3. La cuenta, si sigue siendo la misma sesión
+            if (Usuario?.Uid != usuario.Uid)
+            {
+                Restaurar(usuario.Uid, tipo);
+                return ErroresCuenta.Desconocido;
+            }
+            var b = await cuentas.Borrar(CancellationToken.None);
+            if (b.Ok) return null;
+            Restaurar(usuario.Uid, tipo);
+            return Codigo(b.Error);
+        }
+
+        // La cuenta sigue viva sin su documento: se vuelve a escribir con su tipo (en la cola, detrás del borrado), para que
+        // no se le pregunte el tipo otra vez. Si el documento aún existe, las reglas lo rechazan y solo se registra
+        void Restaurar(string uid, TipoCuenta? tipo)
+        {
+            if (almacen == null || tipo == null) return;
+            _ = Guardar(RutaUsuario(uid), CamposNuevos(tipo.Value));
+        }
+
+        // Sin conexión Firestore lo deja en la cola y no acaba: pasado el plazo, como sin conexión
+        async Task<Resultado<bool>> ConPlazo(Task<Resultado<bool>> tarea)
+        {
+            if (tarea.IsCompleted) return await tarea;
+            using var fin = new CancellationTokenSource();
+            var plazo = esperar(EsperaBorrado, fin.Token);
+            var primera = await Task.WhenAny(tarea, plazo);
+            fin.Cancel();
+            return primera == tarea ? await tarea : Resultado<bool>.Fallo(ErroresServidor.SinConexion);
+        }
+
+        static string Codigo(string error) => string.IsNullOrEmpty(error) ? ErroresCuenta.Desconocido : error;
+
+        static string DeServidor(string error) =>
+            error == ErroresServidor.SinConexion ? ErroresCuenta.SinConexion
+            : error == ErroresServidor.NoDisponible ? ErroresCuenta.NoDisponible
+            : ErroresCuenta.Desconocido;
+
+        void FallarBorrado(string error)
+        {
+            ErrorBorrado = error;
+            FallosBorrado++;
+            BorradoCambiado?.Invoke();
+        }
+
+        async Task OlvidarCopia()
+        {
+            if (almacen == null) return;
+            Resultado<bool> r;
+            try { r = await almacen.OlvidarCopia(); }
+            catch (Exception) { r = Resultado<bool>.Fallo(ErroresServidor.Desconocido); }
+            if (!r.Ok) registrar?.Invoke($"PriceMap: no se pudo quitar la copia del móvil ({r.Error}); la sesión queda cerrada.");
+        }
+
+        // ───────────────────────── La foto de la cuenta (historia 3.5) ─────────────────────────
+
+        /// <summary>
+        /// La foto de la cuenta (los bytes de la imagen), en memoria y pedida una vez por sesión; null sin sesión, sin foto,
+        /// mientras llega o si no se ha podido descargar (entonces, la inicial).
+        /// </summary>
+        public byte[] Foto { get; private set; }
+
+        /// <summary>Ha cambiado Foto.</summary>
+        public event Action FotoCambiada;
+
+        void SeguirFoto()
+        {
+            var usuario = Usuario;
+            string clave = usuario?.Foto == null || fotos == null ? null : usuario.Uid + " " + usuario.Foto;
+            if (clave == fotoDe) return;
+            pidiendoFoto?.Cancel();
+            pidiendoFoto = null;
+            fotoDe = clave;
+            bool habia = Foto != null;
+            Foto = null;
+            if (habia) FotoCambiada?.Invoke();
+            if (clave != null) _ = PedirFoto(clave, usuario.Foto);
+        }
+
+        async Task PedirFoto(string clave, string url)
+        {
+            var esta = new CancellationTokenSource();
+            pidiendoFoto = esta;
+            Resultado<byte[]> r;
+            try { r = await fotos.Descargar(url, esta.Token); }
+            catch (OperationCanceledException) { return; }
+            catch (Exception) { r = Resultado<byte[]>.Fallo(ErroresCuenta.Desconocido); }
+            if (fotoDe != clave || esta.IsCancellationRequested) return; // otra sesión
+            pidiendoFoto = null;
+            if (!r.Ok || r.Valor == null || r.Valor.Length == 0)
+            {
+                registrar?.Invoke($"PriceMap: no se pudo descargar la foto de la cuenta ({(r.Ok ? "vacía" : r.Error)}); queda la inicial.");
+                return;
+            }
+            Foto = r.Valor;
+            FotoCambiada?.Invoke();
         }
 
         async Task Guardar(string ruta, IReadOnlyDictionary<string, object> campos)

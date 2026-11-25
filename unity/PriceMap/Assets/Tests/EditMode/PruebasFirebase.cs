@@ -184,6 +184,11 @@ namespace PriceMap.Tests.EditMode
 
             public Task<Documento> Leer(string ruta) { llamadas++; return lectura; }
             public Task Escribir(string ruta, IReadOnlyDictionary<string, object> campos) { llamadas++; escrito = campos; return escritura; }
+            public Task borrado = Task.CompletedTask, olvido = Task.CompletedTask;
+            public string borrada;
+            public int olvidos;
+            public Task Borrar(string ruta) { llamadas++; borrada = ruta; return borrado; }
+            public Task OlvidarCopia() { olvidos++; return olvido; }
 
             public IDisposable Escuchar(string ruta, Action<Documento> alCambiar, Action<Exception> alFallar)
             {
@@ -353,6 +358,49 @@ namespace PriceMap.Tests.EditMode
             string codigo = File.ReadAllText("Assets/Scripts/Adaptadores/Firebase/AccesoFirestore.cs");
             Assert.AreEqual(1, Regex.Matches(codigo, @"SetAsync\(").Count);
             StringAssert.Contains("SetOptions.MergeAll)", codigo);
+        }
+
+        // ───────── Borrar y quitar la copia (historia 3.5) ─────────
+
+        [Test]
+        public void Almacen_Borrar_RutaMalaOSinServidor_NoTocaFirestore()
+        {
+            var firestore = new FirestoreFalso();
+            var almacen = new AlmacenFirestore(new ServidorFalso(), firestore);
+            Assert.AreEqual(ErroresServidor.NoValido, almacen.Borrar("usuarios").Result.Error);
+            Assert.AreEqual(ErroresServidor.NoValido, almacen.Borrar("usuarios//a").Result.Error);
+            Assert.AreEqual(ErroresServidor.NoDisponible,
+                new AlmacenFirestore(new ServidorFalso { Estado = EstadoServidor.Iniciando }, firestore).Borrar("usuarios/a").Result.Error);
+            Assert.AreEqual(0, firestore.llamadas);
+            Assert.IsNull(firestore.borrada);
+        }
+
+        [Test]
+        public void Almacen_Borrar_BienYSinConexion()
+        {
+            var firestore = new FirestoreFalso();
+            var almacen = new AlmacenFirestore(new ServidorFalso(), firestore);
+            Assert.IsTrue(almacen.Borrar("usuarios/a").Result.Ok);
+            Assert.AreEqual("usuarios/a", firestore.borrada);
+            firestore.borrado = Task.FromException(new FalloFirestore(14)); // Unavailable
+            LogAssert.Expect(LogType.Warning, "PriceMap: no se pudo borrar en Firestore (sin-conexion, FalloFirestore).");
+            Assert.AreEqual(ErroresServidor.SinConexion, almacen.Borrar("usuarios/a").Result.Error);
+        }
+
+        [Test]
+        public void Almacen_OlvidarCopia_SoloConElServidorListo()
+        {
+            var firestore = new FirestoreFalso();
+            Assert.AreEqual(ErroresServidor.NoDisponible,
+                new AlmacenFirestore(new ServidorFalso { Estado = EstadoServidor.Iniciando }, firestore).OlvidarCopia().Result.Error);
+            Assert.AreEqual(ErroresServidor.NoDisponible,
+                new AlmacenFirestore(new ServidorFalso { Estado = EstadoServidor.NoDisponible }, firestore).OlvidarCopia().Result.Error);
+            Assert.AreEqual(0, firestore.olvidos);
+            var almacen = new AlmacenFirestore(new ServidorFalso(), firestore);
+            Assert.IsTrue(almacen.OlvidarCopia().Result.Ok);
+            Assert.AreEqual(1, firestore.olvidos);
+            firestore.olvido = Task.FromException(new FalloFirestore(9)); // FailedPrecondition
+            Assert.AreEqual(ErroresServidor.Desconocido, almacen.OlvidarCopia().Result.Error);
         }
 
         [Test]

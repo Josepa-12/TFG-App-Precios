@@ -331,6 +331,7 @@ namespace PriceMap.Arranque
                 (nameof(NavegacionSigue), NavegacionSigue), (nameof(NavegacionFlecha), NavegacionFlecha),
                 (nameof(NavegacionVoz), NavegacionVoz), (nameof(Llegada), Llegada), (nameof(Bienvenida), Bienvenida),
                 (nameof(Cuenta), Cuenta), (nameof(CuentaCorreo), CuentaCorreo), (nameof(TipoDeCuenta), TipoDeCuenta),
+                (nameof(Perfil), Perfil),
             };
             var solo = GruposPedidos();
             if (solo != null)
@@ -2559,7 +2560,7 @@ namespace PriceMap.Arranque
                 var caja = t.contentRect;
                 var necesita = t.MeasureTextSize(t.text, caja.width + 1f, VisualElement.MeasureMode.Exactly, 0f, VisualElement.MeasureMode.Undefined);
                 if (necesita.y > caja.height + 1f) mal($"\"{t.text}\" necesita {necesita.y:F1} dp de alto y tiene {caja.height:F1}");
-                foreach (var palabra in t.text.Replace("<u>", "").Replace("</u>", "").Split(' '))
+                foreach (var palabra in t.text.Replace("<u>", "").Replace("</u>", "").Split(' ', (char)0x200B)) // también por donde se puede partir un correo
                 {
                     float w = t.MeasureTextSize(palabra, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
                     if (w > caja.width + 1f) mal($"\"{palabra}\" necesita {w:F1} dp de ancho y tiene {caja.width:F1}");
@@ -2586,7 +2587,7 @@ namespace PriceMap.Arranque
             {
                 cuentas.AhoraNo();
                 if (completa) { preferenciasCuenta.Borrar(ServicioCuentas.ClaveOfrecida); cuentas.Ofrecer(); }
-                else pantalla.TocarAvatar();
+                else AbrirEntradaCaptura();
             }
             try
             {
@@ -2688,7 +2689,7 @@ namespace PriceMap.Arranque
             void Abrir(PasoCuenta paso, string contrasena)
             {
                 cuentas.AhoraNo();
-                pantalla.TocarAvatar();
+                AbrirEntradaCaptura();
                 cuentas.IrA(paso);
                 var f = pantalla.Cuenta.Formulario;
                 f.Correo.SetValueWithoutNotify("ana@example.com");
@@ -2820,7 +2821,7 @@ namespace PriceMap.Arranque
                 cuentas.AhoraNo();
                 if (cuentas.Usuario != null) cuentasCaptura.Poner(null);
                 PonerTipoCaptura(conTipo: false); // cuenta nueva
-                pantalla.TocarAvatar();
+                AbrirEntradaCaptura();
                 pantalla.Cuenta?.PulsarEntrar();
             }
             try
@@ -2891,6 +2892,169 @@ namespace PriceMap.Arranque
                 else preferencias.Guardar(ServicioTema.ClavePreferencia, temaGuardado);
             }
             yield return new WaitForSeconds(0.5f);
+        }
+
+        /// <summary>Sin sesión, el avatar abre el perfil (historia 3.5) y su «Entrar o crear cuenta», la hoja de la cuenta.</summary>
+        void AbrirEntradaCaptura()
+        {
+            pantalla.TocarAvatar();
+            pantalla.Perfil?.PulsarEntrar();
+        }
+
+        /// <summary>
+        /// Historia 3.5, parte 1: capturas "perfil-sin-cuenta", "perfil" (con cuenta de cliente), "perfil-cerrar", "perfil-borrar-1"
+        /// y "perfil-borrar-2" (Google), con sus "-oscuro"; "perfil-borrar-2-correo" (con la contraseña mala) y, con el texto al
+        /// 200 %, "perfil-200". En cada una, que ningún texto se corta ni se sale y que los botones llegan a 48 dp; al 200 %,
+        /// también con 360 dp de ancho y en cada paso. Cerrar sesión y borrar dejan la app sin cuenta con su aviso.
+        /// </summary>
+        IEnumerator Perfil()
+        {
+            var cuentas = pantalla != null ? pantalla.Cuentas : null;
+            if (cuentas == null || cuentasCaptura == null) { Debug.LogError("PriceMap: no hay cuentas para el perfil."); yield break; }
+            var temaGuardado = preferencias.Leer(ServicioTema.ClavePreferencia);
+            var confirmar = cuentasCaptura.ResponderConfirmar;
+            var ana = PriceMap.Adaptadores.Firebase.CuentasFalsas.Ana;
+            var anaConCorreo = new UsuarioCuenta(ana.Uid, ana.Nombre, ana.Correo); // la misma, con correo y contraseña
+            void Entrar(UsuarioCuenta usuario)
+            {
+                PonerTipoCaptura(conTipo: true);
+                if (cuentas.Usuario != usuario) cuentasCaptura.Poner(usuario);
+            }
+            void Cerrar()
+            {
+                for (int i = 0; i < 4 && pantalla.PerfilAbierto; i++) pantalla.Atras();
+            }
+            try
+            {
+                if (tema.Actual != Tema.Claro) tema.Alternar();
+                foreach (var sufijo in new[] { "", "-oscuro" })
+                {
+                    if (sufijo != "") { tema.Alternar(); yield return new WaitForSeconds(1f); }
+                    // Sin cuenta: la invitación
+                    if (cuentas.Usuario != null) cuentasCaptura.Poner(null);
+                    pantalla.TocarAvatar();
+                    yield return new WaitForSeconds(0.7f);
+                    if (!pantalla.PerfilAbierto) { Debug.LogError("PriceMap: el avatar no abre el perfil."); yield break; }
+                    ComprobarPerfil("sin cuenta" + sufijo, cabeEntera: true);
+                    yield return Capturar("perfil-sin-cuenta" + sufijo);
+                    Cerrar();
+
+                    // Con cuenta de cliente, sus pasos
+                    Entrar(ana);
+                    yield return new WaitForSeconds(0.3f);
+                    pantalla.TocarAvatar();
+                    yield return new WaitForSeconds(0.7f);
+                    ComprobarPerfil("con cuenta" + sufijo, cabeEntera: true);
+                    yield return Capturar("perfil" + sufijo);
+                    foreach (var (paso, nombre) in new[] { (VistaPerfil.CerrarSesion, "perfil-cerrar"), (VistaPerfil.Borrar, "perfil-borrar-1"), (VistaPerfil.Confirmar, "perfil-borrar-2") })
+                    {
+                        if (paso != VistaPerfil.Confirmar) pantalla.Perfil.Ir(VistaPerfil.Perfil);
+                        pantalla.Perfil.Ir(paso);
+                        yield return new WaitForSeconds(0.6f);
+                        ComprobarPerfil(paso + sufijo, cabeEntera: true);
+                        yield return Capturar(nombre + sufijo);
+                    }
+                    Cerrar();
+                }
+                tema.Alternar();
+                yield return new WaitForSeconds(1f);
+
+                // Con correo: la contraseña y su error
+                cuentasCaptura.ResponderConfirmar = (_, __) => System.Threading.Tasks.Task.FromResult(Resultado<bool>.Fallo(ErroresCuenta.NoCoinciden));
+                Entrar(anaConCorreo);
+                pantalla.TocarAvatar();
+                pantalla.Perfil.Ir(VistaPerfil.Borrar);
+                pantalla.Perfil.Ir(VistaPerfil.Confirmar);
+                pantalla.Perfil.Contrasena.SetValueWithoutNotify("12345678");
+                pantalla.Perfil.PulsarBorrar();
+                yield return new WaitForSeconds(0.7f);
+                if (!pantalla.Perfil.Aviso.text.Contains("contraseña")) Debug.LogError("PriceMap: no se ve el error de la contraseña al borrar.");
+                ComprobarPerfil("correo con error", cabeEntera: true);
+                yield return Capturar("perfil-borrar-2-correo");
+                cuentasCaptura.ResponderConfirmar = confirmar;
+                Cerrar();
+
+                // Cerrar sesión y borrar: sin cuenta y con su aviso
+                Entrar(ana);
+                pantalla.TocarAvatar();
+                pantalla.Perfil.Ir(VistaPerfil.CerrarSesion);
+                pantalla.Perfil.PulsarCerrarSesion();
+                yield return new WaitForSeconds(0.5f);
+                if (pantalla.PerfilAbierto || cuentas.Usuario != null || !pantalla.Toast.Visible)
+                    Debug.LogError($"PriceMap: tras cerrar sesión, perfil {pantalla.PerfilAbierto}, sesión {cuentas.Usuario != null}, aviso {pantalla.Toast.Visible}.");
+                Entrar(ana);
+                pantalla.TocarAvatar();
+                pantalla.Perfil.Ir(VistaPerfil.Borrar);
+                pantalla.Perfil.Ir(VistaPerfil.Confirmar);
+                pantalla.Perfil.PulsarBorrar();
+                yield return new WaitForSeconds(0.5f);
+                if (pantalla.PerfilAbierto || cuentas.Usuario != null || almacenCaptura.Borrados.Count == 0 || !pantalla.Toast.Visible)
+                    Debug.LogError($"PriceMap: tras borrar, perfil {pantalla.PerfilAbierto}, sesión {cuentas.Usuario != null}, borrados {almacenCaptura.Borrados.Count}, aviso {pantalla.Toast.Visible}.");
+                yield return new WaitForSeconds(0.5f);
+
+                // Con el texto del sistema al 200 %: cada paso se desplaza y lo de abajo se ve entero
+                EscalaFuente.Forzada = () => 2f;
+                foreach (float ancho in new[] { AnchoMovilDp, 360f })
+                {
+                    CambiarAnchoPanel(ancho);
+                    Entrar(anaConCorreo);
+                    pantalla.TocarAvatar();
+                    yield return new WaitForSeconds(0.8f);
+                    ComprobarPerfil($"al 200 % con {ancho:F0} dp", cabeEntera: false);
+                    if (ancho == AnchoMovilDp) yield return Capturar("perfil-200");
+                    foreach (var paso in new[] { VistaPerfil.CerrarSesion, VistaPerfil.Borrar, VistaPerfil.Confirmar })
+                    {
+                        if (paso != VistaPerfil.Confirmar) pantalla.Perfil.Ir(VistaPerfil.Perfil);
+                        pantalla.Perfil.Ir(paso);
+                        yield return new WaitForSeconds(0.5f);
+                        ComprobarPerfil($"{paso} al 200 % con {ancho:F0} dp", cabeEntera: false);
+                        var pagina = paso == VistaPerfil.Borrar ? pantalla.Perfil.ContenidoBorrar : paso == VistaPerfil.Confirmar ? pantalla.Perfil.ContenidoConfirmar : null;
+                        VisualElement ultimo = paso == VistaPerfil.Borrar ? pantalla.Perfil.CancelarBorrar
+                            : paso == VistaPerfil.Confirmar ? pantalla.Perfil.CancelarConfirmar : pantalla.Perfil.CancelarCerrar;
+                        if (pagina != null) pagina.scrollOffset = new Vector2(0f, 100000f);
+                        yield return new WaitForSeconds(0.3f);
+                        float tope = pagina != null ? pagina.contentViewport.worldBound.yMax : pantalla.Perfil.worldBound.yMax;
+                        if (ultimo.worldBound.yMax > tope + 0.5f)
+                            Debug.LogError($"PriceMap: {paso} al 200 % con {ancho:F0} dp: «Cancelar» no se ve ni desplazando ({ultimo.worldBound}).");
+                    }
+                    Cerrar();
+                    yield return new WaitForSeconds(0.3f);
+                }
+            }
+            finally
+            {
+                Cerrar();
+                cuentasCaptura.ResponderConfirmar = confirmar;
+                cuentas.AhoraNo();
+                if (cuentas.Usuario != null) cuentasCaptura.Poner(null);
+                PonerTipoCaptura(conTipo: false);
+                RestaurarAnchoYFuente();
+                if (tema.Actual != Tema.Claro) tema.Alternar();
+                if (temaGuardado == null) preferencias.Borrar(ServicioTema.ClavePreferencia);
+                else preferencias.Guardar(ServicioTema.ClavePreferencia, temaGuardado);
+            }
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        /// <summary>Los textos y botones del perfil a la vista (RevisarTextos), todo dentro de la pantalla y, si toca, sin desplazar.</summary>
+        void ComprobarPerfil(string caso, bool cabeEntera)
+        {
+            var vista = pantalla.Perfil;
+            if (vista == null) { Debug.LogError($"PriceMap: el perfil ({caso}) no está abierto."); return; }
+            int malos = 0;
+            string ejemplo = "-";
+            void Mal(string que) { malos++; if (ejemplo == "-") ejemplo = que; }
+            int textos = RevisarTextos(vista, Mal);
+            var pagina = vista.Vista == VistaPerfil.Borrar ? vista.ContenidoBorrar : vista.Vista == VistaPerfil.Confirmar ? vista.ContenidoConfirmar : vista.Contenido;
+            float contenido = pagina.contentContainer.layout.height, visto = pagina.contentViewport.layout.height;
+            if (visto < 100f) Mal($"la página solo tiene {visto:F0} dp");
+            if (cabeEntera && contenido > visto + 0.5f) Mal($"la página mide {contenido:F0} dp y se ven {visto:F0}");
+            if (vista.Vista == VistaPerfil.CerrarSesion && vista.CancelarCerrar.worldBound.yMax > vista.worldBound.yMax + 0.5f) Mal("«Cancelar» de la hoja se sale");
+            if (Mathf.Abs(vista.Avatar.worldBound.width - 64f) > 1f && vista.Cabecera.resolvedStyle.display == DisplayStyle.Flex && vista.Vista == VistaPerfil.Perfil)
+                Mal($"el avatar mide {vista.Avatar.worldBound.size}");
+            Debug.Log($"PriceMap: perfil ({caso}): {textos} textos; contenido {contenido:F0} en {visto:F0} dp; mal {malos} ({ejemplo}); " +
+                      $"TalkBack: {string.Join(" | ", pantalla.Accesibilidad.Recorrido())}");
+            if (textos == 0 || malos > 0) Debug.LogError($"PriceMap: el perfil ({caso}) tiene {malos} fallos: {ejemplo}");
         }
 
         /// <summary>Los textos, tarjetas y botones del tipo de cuenta (RevisarTextos), el pie dentro de la pantalla y, si toca, sin desplazar.</summary>

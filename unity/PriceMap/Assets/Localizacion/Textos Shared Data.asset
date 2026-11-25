@@ -1023,10 +1023,6 @@ MonoBehaviour:
     m_Key: cuenta.hola
     m_Metadata:
       m_Items: []
-  - m_Id: 2543020103688201
-    m_Key: cuenta.comoquien
-    m_Metadata:
-      m_Items: []
   - m_Id: 2543020103688202
     m_Key: cuenta.avatar
     m_Metadata:
@@ -1193,6 +1189,122 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2905672638259209
     m_Key: tipocuenta.marcada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391835303936
+    m_Key: perfil.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469760
+    m_Key: perfil.invitacion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469761
+    m_Key: perfil.invitacion.para
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469762
+    m_Key: perfil.entrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469763
+    m_Key: perfil.cliente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469764
+    m_Key: perfil.negocio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469765
+    m_Key: perfil.seccion.cuenta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469766
+    m_Key: perfil.cerrarsesion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469767
+    m_Key: perfil.borrarcuenta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469768
+    m_Key: perfil.cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469769
+    m_Key: perfil.cerrar.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469770
+    m_Key: perfil.cerrar.para
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469771
+    m_Key: perfil.sesioncerrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469772
+    m_Key: perfil.borrar.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469773
+    m_Key: perfil.seborra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469774
+    m_Key: perfil.seborra.para
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469775
+    m_Key: perfil.noseborra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469776
+    m_Key: perfil.noseborra.para
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469777
+    m_Key: perfil.borrar.continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469778
+    m_Key: perfil.confirmar.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469779
+    m_Key: perfil.confirmar.para.google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469780
+    m_Key: perfil.confirmar.para.correo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469781
+    m_Key: perfil.borrar.boton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469782
+    m_Key: perfil.borrando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469783
+    m_Key: perfil.cuentaborrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469784
+    m_Key: perfil.error.conexion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469785
+    m_Key: perfil.error.contrasena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469786
+    m_Key: perfil.error.otracuenta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2970391860469787
+    m_Key: perfil.error
     m_Metadata:
       m_Items: []
   m_Metadata:

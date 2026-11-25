@@ -67,6 +67,27 @@ namespace PriceMap.Adaptadores.Firebase
             Leer();
         }
 
+        public Task<Resultado<bool>> Confirmar(string contrasena, CancellationToken ct)
+        {
+            var usuario = Usuario;
+            if (usuario == null) return Task.FromResult(Resultado<bool>.Fallo(ErroresCuenta.Desconocido));
+            if (!usuario.ConGoogle)
+                return Pedir(() => EntrarEnFirebase(async () => { await acceso.ConfirmarConCorreo(usuario.Correo, contrasena); return true; },
+                    ct, abreSesion: false), e => CodigosAuth.DeConfirmar(e, conGoogle: false), ct, "confirmar la cuenta");
+            return Pedir(async () =>
+            {
+                var respuesta = await google.Pedir(ct);
+                if (ct.IsCancellationRequested) return Resultado<bool>.Fallo(ErroresCuenta.Cancelado);
+                if (respuesta.Estado != EstadoGoogle.Hecha) return Resultado<bool>.Fallo(CodigoDe(respuesta));
+                return await EntrarEnFirebase(async () => { await acceso.ConfirmarConGoogle(respuesta.IdToken); return true; },
+                    ct, abreSesion: false);
+            }, e => CodigosAuth.DeConfirmar(e, conGoogle: true), ct, "confirmar la cuenta");
+        }
+
+        public Task<Resultado<bool>> Borrar(CancellationToken ct) =>
+            Pedir(() => EntrarEnFirebase(async () => { await acceso.Borrar(); return true; }, ct, abreSesion: false),
+                CodigosAuth.De, ct, "borrar la cuenta");
+
         async Task<Resultado<T>> Pedir<T>(Func<Task<Resultado<T>>> pedir, Func<Exception, string> codigoDe, CancellationToken ct,
             string que = "entrar en la cuenta")
         {
@@ -153,7 +174,8 @@ namespace PriceMap.Adaptadores.Firebase
         }
 
         static bool Igual(UsuarioCuenta a, UsuarioCuenta b) =>
-            a == null || b == null ? a == b : a.Uid == b.Uid && a.Nombre == b.Nombre && a.Correo == b.Correo;
+            a == null || b == null ? a == b
+                : a.Uid == b.Uid && a.Nombre == b.Nombre && a.Correo == b.Correo && a.ConGoogle == b.ConGoogle && a.Foto == b.Foto;
 
         void EnElHilo(Action accion)
         {

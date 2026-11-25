@@ -11,7 +11,7 @@ namespace PriceMap.Adaptadores.Firebase
     /// </summary>
     public sealed class CuentasFalsas : ICuentas
     {
-        public static readonly UsuarioCuenta Ana = new UsuarioCuenta("falsa", "Ana García", "ana@example.com");
+        public static readonly UsuarioCuenta Ana = new UsuarioCuenta("falsa", "Ana García", "ana@example.com", conGoogle: true);
 
         /// <summary>Lo que contesta Google a cada petición.</summary>
         public Func<CancellationToken, Task<Resultado<UsuarioCuenta>>> Responder { get; set; } =
@@ -57,6 +57,36 @@ namespace PriceMap.Adaptadores.Firebase
             var r = await responder(ct);
             if (ct.IsCancellationRequested) return Resultado<UsuarioCuenta>.Fallo(ErroresCuenta.Cancelado);
             if (r.Ok) Poner(r.Valor);
+            return r;
+        }
+
+        /// <summary>Lo que contesta al confirmar la cuenta antes de borrarla (contraseña; null con Google).</summary>
+        public Func<string, CancellationToken, Task<Resultado<bool>>> ResponderConfirmar { get; set; } =
+            (_, __) => Task.FromResult(Resultado<bool>.Exito(true));
+
+        /// <summary>Lo que contesta al borrar la cuenta; si sale bien, sin sesión.</summary>
+        public Func<CancellationToken, Task<Resultado<bool>>> ResponderBorrar { get; set; } =
+            _ => Task.FromResult(Resultado<bool>.Exito(true));
+
+        /// <summary>Confirmaciones pedidas y cuentas borradas.</summary>
+        public int Confirmaciones { get; private set; }
+        public int Borradas { get; private set; }
+
+        public async Task<Resultado<bool>> Confirmar(string contrasena, CancellationToken ct)
+        {
+            Confirmaciones++;
+            Ultima = nameof(Confirmar);
+            var r = await ResponderConfirmar(contrasena, ct);
+            return ct.IsCancellationRequested ? Resultado<bool>.Fallo(ErroresCuenta.Cancelado) : r;
+        }
+
+        public async Task<Resultado<bool>> Borrar(CancellationToken ct)
+        {
+            Ultima = nameof(Borrar);
+            var r = await ResponderBorrar(ct);
+            if (!r.Ok) return r;
+            Borradas++;
+            if (Usuario != null) Poner(null);
             return r;
         }
 

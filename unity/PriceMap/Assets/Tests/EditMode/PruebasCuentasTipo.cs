@@ -47,6 +47,23 @@ namespace PriceMap.Tests.EditMode
                     e.alCambiar(Resultado<Documento>.Exito(new Documento(campos != null, campos, delMovil)));
             }
 
+            public readonly List<string> borrados = new List<string>();
+            public int copiasOlvidadas;
+            /// <summary>Lo que contesta al borrar (por defecto, bien al momento).</summary>
+            public Func<string, Task<Resultado<bool>>> alBorrar = _ => Task.FromResult(Resultado<bool>.Exito(true));
+
+            public Task<Resultado<bool>> Borrar(string ruta)
+            {
+                borrados.Add(ruta);
+                return alBorrar(ruta);
+            }
+
+            public Task<Resultado<bool>> OlvidarCopia()
+            {
+                copiasOlvidadas++;
+                return Task.FromResult(Resultado<bool>.Exito(true));
+            }
+
             public void Fallar(string error)
             {
                 foreach (var e in escuchas.ToArray()) e.alCambiar(Resultado<Documento>.Fallo(error));

@@ -260,3 +260,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-4b-elegir-el-tipo-de-cuenta-en-pantalla.md`
   summary: Probar en el móvil la pantalla del tipo de cuenta: TalkBack (opciones con estado seleccionado, «Continuar» no disponible), atrás de Android que cierra la sesión y la elección real en Firestore con las reglas publicadas.
   evidence: Solo probada en EditMode y en la captura de PC (revisión del 25/11).
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-5-perfil-y-ajustes.md`
+  summary: Historia 3.5, parte 2 (3.5b): Ajustes (FR58) en el perfil bajo «Ajustes de la app», con las siete secciones del spec original (Apariencia Sistema/Claro/Oscuro ampliando `ServicioTema`; Navegación y voz; Notificaciones; Privacidad y ubicación con el aviso de 3.1; Accesibilidad con «Reducir animaciones» Sistema/Sí/No que quita transiciones de hojas y suavizado de cámara; Idioma; Ayuda con versión y contacto), en `IPreferencias`, TalkBack con rol y estado.
+  evidence: El usuario partió la 3.5 en dos (25/11): parte 1 = perfil, cerrar sesión y borrar cuenta (maqueta https://claude.ai/artifact/5dtyM5cXeVxthSGPwVLjUS); parte 2 = ajustes.
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-5-perfil-y-ajustes.md`
+  summary: Foto de avatar propia: «Cambiar foto» en el perfil, elegida de la galería (plugin de Android con el selector de fotos), recortada y reducida a unos 100 KB en `usuarios/<uid>` (Firebase Storage exige el plan de pago), con reglas de tamaño.
+  evidence: Pedido por el usuario el 25/11; decidió foto de Google en la 3.5 y la propia aparte.
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-5-perfil-y-ajustes.md`
+  summary: Al crear subcolecciones bajo `usuarios/<uid>` (favoritos y progreso, 3.6), añadir sus documentos a `ServicioCuentas.DocumentosDe` para que «Borrar cuenta» los borre, como promete el paso 1.
+  evidence: Revisión de la 3.5 (25/11): hoy `DocumentosDe` solo devuelve `usuarios/<uid>`; nada une esa lista con las subcolecciones de `firestore.rules`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-5-perfil-y-ajustes.md`
+  summary: Probar en el móvil la 3.5 parte 1: confirmar con Google antes de borrar, `ClearPersistence` al cerrar sesión, borrar sin conexión y la foto de Google real recortada en la cápsula y el perfil (descarga por `PuenteRed.datos`).
+  evidence: Revisión de la 3.5 (25/11): la descarga de la foto solo se comprueba leyendo el código y la captura de PC no tiene foto; Google y Firestore reales solo existen en Android.

@@ -12,6 +12,9 @@ namespace PriceMap.Adaptadores.Firebase
         Task Escribir(string ruta, IReadOnlyDictionary<string, object> campos);
         /// <summary>Los avisos pueden llegar en otro hilo.</summary>
         IDisposable Escuchar(string ruta, Action<Documento> alCambiar, Action<Exception> alFallar);
+        Task Borrar(string ruta);
+        /// <summary>Quita la copia del móvil de Firestore y lo deja listo otra vez con los mismos ajustes.</summary>
+        Task OlvidarCopia();
     }
 
     /// <summary>Un error de Firestore con su código (los de gRPC).</summary>

@@ -63,7 +63,7 @@ development_status:
   3-2-mis-datos-en-firebase-protegidos-y-disponibles-sin-conexión: review  # partes 1 (reglas) y 2 (SDK) hechas y revisadas; falta probarla en el móvil
   3-3-entrar-con-google-o-con-correo-o-seguir-sin-cuenta: review  # partes 1 (Google) y 2 (correo) hechas y revisadas; falta probarla en el móvil
   3-4-elegir-cuenta-de-cliente-o-de-negocio: review  # partes 1 (tipo, servicio y reglas) y 2 (pantalla, maqueta A) hechas y revisadas; reglas sin publicar; falta probarla en el móvil
-  3-5-perfil-y-ajustes: ready-for-dev
+  3-5-perfil-y-ajustes: in-progress  # partida en dos (25/11): parte 1 (perfil, cerrar sesión, borrar cuenta y foto de Google) hecha y revisada; falta la parte 2 (ajustes)
   3-6-favoritos-y-progreso-en-la-nube: ready-for-dev
   epic-3-retrospective: optional
 

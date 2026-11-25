@@ -49,7 +49,43 @@ namespace PriceMap.Adaptadores.Firebase
 
         public void Salir() => FirebaseAuth.DefaultInstance.SignOut();
 
-        static UsuarioCuenta Leido(FirebaseUser u) => u == null ? null : new UsuarioCuenta(u.UserId, u.DisplayName, u.Email);
+        public async Task ConfirmarConGoogle(string idToken)
+        {
+            try
+            {
+                var actual = Actual();
+                using var credencial = GoogleAuthProvider.GetCredential(idToken, null);
+                await actual.ReauthenticateAsync(credencial);
+            }
+            catch (Exception e) { throw Traducido(e); }
+        }
+
+        public async Task ConfirmarConCorreo(string correo, string contrasena)
+        {
+            try
+            {
+                var actual = Actual();
+                using var credencial = EmailAuthProvider.GetCredential(correo ?? actual.Email, contrasena);
+                await actual.ReauthenticateAsync(credencial);
+            }
+            catch (Exception e) { throw Traducido(e); }
+        }
+
+        public async Task Borrar()
+        {
+            try { await Actual().DeleteAsync(); }
+            catch (Exception e) { throw Traducido(e); }
+        }
+
+        static FirebaseUser Actual() => FirebaseAuth.DefaultInstance.CurrentUser ?? throw new FalloAuth(CodigosAuth.SinSesion);
+
+        /// <summary>Proveedor de las cuentas de Google en Firebase.</summary>
+        internal const string ProveedorGoogle = "google.com";
+
+        static UsuarioCuenta Leido(FirebaseUser u) => u == null ? null
+            : new UsuarioCuenta(u.UserId, u.DisplayName, u.Email,
+                conGoogle: u.ProviderData != null && u.ProviderData.Any(p => p.ProviderId == ProveedorGoogle),
+                foto: u.PhotoUrl?.ToString());
 
         internal static Exception Traducido(Exception e)
         {

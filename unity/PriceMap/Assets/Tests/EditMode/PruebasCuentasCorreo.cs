@@ -32,7 +32,7 @@ namespace PriceMap.Tests.EditMode
             if (pantalla == null || !pantalla.CuentaAbierta)
             {
                 Abrir();
-                pantalla.TocarAvatar();
+                AbrirEntrada();
             }
             if (cuentas.Paso == PasoCuenta.Botones) pantalla.Cuenta.PulsarConCorreo();
             cuentas.IrA(paso);
@@ -389,7 +389,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(PasoCuenta.Crear, cuentas.Paso, "Se empieza por crear la cuenta.");
             Assert.AreEqual("ana@example.com", Form.Correo.value);
             cuentas.AhoraNo();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             Assert.AreEqual("", Form.Correo.value, "Cerrada del todo, nada se guarda.");
         }
 
@@ -408,7 +408,7 @@ namespace PriceMap.Tests.EditMode
         public void Correo_ConGooglePidiendo_ConCorreoLoCancela()
         {
             Abrir();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             var respuesta = ContestarDespues();
             pantalla.Cuenta.PulsarEntrar();
             pantalla.Cuenta.PulsarConCorreo();
@@ -422,7 +422,7 @@ namespace PriceMap.Tests.EditMode
         public void Correo_TrasUnErrorDeGoogle_ConCorreoSigueAhi()
         {
             Abrir();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             ContestarFallo(ErroresCuenta.NoDisponible);
             pantalla.Cuenta.PulsarEntrar();
             Assert.IsTrue(SeVe(pantalla.Cuenta.Reintentar));
@@ -615,7 +615,7 @@ namespace PriceMap.Tests.EditMode
         FormularioCuenta FormularioConPanel(PasoCuenta paso)
         {
             ComponerConPanel();
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             cuentas.IrA(paso);
             Assert.IsNotNull(Form.panel);
             Disponer(Form);
@@ -702,7 +702,7 @@ namespace PriceMap.Tests.EditMode
             f.IntroSiSigue(f.Contrasena, PasoCuenta.Crear);
             Assert.AreEqual(1, google.Peticiones);
             google.Poner(null);
-            pantalla.TocarAvatar();
+            AbrirEntrada();
             cuentas.IrA(PasoCuenta.Crear);
             f.IntroSiSigue(f.Contrasena, PasoCuenta.Crear);
             Assert.AreEqual((1, 0), (google.Peticiones, cuentas.Fallos), "El de un formulario ya cerrado.");

@@ -55,6 +55,35 @@ namespace PriceMap.Adaptadores.Firebase
             return escucha;
         }
 
+        /// <summary>Documentos borrados (historia 3.5), en orden.</summary>
+        public List<string> Borrados { get; } = new List<string>();
+
+        /// <summary>Veces que se ha quitado la copia del móvil (aquí no hay ninguna).</summary>
+        public int CopiasOlvidadas { get; private set; }
+
+        /// <summary>Lo que contesta al borrar (null: borra al momento); solo si sale bien se borra.</summary>
+        public Func<string, Task<Resultado<bool>>> ResponderBorrar { get; set; }
+
+        public async Task<Resultado<bool>> Borrar(string ruta)
+        {
+            if (!AlmacenFirestore.EsDeDocumento(ruta)) return Resultado<bool>.Fallo(ErroresServidor.NoValido);
+            if (ResponderBorrar != null)
+            {
+                var r = await ResponderBorrar(ruta);
+                if (!r.Ok) return r;
+            }
+            Borrados.Add(ruta);
+            documentos.Remove(ruta);
+            Avisar(ruta);
+            return Resultado<bool>.Exito(true);
+        }
+
+        public Task<Resultado<bool>> OlvidarCopia()
+        {
+            CopiasOlvidadas++;
+            return Task.FromResult(Resultado<bool>.Exito(true));
+        }
+
         /// <summary>Pone el documento entero (null: lo borra), como si cambiara en el servidor desde otro sitio, y avisa.</summary>
         public void Poner(string ruta, IReadOnlyDictionary<string, object> campos)
         {

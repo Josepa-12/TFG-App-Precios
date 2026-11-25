@@ -31,19 +31,33 @@ namespace PriceMap.Aplicacion
         /// <summary>Pide el correo para poner otra contraseña; sale bien aunque no haya cuenta con ese correo.</summary>
         Task<Resultado<bool>> EnviarContrasena(string correo, CancellationToken ct);
 
-        /// <summary>Cierra la sesión (historia 3.4: atrás al elegir el tipo de cuenta). Sin sesión, nada.</summary>
+        /// <summary>Cierra la sesión (historia 3.4: atrás al elegir el tipo de cuenta; 3.5: «Cerrar sesión»). Sin sesión, nada.</summary>
         void Salir();
+
+        /// <summary>
+        /// Vuelve a confirmar que es el dueño de la sesión, antes de borrarla (historia 3.5): con Google (Usuario.ConGoogle),
+        /// eligiendo otra vez su cuenta (la contraseña no se usa); con correo, con su contraseña. No cambia la sesión.
+        /// </summary>
+        /// <param name="ct">Cancelada (sale del paso), acaba con Cancelado.</param>
+        Task<Resultado<bool>> Confirmar(string contrasena, CancellationToken ct);
+
+        /// <summary>Borra la cuenta del servidor de cuentas (recién confirmada). Al acabar bien ya no hay sesión.</summary>
+        Task<Resultado<bool>> Borrar(CancellationToken ct);
     }
 
     /// <summary>Quién ha entrado. Sus datos nunca van al registro.</summary>
     public sealed class UsuarioCuenta
     {
-        public UsuarioCuenta(string uid, string nombre, string correo)
+        /// <param name="conGoogle">Ha entrado con Google (se confirma eligiendo la cuenta); si no, con correo y contraseña.</param>
+        /// <param name="foto">Dirección https de su foto (la de Google); null sin ella.</param>
+        public UsuarioCuenta(string uid, string nombre, string correo, bool conGoogle = false, string foto = null)
         {
             if (string.IsNullOrWhiteSpace(uid)) throw new ArgumentException("Un usuario necesita su identificador.", nameof(uid));
             Uid = uid;
             Nombre = string.IsNullOrWhiteSpace(nombre) ? null : nombre.Trim();
             Correo = string.IsNullOrWhiteSpace(correo) ? null : correo.Trim();
+            ConGoogle = conGoogle;
+            Foto = foto != null && foto.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? foto.Trim() : null;
         }
 
         public string Uid { get; }
@@ -51,6 +65,10 @@ namespace PriceMap.Aplicacion
         public string Nombre { get; }
         /// <summary>Null si la cuenta no lo tiene.</summary>
         public string Correo { get; }
+        /// <summary>Entra con Google; si no, con correo y contraseña (historia 3.5: cómo se confirma antes de borrarla).</summary>
+        public bool ConGoogle { get; }
+        /// <summary>Dirección (solo https) de la foto de la cuenta; null sin ella. Nunca va al registro.</summary>
+        public string Foto { get; }
 
         /// <summary>Cómo se le saluda: la primera palabra del nombre o, sin nombre, el correo (vacío sin ninguno).</summary>
         public string Saludo => Nombre?.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)[0] ?? Correo ?? "";
@@ -90,5 +108,9 @@ namespace PriceMap.Aplicacion
         /// <summary>El correo o la contraseña (no se dice cuál).</summary>
         public const string NoCoinciden = "cuenta-no-coinciden";
         public const string DemasiadosIntentos = "cuenta-demasiados-intentos";
+
+        // Al confirmar antes de borrar (historia 3.5)
+        /// <summary>Con Google ha elegido una cuenta que no es la de la sesión.</summary>
+        public const string OtraCuenta = "cuenta-otra";
     }
 }
