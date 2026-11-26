@@ -51,6 +51,10 @@ namespace PriceMap.Aplicacion
         readonly IAlmacen almacen;
         public IAlmacen Almacen => almacen;
         public ServicioFavoritos Favoritos { get; internal set; }
+        /// <summary>Los ajustes del móvil tal como van a la nube (ServicioAjustesNube, historia 3.6); null si no viajan.</summary>
+        internal Func<IReadOnlyDictionary<string, object>> AjustesDelMovil { get; set; }
+        /// <summary>Ya hay un ServicioAjustesNube sobre estas cuentas.</summary>
+        public bool ConAjustesNube => AjustesDelMovil != null;
         readonly Action<string> registrar;
         readonly IDescargaFotos fotos;
         CancellationTokenSource peticion; // la de entrar en curso; null si no hay ninguna
@@ -568,11 +572,15 @@ namespace PriceMap.Aplicacion
         }
 
         // La cuenta sigue viva sin su documento: se vuelve a escribir con su tipo (en la cola, detrás del borrado), para que
-        // no se le pregunte el tipo otra vez. Si el documento aún existe, las reglas lo rechazan y solo se registra
+        // no se le pregunte el tipo otra vez, y con los ajustes del móvil (historia 3.6). Si el documento aún existe, las
+        // reglas lo rechazan y solo se registra
         void Restaurar(string uid, TipoCuenta? tipo)
         {
             if (almacen == null || tipo == null) return;
-            _ = Guardar(RutaUsuario(uid), CamposNuevos(tipo.Value));
+            var campos = CamposNuevos(tipo.Value);
+            var ajustes = AjustesDelMovil?.Invoke();
+            if (ajustes != null && ajustes.Count > 0) campos["ajustes"] = ajustes;
+            _ = Guardar(RutaUsuario(uid), campos);
         }
 
         // Sin conexión Firestore lo deja en la cola y no acaba: pasado el plazo, como sin conexión

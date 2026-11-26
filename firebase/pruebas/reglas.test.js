@@ -193,6 +193,67 @@ test('lote con lo propio y lo ajeno: denegado entero', async () => {
   });
 });
 
+// --- Los ajustes en la nube (historia 3.6, parte 3) ---
+
+test('guardar ajustes válidos, de uno en uno o todos: permitido', async () => {
+  const db = de('A');
+  await assertSucceeds(db.doc('usuarios/A').set({ ajustes: { tema: 'oscuro' } }, { merge: true }));
+  await assertSucceeds(db.doc('usuarios/A').set({ ajustes: { voz: 'nada' } }, { merge: true }));
+  await assertSucceeds(db.doc('usuarios/A').update({ 'ajustes.viajeModo': 'pie' }));
+  await assertSucceeds(de('B').doc('usuarios/B').set({
+    ajustes: { tema: 'sistema', voz: 'importante', viajeModo: 'coche', animacionesReducir: 'si' },
+  }, { merge: true }));
+  await entorno.withSecurityRulesDisabled(async (contexto) => {
+    const guardado = await contexto.firestore().doc('usuarios/A').get();
+    assert.deepEqual(guardado.data().ajustes, { tema: 'oscuro', voz: 'nada', viajeModo: 'pie' });
+  });
+});
+
+test('crear lo propio con ajustes válidos: permitido', async () => {
+  await assertSucceeds(de('nuevo').doc('usuarios/nuevo').set({
+    tipo: 'negocio', creado: horaServidor(), ajustes: { tema: 'claro', animacionesReducir: 'no' },
+  }));
+});
+
+// Lo que hace la app al devolver el documento si el borrado de la cuenta falla
+test('crear lo propio como cliente con los cuatro ajustes: permitido', async () => {
+  await assertSucceeds(de('nuevo').doc('usuarios/nuevo').set({
+    tipo: 'cliente', creado: horaServidor(), monedas: 0, xp: 0,
+    ajustes: { tema: 'oscuro', voz: 'nada', viajeModo: 'pie', animacionesReducir: 'sistema' },
+  }));
+});
+
+test('ajustes de otro usuario o sin sesión: denegado', async () => {
+  await assertFails(de('B').doc('usuarios/A').set({ ajustes: { tema: 'oscuro' } }, { merge: true }));
+  await assertFails(de('B').doc('usuarios/A').update({ 'ajustes.tema': 'oscuro' }));
+  await assertFails(sinSesion().doc('usuarios/A').set({ ajustes: { tema: 'oscuro' } }, { merge: true }));
+  await assertFails(sinSesion().doc('usuarios/A').update({ 'ajustes.tema': 'oscuro' }));
+});
+
+// Cada uno de estos ajustes: denegado, al crear y al actualizar
+const AJUSTES_MALOS = {
+  'con una clave que no existe': { tema: 'oscuro', idioma: 'en' },
+  'con un tema fuera de la lista': { tema: 'rosa' },
+  'con una voz fuera de la lista': { voz: 'alta' },
+  'con un modo de viaje fuera de la lista': { viajeModo: 'bici' },
+  'con «reducir animaciones» fuera de la lista': { animacionesReducir: true },
+  'que no son un mapa': 'oscuro',
+  'que son una lista': ['oscuro'],
+};
+for (const [caso, ajustes] of Object.entries(AJUSTES_MALOS)) {
+  test(`ajustes ${caso}: denegado`, async () => {
+    await assertFails(de('A').doc('usuarios/A').set({ ajustes }, { merge: true }));
+    await assertFails(de('A').doc('usuarios/A').update({ ajustes }));
+    await assertFails(de('nuevo').doc('usuarios/nuevo').set({ tipo: 'negocio', creado: horaServidor(), ajustes }));
+  });
+}
+
+test('ajustes con una clave mala junto a los buenos guardados: denegado', async () => {
+  await assertSucceeds(de('A').doc('usuarios/A').set({ ajustes: { tema: 'oscuro' } }, { merge: true }));
+  await assertFails(de('A').doc('usuarios/A').set({ ajustes: { color: 'rojo' } }, { merge: true }));
+  await assertFails(de('A').doc('usuarios/A').update({ 'ajustes.voz': 'muda' }));
+});
+
 // --- Sus subcolecciones ---
 
 for (const sub of SUBCOLECCIONES) {

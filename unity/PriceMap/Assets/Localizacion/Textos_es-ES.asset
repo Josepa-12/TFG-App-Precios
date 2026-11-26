@@ -985,8 +985,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2353802987429916
     m_Localized: "En el m\xF3vil: tus ajustes y el mapa ya visto. Ni b\xFAsquedas
-      ni recorridos. Si creas una cuenta, Google (Firebase) guarda tu correo y, seg\xFAn
-      c\xF3mo entres, tu nombre y tu foto o tu contrase\xF1a cifrada."
+      ni recorridos. Si creas una cuenta, Google (Firebase) guarda tu correo, tus
+      favoritos y tus ajustes y, seg\xFAn c\xF3mo entres, tu nombre y tu foto o tu contrase\xF1a cifrada."
     m_Metadata:
       m_Items: []
   - m_Id: 2353802987429917

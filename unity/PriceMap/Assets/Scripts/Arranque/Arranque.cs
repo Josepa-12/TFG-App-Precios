@@ -289,6 +289,9 @@ namespace PriceMap.Arranque
             tema.Iniciar();
             filtro.Iniciar(); // filtro "Precios" guardado; Ninguno la primera vez (FR-2)
             ubicacion?.Iniciar(); // GPS y brújula, si ya hay permiso
+            // Ajustes en la nube (historia 3.6, parte 3): con el tema ya iniciado, lo que llegue de la cuenta manda
+            if (cuentas?.Almacen != null && ajustes != null && !cuentas.ConAjustesNube)
+                _ = new ServicioAjustesNube(cuentas, tema, voz, ajustes, m => Debug.LogWarning(m));
             Debug.Log($"PriceMap: app compuesta (mapa → pantalla del mapa), tema {tema.Actual}, filtro {filtro.Actual}" +
                       (ubicacion != null ? $", ubicación {ubicacion.Estado}." : "."));
             return true;

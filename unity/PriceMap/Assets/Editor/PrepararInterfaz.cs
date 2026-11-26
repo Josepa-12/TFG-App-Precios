@@ -266,7 +266,7 @@ namespace PriceMap.EditorTools
             [ClavesTexto.AvisoSaleTitulo] = "Qué sale del móvil",
             [ClavesTexto.AvisoSale] = "El texto que buscas y los puntos que marcas en el mapa van a Photon; los de una ruta, con tu posición exacta, a Valhalla u OSRM. El mapa se descarga de OpenFreeMap. Al buscar, tu posición va redondeada a unos 100 m. Si pegas un enlace corto de Google Maps, se consulta a Google.",
             [ClavesTexto.AvisoGuardaTitulo] = "Qué se guarda",
-            [ClavesTexto.AvisoGuarda] = "En el móvil: tus ajustes y el mapa ya visto. Ni búsquedas ni recorridos. Si creas una cuenta, Google (Firebase) guarda tu correo y, según cómo entres, tu nombre y tu foto o tu contraseña cifrada.",
+            [ClavesTexto.AvisoGuarda] = "En el móvil: tus ajustes y el mapa ya visto. Ni búsquedas ni recorridos. Si creas una cuenta, Google (Firebase) guarda tu correo, tus favoritos y tus ajustes y, según cómo entres, tu nombre y tu foto o tu contraseña cifrada.",
             [ClavesTexto.AvisoResponsableTitulo] = "Quién es el responsable",
             [ClavesTexto.AvisoResponsable] = "Jose Antonio Segovia Sarmiento, autor de este Trabajo de Fin de Grado.",
             [ClavesTexto.AvisoCorreo] = "jcoete37@gmail.com",

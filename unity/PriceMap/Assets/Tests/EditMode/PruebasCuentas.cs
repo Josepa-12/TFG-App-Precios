@@ -965,7 +965,7 @@ namespace PriceMap.Tests.EditMode
         [Test]
         public void ElAvisoDeLaBienvenidaDiceQuienGuardaLaCuenta()
         {
-            StringAssert.Contains("Si creas una cuenta, Google (Firebase) guarda tu correo y, según cómo entres, tu nombre y tu foto o tu contraseña cifrada.", T(ClavesTexto.AvisoGuarda));
+            StringAssert.Contains("Si creas una cuenta, Google (Firebase) guarda tu correo, tus favoritos y tus ajustes y, según cómo entres, tu nombre y tu foto o tu contraseña cifrada.", T(ClavesTexto.AvisoGuarda));
             var claves = ClavesTexto.Todas.Where(c => c.StartsWith("cuenta.")).ToList();
             Assert.AreEqual(41, claves.Count); // sin «Has entrado como…» (historia 3.5: el avatar abre el perfil)
             foreach (var c in claves) Assert.IsNotEmpty(T(c), c);

@@ -289,3 +289,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-6b-favoritos-de-puntos-con-nombre.md`
   summary: Probar en el móvil que el diálogo del nombre queda encima del teclado (`TecladoAndroid.Alto` = `Screen.height - getWindowVisibleDisplayFrame.bottom`).
   evidence: Sin verificar (maybe-false, medium): con escala de resolución o la barra de navegación fuera de la superficie de Unity el hueco podría salir mal (revisión 3.6b, hallazgo 6).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-6c-ajustes-en-la-nube.md`
+  summary: Prueba de composición que pase `ServicioVoz` a `Arranque.Componer` y compruebe que la voz de la nube se aplica y la del móvil se sube.
+  evidence: Hoy la prueba de `Componer` solo mira el tema; cambiar `voz` por `null` en `Arranque` no rompería ninguna prueba (revisión 3.6c, hallazgo 18).

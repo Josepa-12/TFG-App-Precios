@@ -32,7 +32,20 @@ service cloud.firestore {
         && datos.get('creado', null) == request.time
         && (datos.tipo == 'cliente'
               ? datos.get('monedas', 0) == 0 && datos.get('xp', 0) == 0
-              : !('monedas' in datos) && !('xp' in datos));
+              : !('monedas' in datos) && !('xp' in datos))
+        && ajustesValidos(datos);
+    }
+
+    // Los ajustes en la nube (historia 3.6, parte 3), si los hay: un mapa con solo estas claves
+    // y cada valor de su lista.
+    function ajustesValidos(datos) {
+      return !('ajustes' in datos) || (
+        datos.ajustes is map
+        && datos.ajustes.keys().hasOnly(['tema', 'voz', 'viajeModo', 'animacionesReducir'])
+        && datos.ajustes.get('tema', 'sistema') in ['sistema', 'claro', 'oscuro']
+        && datos.ajustes.get('voz', 'todo') in ['todo', 'importante', 'nada']
+        && datos.ajustes.get('viajeModo', 'coche') in ['coche', 'pie']
+        && datos.ajustes.get('animacionesReducir', 'sistema') in ['sistema', 'si', 'no']);
     }
 
     // Documento de cada usuario (historia 3.4): solo su dueño. El tipo no cambia nunca, y
@@ -42,7 +55,8 @@ service cloud.firestore {
       allow read, delete: if esDueno(uid);
       allow create: if esDueno(uid) && creacionValida(request.resource.data);
       allow update: if esDueno(uid)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tipo', 'creado', 'monedas', 'xp']);
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tipo', 'creado', 'monedas', 'xp'])
+        && ajustesValidos(request.resource.data);
     }
 
     // Sus subcolecciones, a cualquier profundidad: solo su dueño (no abre el propio documento).
