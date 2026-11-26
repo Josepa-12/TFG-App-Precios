@@ -67,8 +67,8 @@ development_status:
   3-6-favoritos-y-progreso-en-la-nube: review  # partida en tres (26/11): partes 1 (lugares), 2 (puntos con nombre) y 3 (ajustes en la nube) hechas y revisadas; reglas sin publicar; falta probarla en el móvil
   epic-3-retrospective: optional
 
-  epic-4: backlog
-  4-1-reglas-que-protegen-los-aportes-y-el-anonimato: ready-for-dev
+  epic-4: in-progress
+  4-1-reglas-que-protegen-los-aportes-y-el-anonimato: review  # reglas y 120 pruebas; sin publicar en la consola
   4-2-la-visita-queda-verificada-al-acercarme: ready-for-dev
   4-3-la-pregunta-llega-una-hora-después-o-la-retomo-con-el-botón: ready-for-dev
   4-4-confirmar-lo-que-pagué: ready-for-dev

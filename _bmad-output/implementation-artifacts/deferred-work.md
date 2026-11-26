@@ -293,3 +293,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-6c-ajustes-en-la-nube.md`
   summary: Prueba de composición que pase `ServicioVoz` a `Arranque.Componer` y compruebe que la voz de la nube se aplica y la del móvil se sube.
   evidence: Hoy la prueba de `Componer` solo mira el tema; cambiar `voz` por `null` en `Arranque` no rompería ninguna prueba (revisión 3.6c, hallazgo 18).
+- source_spec: `spec-4-1-reglas-que-protegen-los-aportes-y-el-anonimato.md`
+  summary: Al crear visitas y copias privadas de aportes (4.2 y 4.4), añadirlas a `ServicioCuentas.DocumentosDe` y borrar `usuarios/<uid>` antes que ellas (hoy va el último).
+  evidence: Decisión 2 de la 4.1 (26/11): las reglas solo dejan borrar visitas y copias privadas cuando el documento del usuario ya no existe.
+- source_spec: `spec-4-1-reglas-que-protegen-los-aportes-y-el-anonimato.md`
+  summary: Limitar la lectura en lista de `lugares/<id>/aportes` (p. ej. `request.query.limit`) cuando la 4.9 decida cómo lee los aportes.
+  evidence: Revisión de la 4.1 (26/11): `allow read: if true` sin límite deja que un bucle anónimo gaste la cuota diaria de lecturas del plan Spark.
+- source_spec: `spec-4-1-reglas-que-protegen-los-aportes-y-el-anonimato.md`
+  summary: En la 4.2, al borrar la cuenta: borrar visitas y copias privadas antes de borrar la cuenta de Auth, y no ejecutar `Restaurar` si ya se borró `usuarios/<uid>` y quedan subcolecciones (o reintentarlas), para no dejar datos privados imposibles de borrar.
+  evidence: Revisión 2 de la 4.1 (26/11): las reglas solo dejan borrar visitas y copias privadas sin `usuarios/<uid>`; si `Restaurar` lo reescribe a medias, quedan bloqueadas.
+- source_spec: `spec-4-1-reglas-que-protegen-los-aportes-y-el-anonimato.md`
+  summary: La rama «visita de ayer antes de las 03:00 UTC» solo se prueba si `npm test` corre en esa franja (el emulador no deja fijar `request.time`); buscar una forma determinista de probarla.
+  evidence: Revisión 2 de la 4.1 (26/11): la prueba elige la aserción según la hora real.

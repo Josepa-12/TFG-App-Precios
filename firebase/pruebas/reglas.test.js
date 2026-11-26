@@ -18,7 +18,7 @@ const horaServidor = () => firebase.firestore.FieldValue.serverTimestamp();
 
 const PROYECTO = 'demo-pricemap';
 
-// Rutas bajo usuarios/<uid>. Más de un nombre: la regla vale para todas, no solo para los favoritos.
+// Rutas desconocidas bajo usuarios/<uid>: ya no hay comodín que las abra.
 const SUBCOLECCIONES = ['ajustes', 'ajustes/x/notas'];
 const OTRAS_COLECCIONES = ['cualquiera', 'lugares'];
 
@@ -257,13 +257,10 @@ test('ajustes con una clave mala junto a los buenos guardados: denegado', async 
 // --- Sus subcolecciones ---
 
 for (const sub of SUBCOLECCIONES) {
-  test(`${sub}, lo propio: permitido`, async () => {
-    const coleccion = de('A').collection(`usuarios/A/${sub}`);
-    await assertSucceeds(coleccion.get());
-    await assertSucceeds(coleccion.doc('x').get());
-    await assertSucceeds(coleccion.doc('nuevo').set({ nombre: 'Trabajo' }));
-    await assertSucceeds(coleccion.doc('x').update({ nombre: 'Trabajo' }));
-    await assertSucceeds(coleccion.doc('x').delete());
+  test(`${sub}, lo propio: denegado`, async () => {
+    await todoDenegado(de('A'), `usuarios/A/${sub}/x`);
+    for (const nombre of ['favoritos', 'visitas', 'aportes'])
+      await todoDenegado(de('A'), `usuarios/A/${nombre}/x/notas/y`);
   });
 
   test(`${sub}, lo ajeno: denegado`, async () => {
@@ -287,7 +284,15 @@ for (const col of OTRAS_COLECCIONES) {
   test(`otra colección (${col}): denegado`, async () => {
     for (const db of [de('A'), sinSesion()]) {
       await todoDenegado(db, `${col}/x`);
-      await todoDenegado(db, `${col}/x/aportes/y`);
+      if (col == 'lugares') {
+        const ref = db.doc(`${col}/x/aportes/y`);
+        await assertSucceeds(ref.get());
+        await assertSucceeds(ref.parent.get());
+        await assertFails(ref.set({ dato: 2 }));
+        await assertFails(ref.update({ dato: 2 }));
+        await assertFails(ref.delete());
+        await assertFails(db.doc(`${col}/x/aportes/Abc12345678901234567`).set({ dato: 2 }));
+      } else await todoDenegado(db, `${col}/x/aportes/y`);
       await todoDenegado(db, `${col}/x/usuarios/A`);
       await assertFails(db.doc(`${col}/A`).set({ dato: 2 }));
     }

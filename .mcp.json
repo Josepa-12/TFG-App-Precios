@@ -2,7 +2,24 @@
   "mcpServers": {
     "playwright": {
       "command": "npx.cmd",
-      "args": ["-y", "@playwright/mcp@0.0.85", "--browser", "msedge"]
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.85",
+        "--browser",
+        "msedge"
+      ]
+    },
+    "codex": {
+      "type": "stdio",
+      "command": "npx.cmd",
+      "args": [
+        "-y",
+        "@openai/codex@0.153.4",
+        "mcp-server",
+        "-c",
+        "model=\"gpt-5.6-luna\""
+      ],
+      "env": {}
     }
   }
 }

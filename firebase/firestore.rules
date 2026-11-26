@@ -59,11 +59,8 @@ service cloud.firestore {
         && ajustesValidos(request.resource.data);
     }
 
-    // Sus subcolecciones, a cualquier profundidad: solo su dueño (no abre el propio documento).
-    //
-    // OJO: los «allow» se suman, así que otra regla no puede recortar lo que abre esta.
-    // Cuando lleguen «visitas» y «aportes» (inmutables; AD-6, épica 4) hay que SUSTITUIR
-    // esta regla por subcolecciones con nombre, no ampliarla ni añadir otra al lado.
+    // Solo subcolecciones con nombre: se elimina el comodín porque los «allow» se suman
+    // y permitiría saltarse la inmutabilidad de visitas/aportes (AD-6).
     match /usuarios/{uid}/favoritos/{id} {
       allow read, delete: if esDueno(uid);
       allow create, update: if esDueno(uid)
@@ -84,8 +81,104 @@ service cloud.firestore {
         && d.direccion is string && d.direccion.size() <= 200 && d.creado is timestamp;
     }
 
-    match /usuarios/{uid}/{coleccion}/{resto=**} {
-      allow read, write: if esDueno(uid) && coleccion != 'favoritos';
+    function identificadorValido(id) {
+      return id is string && id.matches('^[a-z0-9-]{1,60}$');
+    }
+    function dosDigitos(n) {
+      return n < 10 ? '0' + string(n) : string(n);
+    }
+    function fechaUTC(t) {
+      return string(t.year()) + dosDigitos(t.month()) + dosDigitos(t.day());
+    }
+    function visitaValida(d, id) {
+      return d.keys().hasOnly(['lugarId', 'creado', 'aporteHecho', 'estado'])
+        && d.keys().hasAll(['lugarId', 'creado', 'aporteHecho', 'estado'])
+        && identificadorValido(d.lugarId)
+        && id.matches('^[a-z0-9-]{1,60}_[0-9]{8}$')
+        && (id == d.lugarId + '_' + fechaUTC(request.time)
+          || (request.time.hours() < 3
+            && id == d.lugarId + '_' + fechaUTC(request.time - duration.value(1, 'd'))))
+        && d.creado == request.time && d.aporteHecho == false
+        && estadoValido(d.estado);
+    }
+    function estadoValido(estado) {
+      return estado in ['nueva', 'pendiente', 'respondida', 'descartada'];
+    }
+    function centimosValidos(n) {
+      return n is int && n > 0 && n <= 10000000;
+    }
+    function valoresValidos(d) {
+      return d.forma == 'fijo'
+        ? d.keys().hasAll(['importeCent']) && !d.keys().hasAny(['minCent', 'maxCent'])
+          && centimosValidos(d.importeCent)
+        : d.forma in ['rango', 'desde'] && !('importeCent' in d)
+          && d.keys().hasAll(['minCent', 'maxCent']) && centimosValidos(d.minCent)
+          && (d.forma == 'desde' ? d.maxCent == null
+            : centimosValidos(d.maxCent) && d.maxCent > d.minCent);
+    }
+    function aporteValido(d, id, privado) {
+      return id.matches('^[A-Za-z0-9]{20}$')
+        && d.keys().hasAll(['lugarId', 'conceptoId', 'forma', 'creado'])
+        && d.keys().hasOnly(privado
+          ? ['lugarId', 'conceptoId', 'forma', 'creado', 'importeCent', 'minCent', 'maxCent', 'visitaId']
+          : ['lugarId', 'conceptoId', 'forma', 'creado', 'importeCent', 'minCent', 'maxCent'])
+        && (!privado || (d.visitaId is string && d.visitaId.matches('^[a-z0-9-]{1,60}_[0-9]{8}$')))
+        && identificadorValido(d.lugarId) && identificadorValido(d.conceptoId)
+        && d.creado == request.time && valoresValidos(d);
+    }
+    // Cada lado exige !exists del otro (sin reutilizarlo) y lo compara con getAfter
+    // (ambos se crean en el mismo lote); solo la copia privada añade visitaId.
+    function parejaIgual(a, b) {
+      return a.diff(b).affectedKeys().hasOnly(['visitaId']);
+    }
+    // La copia exige una visita propia reciente y sin gastar antes del lote;
+    // después la visita debe apuntar a esta copia: un aporte por visita.
+    function visitaConsumida(uid, d, id) {
+      let ruta = /databases/$(database)/documents/usuarios/$(uid)/visitas/$(d.visitaId);
+      let antes = get(ruta).data;
+      let despues = getAfter(ruta).data;
+      return antes.lugarId == d.lugarId && antes.aporteHecho == false
+        && antes.creado <= request.time
+        && request.time - antes.creado < duration.value(24, 'h')
+        && despues.aporteHecho == true && despues.aporteId == id;
+    }
+    // La visita exige una copia nueva en el lote que apunte de vuelta a ella,
+    // completando el vínculo mutuo comprobado por visitaConsumida.
+    function cambioVisitaValido(uid, visitaId) {
+      let d = request.resource.data;
+      let cambios = d.diff(resource.data).affectedKeys();
+      return estadoValido(d.estado) && (cambios.hasOnly(['estado'])
+        || (cambios.hasOnly(['estado', 'aporteHecho', 'aporteId'])
+          && resource.data.aporteHecho == false && !('aporteId' in resource.data)
+          && d.aporteHecho == true && d.aporteId is string
+          && d.aporteId.matches('^[A-Za-z0-9]{20}$')
+          && !exists(/databases/$(database)/documents/usuarios/$(uid)/aportes/$(d.aporteId))
+          && existsAfter(/databases/$(database)/documents/usuarios/$(uid)/aportes/$(d.aporteId))
+          && getAfter(/databases/$(database)/documents/usuarios/$(uid)/aportes/$(d.aporteId)).data.visitaId == visitaId));
+    }
+    match /usuarios/{uid}/visitas/{visitaId} {
+      allow read: if esDueno(uid);
+      allow create: if esDueno(uid) && esCliente() && visitaValida(request.resource.data, visitaId);
+      allow update: if esDueno(uid) && cambioVisitaValido(uid, visitaId);
+      allow delete: if esDueno(uid) && !existsAfter(/databases/$(database)/documents/usuarios/$(uid));
+    }
+    match /usuarios/{uid}/aportes/{aporteId} {
+      allow read: if esDueno(uid);
+      allow create: if esDueno(uid) && esCliente()
+        && aporteValido(request.resource.data, aporteId, true)
+        && !exists(/databases/$(database)/documents/lugares/$(request.resource.data.lugarId)/aportes/$(aporteId))
+        && parejaIgual(request.resource.data,
+          getAfter(/databases/$(database)/documents/lugares/$(request.resource.data.lugarId)/aportes/$(aporteId)).data)
+        && visitaConsumida(uid, request.resource.data, aporteId);
+      allow delete: if esDueno(uid) && !existsAfter(/databases/$(database)/documents/usuarios/$(uid));
+    }
+    match /lugares/{lugarId}/aportes/{aporteId} {
+      allow read: if true;
+      allow create: if esCliente() && aporteValido(request.resource.data, aporteId, false)
+        && request.resource.data.lugarId == lugarId
+        && !exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)/aportes/$(aporteId))
+        && parejaIgual(request.resource.data,
+          getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/aportes/$(aporteId)).data);
     }
   }
 }
