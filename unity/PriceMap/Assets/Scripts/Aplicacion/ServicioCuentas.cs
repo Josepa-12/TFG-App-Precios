@@ -51,6 +51,7 @@ namespace PriceMap.Aplicacion
         readonly IAlmacen almacen;
         public IAlmacen Almacen => almacen;
         public ServicioFavoritos Favoritos { get; internal set; }
+        public ServicioVisitas Visitas { get; internal set; }
         /// <summary>Los ajustes del móvil tal como van a la nube (ServicioAjustesNube, historia 3.6); null si no viajan.</summary>
         internal Func<IReadOnlyDictionary<string, object>> AjustesDelMovil { get; set; }
         /// <summary>Ya hay un ServicioAjustesNube sobre estas cuentas.</summary>
@@ -426,7 +427,7 @@ namespace PriceMap.Aplicacion
                 SeguirConLaAccion();
                 return;
             }
-            if (documento.DelMovil || Eligiendo) return; // la copia del móvil sin tipo no dice nada: se espera al servidor
+            if (documento.DelMovil || Eligiendo || Borrando) return; // al borrar no se vuelve a elegir tipo
             Eligiendo = true;
             TipoCambiado?.Invoke();
         }
@@ -438,13 +439,15 @@ namespace PriceMap.Aplicacion
 
         /// <summary>
         /// Los documentos que se borran con la cuenta: «usuarios/&lt;uid&gt;» y los de sus subcolecciones conocidas
-        /// (favoritos, incluidos los documentos mal formados).
+        /// (favoritos y visitas, incluidos los documentos mal formados).
         /// </summary>
-        public static IReadOnlyList<string> DocumentosDe(string uid, IReadOnlyList<string> favoritos = null)
+        public static IReadOnlyList<string> DocumentosDe(string uid, IReadOnlyList<string> favoritos = null,
+            IReadOnlyList<string> visitas = null)
         {
             var rutas = new List<string>();
             if (favoritos != null) foreach (var f in favoritos) rutas.Add(ServicioFavoritos.Coleccion(uid) + "/" + f);
             rutas.Add(RutaUsuario(uid));
+            if (visitas != null) foreach (var v in visitas) rutas.Add(ServicioVisitas.Coleccion(uid) + "/" + v);
             return rutas;
         }
 
@@ -547,28 +550,42 @@ namespace PriceMap.Aplicacion
                 if (!lectura.Ok) return DeServidor(lectura.Error);
                 if (ct.IsCancellationRequested || Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
             }
+            if (Visitas != null)
+            {
+                var lectura = await ConPlazo(Visitas.EsperarLectura());
+                if (ct.IsCancellationRequested || Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
+                if (!lectura.Ok) return DeServidor(lectura.Error);
+            }
             sinVuelta = true;
             var tipo = Tipo; // para devolverle su documento si la cuenta no llega a borrarse
-            // 2. Sus documentos, antes que la cuenta: sin ella, las reglas ya no dejarían borrarlos
-            if (almacen != null)
-                foreach (var ruta in DocumentosDe(usuario.Uid, Favoritos?.Documentos))
-                {
-                    var r = await ConPlazo(almacen.Borrar(ruta));
-                    if (r.Ok) continue;
-                    // Sin conexión el borrado puede seguir en la cola de Firestore y llegar después
-                    if (r.Error == ErroresServidor.SinConexion) Restaurar(usuario.Uid, tipo);
-                    return DeServidor(r.Error);
-                }
-            // 3. La cuenta, si sigue siendo la misma sesión
-            if (Usuario?.Uid != usuario.Uid)
+            bool usuarioBorrado = false, restaurar = false, cuentaBorrada = false;
+            try
             {
-                Restaurar(usuario.Uid, tipo);
-                return ErroresCuenta.Desconocido;
+                // 2. Sus documentos, antes que la cuenta: sin ella, las reglas ya no dejarían borrarlos
+                if (almacen != null)
+                    foreach (var ruta in DocumentosDe(usuario.Uid, Favoritos?.Documentos, Visitas?.Documentos))
+                    {
+                        if (Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
+                        var r = await ConPlazo(almacen.Borrar(ruta));
+                        if (r.Ok) { if (ruta == RutaUsuario(usuario.Uid)) usuarioBorrado = true; continue; }
+                        // Sin conexión el borrado puede seguir en la cola de Firestore y llegar después
+                        if (r.Error == ErroresServidor.SinConexion) restaurar = true;
+                        return DeServidor(r.Error);
+                    }
+                // 3. La cuenta, si sigue siendo la misma sesión
+                if (Usuario?.Uid != usuario.Uid)
+                {
+                    return ErroresCuenta.Cancelado;
+                }
+                var b = await cuentas.Borrar(CancellationToken.None);
+                if (b.Ok) { cuentaBorrada = true; return null; }
+                restaurar = true;
+                return Codigo(b.Error);
             }
-            var b = await cuentas.Borrar(CancellationToken.None);
-            if (b.Ok) return null;
-            Restaurar(usuario.Uid, tipo);
-            return Codigo(b.Error);
+            finally
+            {
+                if (!cuentaBorrada && (usuarioBorrado || restaurar)) Restaurar(usuario.Uid, tipo);
+            }
         }
 
         // La cuenta sigue viva sin su documento: se vuelve a escribir con su tipo (en la cola, detrás del borrado), para que

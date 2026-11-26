@@ -74,6 +74,22 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
+        public void Visitas_Componer_CreaServicio()
+        {
+            ConAlmacen(new AlmacenEnMemoria());
+            var ubicacion = new ServicioUbicacion(new UbicacionFalsa(), prefs);
+            var rutas = new ServicioRutas(new RutasFalsas(), null, Task.Delay);
+            var nav = new ServicioNavegacion(ubicacion, rutas, Task.Delay);
+            Assert.IsNull(cuentas.Visitas);
+            ComponerConPanel(nav);
+            var visitas = cuentas.Visitas;
+            Assert.IsNotNull(visitas);
+            ComponerConPanel(nav);
+            Assert.AreSame(visitas, cuentas.Visitas);
+            visitas.Dispose();
+        }
+
+        [Test]
         public async Task Favoritos_MalFormados_NoSeMuestranPeroSeBorran()
         {
             using var f = PrepararFavoritos(out var almacen);

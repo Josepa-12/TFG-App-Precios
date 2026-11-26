@@ -305,3 +305,12 @@
 - source_spec: `spec-4-1-reglas-que-protegen-los-aportes-y-el-anonimato.md`
   summary: La rama «visita de ayer antes de las 03:00 UTC» solo se prueba si `npm test` corre en esa franja (el emulador no deja fijar `request.time`); buscar una forma determinista de probarla.
   evidence: Revisión 2 de la 4.1 (26/11): la prueba elige la aserción según la hora real.
+- source_spec: `spec-4-2-la-visita-queda-verificada-al-acercarme.md`
+  summary: En la 4.4, el `conceptoId` de los aportes: los ids de `lugares.json` llevan «/» (`traumatologia/consulta-de-traumatologia`) y la regla de la 4.1 solo admite `^[a-z0-9-]{1,60}$`; ampliar la regla (p. ej. `^[a-z0-9-]+(/[a-z0-9-]+)*$`, hasta 120) o codificar el id.
+  evidence: Investigación de la 4.2 (26/11): grep de `"id"` en `Assets/Datos/Resources/lugares.json`.
+- source_spec: `spec-4-2-la-visita-queda-verificada-al-acercarme.md`
+  summary: 4.2b: «Borrar cuenta» borra también las visitas, en el orden que piden las reglas (favoritos → `usuarios/<uid>` → visitas), con los ids de una escucha de la colección enganchada en `ServicioCuentas`.
+  evidence: El usuario partió la 4.2 (26/11) por tamaño (~2.600 tokens); pidió revisar las dos partes juntas al terminar ambas.
+- source_spec: `spec-4-2b-borrar-la-cuenta-borra-las-visitas.md`
+  summary: Antes de borrar la cuenta, esperar una lectura del servidor (no solo de la copia del móvil) de favoritos y visitas, y volver a suscribirse si la escucha da error (hoy queda en fallo hasta cambiar de sesión).
+  evidence: Revisión de la 4.2 (26/11), sin verificar: `EsperarLectura` se resuelve con la primera instantánea; `EscucharColeccion` no dice si viene de la caché. Mismo patrón en `ServicioFavoritos` (3.6a).

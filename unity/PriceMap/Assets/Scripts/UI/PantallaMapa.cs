@@ -2562,7 +2562,7 @@ namespace PriceMap.UI
             anuncioLlegada = null;
             vistoEnLinea = false;
             empezandoNavegacion = true;
-            try { navegacion.Empezar(ruta, destinoRuta.Value, nombreRuta, modoRuta); } // la cámara ya sigue (IniciarRuta)
+            try { navegacion.Empezar(ruta, destinoRuta.Value, nombreRuta, modoRuta, lugarRuta); } // la cámara ya sigue (IniciarRuta)
             finally { empezandoNavegacion = false; }
             ActualizarBotonUbicacion();
             ActualizarBotonVoz();

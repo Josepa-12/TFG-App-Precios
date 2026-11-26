@@ -97,7 +97,7 @@ namespace PriceMap.Arranque
             if (!Componer(mapa != null ? mapa : null, pantallaMapa, tema, lugares, filtro, DateTime.UtcNow, ubicacion,
                     accesibilidadSistema, direcciones: direcciones, geocodificador: photon, resolutorEnlaces: resolutor, rutas: rutas,
                     navegacion: navegacion, pantallaSistema: new PantallaSistemaUnity(), voz: voz, calles: calles, inicio: inicio,
-                    cuentas: cuentas, bienvenida: bienvenida, ajustes: ajustes, notificaciones: notificaciones))
+                    cuentas: cuentas, bienvenida: bienvenida, ajustes: ajustes, notificaciones: notificaciones, preferenciasVisitas: preferencias))
             { inicio?.Irse(null); enabled = false; return; }
 
             mapa.EntradaBloqueada = pantallaMapa.TapaPunto;
@@ -262,7 +262,7 @@ namespace PriceMap.Arranque
             IGeocodificador geocodificador = null, IResolutorEnlaces resolutorEnlaces = null, ServicioRutas rutas = null,
             ServicioNavegacion navegacion = null, IPantallaSistema pantallaSistema = null, ServicioVoz voz = null,
             BuscadorCalles calles = null, ServicioInicio inicio = null, ServicioBienvenida bienvenida = null, ServicioCuentas cuentas = null,
-            ServicioAjustes ajustes = null, INotificaciones notificaciones = null)
+            ServicioAjustes ajustes = null, INotificaciones notificaciones = null, IPreferencias preferenciasVisitas = null)
         {
             if (mapa == null || pantallaMapa == null || tema == null || lugares == null || filtro == null)
             {
@@ -284,6 +284,9 @@ namespace PriceMap.Arranque
             // La pantalla no se apaga mientras se navega (historia 2.7, parte 2b; FR20)
             if (navegacion != null && pantallaSistema != null) _ = new PantallaEncendida(navegacion, pantallaSistema);
             if (cuentas?.Almacen != null && cuentas.Favoritos == null) new ServicioFavoritos(cuentas.Almacen, cuentas);
+            if (cuentas?.Almacen != null && navegacion != null && cuentas.Visitas == null && preferenciasVisitas != null)
+                _ = new ServicioVisitas(navegacion, cuentas, new VisitasAlmacen(cuentas.Almacen),
+                    preferenciasVisitas);
             pantallaMapa.Inicializar(mapa, tema, lugares, ahora, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca, geocodificador,
                 resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones);
             tema.Iniciar();

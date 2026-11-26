@@ -6,6 +6,9 @@ namespace PriceMap.Dominio
     /// </summary>
     public static class ParametrosNegocio
     {
+        // Visitas (historia 4.2)
+        /// <summary>FR22: visita a 5 min o menos del destino; el día del id es UTC.</summary>
+        public const int VisitaSegundosRestantes = 300;
         // Frescura (FR-33). Los límites exactos cuentan como "podría haber cambiado".
         /// <summary>Hostelería: al día por debajo de estos días.</summary>
         public const int FrescuraHosteleriaDiasAlDia = 30;

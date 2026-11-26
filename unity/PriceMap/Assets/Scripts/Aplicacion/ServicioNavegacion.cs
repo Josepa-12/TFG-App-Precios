@@ -93,6 +93,9 @@ namespace PriceMap.Aplicacion
         /// <summary>Coordenada del destino (a donde va el recálculo); null sin navegación.</summary>
         public Coordenada? PuntoDestino { get; private set; }
 
+        public Lugar LugarDestino { get; private set; }
+        public double SegundosRestantes => Estado?.SegundosRestantes ?? double.PositiveInfinity;
+
         public ModoViaje Modo { get; private set; }
 
         /// <summary>Hay un recálculo en marcha o esperando su reintento.</summary>
@@ -141,7 +144,7 @@ namespace PriceMap.Aplicacion
         /// Empieza a seguir la ruta hacia el destino (Ir). Con otra en marcha, la termina antes (Manual). El primer
         /// estado sale de la posición actual (sin ella, del principio de la ruta); si ya está en el destino, llega.
         /// </summary>
-        public void Empezar(Ruta ruta, Coordenada destino, string nombreDestino, ModoViaje modo)
+        public void Empezar(Ruta ruta, Coordenada destino, string nombreDestino, ModoViaje modo, Lugar lugar = null)
         {
             if (ruta == null) throw new ArgumentNullException(nameof(ruta));
             if (Activa) Terminar(MotivoFinRuta.Manual);
@@ -149,6 +152,7 @@ namespace PriceMap.Aplicacion
             regla = new ReglaNavegacion(ruta);
             Destino = nombreDestino ?? "";
             PuntoDestino = destino;
+            LugarDestino = lugar;
             Modo = modo;
             Recalculando = false;
             desvioDesde = null;
@@ -183,6 +187,7 @@ namespace PriceMap.Aplicacion
             regla = null;
             Estado = null;
             PuntoDestino = null;
+            LugarDestino = null;
             Recalculando = false;
             desvioDesde = null;
             ultimaPosicion = null;

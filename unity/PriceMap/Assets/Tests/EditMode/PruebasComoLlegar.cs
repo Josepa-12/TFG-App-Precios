@@ -997,6 +997,38 @@ namespace PriceMap.Tests.EditMode
 
         // ───────────────────────── La hoja en un panel ─────────────────────────
 
+        [Test]
+        public void Visitas_PantallaEnPanel_PasaLugarYNuloParaPuntoLibre()
+        {
+            Crear();
+            var objetoPanel = new GameObject("Destino de visita en panel");
+            try
+            {
+                objetoPanel.SetActive(false);
+                var documento = objetoPanel.AddComponent<UIDocument>();
+                documento.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/PanelSettings.asset");
+                objetoPanel.SetActive(true);
+                documento.rootVisualElement.Add(raiz);
+                Disponer(raiz);
+                Assert.IsNotNull(raiz.panel);
+                Assert.IsFalse(Areas.Publico);
+                pantalla.AbrirFicha(Areas);
+                Fila.PulsarIr(); Ultima.Responder(Rapida);
+                pantalla.IniciarRuta(0);
+                pantalla.LlegaLaCamara();
+                Assert.IsTrue(nav.Activa);
+                Assert.AreSame(Areas, nav.LugarDestino);
+                nav.Terminar();
+                pantalla.AbrirPunto(M(400, 300));
+                Fila.PulsarIr(); Ultima.Responder(Corta);
+                pantalla.IniciarRuta(0);
+                pantalla.LlegaLaCamara();
+                Assert.IsTrue(nav.Activa);
+                Assert.IsNull(nav.LugarDestino);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(objetoPanel); }
+        }
+
         static void Disponer(VisualElement e)
         {
             var validar = e.panel.GetType().GetMethod("ValidateLayout",

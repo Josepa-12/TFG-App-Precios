@@ -1470,7 +1470,7 @@ namespace PriceMap.Tests.EditMode
 
         // ───────────────────────── Composición ─────────────────────────
 
-        void ComponerConPanel()
+        void ComponerConPanel(ServicioNavegacion navegacion = null)
         {
             var objeto = new GameObject("Pantalla de prueba");
             objetos.Add(objeto);
@@ -1481,7 +1481,8 @@ namespace PriceMap.Tests.EditMode
             pantalla = objeto.AddComponent<PantallaMapa>();
             objeto.SetActive(true);
             Assert.IsTrue(Arranque.Arranque.Componer(new MapaFalso(), pantalla, new ServicioTema(prefs, new SistemaClaro()),
-                new ServicioLugares(new Repositorio()), new ServicioFiltro(prefs), Ahora, cuentas: cuentas));
+                new ServicioLugares(new Repositorio()), new ServicioFiltro(prefs), Ahora, cuentas: cuentas,
+                navegacion: navegacion, preferenciasVisitas: prefs));
         }
 
         [Test]
@@ -1507,7 +1508,7 @@ namespace PriceMap.Tests.EditMode
 
             string codigo = File.ReadAllText("Assets/Scripts/Arranque/Arranque.cs");
             StringAssert.Contains("CapturaPruebas.SePide() ? CapturaPruebas.CuentasFalsas() : CrearCuentas(servidor, preferencias)", codigo);
-            StringAssert.Contains("cuentas: cuentas, bienvenida: bienvenida, ajustes: ajustes, notificaciones: notificaciones))", codigo);
+            StringAssert.Contains("cuentas: cuentas, bienvenida: bienvenida, ajustes: ajustes, notificaciones: notificaciones, preferenciasVisitas: preferencias))", codigo);
         }
     }
 }
