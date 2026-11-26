@@ -132,6 +132,10 @@ namespace PriceMap.Tests.EditMode
                 Assert.AreEqual("com.otra.Actividad",
                     ((XmlElement)xml.SelectNodes("/manifest/application/activity", nombres)[0]).GetAttribute("name", Android), "Las otras no cambian.");
                 Assert.AreEqual(1, xml.SelectNodes("/manifest/uses-permission[@android:name='android.permission.WAKE_LOCK']", nombres).Count);
+                // Historia 4.3: la notificación de la pregunta abre ActividadPrincipal, una sola vez aunque se procese dos
+                var metas = xml.SelectNodes($"/manifest/application/meta-data[@android:name='{ActividadAndroid.ActividadNotificaciones}']", nombres);
+                Assert.AreEqual(1, metas.Count);
+                Assert.AreEqual(ActividadAndroid.Actividad, ((XmlElement)metas[0]).GetAttribute("value", Android));
             }
             finally { Directory.Delete(carpeta, true); }
         }

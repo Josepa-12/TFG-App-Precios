@@ -3,7 +3,8 @@
     "rootNamespace": "PriceMap.Adaptadores.Sistema",
     "references": [
         "PriceMap.Aplicacion",
-        "PriceMap.Dominio"
+        "PriceMap.Dominio",
+        "Unity.Notifications.Android"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

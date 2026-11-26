@@ -24,8 +24,12 @@ namespace PriceMap.Adaptadores.Firebase
             return await almacen.Escribir(ruta, new Dictionary<string, object>
             {
                 ["lugarId"] = visita.LugarId, ["creado"] = HoraServidor.Ahora,
-                ["aporteHecho"] = false, ["estado"] = "nueva"
+                ["aporteHecho"] = false, ["estado"] = Visita.Texto(visita.Estado)
             });
         }
+        // Merge de solo «estado»: la visita ya existe (si no, las reglas rechazan crearla así)
+        public Task<Resultado<bool>> CambiarEstado(string uid, string visitaId, EstadoVisita estado) =>
+            almacen.Escribir(ServicioVisitas.Coleccion(uid) + "/" + visitaId,
+                new Dictionary<string, object> { ["estado"] = Visita.Texto(estado) });
     }
 }

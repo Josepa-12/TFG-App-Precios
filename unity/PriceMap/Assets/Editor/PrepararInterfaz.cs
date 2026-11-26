@@ -403,6 +403,8 @@ namespace PriceMap.EditorTools
             [ClavesTexto.FavoritosTodos] = "Ver todos ({0})",
             [ClavesTexto.FavoritosMenos] = "Ver menos",
             [ClavesTexto.FavoritosError] = "No se han podido actualizar tus favoritos. Inténtalo de nuevo.",
+            [ClavesTexto.PreguntaNotificacionTitulo] = "¿Qué tal en {0}?",
+            [ClavesTexto.PreguntaNotificacionTexto] = "Cuéntanos cuánto pagaste y gana monedas.",
         };
 
         [MenuItem("PriceMap/Preparar interfaz")]

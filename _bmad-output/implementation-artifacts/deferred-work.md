@@ -314,3 +314,9 @@
 - source_spec: `spec-4-2b-borrar-la-cuenta-borra-las-visitas.md`
   summary: Antes de borrar la cuenta, esperar una lectura del servidor (no solo de la copia del móvil) de favoritos y visitas, y volver a suscribirse si la escucha da error (hoy queda en fallo hasta cambiar de sesión).
   evidence: Revisión de la 4.2 (26/11), sin verificar: `EsperarLectura` se resuelve con la primera instantánea; `EscucharColeccion` no dice si viene de la caché. Mismo patrón en `ServicioFavoritos` (3.6a).
+- source_spec: `spec-4-3-la-pregunta-llega-una-hora-despues-o-la-retomo-con-el-boton.md`
+  summary: 4.3b: botón € (amarillo `reward`, punto rojo con número, desactivado sin pendientes, TalkBack «Preguntas pendientes, 2»; solo clientes), lista para elegir con nombre y fecha («hoy 17:30»), hoja «Pregunta» con el nombre del lugar y «Más tarde», botón atrás y captura «pendientes»; maqueta antes.
+  evidence: El usuario partió la 4.3 en lógica y pantalla (26/11) por tamaño (>3.000 tokens).
+- source_spec: `spec-4-3-la-pregunta-llega-una-hora-despues-o-la-retomo-con-el-boton.md`
+  summary: Maqueta de la 4.3b elegida por el usuario (26/11): **opción B**, el botón € suelto abajo a la derecha (56 dp, encima de la cápsula del buscador), con estados, lista y hoja de https://claude.ai/artifact/87BEiB2sAbbTFDKrwjNtCR.
+  evidence: Respuesta del usuario a la maqueta («opción b»).

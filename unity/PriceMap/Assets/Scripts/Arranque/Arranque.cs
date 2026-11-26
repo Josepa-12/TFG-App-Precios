@@ -109,9 +109,40 @@ namespace PriceMap.Arranque
             // Ubicaciones y textos compartidos con la app (historia 2.5, parte 3): al arrancar y al volver delante
             compartida = new EntradaCompartidaAndroid();
             PasarCompartido(compartida, pantallaMapa);
+
+            // Pregunta de llegada (historia 4.3): la notificación que abrió la app y las visitas cuya hora ya pasó
+            cuentasApp = cuentas;
+            RevisarVisitas(cuentasApp, delante: true, activo: enabled);
         }
 
         IEntradaCompartida compartida;
+        ServicioCuentas cuentasApp;
+        double siguienteComprobacion;
+
+        /// <summary>Cada cuánto (s) se comprueban las visitas con la app delante (historia 4.3).</summary>
+        internal const double SegundosComprobarVisitas = 60;
+
+        // Con la app delante más de una hora seguida, las visitas también pasan a pendiente y caducan (una vez por minuto)
+        void Update() => ComprobarVisitas(cuentasApp, Time.realtimeSinceStartupAsDouble, ref siguienteComprobacion);
+
+        /// <summary>Comprueba las visitas si ya toca (cada SegundosComprobarVisitas); devuelve si lo ha hecho.</summary>
+        internal static bool ComprobarVisitas(ServicioCuentas cuentas, double ahora, ref double siguiente)
+        {
+            if (ahora < siguiente) return false;
+            siguiente = ahora + SegundosComprobarVisitas;
+            cuentas?.Visitas?.Comprobar();
+            return true;
+        }
+
+        /// <summary>
+        /// Con la app delante y el Arranque activo, las visitas miran la notificación tocada y pasan a pendiente las que
+        /// llevan más de una hora (historia 4.3). Sin servicio de visitas, nada.
+        /// </summary>
+        internal static void RevisarVisitas(ServicioCuentas cuentas, bool delante, bool activo)
+        {
+            if (!delante || !activo) return;
+            cuentas?.Visitas?.Revisar();
+        }
 
         /// <summary>La voz del móvil (Android) o la que no suena (PC, editor y captura de pruebas).</summary>
         static IVoz CrearVoz()
@@ -170,6 +201,7 @@ namespace PriceMap.Arranque
             AlVolverDePausa(voz, CamaraDelMapa(), enPausa);
             // Con pantalla partida puede llegar onNewIntent sin cambio de foco: también al salir de la pausa
             AlVolverDelante(compartida, pantallaMapa, delante: !enPausa, activo: enabled);
+            RevisarVisitas(cuentasApp, delante: !enPausa, activo: enabled);
         }
 
         void OnApplicationFocus(bool conFoco)
@@ -177,6 +209,7 @@ namespace PriceMap.Arranque
             AlCambiarFoco(ubicacion, conFoco);
             if (conFoco && enabled && pantallaMapa != null) pantallaMapa.LeerAccesibilidadSistema();
             AlVolverDelante(compartida, pantallaMapa, delante: conFoco, activo: enabled);
+            RevisarVisitas(cuentasApp, delante: conFoco, activo: enabled);
         }
 
         /// <summary>
@@ -285,8 +318,11 @@ namespace PriceMap.Arranque
             if (navegacion != null && pantallaSistema != null) _ = new PantallaEncendida(navegacion, pantallaSistema);
             if (cuentas?.Almacen != null && cuentas.Favoritos == null) new ServicioFavoritos(cuentas.Almacen, cuentas);
             if (cuentas?.Almacen != null && navegacion != null && cuentas.Visitas == null && preferenciasVisitas != null)
+                // Pregunta de llegada (historia 4.3): notificación +1 h con los textos de Localization
                 _ = new ServicioVisitas(navegacion, cuentas, new VisitasAlmacen(cuentas.Almacen),
-                    preferenciasVisitas);
+                    preferenciasVisitas, notificaciones: notificaciones,
+                    titulo: lugar => Textos.T(ClavesTexto.PreguntaNotificacionTitulo, lugar),
+                    texto: () => Textos.T(ClavesTexto.PreguntaNotificacionTexto), registrar: m => Debug.Log(m));
             pantallaMapa.Inicializar(mapa, tema, lugares, ahora, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca, geocodificador,
                 resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones);
             tema.Iniciar();

@@ -19,6 +19,12 @@ namespace PriceMap.UI
         public const string FavoritosMenos = "favoritos.menos";
         public const string FavoritosError = "favoritos.error";
 
+        // Pregunta de llegada (historia 4.3)
+        /// <summary>Título de la notificación +1 h: {0} lugar («¿Qué tal en Clínica Areas?»).</summary>
+        public const string PreguntaNotificacionTitulo = "pregunta.notificacion.titulo";
+        /// <summary>Texto de la notificación +1 h («Cuéntanos cuánto pagaste y gana monedas.»).</summary>
+        public const string PreguntaNotificacionTexto = "pregunta.notificacion.texto";
+
         public const string Tabla = "Textos";
 
         public const string TemaCambiar = "tema.cambiar";
@@ -594,6 +600,7 @@ namespace PriceMap.UI
 
         public static readonly string[] Todas =
         {
+            PreguntaNotificacionTitulo, PreguntaNotificacionTexto,
             LlegadaTitulo, LlegadaA, LlegadaCierre, LlegadaAnuncio,
             BienvenidaTituloPrecios, BienvenidaMira, BienvenidaNegocios, BienvenidaGuia, BienvenidaSiguiente,
             BienvenidaTituloPrivacidad, BienvenidaPrivacidadUbicacion, BienvenidaPrivacidadEnvios,

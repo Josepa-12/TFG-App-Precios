@@ -70,7 +70,7 @@ development_status:
   epic-4: in-progress
   4-1-reglas-que-protegen-los-aportes-y-el-anonimato: review  # reglas y 120 pruebas; sin publicar en la consola
   4-2-la-visita-queda-verificada-al-acercarme: review  # partes 1 (crear) y 2 (borrar con la cuenta) hechas y revisadas juntas; falta verla en Firebase con una ruta real
-  4-3-la-pregunta-llega-una-hora-después-o-la-retomo-con-el-botón: ready-for-dev
+  4-3-la-pregunta-llega-una-hora-después-o-la-retomo-con-el-botón: in-progress  # parte 1 (lógica) hecha y revisada; falta la 4.3b (pantalla, opción B) y probar la notificación en el móvil
   4-4-confirmar-lo-que-pagué: ready-for-dev
   4-5-decir-otro-precio-con-la-regla: ready-for-dev
   4-6-tramos-de-gasto-en-hostelería: ready-for-dev

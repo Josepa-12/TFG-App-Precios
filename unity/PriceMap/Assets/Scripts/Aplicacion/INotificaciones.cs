@@ -35,5 +35,23 @@ namespace PriceMap.Aplicacion
         /// ya no pregunta (Ajustes de la app, historia 3.5, parte 2). Fuera de Android, nada.
         /// </summary>
         void AbrirAjustes() { }
+
+        /// <summary>
+        /// Programa una notificación local (historia 4.3, canal «Preguntas») para esa hora (UTC); con el mismo id sustituye a
+        /// la anterior. Al tocarla se abre la app y <see cref="TomarAbierta"/> devuelve los datos. Fuera de Android, nada.
+        /// </summary>
+        void Programar(string id, string titulo, string texto, DateTime cuando, string datos) { }
+
+        /// <summary>Quita la notificación con ese id, programada o ya en la barra. Sin ella, nada.</summary>
+        void Cancelar(string id) { }
+
+        /// <summary>Quita todas las notificaciones de la app, programadas o en la barra (al salir de la cuenta).</summary>
+        void CancelarTodas() { }
+
+        /// <summary>
+        /// Los datos de la notificación tocada (también la que arrancó la app), una sola vez: después devuelve null hasta que
+        /// se toque otra. Sin ninguna, null.
+        /// </summary>
+        string TomarAbierta() => null;
     }
 }

@@ -69,6 +69,115 @@ namespace PriceMap.Adaptadores.Sistema
 #endif
         }
 
+        /// <summary>Canal de las preguntas de llegada (historia 4.3): importancia por defecto, sin sonido propio.</summary>
+        internal const string CanalPreguntas = "preguntas";
+        /// <summary>Icono pequeño blanco (drawable del paquete; ConfigurarAndroid.IdIconoNotificacion).</summary>
+        internal const string IconoPequeno = "icono_notificacion";
+
+        /// <summary>
+        /// Id numérico de la notificación: FNV-1a de 32 bits del id de texto, positivo. Estable entre ejecuciones (no como
+        /// string.GetHashCode), para poder cancelarla tras reiniciar la app.
+        /// </summary>
+        public static int IdNumerico(string id)
+        {
+            unchecked
+            {
+                uint h = 2166136261;
+                foreach (char c in id ?? "") { h ^= c; h *= 16777619; }
+                int n = (int)(h & 0x7FFFFFFF);
+                return n == 0 ? 1 : n;
+            }
+        }
+
+        /// <summary>Programa la notificación (historia 4.3) en el canal «Preguntas». En PC y el editor, nada.</summary>
+        public void Programar(string id, string titulo, string texto, DateTime cuando, string datos)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                AsegurarCanal();
+                var notificacion = new Unity.Notifications.Android.AndroidNotification(titulo, texto, cuando.ToUniversalTime())
+                {
+                    IntentData = datos,
+                    ShouldAutoCancel = true,
+                    SmallIcon = IconoPequeno,
+                };
+                Unity.Notifications.Android.AndroidNotificationCenter.SendNotificationWithExplicitID(notificacion, CanalPreguntas, IdNumerico(id));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("PriceMap: no se pudo programar la notificación: " + e.Message);
+            }
+#endif
+        }
+
+        /// <summary>Quita la notificación, programada o mostrada. En PC y el editor, nada.</summary>
+        public void Cancelar(string id)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try { Unity.Notifications.Android.AndroidNotificationCenter.CancelNotification(IdNumerico(id)); }
+            catch (Exception e) { Debug.LogWarning("PriceMap: no se pudo cancelar la notificación: " + e.Message); }
+#endif
+        }
+
+        /// <summary>
+        /// Los datos de la notificación con la que se abrió la actividad (getIntent, que ActividadPrincipal pone al día en
+        /// onNewIntent), y se quitan del intent para no tomarlos otra vez al volver delante. En PC y el editor, null.
+        /// </summary>
+        public string TomarAbierta()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                var tocada = Unity.Notifications.Android.AndroidNotificationCenter.GetLastNotificationIntent();
+                if (tocada == null) return null;
+                using (var jugador = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var actividad = jugador.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (var intent = actividad.Call<AndroidJavaObject>("getIntent"))
+                {
+                    intent?.Call("removeExtra", "com.unity.NotificationID");
+                    intent?.Call("removeExtra", "unityNotification");
+                }
+                string datos = tocada.Notification.IntentData;
+                Debug.Log("PriceMap: notificación tocada (" + (datos != null ? "con datos" : "sin datos") + ").");
+                return string.IsNullOrEmpty(datos) ? null : datos;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("PriceMap: no se pudo leer la notificación tocada: " + e.Message);
+                return null;
+            }
+#else
+            return null;
+#endif
+        }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        bool canal;
+
+        void AsegurarCanal()
+        {
+            if (canal) return;
+            // Privada: con el móvil bloqueado no se ve el lugar (puede ser un dato de salud)
+            Unity.Notifications.Android.AndroidNotificationCenter.RegisterNotificationChannel(
+                new Unity.Notifications.Android.AndroidNotificationChannel(CanalPreguntas, "Preguntas",
+                    "Te pregunta qué tal en el sitio al que fuiste", Unity.Notifications.Android.Importance.Default)
+                {
+                    LockScreenVisibility = Unity.Notifications.Android.LockScreenVisibility.Private,
+                });
+            canal = true;
+        }
+#endif
+
+        /// <summary>Quita todas las notificaciones de la app, programadas o mostradas (al salir de la cuenta). En PC, nada.</summary>
+        public void CancelarTodas()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try { Unity.Notifications.Android.AndroidNotificationCenter.CancelAllNotifications(); }
+            catch (Exception e) { Debug.LogWarning("PriceMap: no se pudieron cancelar las notificaciones: " + e.Message); }
+#endif
+        }
+
         // null: diálogo cerrado sin responder (queda como estaba)
         void Responder(bool? concedido)
         {

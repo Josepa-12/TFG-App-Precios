@@ -42,6 +42,7 @@ namespace PriceMap.EditorTools
             EditorUserBuildSettings.buildAppBundle = false; // APK instalable a mano
             PonerIconos();
             QuitarLogoUnity();
+            ConfigurarNotificaciones();
             AssetDatabase.SaveAssets();
             Debug.Log($"PriceMap: Android configurado ({Identificador}, minSdk 26, targetSdk 35, IL2CPP ARM64, vertical, Activity).");
         }
@@ -75,6 +76,31 @@ namespace PriceMap.EditorTools
             Poner(UnityEditor.Android.AndroidPlatformIconKind.Legacy, app);
             Poner(UnityEditor.Android.AndroidPlatformIconKind.Round, app);
             Poner(UnityEditor.Android.AndroidPlatformIconKind.Adaptive, fondo, frente); // capa 0 fondo, capa 1 frente
+        }
+
+        public const string IconoNotificacion = "Assets/Iconos/IconoNotificacion.png"; // silueta blanca del pin
+        /// <summary>Nombre del icono pequeño de las notificaciones (drawable que genera el paquete).</summary>
+        public const string IdIconoNotificacion = "icono_notificacion";
+
+        /// <summary>
+        /// Paquete Mobile Notifications (historia 4.3): icono pequeño blanco (sin él, Android pinta un cuadrado blanco) y
+        /// notificaciones programadas que vuelven tras reiniciar el móvil. Lo guarda en ProjectSettings/NotificationsSettings.asset.
+        /// </summary>
+        public static void ConfigurarNotificaciones()
+        {
+            if (AssetImporter.GetAtPath(IconoNotificacion) is TextureImporter importador
+                && (!importador.isReadable || importador.textureCompression != TextureImporterCompression.Uncompressed))
+            {
+                importador.isReadable = true; // el paquete lo exige para generar los drawables
+                importador.textureCompression = TextureImporterCompression.Uncompressed;
+                importador.SaveAndReimport();
+            }
+            var icono = AssetDatabase.LoadAssetAtPath<Texture2D>(IconoNotificacion);
+            if (icono == null) { Debug.LogError("PriceMap: falta " + IconoNotificacion + "."); return; }
+            Unity.Notifications.NotificationSettings.AndroidSettings.RescheduleOnDeviceRestart = true;
+            Unity.Notifications.NotificationSettings.AndroidSettings.ClearDrawableResources(); // solo este icono
+            Unity.Notifications.NotificationSettings.AndroidSettings.AddDrawableResource(IdIconoNotificacion, icono,
+                Unity.Notifications.NotificationIconType.Small);
         }
 
         static void Poner(PlatformIconKind tipo, params Texture2D[] capas)

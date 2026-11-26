@@ -1499,6 +1499,14 @@ MonoBehaviour:
     m_Key: favoritos.nombre.contador
     m_Metadata:
       m_Items: []
+  - m_Id: 2980248529395814
+    m_Key: pregunta.notificacion.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395815
+    m_Key: pregunta.notificacion.texto
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

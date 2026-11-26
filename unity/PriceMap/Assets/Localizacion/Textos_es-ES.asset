@@ -1527,6 +1527,14 @@ MonoBehaviour:
     m_Localized: "{0}/40"
     m_Metadata:
       m_Items: []
+  - m_Id: 2980248529395814
+    m_Localized: "\xBFQu\xE9 tal en {0}?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395815
+    m_Localized: "Cu\xE9ntanos cu\xE1nto pagaste y gana monedas."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

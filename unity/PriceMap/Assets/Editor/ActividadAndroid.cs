@@ -33,7 +33,9 @@ namespace PriceMap.EditorTools
             var nombres = new XmlNamespaceManager(xml.NameTable);
             nombres.AddNamespace("android", EspacioAndroid);
 
-            (xml.DocumentElement.SelectSingleNode("application") as XmlElement)?.SetAttribute("allowBackup", EspacioAndroid, "false");
+            var aplicacion = xml.DocumentElement.SelectSingleNode("application") as XmlElement;
+            aplicacion?.SetAttribute("allowBackup", EspacioAndroid, "false");
+            if (aplicacion != null) PonerActividadNotificaciones(xml, aplicacion, nombres);
 
             var actividad = xml.DocumentElement.SelectNodes("application/activity", nombres).Cast<XmlElement>()
                 .FirstOrDefault(a => a.SelectSingleNode(
@@ -51,6 +53,21 @@ namespace PriceMap.EditorTools
             foreach (var meta in actividad.SelectNodes($"meta-data[@android:name='{SoloGameActivity}']", nombres).Cast<XmlNode>().ToList())
                 actividad.RemoveChild(meta);
             xml.Save(manifiesto);
+        }
+
+        /// <summary>Meta-dato del paquete Mobile Notifications con la actividad que abre una notificación tocada.</summary>
+        public const string ActividadNotificaciones = "custom_notification_android_activity";
+
+        // Historia 4.3: la notificación de la pregunta abre ActividadPrincipal (el paquete solo encuentra sola una actividad
+        // que acabe en «.UnityPlayerActivity» y, con las de Google, no sabría cuál elegir)
+        static void PonerActividadNotificaciones(XmlDocument xml, XmlElement aplicacion, XmlNamespaceManager nombres)
+        {
+            foreach (var meta in aplicacion.SelectNodes($"meta-data[@android:name='{ActividadNotificaciones}']", nombres).Cast<XmlNode>().ToList())
+                aplicacion.RemoveChild(meta);
+            var nuevo = xml.CreateElement("meta-data");
+            nuevo.SetAttribute("name", EspacioAndroid, ActividadNotificaciones);
+            nuevo.SetAttribute("value", EspacioAndroid, Actividad);
+            aplicacion.AppendChild(nuevo);
         }
     }
 }

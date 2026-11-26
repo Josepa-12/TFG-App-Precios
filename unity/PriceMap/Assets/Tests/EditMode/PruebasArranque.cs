@@ -229,6 +229,76 @@ namespace PriceMap.Tests.EditMode
             }
         }
 
+        // Historia 4.3: Componer da al servicio de visitas las notificaciones y los textos de Localization
+        sealed class AvisosFalsos : INotificaciones
+        {
+            public EstadoNotificaciones Estado => EstadoNotificaciones.Concedido;
+            public event System.Action Cambiado { add { } remove { } }
+            public void PedirPermiso() { }
+            public readonly List<(string titulo, string texto)> Programadas = new List<(string, string)>();
+            public void Programar(string id, string titulo, string texto, System.DateTime cuando, string datos) =>
+                Programadas.Add((titulo, texto));
+        }
+        sealed class GpsQuieto : IUbicacion
+        {
+            public EstadoUbicacion Estado => EstadoUbicacion.Activa;
+            public Coordenada? Posicion => new Coordenada(0, 0);
+            public float? Rumbo => null;
+            public bool PuedePedirPermiso => true;
+            public event System.Action Cambiado { add { } remove { } }
+            public void PedirPermiso() { }
+            public void Iniciar() { }
+            public void Detener() { }
+            public void AbrirAjustes() { }
+            public bool RutaActiva => false;
+            public bool RutaSoloPrimerPlano => false;
+            public Resultado<bool> IniciarRuta(string texto) => Resultado<bool>.Exito(false);
+            public void ActualizarNotificacion(string texto) { }
+            public void TerminarRuta() { }
+        }
+        sealed class RutasQuietas : IRutas
+        {
+            public System.Threading.Tasks.Task<Resultado<Ruta>> Calcular(Coordenada origen, Coordenada destino, ModoViaje modo,
+                System.Threading.CancellationToken ct) =>
+                System.Threading.Tasks.Task.FromResult(Resultado<Ruta>.Exito(new Ruta(new[] { origen, destino }, 600, 120, null)));
+        }
+
+        [Test]
+        public void ComponerPasaNotificacionesYTextosALasVisitas()
+        {
+            Textos.Forzados = c => PrepararInterfaz.TextosEs[c];
+            ServicioNavegacion navegacion = null;
+            try
+            {
+                var prefs = new PreferenciasFalsas();
+                var almacen = new Adaptadores.Firebase.AlmacenEnMemoria();
+                almacen.Poner("usuarios/falsa", new Dictionary<string, object> { ["tipo"] = "cliente" });
+                var auth = new Adaptadores.Firebase.CuentasFalsas();
+                var cuentas = new ServicioCuentas(auth, null, prefs, System.Threading.Tasks.Task.Delay, almacen);
+                auth.Poner(Adaptadores.Firebase.CuentasFalsas.Ana);
+                navegacion = new ServicioNavegacion(new ServicioUbicacion(new GpsQuieto(), prefs),
+                    new ServicioRutas(new RutasQuietas(), null, System.Threading.Tasks.Task.Delay), System.Threading.Tasks.Task.Delay);
+                var avisos = new AvisosFalsos();
+                Assert.IsTrue(Arranque.Arranque.Componer(new MapaFalso(), pantalla, NuevoTema(), Lugares(), Filtro(), Ahora,
+                    navegacion: navegacion, cuentas: cuentas, notificaciones: avisos, preferenciasVisitas: prefs));
+                Assert.IsNotNull(cuentas.Visitas);
+
+                var destino = new Coordenada(0.005, 0);
+                navegacion.Empezar(new Ruta(new[] { new Coordenada(0, 0), destino }, 600, 180, null), destino, "Clínica Areas",
+                    ModoViaje.APie, new Lugar("clinica-areas", "Clínica Areas", "Clínica", default, destino));
+
+                Assert.AreEqual(1, avisos.Programadas.Count);
+                Assert.AreEqual("¿Qué tal en Clínica Areas?", avisos.Programadas[0].titulo);
+                Assert.AreEqual("Cuéntanos cuánto pagaste y gana monedas.", avisos.Programadas[0].texto);
+                cuentas.Visitas.Dispose();
+            }
+            finally
+            {
+                navegacion?.Terminar();
+                Textos.Forzados = null;
+            }
+        }
+
         [Test]
         public void SinServicioDeLugaresAvisaYNoLanzaExcepcion()
         {
