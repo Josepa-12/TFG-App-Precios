@@ -9,6 +9,7 @@ namespace PriceMap.Adaptadores.Firebase
     internal interface IAccesoFirestore
     {
         Task<Documento> Leer(string ruta);
+        IDisposable EscucharColeccion(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar);
         Task Escribir(string ruta, IReadOnlyDictionary<string, object> campos);
         /// <summary>Los avisos pueden llegar en otro hilo.</summary>
         IDisposable Escuchar(string ruta, Action<Documento> alCambiar, Action<Exception> alFallar);

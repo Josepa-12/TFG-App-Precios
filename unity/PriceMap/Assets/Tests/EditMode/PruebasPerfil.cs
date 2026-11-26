@@ -582,7 +582,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(0, google.Salidas);
             Assert.AreEqual(0, google.Confirmaciones);
             Assert.IsNull(cuentas.ErrorBorrado);
-            CollectionAssert.AreEqual(new[] { "usuarios/u1" }, ServicioCuentas.DocumentosDe("u1"), "Hoy, solo su documento (sin subcolecciones).");
+            CollectionAssert.AreEqual(new[] { "usuarios/u1" }, ServicioCuentas.DocumentosDe("u1"), "Sin ids de favoritos, solo el documento del usuario.");
         }
 
         // ───────────────────────── La foto ─────────────────────────

@@ -275,3 +275,13 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-5b-ajustes.md`
   summary: `NotificacionesAndroid.Concedido` debería mirar también `NotificationManagerCompat.areNotificationsEnabled()`, para que Ajustes no diga «Permitidas» con las notificaciones apagadas en el sistema.
   evidence: Revisión de la 3.5b (26/11): `Concedido` es `Version < 33 || permiso.Concedido` (lógica de la 3.1); en Android < 13 o con el interruptor del sistema apagado sale «Permitidas» sin «Activar».
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-6-favoritos-y-progreso-en-la-nube.md`
+  summary: 3.6 parte 2: favorito de un punto libre del mapa con nombre obligatorio (máx. 40, «Casa de mamá»), id `punto:<autoId>` con `{tipo:'punto', nombre, lat, lon, direccion, creado}`, diálogo de nombre reutilizable (con `TecladoAndroid.PasarToques`) y reglas por `tipo`.
+  evidence: Usuario 26/11: spec de 3.6 de ~2.600 tokens partido en tres; necesita un diálogo con campo de texto que hoy no existe.
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-6-favoritos-y-progreso-en-la-nube.md`
+  summary: 3.6 parte 3: ajustes en la nube en `usuarios/<uid>.ajustes` por campo (AD-18; `IAlmacen.Escribir` mezcla mapas anidados, no hay ruta "ajustes.x"), la nube manda al entrar en otro móvil; claves candidatas `tema`, `voz`, `viaje.modo`, `animaciones.reducir`.
+  evidence: Usuario 26/11: spec de 3.6 partido en tres; objetivo independiente de los favoritos.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-6-favoritos-y-progreso-en-la-nube.md`
+  summary: Prueba de pantalla del orden de favoritos por distancia con una ubicación falsa que se mueve.
+  evidence: `ReglaFavoritos.Ordenar` está probada, pero nada comprueba que `PantallaMapaFavoritos` le pasa la posición ni que repinta al moverse (revisión 3.6, hallazgo 25).

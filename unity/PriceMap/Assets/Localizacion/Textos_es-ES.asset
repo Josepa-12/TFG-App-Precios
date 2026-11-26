@@ -1479,6 +1479,38 @@ MonoBehaviour:
     m_Localized: Contacto
     m_Metadata:
       m_Items: []
+  - m_Id: 2980248529395800
+    m_Localized: "Favoritos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395801
+    m_Localized: "Guardar en favoritos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395802
+    m_Localized: "Quitar de favoritos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395803
+    m_Localized: "Quitado de favoritos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395804
+    m_Localized: "Deshacer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395805
+    m_Localized: "Ver todos ({0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395806
+    m_Localized: "Ver menos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395807
+    m_Localized: "No se han podido actualizar tus favoritos. Int\u00e9ntalo de nuevo."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

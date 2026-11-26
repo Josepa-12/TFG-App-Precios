@@ -331,6 +331,7 @@ namespace PriceMap.UI
             // Buscador (historia 2.2): cápsula abajo que se despliega en hoja, encima de los controles del mapa
             CrearBuscador();
             if (cuentas != null) CrearCuenta(cuentas);
+            CrearFavoritos(cuentas?.Favoritos, lugares);
 
             // Posición del usuario, encima de lugares y puntos, y la explicación del permiso (modal)
             if (this.ubicacion != null) CrearUbicacion();
@@ -2020,6 +2021,10 @@ namespace PriceMap.UI
                     alEnfocar: () => ficha.DesplazarHasta(e));
             }
             if (!accionesDeclaradas) DeclararAccionesEnTalkBack();
+            if (favoritos != null)
+                accesibilidad.Boton(ficha.BotonFavorito, () => ficha.BotonFavorito.tooltip, ficha.BotonFavorito.Pulsar,
+                    visible: () => FichaALaVista && ficha.Lugar != null, seleccionado: () => favoritos.Es(ficha.Lugar?.Id),
+                    enModal: true, grupo: ficha);
             accesibilidad.Boton(ficha.BotonCerrar, () => Textos.T(ClavesTexto.FichaCerrar), CerrarFicha,
                 visible: () => FichaALaVista, enModal: true, grupo: ficha);
         }
@@ -3540,6 +3545,7 @@ namespace PriceMap.UI
         void OnDestroy()
         {
             if (tema != null) tema.Cambiado -= AlCambiarTema;
+            OlvidarFavoritos();
             OlvidarAjustes();
             if (filtro != null) filtro.Cambiado -= AlCambiarFiltro;
             if (voz != null) voz.ModoCambiado -= AlCambiarModoVoz;

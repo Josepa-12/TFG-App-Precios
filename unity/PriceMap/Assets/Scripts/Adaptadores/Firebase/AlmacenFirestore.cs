@@ -93,6 +93,37 @@ namespace PriceMap.Adaptadores.Firebase
             return escucha;
         }
 
+        public IDisposable EscucharColeccion(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar)
+        {
+            if (alCambiar == null) throw new ArgumentNullException(nameof(alCambiar));
+            var escucha = new Escucha();
+            void Avisar(Resultado<IReadOnlyList<DocumentoConId>> resultado) => EnElHilo(() =>
+            {
+                if (escucha.Parada) return;
+                if (!resultado.Ok) escucha.Dispose();
+                alCambiar(resultado);
+            });
+
+            if (ImpedimentoColeccion(ruta) is string error)
+            {
+                Avisar(Resultado<IReadOnlyList<DocumentoConId>>.Fallo(error));
+                return escucha;
+            }
+            try
+            {
+                escucha.Registro = acceso.EscucharColeccion(ruta,
+                    documento => Avisar(Resultado<IReadOnlyList<DocumentoConId>>.Exito(documento)),
+                    e => Avisar(Resultado<IReadOnlyList<DocumentoConId>>.Fallo(Codigo(e, "escuchar"))));
+            }
+            catch (Exception e) { Avisar(Resultado<IReadOnlyList<DocumentoConId>>.Fallo(Codigo(e, "escuchar"))); }
+            return escucha;
+        }
+
+        string ImpedimentoColeccion(string ruta) => servidor.Estado != EstadoServidor.Listo
+            ? ErroresServidor.NoDisponible : EsDeColeccion(ruta) ? null : ErroresServidor.NoValido;
+        internal static bool EsDeColeccion(string ruta) => !string.IsNullOrEmpty(ruta)
+            && ruta.Split('/').Length % 2 == 1 && ruta.Split('/').All(t => t.Trim().Length > 0);
+
         // Por qué no se puede ni intentar (null: se puede)
         string Impedimento(string ruta)
         {

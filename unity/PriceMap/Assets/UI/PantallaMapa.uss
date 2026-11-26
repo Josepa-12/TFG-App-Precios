@@ -783,6 +783,13 @@
     white-space: normal;
 }
 
+.ficha__favorito {
+    color: var(--color-danger);
+    flex-shrink: 0;
+    background-color: var(--color-surface-2);
+    margin-right: var(--espacio-2);
+}
+
 .ficha__cerrar {
     flex-shrink: 0;
     background-color: var(--color-surface-2);
@@ -3816,4 +3823,65 @@
 .ajustes--grande .ajustes__bloque {
     padding-left: var(--espacio-2);
     padding-right: var(--espacio-2);
+}
+
+.favoritos__fila, .favoritos__todos, .toast__accion {
+    min-height: var(--zona-tactil-min);
+    white-space: normal;
+    background-color: transparent;
+    border-width: 0;
+    color: var(--color-text);
+}
+#favoritos { margin-bottom: var(--espacio-3); }
+.favoritos__cabecera { flex-direction: row; align-items: center; justify-content: space-between; }
+.favoritos__cabecera .buscador__titulo-cerca { flex-shrink: 1; }
+.favoritos__todos { color: var(--color-accent-text); margin: 0; -unity-text-align: middle-right; }
+.favoritos__fila {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--espacio-2) var(--espacio-1);
+    margin: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--color-border);
+}
+.favoritos__fila--ultima { border-bottom-width: 0; }
+.favoritos__icono { width: 32px; height: 32px; border-radius: 16px; }
+.favoritos__icono .buscador__resultado-glifo { color: white; }
+.favoritos__nombre {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin: 0 var(--espacio-3);
+    padding: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.favoritos--fuente-grande .favoritos__nombre { white-space: normal; overflow: visible; text-overflow: clip; }
+.favoritos__distancia { flex-shrink: 0; margin: 0; padding: 0; color: var(--color-muted); }
+
+/* Con acción, texto y botón comparten una sola pastilla; solo el botón recibe toques. */
+.toast__pastilla {
+    max-width: 90%;
+    flex-direction: row;
+    align-items: center;
+    background-color: var(--color-toast);
+    border-radius: var(--radio-toast);
+}
+.toast__pastilla .toast__texto {
+    max-width: 100%;
+    flex-shrink: 1;
+    background-color: transparent;
+    -unity-text-align: middle-left;
+}
+.toast__accion {
+    -unity-text-align: middle-center;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--color-toast-accion);
+    background-color: transparent;
+    -unity-font-style: bold;
+    padding: var(--espacio-2) var(--espacio-4);
+    margin: 0;
 }

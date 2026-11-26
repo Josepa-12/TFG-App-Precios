@@ -103,6 +103,7 @@ namespace PriceMap.UI
         /// <summary>Se ha pulsado el avatar.</summary>
         public event Action AvatarPulsado;
         public ScrollView Panel { get; }
+        public SeccionFavoritos Favoritos { get; }
         /// <summary>Chips de categorías en el orden de Categorias.</summary>
         public IReadOnlyList<VisualElement> Chips => chips;
         /// <summary>Fila que contiene los chips (se oculta mientras se busca).</summary>
@@ -252,6 +253,10 @@ namespace PriceMap.UI
             };
             Panel.AddToClassList("buscador__panel");
             Interior.Add(Panel);
+
+            Favoritos = new SeccionFavoritos(this.textos);
+            Panel.Add(Favoritos);
+            Favoritos.Cambiados += () => Favoritos.Mostrar(MostrandoCategorias && !HayTexto);
 
             var filaChips = FilaChips = Nuevo("buscador-chips", "buscador__chips");
             Panel.Add(filaChips);
@@ -499,6 +504,7 @@ namespace PriceMap.UI
 
         void AlCambiarTexto()
         {
+            Favoritos.Mostrar(MostrandoCategorias && !HayTexto);
             Borrar.style.display = HayTexto ? DisplayStyle.Flex : DisplayStyle.None;
             TextoCambiado?.Invoke(Campo.value);
         }
@@ -589,6 +595,7 @@ namespace PriceMap.UI
         {
             var categorias = lista ? DisplayStyle.None : DisplayStyle.Flex;
             FilaChips.style.display = categorias;
+            Favoritos.Mostrar(!lista && !HayTexto);
             Cerca.style.display = categorias;
             CabeceraCerca.style.display = MostrandoCerca ? DisplayStyle.Flex : DisplayStyle.None;
             Resultados.style.display = lista ? DisplayStyle.Flex : DisplayStyle.None;

@@ -182,6 +182,14 @@ namespace PriceMap.Tests.EditMode
             public int llamadas, sueltas;
             public IReadOnlyDictionary<string, object> escrito;
 
+            public Action<IReadOnlyList<DocumentoConId>> coleccionCambiada;
+            public IDisposable EscucharColeccion(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar)
+            {
+                llamadas++;
+                coleccionCambiada = alCambiar;
+                this.alFallar = alFallar;
+                return new Soltar(() => sueltas++);
+            }
             public Task<Documento> Leer(string ruta) { llamadas++; return lectura; }
             public Task Escribir(string ruta, IReadOnlyDictionary<string, object> campos) { llamadas++; escrito = campos; return escritura; }
             public Task borrado = Task.CompletedTask, olvido = Task.CompletedTask;
@@ -216,6 +224,42 @@ namespace PriceMap.Tests.EditMode
 
         static readonly Dictionary<string, object> Campos = new Dictionary<string, object> { { "tipo", "cliente" } };
 
+        [Test]
+        public void Almacen_Coleccion_ValidaRutaYAvisaHastaDispose()
+        {
+            var acceso = new FirestoreFalso();
+            var almacen = new AlmacenFirestore(new ServidorFalso { Estado = EstadoServidor.Listo }, acceso);
+            var recibidos = new List<Resultado<IReadOnlyList<DocumentoConId>>>();
+            using (almacen.EscucharColeccion("usuarios/a", recibidos.Add))
+                Assert.AreEqual(ErroresServidor.NoValido, recibidos.Single().Error);
+            Assert.AreEqual(0, acceso.llamadas);
+            recibidos.Clear();
+            var registro = almacen.EscucharColeccion("usuarios/a/favoritos", recibidos.Add);
+            var documentos = new[] { new DocumentoConId("x", new Documento(true, Campos, true)) };
+            acceso.coleccionCambiada(documentos);
+            Assert.AreEqual("x", recibidos.Single().Valor.Single().Id);
+            registro.Dispose(); acceso.coleccionCambiada(documentos);
+            Assert.AreEqual(1, recibidos.Count); Assert.AreEqual(1, acceso.sueltas);
+        }
+
+        [Test]
+        public void Almacen_Coleccion_FalloSueltaYAvisa()
+        {
+            var acceso = new FirestoreFalso();
+            var almacen = new AlmacenFirestore(new ServidorFalso(), acceso);
+            var recibidos = new List<Resultado<IReadOnlyList<DocumentoConId>>>();
+            var registro = almacen.EscucharColeccion("usuarios/a/favoritos", recibidos.Add);
+            acceso.alFallar(new Exception("fallo"));
+            Assert.IsFalse(recibidos.Single().Ok);
+            Assert.AreEqual(ErroresServidor.Desconocido, recibidos.Single().Error);
+            Assert.AreEqual(1, acceso.sueltas);
+            acceso.coleccionCambiada(Array.Empty<DocumentoConId>());
+            acceso.alFallar(new Exception("otro fallo"));
+            registro.Dispose();
+            Assert.AreEqual(1, recibidos.Count);
+            Assert.AreEqual(1, acceso.sueltas);
+        }
+
         [TestCase(EstadoServidor.Iniciando)]
         [TestCase(EstadoServidor.NoDisponible)]
         public void Almacen_SinServidor_FallaSinTocarFirestore(EstadoServidor estado)
@@ -227,6 +271,12 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(ErroresServidor.NoDisponible, almacen.Escribir("usuarios/a", Campos).Result.Error);
             using (almacen.Escuchar("usuarios/a", avisos.Add))
                 Assert.AreEqual(ErroresServidor.NoDisponible, avisos.Single().Error);
+            var coleccion = new List<Resultado<IReadOnlyList<DocumentoConId>>>();
+            using (almacen.EscucharColeccion("usuarios/a/favoritos", coleccion.Add))
+            {
+                Assert.IsFalse(coleccion.Single().Ok);
+                Assert.AreEqual(ErroresServidor.NoDisponible, coleccion.Single().Error);
+            }
             Assert.AreEqual(0, firestore.llamadas);
         }
 

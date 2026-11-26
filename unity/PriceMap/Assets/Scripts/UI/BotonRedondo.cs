@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace PriceMap.UI
 {
-    public enum Icono { Sol, Luna, Mas, Menos, Navegar, Cerrar, Recentrar, Voz, VozImportante, VozNada }
+    public enum Icono { Sol, Luna, Mas, Menos, Navegar, Cerrar, Recentrar, Voz, VozImportante, VozNada, Corazon, CorazonLleno }
 
     /// <summary>
     /// Botón redondo de 48 dp con fondo de cristal (DESIGN.md · round-button) y un icono dibujado
@@ -67,6 +67,15 @@ namespace PriceMap.UI
 
             switch (icono)
             {
+                case Icono.Corazon:
+                case Icono.CorazonLleno:
+                    p.BeginPath();
+                    p.MoveTo(V(c, 12, 21));
+                    p.BezierCurveTo(V(c, -7, 8), V(c, 5, -3), V(c, 12, 6));
+                    p.BezierCurveTo(V(c, 19, -3), V(c, 31, 8), V(c, 12, 21));
+                    p.ClosePath();
+                    if (icono == Icono.CorazonLleno) p.Fill(); else p.Stroke();
+                    break;
                 case Icono.Sol: Sol(p, c); break;
                 case Icono.Luna: Luna(p, c); break;
                 case Icono.Navegar: Navegar(p, c); break;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using PriceMap.Aplicacion;
 
@@ -22,7 +23,22 @@ namespace PriceMap.Adaptadores.Firebase
             new List<(string, IReadOnlyDictionary<string, object>)>();
 
         /// <summary>Escuchas que siguen abiertas.</summary>
-        public int Escuchando => escuchas.Count;
+        public int Escuchando => escuchas.Count + colecciones.Count;
+        readonly List<(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> aviso, Escucha escucha)> colecciones =
+            new List<(string, Action<Resultado<IReadOnlyList<DocumentoConId>>>, Escucha)>();
+        IReadOnlyList<DocumentoConId> VerColeccion(string ruta) => documentos.Keys
+            .Where(k => k.StartsWith(ruta + "/", StringComparison.Ordinal) && k.Split('/').Length == ruta.Split('/').Length + 1)
+            .Select(k => new DocumentoConId(k.Substring(ruta.Length + 1), Ver(k))).ToArray();
+        public IDisposable EscucharColeccion(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar)
+        {
+            if (alCambiar == null) throw new ArgumentNullException(nameof(alCambiar));
+            var escucha = new Escucha(this);
+            if (!AlmacenFirestore.EsDeColeccion(ruta))
+            { alCambiar(Resultado<IReadOnlyList<DocumentoConId>>.Fallo(ErroresServidor.NoValido)); return escucha; }
+            colecciones.Add((ruta, alCambiar, escucha));
+            alCambiar(Resultado<IReadOnlyList<DocumentoConId>>.Exito(VerColeccion(ruta)));
+            return escucha;
+        }
 
         public Task<Resultado<Documento>> Leer(string ruta)
         {
@@ -104,6 +120,10 @@ namespace PriceMap.Adaptadores.Firebase
 
         void Avisar(string ruta)
         {
+            foreach (var e in colecciones.ToArray())
+                if (!e.escucha.Parada && ruta.StartsWith(e.ruta + "/", StringComparison.Ordinal)
+                    && ruta.Split('/').Length == e.ruta.Split('/').Length + 1)
+                    e.aviso(Resultado<IReadOnlyList<DocumentoConId>>.Exito(VerColeccion(e.ruta)));
             foreach (var (r, alCambiar, escucha) in escuchas.ToArray())
                 if (r == ruta && !escucha.Parada) alCambiar(Resultado<Documento>.Exito(Ver(ruta)));
         }
@@ -153,6 +173,7 @@ namespace PriceMap.Adaptadores.Firebase
                 if (Parada) return;
                 Parada = true;
                 almacen.escuchas.RemoveAll(e => e.escucha == this);
+                almacen.colecciones.RemoveAll(e => e.escucha == this);
             }
         }
     }

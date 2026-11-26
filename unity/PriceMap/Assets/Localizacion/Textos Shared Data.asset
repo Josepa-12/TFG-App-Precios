@@ -1451,6 +1451,38 @@ MonoBehaviour:
     m_Key: ajustes.contacto
     m_Metadata:
       m_Items: []
+  - m_Id: 2980248529395800
+    m_Key: favoritos.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395801
+    m_Key: favoritos.guardar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395802
+    m_Key: favoritos.quitar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395803
+    m_Key: favoritos.quitado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395804
+    m_Key: favoritos.deshacer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395805
+    m_Key: favoritos.todos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395806
+    m_Key: favoritos.menos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395807
+    m_Key: favoritos.error
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

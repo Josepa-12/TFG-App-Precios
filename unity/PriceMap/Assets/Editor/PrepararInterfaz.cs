@@ -391,6 +391,14 @@ namespace PriceMap.EditorTools
             [ClavesTexto.AjustesAyuda] = "Ayuda",
             [ClavesTexto.AjustesVersion] = "Versión {0}",
             [ClavesTexto.AjustesContacto] = "Contacto",
+            [ClavesTexto.FavoritosTitulo] = "Favoritos",
+            [ClavesTexto.FavoritosGuardar] = "Guardar en favoritos",
+            [ClavesTexto.FavoritosQuitar] = "Quitar de favoritos",
+            [ClavesTexto.FavoritosQuitado] = "Quitado de favoritos",
+            [ClavesTexto.FavoritosDeshacer] = "Deshacer",
+            [ClavesTexto.FavoritosTodos] = "Ver todos ({0})",
+            [ClavesTexto.FavoritosMenos] = "Ver menos",
+            [ClavesTexto.FavoritosError] = "No se han podido actualizar tus favoritos. Inténtalo de nuevo.",
         };
 
         [MenuItem("PriceMap/Preparar interfaz")]

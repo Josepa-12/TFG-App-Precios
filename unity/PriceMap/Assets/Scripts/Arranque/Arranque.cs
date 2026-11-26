@@ -283,6 +283,7 @@ namespace PriceMap.Arranque
             cerca ??= new ServicioCerca(lugares, mapa, ahora);
             // La pantalla no se apaga mientras se navega (historia 2.7, parte 2b; FR20)
             if (navegacion != null && pantallaSistema != null) _ = new PantallaEncendida(navegacion, pantallaSistema);
+            if (cuentas?.Almacen != null && cuentas.Favoritos == null) new ServicioFavoritos(cuentas.Almacen, cuentas);
             pantallaMapa.Inicializar(mapa, tema, lugares, ahora, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca, geocodificador,
                 resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones);
             tema.Iniciar();

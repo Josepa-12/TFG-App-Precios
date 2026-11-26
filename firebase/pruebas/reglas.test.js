@@ -19,7 +19,7 @@ const horaServidor = () => firebase.firestore.FieldValue.serverTimestamp();
 const PROYECTO = 'demo-pricemap';
 
 // Rutas bajo usuarios/<uid>. Más de un nombre: la regla vale para todas, no solo para los favoritos.
-const SUBCOLECCIONES = ['favoritos', 'ajustes', 'favoritos/x/notas'];
+const SUBCOLECCIONES = ['ajustes', 'ajustes/x/notas'];
 const OTRAS_COLECCIONES = ['cualquiera', 'lugares'];
 
 let entorno;
@@ -52,7 +52,7 @@ beforeEach(async () => {
     await db.doc('usuarios/A').set({ nombre: 'A', tipo: 'cliente', creado: new Date(), monedas: 0, xp: 0 });
     await db.doc('usuarios/B').set({ nombre: 'B', tipo: 'negocio', creado: new Date() });
     for (const uid of ['A', 'B']) {
-      for (const sub of SUBCOLECCIONES) await db.doc(`usuarios/${uid}/${sub}/x`).set({ nombre: 'Casa' });
+      for (const sub of SUBCOLECCIONES) await db.doc(`usuarios/${uid}/${sub}/x`).set({ tipo: 'lugar', lugarId: 'x', creado: horaServidor() });
     }
     for (const col of OTRAS_COLECCIONES) {
       await db.doc(`${col}/x`).set({ dato: 1 });
@@ -92,7 +92,7 @@ test('escribir lo propio: permitido', async () => {
 test('crear lo propio por primera vez como cliente: permitido', async () => {
   const db = de('nuevo');
   await assertSucceeds(db.doc('usuarios/nuevo').set({ tipo: 'cliente', creado: horaServidor(), monedas: 0, xp: 0 }, { merge: true }));
-  await assertSucceeds(db.doc('usuarios/nuevo/favoritos/x').set({ nombre: 'Casa' }));
+  await assertSucceeds(db.doc('usuarios/nuevo/favoritos/x').set({ tipo: 'lugar', lugarId: 'x', creado: horaServidor() }));
 });
 
 test('crear lo propio por primera vez como negocio: permitido', async () => {
@@ -110,7 +110,7 @@ test('borrar lo propio y volver a crearlo con el otro tipo: permitido', async ()
 });
 
 test('subcolección antes que el documento: permitido', async () => {
-  await assertSucceeds(de('nuevo').doc('usuarios/nuevo/favoritos/x').set({ nombre: 'Casa' }));
+  await assertSucceeds(de('nuevo').doc('usuarios/nuevo/favoritos/x').set({ tipo: 'lugar', lugarId: 'x', creado: horaServidor() }));
 });
 
 // Al crear, cada uno de estos datos: denegado
@@ -232,3 +232,31 @@ for (const col of OTRAS_COLECCIONES) {
     }
   });
 }
+
+// Favoritos de lugares: esquema cerrado, solo el dueño, sin acceso recursivo.
+test('favoritos: guardar, listar, quitar y deshacer con fecha original', async () => {
+  const ref = de('A').doc('usuarios/A/favoritos/clinica');
+  await assertSucceeds(ref.set({ tipo: 'lugar', lugarId: 'clinica', creado: horaServidor() }));
+  const original = (await ref.get()).data();
+  await assertSucceeds(de('A').collection('usuarios/A/favoritos').get());
+  await assertSucceeds(ref.delete());
+  await assertSucceeds(ref.set(original));
+  assert.deepEqual((await ref.get()).data(), original);
+});
+test('favoritos: esquema incorrecto y subcolecciones denegados', async () => {
+  const ref = de('A').doc('usuarios/A/favoritos/x');
+  const valido = { tipo: 'lugar', lugarId: 'x', creado: horaServidor() };
+  for (const datos of [{ ...valido, extra: true }, { ...valido, lugarId: 'otro' },
+    { ...valido, tipo: 'punto' }, { tipo: 'lugar', lugarId: 'x' }, { ...valido, creado: 'hoy' }])
+    await assertFails(ref.set(datos));
+  await assertSucceeds(ref.set(valido));
+  await assertFails(ref.update({ extra: true }));
+  await assertFails(de('A').doc('usuarios/A/favoritos/x/notas/y').set({ nombre: 'no' }));
+});
+test('favoritos: ajenos y sin sesión denegados', async () => {
+  for (const db of [de('B'), sinSesion()]) {
+    await todoDenegado(db, 'usuarios/A/favoritos/x');
+    await assertFails(db.collection('usuarios/A/favoritos').get());
+    await assertFails(db.doc('usuarios/A/favoritos/x').set({ tipo: 'lugar', lugarId: 'x', creado: horaServidor() }));
+  }
+});

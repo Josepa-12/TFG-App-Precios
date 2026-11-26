@@ -44,6 +44,24 @@ namespace PriceMap.Adaptadores.Firebase
             catch (Exception e) { throw Traducido(e); }
         }
 
+        public IDisposable EscucharColeccion(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar)
+        {
+            try
+            {
+                var registro = FirebaseFirestore.DefaultInstance.Collection(ruta).Listen(MetadataChanges.Exclude, foto =>
+                {
+                    IReadOnlyList<DocumentoConId> documentos;
+                    try { documentos = foto.Documents.Select(d => new DocumentoConId(d.Id, Leido(d))).ToArray(); }
+                    catch (Exception e) { alFallar(Traducido(e)); return; }
+                    alCambiar(documentos);
+                });
+                registro.ListenerTask.ContinueWith(t => alFallar(Traducido(t.Exception)),
+                    CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+                return registro;
+            }
+            catch (Exception e) { throw Traducido(e); }
+        }
+
         public async Task Borrar(string ruta)
         {
             try { await Referencia(ruta).DeleteAsync(); }

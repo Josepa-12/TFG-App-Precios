@@ -39,6 +39,28 @@ namespace PriceMap.UI
         /// <summary>Dirección; oculta si el lugar no la tiene.</summary>
         public Label Direccion { get; }
         public BotonRedondo BotonCerrar { get; }
+        public BotonRedondo BotonFavorito { get; }
+        Aplicacion.ServicioFavoritos favoritos;
+        public void VincularFavoritos(Aplicacion.ServicioFavoritos servicio)
+        {
+            if (favoritos != null) favoritos.Cambiados -= RefrescarFavorito;
+            favoritos = servicio;
+            if (favoritos != null) favoritos.Cambiados += RefrescarFavorito;
+            RefrescarFavorito();
+        }
+        public void RefrescarFavorito()
+        {
+            BotonFavorito.style.display = Lugar != null && favoritos != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (favoritos == null) return;
+            bool guardado = favoritos.Es(Lugar?.Id);
+            BotonFavorito.Icono = guardado ? Icono.CorazonLleno : Icono.Corazon;
+            BotonFavorito.tooltip = textos(guardado ? ClavesTexto.FavoritosQuitar : ClavesTexto.FavoritosGuardar);
+        }
+        void TocarFavorito()
+        {
+            if (Lugar == null || favoritos == null) return;
+            if (favoritos.Es(Lugar.Id)) favoritos.Quitar(Lugar.Id); else favoritos.Guardar(Lugar.Id);
+        }
         /// <summary>Fila de acciones bajo la cabecera (FR-10): su sitio en el árbol es fijo, fuera del contenido.</summary>
         public VisualElement FilaAcciones { get; }
         /// <summary>
@@ -113,6 +135,10 @@ namespace PriceMap.UI
             lineaTipo.Add(Tipo);
             Direccion = Texto("ficha-direccion", "ficha__direccion", "t-meta");
             textosCabecera.Add(Direccion);
+            BotonFavorito = new BotonRedondo(Icono.Corazon, TocarFavorito) { name = "ficha-favorito" };
+            BotonFavorito.AddToClassList("ficha__favorito");
+            cabecera.Add(BotonFavorito);
+            RefrescarFavorito();
             BotonCerrar = new BotonRedondo(Icono.Cerrar, Cerrar) { name = "ficha-cerrar" };
             BotonCerrar.AddToClassList("ficha__cerrar");
             cabecera.Add(BotonCerrar);
@@ -387,6 +413,7 @@ namespace PriceMap.UI
 
         public void Mostrar(bool abierta)
         {
+            RefrescarFavorito();
             Abierta = abierta;
             style.display = abierta ? DisplayStyle.Flex : DisplayStyle.None;
         }

@@ -296,6 +296,7 @@ namespace PriceMap.Arranque
 
         IEnumerator Start()
         {
+            Application.runInBackground = true; // las capturas siguen aunque la ventana no tenga el foco
             Directory.CreateDirectory(carpeta);
             var temaGuardado = preferencias.Leer(ServicioTema.ClavePreferencia);
             yield return new WaitForSeconds(8f); // teselas descargadas y construidas
@@ -331,7 +332,7 @@ namespace PriceMap.Arranque
                 (nameof(NavegacionSigue), NavegacionSigue), (nameof(NavegacionFlecha), NavegacionFlecha),
                 (nameof(NavegacionVoz), NavegacionVoz), (nameof(Llegada), Llegada), (nameof(Bienvenida), Bienvenida),
                 (nameof(Cuenta), Cuenta), (nameof(CuentaCorreo), CuentaCorreo), (nameof(TipoDeCuenta), TipoDeCuenta),
-                (nameof(Perfil), Perfil), (nameof(Ajustes), Ajustes),
+                (nameof(Perfil), Perfil), (nameof(Ajustes), Ajustes), (nameof(Favoritos), Favoritos),
             };
             var solo = GruposPedidos();
             if (solo != null)
@@ -3036,6 +3037,57 @@ namespace PriceMap.Arranque
             yield return new WaitForSeconds(0.5f);
         }
 
+        IEnumerator Favoritos()
+        {
+            PonerTipoCaptura(true);
+            cuentasCaptura.Poner(PriceMap.Adaptadores.Firebase.CuentasFalsas.Ana);
+            var servicio = pantalla.Cuentas.Favoritos;
+            var lugares = pantalla.Capa.Marcadores.Select(m => m.Lugar).Take(5).ToArray();
+            var clinica = pantalla.Capa.Marcadores.Select(m => m.Lugar).First(l => l.Id == "clinica-areas");
+            foreach (var lugar in lugares) servicio.Guardar(lugar.Id);
+            servicio.Guardar(clinica.Id);
+            try
+            {
+                foreach (var oscuro in new[] { false, true })
+                {
+                    if ((tema.Actual == Tema.Oscuro) != oscuro) tema.Alternar();
+                    pantalla.AbrirFicha(clinica);
+                    yield return new WaitForSeconds(0.6f);
+                    SolapesFicha("favoritos");
+                    if (pantalla.Ficha.BotonFavorito.worldBound.width < 48f) Debug.LogError("PriceMap: favorito menor de 48 dp.");
+                    yield return Capturar("favoritos" + (oscuro ? "-oscuro" : ""));
+                    pantalla.CerrarFicha(); pantalla.AbrirBuscadorConLector();
+                    yield return new WaitForSeconds(0.6f);
+                    var seccion = pantalla.Buscador.Favoritos;
+                    if (seccion.resolvedStyle.display != DisplayStyle.Flex || !(seccion.resolvedStyle.height > 0))
+                        Debug.LogError("PriceMap: la sección de favoritos no está a la vista.");
+                    if (pantalla.Buscador.Favoritos.Filas.Count != 3) Debug.LogError("PriceMap: favoritos no muestra tres filas.");
+                    yield return Capturar("favoritos-buscador" + (oscuro ? "-oscuro" : ""));
+                    pantalla.PlegarBuscador();
+                }
+                if (tema.Actual != Tema.Claro) tema.Alternar();
+                pantalla.AbrirFicha(clinica);
+                servicio.Quitar(clinica.Id);
+                yield return Capturar("favoritos-quitado");
+                pantalla.Toast.PulsarAccion();
+                EscalaFuente.Forzada = () => 2f;
+                CambiarAnchoPanel(360f);
+                var raiz = pantalla.GetComponent<UIDocument>()?.rootVisualElement;
+                if (raiz != null) EscalaFuente.Aplicar(raiz, 2f);
+                yield return new WaitForSeconds(0.6f);
+                SolapesFicha("favoritos al 200 %");
+                yield return Capturar("favoritos-200");
+                pantalla.CerrarFicha(); pantalla.AbrirBuscadorConLector();
+                yield return new WaitForSeconds(0.6f);
+                yield return Capturar("favoritos-buscador-200");
+            }
+            finally
+            {
+                pantalla.CerrarFicha(); pantalla.PlegarBuscador();
+                RestaurarAnchoYFuente(); cuentasCaptura.Poner(null);
+            }
+        }
+
         /// <summary>
         /// Historia 3.5, parte 2: capturas "ajustes" (tema Sistema, arriba), "ajustes-abajo" (desplazada al final),
         /// "ajustes-oscuro" (tema Oscuro), "ajustes-aviso" (el aviso de privacidad) y, con el texto al 200 %, "ajustes-200"
@@ -3277,8 +3329,40 @@ namespace PriceMap.Arranque
 
         IEnumerator Capturar(string nombre)
         {
+            // Renderizar a texturas permite capturar la ventana oculta sin depender del swapchain de Windows.
+            var panel = pantalla.GetComponent<UIDocument>().panelSettings;
+            var camara = Camera.main;
+            if (camara == null) camara = FindFirstObjectByType<Camera>();
+            var fondo = new RenderTexture(Screen.width, Screen.height, 24, RenderTextureFormat.ARGB32);
+            var interfaz = new RenderTexture(Screen.width, Screen.height, 0, RenderTextureFormat.ARGB32);
+            fondo.Create(); interfaz.Create();
+            var destinoPanel = panel.targetTexture;
+            var destinoCamara = camara.targetTexture;
+            panel.targetTexture = interfaz;
+            camara.targetTexture = fondo;
+            yield return null;
             yield return new WaitForEndOfFrame();
-            ScreenCapture.CaptureScreenshot(Path.Combine(carpeta, nombre + ".png"));
+            var anterior = RenderTexture.active;
+            var imagen = new Texture2D(Screen.width, Screen.height, TextureFormat.RGBA32, false);
+            var ui = new Texture2D(Screen.width, Screen.height, TextureFormat.RGBA32, false);
+            RenderTexture.active = fondo;
+            imagen.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
+            RenderTexture.active = interfaz;
+            ui.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
+            var basePixeles = imagen.GetPixels();
+            var uiPixeles = ui.GetPixels();
+            for (int i = 0; i < basePixeles.Length; i++)
+            {
+                // UI Toolkit entrega el color premultiplicado por alfa.
+                basePixeles[i] = uiPixeles[i] + basePixeles[i] * (1f - uiPixeles[i].a);
+                basePixeles[i].a = 1f;
+            }
+            imagen.SetPixels(basePixeles); imagen.Apply();
+            File.WriteAllBytes(Path.Combine(carpeta, nombre + ".png"), imagen.EncodeToPNG());
+            RenderTexture.active = anterior;
+            panel.targetTexture = destinoPanel;
+            camara.targetTexture = destinoCamara;
+            Destroy(imagen); Destroy(ui); fondo.Release(); interfaz.Release(); Destroy(fondo); Destroy(interfaz);
             yield return null;
         }
     }

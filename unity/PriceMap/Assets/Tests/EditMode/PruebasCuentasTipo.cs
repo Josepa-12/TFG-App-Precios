@@ -26,6 +26,8 @@ namespace PriceMap.Tests.EditMode
             public readonly List<(string ruta, IReadOnlyDictionary<string, object> campos)> escrituras = new List<(string, IReadOnlyDictionary<string, object>)>();
             public int soltadas;
 
+            public IDisposable EscucharColeccion(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar) => new Soltar(() => {});
+
             public Task<Resultado<Documento>> Leer(string ruta) => throw new NotSupportedException();
 
             public Task<Resultado<bool>> Escribir(string ruta, IReadOnlyDictionary<string, object> campos)

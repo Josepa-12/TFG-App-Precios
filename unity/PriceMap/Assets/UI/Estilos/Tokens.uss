@@ -122,6 +122,7 @@
     --color-tarjeta-maniobra-meta: #B8C4EA;
     /* Toast (DESIGN.md · Toast; historia 2.6, parte 2b): fondo text, texto bg, para contrastar con todo */
     --color-toast: #13235B;
+    --color-toast-accion: #9DB6FF;
     --color-toast-texto: #F3F5FB;
     /* Botón oficial «Continuar con Google» (historia 3.3): el blanco de su marca, igual en los dos temas y fuera de la
        paleta; por eso no se redefine en .tema-oscuro. Los cuatro colores de la «G», en IconoGoogle */
@@ -331,6 +332,7 @@
     --color-tarjeta-maniobra: #E6ECFA;
     --color-tarjeta-maniobra-texto: #0F1424; /* bg oscuro */
     --color-tarjeta-maniobra-meta: #3E4D78;
+    --color-toast-accion: var(--color-accent);
     --color-toast: #E6ECFA;        /* text oscuro */
     --color-toast-texto: #0F1424;  /* bg oscuro */
     --color-boton-inactivo: #232D49; /* surface-2 */

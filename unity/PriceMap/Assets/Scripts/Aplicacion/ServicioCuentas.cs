@@ -49,6 +49,8 @@ namespace PriceMap.Aplicacion
         readonly IPreferencias preferencias;
         readonly Func<TimeSpan, CancellationToken, Task> esperar;
         readonly IAlmacen almacen;
+        public IAlmacen Almacen => almacen;
+        public ServicioFavoritos Favoritos { get; internal set; }
         readonly Action<string> registrar;
         readonly IDescargaFotos fotos;
         CancellationTokenSource peticion; // la de entrar en curso; null si no hay ninguna
@@ -431,10 +433,16 @@ namespace PriceMap.Aplicacion
         public static readonly TimeSpan EsperaBorrado = TimeSpan.FromSeconds(20);
 
         /// <summary>
-        /// Los documentos que se borran con la cuenta: «usuarios/&lt;uid&gt;» y los de sus subcolecciones conocidas (hoy
-        /// ninguna; las épicas que las creen las añaden aquí).
+        /// Los documentos que se borran con la cuenta: «usuarios/&lt;uid&gt;» y los de sus subcolecciones conocidas
+        /// (favoritos, incluidos los documentos mal formados).
         /// </summary>
-        public static IReadOnlyList<string> DocumentosDe(string uid) => new[] { RutaUsuario(uid) };
+        public static IReadOnlyList<string> DocumentosDe(string uid, IReadOnlyList<string> favoritos = null)
+        {
+            var rutas = new List<string>();
+            if (favoritos != null) foreach (var f in favoritos) rutas.Add(ServicioFavoritos.Coleccion(uid) + "/" + f);
+            rutas.Add(RutaUsuario(uid));
+            return rutas;
+        }
 
         /// <summary>Hay un borrado de la cuenta en curso (confirmando o borrando).</summary>
         public bool Borrando => borrado != null;
@@ -529,11 +537,17 @@ namespace PriceMap.Aplicacion
             var confirmada = await cuentas.Confirmar(contrasena, ct);
             if (!confirmada.Ok) return Codigo(confirmada.Error);
             if (ct.IsCancellationRequested || Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
+            if (Favoritos != null)
+            {
+                var lectura = await ConPlazo(Favoritos.EsperarLectura());
+                if (!lectura.Ok) return DeServidor(lectura.Error);
+                if (ct.IsCancellationRequested || Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
+            }
             sinVuelta = true;
             var tipo = Tipo; // para devolverle su documento si la cuenta no llega a borrarse
             // 2. Sus documentos, antes que la cuenta: sin ella, las reglas ya no dejarían borrarlos
             if (almacen != null)
-                foreach (var ruta in DocumentosDe(usuario.Uid))
+                foreach (var ruta in DocumentosDe(usuario.Uid, Favoritos?.Documentos))
                 {
                     var r = await ConPlazo(almacen.Borrar(ruta));
                     if (r.Ok) continue;

@@ -50,8 +50,18 @@ service cloud.firestore {
     // OJO: los «allow» se suman, así que otra regla no puede recortar lo que abre esta.
     // Cuando lleguen «visitas» y «aportes» (inmutables; AD-6, épica 4) hay que SUSTITUIR
     // esta regla por subcolecciones con nombre, no ampliarla ni añadir otra al lado.
+    match /usuarios/{uid}/favoritos/{id} {
+      allow read, delete: if esDueno(uid);
+      allow create, update: if esDueno(uid)
+        && request.resource.data.keys().hasOnly(['tipo', 'lugarId', 'creado'])
+        && request.resource.data.keys().hasAll(['tipo', 'lugarId', 'creado'])
+        && request.resource.data.tipo == 'lugar'
+        && request.resource.data.lugarId == id
+        && request.resource.data.creado is timestamp;
+    }
+
     match /usuarios/{uid}/{coleccion}/{resto=**} {
-      allow read, write: if esDueno(uid);
+      allow read, write: if esDueno(uid) && coleccion != 'favoritos';
     }
   }
 }

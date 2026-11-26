@@ -15,6 +15,8 @@ namespace PriceMap.Aplicacion
     {
         /// <summary>Lee el documento: del servidor y, sin conexión, del móvil (sin conexión y sin copia, SinConexion).</summary>
         Task<Resultado<Documento>> Leer(string ruta);
+        /// <summary>Avisa con los documentos de la colección y sus cambios hasta Dispose; tras un fallo deja de avisar.</summary>
+        IDisposable EscucharColeccion(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar);
 
         /// <summary>
         /// Escribe solo esos campos y deja los demás como están (crea el documento si no existe). Los mapas también se juntan:
@@ -41,6 +43,14 @@ namespace PriceMap.Aplicacion
         /// servidor se pierde. Hay que llamarlo sin nada escuchando.
         /// </summary>
         Task<Resultado<bool>> OlvidarCopia();
+    }
+
+    /// <summary>Un documento de una colección con su identificador.</summary>
+    public sealed class DocumentoConId
+    {
+        public string Id { get; }
+        public Documento Documento { get; }
+        public DocumentoConId(string id, Documento documento) { Id = id; Documento = documento; }
     }
 
     /// <summary>Un documento tal como está ahora (historia 3.2).</summary>
