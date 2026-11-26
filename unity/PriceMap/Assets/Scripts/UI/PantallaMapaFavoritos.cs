@@ -17,10 +17,54 @@ namespace PriceMap.UI
             favoritos.Cambiados += PintarFavoritos;
             favoritos.Fallo += FalloFavoritos;
             favoritos.Quitado += QuitadoFavoritos;
-            buscador.Favoritos.Elegido += AbrirFicha;
+            buscador.Favoritos.Elegido += AbrirFavorito;
+            ficha.PedirNombreFavorito += PedirNombreFavorito;
             buscador.Favoritos.Cambiados += DeclararFavoritos;
             if (ubicacion != null) ubicacion.Cambiado += MoverFavoritos;
             PintarFavoritos();
+        }
+        public DialogoNombre NombreFavorito { get; private set; }
+        public bool NombreFavoritoAbierto => NombreFavorito != null;
+        public void AbrirFavorito(ElementoFavorito elemento)
+        {
+            if (elemento.Lugar != null) AbrirFicha(elemento.Lugar);
+            else AbrirPunto(elemento.Posicion, null, elemento.Favorito);
+        }
+        void PedirNombreFavorito()
+        {
+            if (NombreFavoritoAbierto || !ficha.Punto.HasValue) return;
+            var punto = ficha.Punto.Value;
+            var dialogo = new DialogoNombre(ficha.Titulo.text, nombre =>
+            {
+                CerrarNombreFavorito();
+                // La dirección se lee al guardar: Photon pudo responder con el diálogo abierto.
+                var id = favoritos.GuardarPunto(nombre, punto, ficha.DireccionPunto);
+                if (id != null) ficha.EsperarFavorito(id, nombre.Trim());
+                accesibilidad.RefrescarEtiqueta(ficha.BotonFavorito);
+            }, CerrarNombreFavorito);
+            NombreFavorito = dialogo;
+            ficha.parent.Add(dialogo);
+            accesibilidad.Texto(dialogo.Texto, () => dialogo.Texto.text, enModal: true, grupo: dialogo);
+            accesibilidad.Boton(dialogo.Campo, () => Textos.T(ClavesTexto.FavoritosNombreCampo), dialogo.Enfocar,
+                valor: () => dialogo.Campo.value, enModal: true, grupo: dialogo);
+            accesibilidad.Boton(dialogo.Secundario, () => dialogo.Secundario.text, CerrarNombreFavorito, enModal: true, grupo: dialogo);
+            accesibilidad.Boton(dialogo.Principal, () => dialogo.Principal.text, dialogo.Guardar, enModal: true, grupo: dialogo);
+            accesibilidad.Exclusivo = dialogo;
+            ModalNuevo();
+            accesibilidad.PedirFoco(dialogo.Campo);
+            dialogo.schedule.Execute(dialogo.Enfocar);
+        }
+        void CerrarNombreFavorito()
+        {
+            var dialogo = NombreFavorito;
+            if (dialogo == null) return;
+            dialogo.Cerrar();
+            NombreFavorito = null;
+            if (accesibilidad == null) return;
+            accesibilidad.QuitarControles(dialogo);
+            accesibilidad.Exclusivo = null;
+            accesibilidad.Reconstruir();
+            if (ficha != null) accesibilidad.PedirFoco(ficha.BotonFavorito);
         }
         Coordenada? posicionFavoritos;
         void MoverFavoritos()
@@ -44,7 +88,7 @@ namespace PriceMap.UI
             foreach (var fila in seccion.Filas)
             {
                 var f = fila;
-                accesibilidad.Boton(f.boton, () => f.anuncio, () => AbrirFicha(f.lugar), visible: visible, enModal: true, grupo: seccion,
+                accesibilidad.Boton(f.boton, () => f.anuncio, () => AbrirFavorito(f.lugar), visible: visible, enModal: true, grupo: seccion,
                     alEnfocar: () => { if (buscador.Panel.panel != null) buscador.Panel.ScrollTo(f.boton); });
             }
             accesibilidad.Boton(seccion.VerTodos, () => seccion.VerTodos.text, seccion.Alternar,
@@ -77,7 +121,8 @@ namespace PriceMap.UI
             favoritos.Cambiados -= PintarFavoritos; favoritos.Fallo -= FalloFavoritos; favoritos.Quitado -= QuitadoFavoritos;
             if (ubicacion != null) ubicacion.Cambiado -= MoverFavoritos;
             if (toast != null) toast.Cambiado -= AlCambiarToastFavoritos;
-            ficha?.VincularFavoritos(null);
+            CerrarNombreFavorito();
+            if (ficha != null) { ficha.PedirNombreFavorito -= PedirNombreFavorito; ficha.VincularFavoritos(null); }
         }
     }
 }

@@ -13,10 +13,10 @@ namespace PriceMap.UI
         public Button VerTodos { get; }
         public bool Expandida { get; private set; }
         public bool HayFavoritos { get; private set; }
-        public readonly List<(Button boton, Lugar lugar, string anuncio)> Filas = new List<(Button, Lugar, string)>();
+        public readonly List<(Button boton, ElementoFavorito lugar, string anuncio)> Filas = new List<(Button, ElementoFavorito, string)>();
         public event Action Cambiados;
-        public event Action<Lugar> Elegido;
-        IReadOnlyList<Lugar> lugares = Array.Empty<Lugar>();
+        public event Action<ElementoFavorito> Elegido;
+        IReadOnlyList<ElementoFavorito> lugares = Array.Empty<ElementoFavorito>();
         Coordenada? posicion;
         public SeccionFavoritos(Func<string, string> textos)
         {
@@ -36,7 +36,7 @@ namespace PriceMap.UI
             style.display = DisplayStyle.None;
         }
         public void Alternar() { Expandida = !Expandida; Pintar(); }
-        public void Poner(IReadOnlyList<Lugar> ordenados, Coordenada? origen)
+        public void Poner(IReadOnlyList<ElementoFavorito> ordenados, Coordenada? origen)
         {
             int cantidadAnterior = lugares.Count;
             lugares = ordenados; posicion = origen;
@@ -47,7 +47,7 @@ namespace PriceMap.UI
             if (cantidadAnterior == lugares.Count && visibles.SequenceEqual(Filas.Select(f => (f.lugar.Id, f.anuncio)))) return;
             Pintar();
         }
-        string Anuncio(Lugar lugar)
+        string Anuncio(ElementoFavorito lugar)
         {
             string distancia = posicion.HasValue ? FormatoDistancia.Texto(posicion.Value.DistanciaMetros(lugar.Posicion)) : null;
             return lugar.Nombre + (distancia == null ? "" : ", " + distancia);
@@ -62,10 +62,15 @@ namespace PriceMap.UI
                 var fila = new Button(() => Elegido?.Invoke(lugar)); fila.AddToClassList("favoritos__fila");
                 var circulo = new VisualElement { pickingMode = PickingMode.Ignore };
                 circulo.AddToClassList("buscador__resultado-icono");
-                circulo.AddToClassList("buscador__resultado-icono--" + HojaBuscador.Nombre(ReglaCerca.CategoriaDeTipo(lugar.Tipo)));
+                if (!lugar.Favorito.EsPunto) circulo.AddToClassList("buscador__resultado-icono--" + HojaBuscador.Nombre(ReglaCerca.CategoriaDeTipo(lugar.Lugar?.Tipo)));
                 circulo.AddToClassList("favoritos__icono");
                 var icono = new VisualElement { pickingMode = PickingMode.Ignore }; icono.AddToClassList("buscador__resultado-glifo");
-                icono.generateVisualContent += mgc => IconosLugar.Dibujar(mgc.painter2D, IconosLugar.GlifoDe(lugar.Tipo), icono.contentRect, icono.resolvedStyle.color);
+                if (lugar.Favorito.EsPunto)
+                {
+                    circulo.AddToClassList("favoritos__punto");
+                    icono.generateVisualContent += mgc => ChinchetaPunto.Dibujar(mgc, icono.contentRect, icono.resolvedStyle.color, circulo.resolvedStyle.color, 0f);
+                }
+                else icono.generateVisualContent += mgc => IconosLugar.Dibujar(mgc.painter2D, IconosLugar.GlifoDe(lugar.Lugar?.Tipo), icono.contentRect, icono.resolvedStyle.color);
                 circulo.Add(icono); fila.Add(circulo);
                 var nombre = new Label(lugar.Nombre) { pickingMode = PickingMode.Ignore };
                 nombre.AddToClassList("t-label"); nombre.AddToClassList("favoritos__nombre"); fila.Add(nombre);

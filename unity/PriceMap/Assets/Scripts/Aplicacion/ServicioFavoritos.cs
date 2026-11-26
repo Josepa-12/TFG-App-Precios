@@ -17,7 +17,7 @@ namespace PriceMap.Aplicacion
         bool leidos;
         TaskCompletionSource<Resultado<bool>> lectura = new TaskCompletionSource<Resultado<bool>>();
         public Task<Resultado<bool>> EsperarLectura() => lectura.Task;
-        string pendiente;
+        Favorito pendiente;
         public IReadOnlyList<Favorito> Favoritos => favoritos.Values.ToArray();
         public event Action Cambiados;
         public event Action<string> Fallo;
@@ -50,10 +50,19 @@ namespace PriceMap.Aplicacion
                 Documentos = r.Valor.Select(d => d.Id).ToArray();
                 favoritos.Clear();
                 foreach (var d in r.Valor)
-                    if (d.Documento.Campos.TryGetValue("tipo", out var tipo) && tipo as string == "lugar"
-                        && d.Documento.Campos.TryGetValue("lugarId", out var id) && id as string == d.Id
-                        && d.Documento.Campos.TryGetValue("creado", out var creado) && creado is DateTime fecha)
+                {
+                    var c = d.Documento.Campos;
+                    if (!c.TryGetValue("creado", out var creado) || !(creado is DateTime fecha)
+                        || !c.TryGetValue("tipo", out var tipo)) continue;
+                    if (tipo as string == "lugar" && c.Count == 3 && c.TryGetValue("lugarId", out var id) && id as string == d.Id)
                         favoritos[d.Id] = new Favorito(d.Id, fecha);
+                    else if (tipo as string == "punto" && c.Count == 6 && d.Id.StartsWith("punto:")
+                        && c.TryGetValue("nombre", out var n) && n is string nombre && nombre.Trim().Length >= 1 && nombre.Length <= 40
+                        && c.TryGetValue("direccion", out var dir) && dir is string direccion && direccion.Length <= 200
+                        && c.TryGetValue("lat", out var lat) && Numero(lat, -90, 90, out var latitud)
+                        && c.TryGetValue("lon", out var lon) && Numero(lon, -180, 180, out var longitud))
+                        favoritos[d.Id] = new Favorito(d.Id, fecha, nombre, new Coordenada(latitud, longitud), direccion);
+                }
                 leidos = true;
                 lectura.TrySetResult(Resultado<bool>.Exito(true));
                 Cambiados?.Invoke();
@@ -65,20 +74,44 @@ namespace PriceMap.Aplicacion
         public void Guardar(string id)
         {
             if (string.IsNullOrWhiteSpace(id) || id.Contains("/")) return;
-            cuentas.ExigirCuenta(() => GuardarConCuenta(id));
+            cuentas.ExigirCuenta(() => GuardarConCuenta(new Favorito(id, default)));
         }
-        void GuardarConCuenta(string id)
+        static bool Numero(object valor, double minimo, double maximo, out double numero)
+        {
+            numero = 0;
+            if (!(valor is double || valor is float || valor is long || valor is int)) return false;
+            numero = Convert.ToDouble(valor);
+            return numero >= minimo && numero <= maximo;
+        }
+        public string GuardarPunto(string nombre, Coordenada posicion, string direccion)
+        {
+            nombre = nombre?.Trim(); direccion = direccion ?? "";
+            if (string.IsNullOrEmpty(nombre) || nombre.Length > 40 || direccion.Length > 200
+                || !Numero(posicion.Latitud, -90, 90, out _) || !Numero(posicion.Longitud, -180, 180, out _)) return null;
+            const string letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+            var bytes = new byte[1]; var caracteres = new char[20];
+            using (var azar = System.Security.Cryptography.RandomNumberGenerator.Create())
+                for (int i = 0; i < caracteres.Length; i++)
+                { do { azar.GetBytes(bytes); } while (bytes[0] >= 248); caracteres[i] = letras[bytes[0] % letras.Length]; }
+            var favorito = new Favorito("punto:" + new string(caracteres), default, nombre, posicion, direccion);
+            cuentas.ExigirCuenta(() => GuardarConCuenta(favorito));
+            return favorito.Id;
+        }
+        void GuardarConCuenta(Favorito favorito)
         {
             if (uid == null || cuentas.Borrando) return;
-            if (!leidos) { pendiente = id; return; }
-            if (Es(id)) return;
-            _ = Escribir(id, HoraServidor.Ahora);
+            if (!leidos) { pendiente = favorito; return; }
+            if (Es(favorito.Id)) return;
+            _ = Escribir(favorito, HoraServidor.Ahora);
         }
-        async Task Escribir(string id, object creado)
+        async Task Escribir(Favorito favorito, object creado)
         {
             int actual = sesion;
-            var r = await almacen.Escribir(Coleccion(uid) + "/" + id, new Dictionary<string, object>
-                { ["tipo"] = "lugar", ["lugarId"] = id, ["creado"] = creado });
+            var campos = favorito.EsPunto
+                ? new Dictionary<string, object> { ["tipo"] = "punto", ["nombre"] = favorito.Nombre,
+                    ["lat"] = favorito.Posicion.Latitud, ["lon"] = favorito.Posicion.Longitud, ["direccion"] = favorito.Direccion, ["creado"] = creado }
+                : new Dictionary<string, object> { ["tipo"] = "lugar", ["lugarId"] = favorito.Id, ["creado"] = creado };
+            var r = await almacen.Escribir(Coleccion(uid) + "/" + favorito.Id, campos);
             if (actual == sesion && !r.Ok) Fallo?.Invoke(r.Error);
         }
         public void Quitar(string id)
@@ -99,7 +132,7 @@ namespace PriceMap.Aplicacion
         public void Deshacer(Favorito favorito)
         {
             if (uid != null && !cuentas.Borrando && !Es(favorito.LugarId))
-                _ = Escribir(favorito.LugarId, favorito.Creado);
+                _ = Escribir(favorito, favorito.Creado);
         }
         async Task Comprobar(Task<Resultado<bool>> tarea, int actual)
         {

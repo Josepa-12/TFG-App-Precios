@@ -53,11 +53,21 @@ service cloud.firestore {
     match /usuarios/{uid}/favoritos/{id} {
       allow read, delete: if esDueno(uid);
       allow create, update: if esDueno(uid)
-        && request.resource.data.keys().hasOnly(['tipo', 'lugarId', 'creado'])
-        && request.resource.data.keys().hasAll(['tipo', 'lugarId', 'creado'])
-        && request.resource.data.tipo == 'lugar'
-        && request.resource.data.lugarId == id
-        && request.resource.data.creado is timestamp;
+        && (lugarValido(request.resource.data, id) || puntoValido(request.resource.data, id));
+    }
+    function lugarValido(d, id) {
+      return d.keys().hasOnly(['tipo', 'lugarId', 'creado'])
+        && d.keys().hasAll(['tipo', 'lugarId', 'creado'])
+        && d.tipo == 'lugar' && d.lugarId == id && d.creado is timestamp;
+    }
+    function puntoValido(d, id) {
+      return d.keys().hasOnly(['tipo', 'nombre', 'lat', 'lon', 'direccion', 'creado'])
+        && d.keys().hasAll(['tipo', 'nombre', 'lat', 'lon', 'direccion', 'creado'])
+        && d.tipo == 'punto' && id.matches('punto:[A-Za-z0-9]{20}')
+        && d.nombre is string && d.nombre.trim().size() >= 1 && d.nombre.size() <= 40
+        && d.lat is number && d.lat >= -90 && d.lat <= 90
+        && d.lon is number && d.lon >= -180 && d.lon <= 180
+        && d.direccion is string && d.direccion.size() <= 200 && d.creado is timestamp;
     }
 
     match /usuarios/{uid}/{coleccion}/{resto=**} {

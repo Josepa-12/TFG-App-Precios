@@ -7,6 +7,10 @@ namespace PriceMap.UI
     public static class ClavesTexto
     {
         public const string FavoritosTitulo = "favoritos.titulo";
+        public const string FavoritosNombreCampo = "favoritos.nombre.campo";
+        public const string FavoritosNombreGuardar = "favoritos.nombre.guardar";
+        public const string FavoritosNombreCancelar = "favoritos.nombre.cancelar";
+        public const string FavoritosNombreContador = "favoritos.nombre.contador";
         public const string FavoritosGuardar = "favoritos.guardar";
         public const string FavoritosQuitar = "favoritos.quitar";
         public const string FavoritosQuitado = "favoritos.quitado";

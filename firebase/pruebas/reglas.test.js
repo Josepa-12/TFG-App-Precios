@@ -260,3 +260,40 @@ test('favoritos: ajenos y sin sesión denegados', async () => {
     await assertFails(db.doc('usuarios/A/favoritos/x').set({ tipo: 'lugar', lugarId: 'x', creado: horaServidor() }));
   }
 });
+
+const punto = () => ({ tipo: 'punto', nombre: 'Casa de mamá', lat: 36.7, lon: -6.3, direccion: 'Calle Ancha, 10', creado: horaServidor() });
+test('favoritos puntos: guardar, listar, quitar y restaurar todos los campos', async () => {
+  for (const uid of ['A', 'B']) {
+    const ref = de(uid).doc(`usuarios/${uid}/favoritos/punto:Abc12345678901234567`);
+    await assertSucceeds(ref.set(punto()));
+    const original = (await ref.get()).data();
+    await assertSucceeds(de(uid).collection(`usuarios/${uid}/favoritos`).get());
+    await assertSucceeds(ref.delete());
+    await assertSucceeds(ref.set(original));
+    assert.deepEqual((await ref.get()).data(), original);
+  }
+});
+test('favoritos puntos: límites, tipos y esquema cerrado', async () => {
+  const ref = de('A').doc('usuarios/A/favoritos/punto:Abc12345678901234567');
+  for (const cambio of [{extra: true}, {nombre: ''}, {nombre: '   '}, {nombre: 'x'.repeat(41)}, {nombre: 1},
+    {lat: 91}, {lat: -91}, {lat: '0'}, {lon: 181}, {lon: -181}, {lon: '0'},
+    {direccion: 'x'.repeat(201)}, {direccion: 1}, {creado: 'hoy'}, {tipo: 'otro'}])
+    await assertFails(ref.set({...punto(), ...cambio}));
+  for (const campo of Object.keys(punto())) {
+    const incompleto = punto(); delete incompleto[campo]; await assertFails(ref.set(incompleto));
+  }
+  for (const malo of ['sin-prefijo', 'punto:', 'punto:corto', 'punto:Abc1234567890123456_', 'punto:Abc123456789012345678'])
+    await assertFails(de('A').doc(`usuarios/A/favoritos/${malo}`).set(punto()));
+  await assertSucceeds(ref.set({...punto(), nombre: 'x'.repeat(40), lat: -90, lon: -180, direccion: 'x'.repeat(200)}));
+  await assertSucceeds(ref.set({...punto(), nombre: 'x', lat: 90, lon: 180, direccion: ''}));
+  await assertFails(ref.update({extra: true}));
+});
+test('favoritos puntos: ajenos, anónimos y subcolecciones denegados', async () => {
+  const ruta = 'usuarios/A/favoritos/punto:Abc12345678901234567';
+  await assertSucceeds(de('A').doc(ruta).set(punto()));
+  for (const db of [de('B'), sinSesion()]) {
+    await todoDenegado(db, ruta);
+    await assertFails(db.doc(ruta).set(punto()));
+  }
+  await assertFails(de('A').doc(`${ruta}/notas/y`).set({texto: 'no'}));
+});

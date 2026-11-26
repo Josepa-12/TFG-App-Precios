@@ -18,6 +18,27 @@ namespace PriceMap.UI
 #endif
         }
 
+        /// <summary>Altura cubierta por el teclado en pixeles, incluso cuando Keyboard.area no la publica.</summary>
+        public static float Alto
+        {
+            get
+            {
+#if UNITY_ANDROID && !UNITY_EDITOR
+                if (!TouchScreenKeyboard.visible) return 0f;
+                using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                using var window = activity.Call<AndroidJavaObject>("getWindow");
+                using var view = window.Call<AndroidJavaObject>("getDecorView");
+                using var rect = new AndroidJavaObject("android.graphics.Rect");
+                view.Call("getWindowVisibleDisplayFrame", rect);
+                // Si Android ya ha reducido la superficie de Unity, no se resta por segunda vez.
+                return Mathf.Max(0f, Screen.height - rect.Get<int>("bottom"));
+#else
+                return TouchScreenKeyboard.visible ? TouchScreenKeyboard.area.height : 0f;
+#endif
+            }
+        }
+
         /// <summary>Lo último pedido (para las pruebas).</summary>
         internal static bool Pasados { get; private set; }
     }

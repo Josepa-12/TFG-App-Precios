@@ -799,7 +799,7 @@ namespace PriceMap.UI
         public bool AvisoAbierto => aviso != null && aviso.Abierta;
 
         /// <summary>True con alguna ventana modal de la ubicación (explicación o aviso), la bienvenida o la cuenta a la vista.</summary>
-        public bool ModalUbicacionAbierta => ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
+        public bool ModalUbicacionAbierta => NombreFavoritoAbierto || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
             || PerfilAbierto;
 
         /// <summary>
@@ -1900,11 +1900,12 @@ namespace PriceMap.UI
 
         /// <param name="conocido">Dirección o punto del mapa del buscador en ese punto: la ficha sale ya con sus datos
         /// y no se pregunta a Photon. Null: se pregunta la dirección.</param>
-        void AbrirPunto(Coordenada punto, ResultadoBusqueda conocido)
+        void AbrirPunto(Coordenada punto, ResultadoBusqueda conocido, Favorito favorito = null)
         {
             if (ficha == null || ModalUbicacionAbierta) return;
             bool yaAbierta = PrepararFicha();
-            if (conocido != null) ficha.AbrirPunto(conocido);
+            if (favorito != null) ficha.AbrirFavorito(favorito);
+            else if (conocido != null) ficha.AbrirPunto(conocido);
             else ficha.AbrirPunto(punto, buscando: geocodificador != null);
             ActualizarVistaRuta(); // con ruta, sus tarjetas se ocultan (la línea sigue)
             PedirTiempos();
@@ -1918,7 +1919,7 @@ namespace PriceMap.UI
             if (capa != null) capa.Fijado = null;
             FichaModalEnTalkBack();
 
-            if (conocido == null && geocodificador != null)
+            if (favorito == null && conocido == null && geocodificador != null)
             {
                 var cts = new CancellationTokenSource();
                 peticionPunto = cts;
@@ -2023,7 +2024,7 @@ namespace PriceMap.UI
             if (!accionesDeclaradas) DeclararAccionesEnTalkBack();
             if (favoritos != null)
                 accesibilidad.Boton(ficha.BotonFavorito, () => ficha.BotonFavorito.tooltip, ficha.BotonFavorito.Pulsar,
-                    visible: () => FichaALaVista && ficha.Lugar != null, seleccionado: () => favoritos.Es(ficha.Lugar?.Id),
+                    visible: () => FichaALaVista, seleccionado: () => favoritos.Es(ficha.FavoritoId),
                     enModal: true, grupo: ficha);
             accesibilidad.Boton(ficha.BotonCerrar, () => Textos.T(ClavesTexto.FichaCerrar), CerrarFicha,
                 visible: () => FichaALaVista, enModal: true, grupo: ficha);
@@ -3508,6 +3509,7 @@ namespace PriceMap.UI
         /// </summary>
         public bool Atras()
         {
+            if (NombreFavoritoAbierto) { CerrarNombreFavorito(); return true; }
             if (BienvenidaAbierta) { bienvenida.Atras(); return true; }
             if (CuentaAbierta) { cuentas.Atras(); return true; }
             if (TipoCuentaAbierta) { cuentas.CancelarEleccion(); return true; } // historia 3.4: sin cuenta

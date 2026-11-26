@@ -64,7 +64,7 @@ development_status:
   3-3-entrar-con-google-o-con-correo-o-seguir-sin-cuenta: review  # partes 1 (Google) y 2 (correo) hechas y revisadas; falta probarla en el móvil
   3-4-elegir-cuenta-de-cliente-o-de-negocio: review  # partes 1 (tipo, servicio y reglas) y 2 (pantalla, maqueta A) hechas y revisadas; reglas sin publicar; falta probarla en el móvil
   3-5-perfil-y-ajustes: review  # partida en dos (25/11): parte 1 (perfil, cerrar sesión, borrar cuenta y foto de Google) y parte 2 (ajustes, 26/11) hechas y revisadas
-  3-6-favoritos-y-progreso-en-la-nube: in-progress  # partida en tres (26/11): parte 1 favoritos de lugares hecha y revisada; 2 puntos con nombre y 3 ajustes en la nube en deferred-work
+  3-6-favoritos-y-progreso-en-la-nube: in-progress  # partida en tres (26/11): partes 1 (lugares) y 2 (puntos con nombre) hechas y revisadas; 3 ajustes en la nube en deferred-work
   epic-3-retrospective: optional
 
   epic-4: backlog

@@ -285,3 +285,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-6-favoritos-y-progreso-en-la-nube.md`
   summary: Prueba de pantalla del orden de favoritos por distancia con una ubicación falsa que se mueve.
   evidence: `ReglaFavoritos.Ordenar` está probada, pero nada comprueba que `PantallaMapaFavoritos` le pasa la posición ni que repinta al moverse (revisión 3.6, hallazgo 25).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-6b-favoritos-de-puntos-con-nombre.md`
+  summary: Probar en el móvil que el diálogo del nombre queda encima del teclado (`TecladoAndroid.Alto` = `Screen.height - getWindowVisibleDisplayFrame.bottom`).
+  evidence: Sin verificar (maybe-false, medium): con escala de resolución o la barra de navegación fuera de la superficie de Unity el hueco podría salir mal (revisión 3.6b, hallazgo 6).

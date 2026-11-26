@@ -3885,3 +3885,15 @@
     padding: var(--espacio-2) var(--espacio-4);
     margin: 0;
 }
+
+.dialogo-nombre__contador {
+    color: var(--color-text);
+    -unity-text-align: middle-right;
+    margin-top: var(--espacio-2);
+    margin-bottom: var(--espacio-2);
+}
+.dialogo-nombre .cuenta-form__caja { min-height: var(--zona-tactil-min); }
+.dialogo-nombre .explicacion-ubicacion__boton:disabled { opacity: 0.5; }
+
+.favoritos__punto { background-color: transparent; color: var(--color-chincheta-detalle); }
+.favoritos__punto .buscador__resultado-glifo { color: var(--color-chincheta); }

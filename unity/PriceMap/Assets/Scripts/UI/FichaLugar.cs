@@ -48,18 +48,46 @@ namespace PriceMap.UI
             if (favoritos != null) favoritos.Cambiados += RefrescarFavorito;
             RefrescarFavorito();
         }
+        public string FavoritoId => Lugar?.Id ?? puntoFavoritoId;
+        string puntoFavoritoId;
+        public string DireccionPunto { get; private set; } = "";
+        public event Action PedirNombreFavorito;
+        string puntoCandidato, nombreCandidato;
+        /// <summary>Punto que se acaba de mandar guardar: la ficha lo da por suyo cuando el servicio ya lo tiene
+        /// (con «Ahora no» nunca llega y no queda ningún id fantasma).</summary>
+        public void EsperarFavorito(string id, string nombre)
+        {
+            puntoCandidato = id; nombreCandidato = nombre;
+            RefrescarFavorito();
+        }
+        public void AbrirFavorito(Favorito favorito)
+        {
+            AbrirPunto(favorito.Posicion, null, favorito.Nombre, textos(ClavesTexto.PuntoTipo), false, favorito.Direccion);
+            DireccionPunto = favorito.Direccion;
+            puntoFavoritoId = favorito.Id;
+            RefrescarFavorito();
+        }
         public void RefrescarFavorito()
         {
-            BotonFavorito.style.display = Lugar != null && favoritos != null ? DisplayStyle.Flex : DisplayStyle.None;
+            BotonFavorito.style.display = Posicion != null && favoritos != null ? DisplayStyle.Flex : DisplayStyle.None;
             if (favoritos == null) return;
-            bool guardado = favoritos.Es(Lugar?.Id);
+            if (puntoCandidato != null && Punto.HasValue && favoritos.Es(puntoCandidato))
+            {
+                // Guardado: arriba el nombre y debajo la dirección, como al abrirlo desde la lista.
+                puntoFavoritoId = puntoCandidato; puntoCandidato = null;
+                Titulo.text = nombreCandidato;
+                if (!BuscandoDireccion) PonerLineaDireccion(false, DireccionPunto);
+            }
+            bool guardado = favoritos.Es(FavoritoId);
             BotonFavorito.Icono = guardado ? Icono.CorazonLleno : Icono.Corazon;
             BotonFavorito.tooltip = textos(guardado ? ClavesTexto.FavoritosQuitar : ClavesTexto.FavoritosGuardar);
         }
         void TocarFavorito()
         {
-            if (Lugar == null || favoritos == null) return;
-            if (favoritos.Es(Lugar.Id)) favoritos.Quitar(Lugar.Id); else favoritos.Guardar(Lugar.Id);
+            if (favoritos == null) return;
+            if (favoritos.Es(FavoritoId)) favoritos.Quitar(FavoritoId);
+            else if (Lugar != null) favoritos.Guardar(Lugar.Id);
+            else if (Punto.HasValue) PedirNombreFavorito?.Invoke();
         }
         /// <summary>Fila de acciones bajo la cabecera (FR-10): su sitio en el árbol es fijo, fuera del contenido.</summary>
         public VisualElement FilaAcciones { get; }
@@ -285,6 +313,8 @@ namespace PriceMap.UI
         void AbrirPunto(Coordenada punto, Aplicacion.ResultadoBusqueda conocido, string titulo, string tipo, bool buscando, string localidad)
         {
             Lugar = null;
+            puntoFavoritoId = null; puntoCandidato = null;
+            DireccionPunto = conocido?.Direccion?.ToString() ?? "";
             Punto = punto;
             Conocido = conocido;
             AddToClassList(ClasePunto);
@@ -315,6 +345,9 @@ namespace PriceMap.UI
         public void PonerDireccionPunto(Aplicacion.Direccion direccion)
         {
             if (Punto == null) return;
+            DireccionPunto = direccion?.ToString() ?? "";
+            // Ya guardado: el título es el nombre del favorito; solo cambia la línea de debajo.
+            if (puntoFavoritoId != null) { PonerLineaDireccion(false, DireccionPunto); return; }
             var titulo = TituloDireccion(direccion, textos);
             if (titulo != null) Titulo.text = titulo;
             PonerLineaDireccion(false, titulo != null ? direccion.Localidad : null);

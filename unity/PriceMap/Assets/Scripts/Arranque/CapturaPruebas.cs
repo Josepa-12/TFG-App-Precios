@@ -3065,6 +3065,41 @@ namespace PriceMap.Arranque
                     yield return Capturar("favoritos-buscador" + (oscuro ? "-oscuro" : ""));
                     pantalla.PlegarBuscador();
                 }
+                var puntoFavorito = new Coordenada(clinica.Posicion.Latitud + .0001, clinica.Posicion.Longitud);
+                foreach (var oscuro in new[] { false, true })
+                {
+                    if ((tema.Actual == Tema.Oscuro) != oscuro) tema.Alternar();
+                    pantalla.AbrirPunto(puntoFavorito);
+                    pantalla.Ficha.PonerDireccionPunto(new Direccion("Calle Ancha, 10", "Sanlúcar de Barrameda", puntoFavorito, "Calle Ancha", "10"));
+                    pantalla.Ficha.BotonFavorito.Pulsar();
+                    yield return new WaitForSeconds(.6f);
+                    yield return Capturar("favorito-punto-nombre" + (oscuro ? "-oscuro" : ""));
+                    pantalla.Atras();
+                }
+                pantalla.Ficha.BotonFavorito.Pulsar();
+                pantalla.NombreFavorito.Campo.value = "Casa de mamá";
+                pantalla.NombreFavorito.Guardar();
+                float limitePunto = Time.realtimeSinceStartup + 5f;
+                yield return new WaitUntil(() => servicio.Favoritos.Any(f => f.EsPunto) || Time.realtimeSinceStartup > limitePunto);
+                var guardado = servicio.Favoritos.FirstOrDefault(f => f.EsPunto);
+                if (guardado == null) Debug.LogError("PriceMap: el punto favorito no se ha guardado.");
+                else
+                {
+                    pantalla.CerrarFicha();
+                    pantalla.Buscador.Favoritos.Alternar(); // todas las filas, con el punto
+                    foreach (var oscuro in new[] { false, true })
+                    {
+                        if ((tema.Actual == Tema.Oscuro) != oscuro) tema.Alternar();
+                        pantalla.AbrirFavorito(new ElementoFavorito(guardado));
+                        yield return new WaitForSeconds(.6f);
+                        yield return Capturar("favorito-punto-ficha" + (oscuro ? "-oscuro" : ""));
+                        pantalla.CerrarFicha(); pantalla.AbrirBuscadorConLector();
+                        yield return new WaitForSeconds(.6f);
+                        yield return Capturar("favoritos-buscador-puntos" + (oscuro ? "-oscuro" : ""));
+                        pantalla.PlegarBuscador();
+                    }
+                    pantalla.Buscador.Favoritos.Alternar();
+                }
                 if (tema.Actual != Tema.Claro) tema.Alternar();
                 pantalla.AbrirFicha(clinica);
                 servicio.Quitar(clinica.Id);
@@ -3080,6 +3115,12 @@ namespace PriceMap.Arranque
                 pantalla.CerrarFicha(); pantalla.AbrirBuscadorConLector();
                 yield return new WaitForSeconds(0.6f);
                 yield return Capturar("favoritos-buscador-200");
+                pantalla.PlegarBuscador(); pantalla.AbrirPunto(puntoFavorito);
+                pantalla.Ficha.BotonFavorito.Pulsar();
+                pantalla.NombreFavorito.Campo.value = "Casa de mamá";
+                yield return new WaitForSeconds(.6f);
+                yield return Capturar("favorito-punto-nombre-200");
+                pantalla.Atras();
             }
             finally
             {

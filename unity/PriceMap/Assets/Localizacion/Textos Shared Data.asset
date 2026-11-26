@@ -1483,6 +1483,22 @@ MonoBehaviour:
     m_Key: favoritos.error
     m_Metadata:
       m_Items: []
+  - m_Id: 2980248529395810
+    m_Key: favoritos.nombre.campo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395811
+    m_Key: favoritos.nombre.guardar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395812
+    m_Key: favoritos.nombre.cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395813
+    m_Key: favoritos.nombre.contador
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -4,14 +4,16 @@ namespace PriceMap.Dominio
 {
     public static class ReglaFavoritos
     {
-        public static IReadOnlyList<Lugar> Ordenar(IEnumerable<Favorito> favoritos, IEnumerable<Lugar> lugares,
+        public static IReadOnlyList<ElementoFavorito> Ordenar(IEnumerable<Favorito> favoritos, IEnumerable<Lugar> lugares,
             Coordenada? posicion, bool todos = false)
         {
-            var conocidos = favoritos.Join(lugares, f => f.LugarId, l => l.Id, (f, l) => new { Favorito = f, Lugar = l });
+            var porId = lugares.GroupBy(l => l.Id).ToDictionary(g => g.Key, g => g.First());
+            var conocidos = favoritos.Where(f => f.EsPunto || porId.ContainsKey(f.Id))
+                .Select(f => new ElementoFavorito(f, f.EsPunto ? null : porId[f.Id]));
             var ordenados = posicion.HasValue
-                ? conocidos.OrderBy(x => posicion.Value.DistanciaMetros(x.Lugar.Posicion)).ThenBy(x => x.Lugar.Id)
-                : conocidos.OrderByDescending(x => x.Favorito.Creado).ThenBy(x => x.Lugar.Id);
-            return (todos ? ordenados : ordenados.Take(3)).Select(x => x.Lugar).ToArray();
+                ? conocidos.OrderBy(x => posicion.Value.DistanciaMetros(x.Posicion)).ThenBy(x => x.Id)
+                : conocidos.OrderByDescending(x => x.Favorito.Creado).ThenBy(x => x.Id);
+            return (todos ? ordenados : ordenados.Take(3)).ToArray();
         }
     }
 }
