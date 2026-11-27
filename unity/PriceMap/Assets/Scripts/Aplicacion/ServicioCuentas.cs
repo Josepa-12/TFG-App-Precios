@@ -52,6 +52,7 @@ namespace PriceMap.Aplicacion
         public IAlmacen Almacen => almacen;
         public ServicioFavoritos Favoritos { get; internal set; }
         public ServicioVisitas Visitas { get; internal set; }
+        public ServicioAportes Aportes { get; internal set; }
         /// <summary>Los ajustes del móvil tal como van a la nube (ServicioAjustesNube, historia 3.6); null si no viajan.</summary>
         internal Func<IReadOnlyDictionary<string, object>> AjustesDelMovil { get; set; }
         /// <summary>Ya hay un ServicioAjustesNube sobre estas cuentas.</summary>

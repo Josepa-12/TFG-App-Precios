@@ -15,6 +15,7 @@ namespace PriceMap.Dominio
         public DateTime? Creado { get; }
         public EstadoVisita Estado { get; }
         public bool AporteHecho { get; }
+        public string AporteId { get; }
 
         public Visita(string lugarId, DateTime ahora, EstadoVisita estado = EstadoVisita.Nueva)
         {
@@ -26,9 +27,9 @@ namespace PriceMap.Dominio
         }
 
         /// <summary>Una visita leída del servidor: la fecha sale del id del documento (puede ser la de ayer, 4.1).</summary>
-        public Visita(string lugarId, string fecha, DateTime? creado, EstadoVisita estado, bool aporteHecho)
+        public Visita(string lugarId, string fecha, DateTime? creado, EstadoVisita estado, bool aporteHecho, string aporteId = null)
         {
-            LugarId = lugarId; Fecha = fecha; Creado = creado?.ToUniversalTime(); Estado = estado; AporteHecho = aporteHecho;
+            LugarId = lugarId; Fecha = fecha; Creado = creado?.ToUniversalTime(); Estado = estado; AporteHecho = aporteHecho; AporteId = aporteId;
         }
 
         /// <summary>Texto del estado tal como se guarda («nueva», «pendiente»…).</summary>

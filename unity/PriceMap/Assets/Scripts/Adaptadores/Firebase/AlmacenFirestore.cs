@@ -45,6 +45,16 @@ namespace PriceMap.Adaptadores.Firebase
             catch (Exception e) { return Resultado<bool>.Fallo(Codigo(e, "escribir")); }
         }
 
+        public async Task<Resultado<bool>> EscribirLote(IReadOnlyList<(string ruta, IReadOnlyDictionary<string, object> campos)> escrituras)
+        {
+            if (servidor.Estado != EstadoServidor.Listo) return Resultado<bool>.Fallo(ErroresServidor.NoDisponible);
+            if (escrituras == null || escrituras.Count == 0 || escrituras.Any(e =>
+                !EsDeDocumento(e.ruta) || e.campos == null || e.campos.Count == 0))
+                return Resultado<bool>.Fallo(ErroresServidor.NoValido);
+            try { await acceso.EscribirLote(escrituras); return Resultado<bool>.Exito(true); }
+            catch (Exception e) { return Resultado<bool>.Fallo(Codigo(e, "escribir lote")); }
+        }
+
         public async Task<Resultado<bool>> Borrar(string ruta)
         {
             if (Impedimento(ruta) is string error) return Resultado<bool>.Fallo(error);

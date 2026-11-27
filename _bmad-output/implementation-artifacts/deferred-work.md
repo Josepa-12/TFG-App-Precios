@@ -320,3 +320,11 @@
 - source_spec: `spec-4-3-la-pregunta-llega-una-hora-despues-o-la-retomo-con-el-boton.md`
   summary: Maqueta de la 4.3b elegida por el usuario (26/11): **opción B**, el botón € suelto abajo a la derecha (56 dp, encima de la cápsula del buscador), con estados, lista y hoja de https://claude.ai/artifact/87BEiB2sAbbTFDKrwjNtCR.
   evidence: Respuesta del usuario a la maqueta («opción b»).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-4-confirmar-lo-que-pague.md`
+  summary: Historia 4.4b, la hoja de la pregunta con los pasos de la 4.4a (¿Has ido? / ¿Qué usaste? / ¿Te costó X €? / Gracias), «‹ Atrás» y «Más tarde», «Paso N de M», Atrás de Android, TalkBack (título como primer foco, lista con «seleccionado»), mensaje «Esta visita ya no admite respuestas» y captura `Preguntas` de cada paso (claro, oscuro, 200 %), según `docs/diseno/capturas/11-pregunta-tras-espera.png` y `14-que-usaste.png`.
+  evidence: El usuario partió la 4.4 en lógica y pantalla el 27/11 (spec de ~2.200 tokens).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-4-confirmar-lo-que-pague.md`
+  summary: `AporteCreado` se lanza a los 8 s sin respuesta del servidor; la 4.11 (monedas) no debe premiar solo con ese evento, sino con el aporte confirmado.
+  evidence: Revisión de la 4.4a, hallazgo 2 (low): el lote puede fallar después del plazo.

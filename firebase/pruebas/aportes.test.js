@@ -254,7 +254,7 @@ test('ids de aporte de exactamente 20 alfanuméricos', async () => {
 });
 test('aporte: identificadores, forma y campos requeridos', async () => {
   await preparar();
-  for (const cambio of [{ lugarId: 'Malo' }, { conceptoId: 'consulta@variante' }, { conceptoId: 'a'.repeat(61) }, { forma: 'tramo' }, { creado: ahora }, { minCent: 1 }])
+  for (const cambio of [{ lugarId: 'Malo' }, { conceptoId: 'consulta@variante@otra' }, { conceptoId: 'consulta@' }, { conceptoId: 'consulta@' + 'a'.repeat(61) }, { conceptoId: 'a'.repeat(61) }, { forma: 'tramo' }, { creado: ahora }, { minCent: 1 }])
     await assertFails(lote({ datos: aporte(cambio) }).commit());
   for (const campo of Object.keys(aporte())) {
     const datos = aporte(); delete datos[campo]; await assertFails(lote({ datos }).commit());
@@ -285,3 +285,17 @@ test('resquicio aceptado: borrar usuario y visita, recrear y volver a aportar', 
   await de().doc(rutaVisita()).set(visita());
   await assertSucceeds(lote({ id: OTRO }).commit());
 });
+
+for (const conceptoId of ['consulta', 'consulta@con-bono']) {
+  for (const caducada of [false, true]) {
+    test(`4.4 lote exacto del adaptador: ${conceptoId}, caducada=${caducada}`, async () => {
+      await preparar({ creado: new Date(ahora.getTime() - (caducada ? 25 * 3600000 : 60000)) });
+      const db = de(); const batch = db.batch();
+      const datos = aporte({ conceptoId, importeCent: 4000 });
+      batch.set(db.doc(publica()), datos, { merge: true });
+      batch.set(db.doc(privada()), { ...datos, visitaId }, { merge: true });
+      batch.set(db.doc(rutaVisita()), { aporteHecho: true, aporteId: ID, estado: 'respondida' }, { merge: true });
+      await (caducada ? assertFails(batch.commit()) : assertSucceeds(batch.commit()));
+    });
+  }
+}

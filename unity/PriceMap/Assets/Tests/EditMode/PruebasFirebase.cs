@@ -176,7 +176,14 @@ namespace PriceMap.Tests.EditMode
         {
             public Task<Documento> lectura = Task.FromResult(new Documento(false, null, false));
             public Task escritura = Task.CompletedTask;
-            public Exception falloAlEscuchar;
+            public Exception falloAlEscuchar, falloAlEscribirLote;
+            public IReadOnlyList<(string ruta, IReadOnlyDictionary<string, object> campos)> loteEscrito;
+            public Task EscribirLote(IReadOnlyList<(string ruta, IReadOnlyDictionary<string, object> campos)> escrituras)
+            {
+                llamadas++; loteEscrito = escrituras;
+                if (falloAlEscribirLote != null) throw falloAlEscribirLote;
+                return Task.CompletedTask;
+            }
             public Action<Documento> alCambiar;
             public Action<Exception> alFallar;
             public int llamadas, sueltas;
@@ -223,6 +230,25 @@ namespace PriceMap.Tests.EditMode
         }
 
         static readonly Dictionary<string, object> Campos = new Dictionary<string, object> { { "tipo", "cliente" } };
+
+        [Test]
+        public async Task Almacen_EscribirLote_ValidaYTraducePermisos()
+        {
+            var servidor = new ServidorFalso { Estado = EstadoServidor.NoDisponible };
+            var acceso = new FirestoreFalso();
+            var almacen = new AlmacenFirestore(servidor, acceso);
+            var lote = new (string, IReadOnlyDictionary<string, object>)[] { ("usuarios/a", Campos) };
+            Assert.AreEqual(ErroresServidor.NoDisponible, (await almacen.EscribirLote(lote)).Error);
+            Assert.AreEqual(0, acceso.llamadas);
+            servidor.Estado = EstadoServidor.Listo;
+            Assert.AreEqual(ErroresServidor.NoValido, (await almacen.EscribirLote(
+                new (string, IReadOnlyDictionary<string, object>)[] { ("usuarios", Campos) })).Error);
+            Assert.AreEqual(0, acceso.llamadas);
+            acceso.falloAlEscribirLote = new FalloFirestore(7);
+            Assert.AreEqual(ErroresServidor.SinPermiso, (await almacen.EscribirLote(lote)).Error);
+            Assert.AreEqual(1, acceso.llamadas);
+            Assert.AreSame(lote, acceso.loteEscrito);
+        }
 
         [Test]
         public void Almacen_Coleccion_ValidaRutaYAvisaHastaDispose()

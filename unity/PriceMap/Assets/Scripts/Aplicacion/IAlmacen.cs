@@ -26,6 +26,10 @@ namespace PriceMap.Aplicacion
         /// </summary>
         Task<Resultado<bool>> Escribir(string ruta, IReadOnlyDictionary<string, object> campos);
 
+        /// <summary>Escrituras merge atómicas; termina al confirmar el servidor.</summary>
+        Task<Resultado<bool>> EscribirLote(IReadOnlyList<(string ruta, IReadOnlyDictionary<string, object> campos)> escrituras) =>
+            Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.NoDisponible));
+
         /// <summary>
         /// Avisa con el documento de ahora y con cada cambio, hasta que se llame a Dispose. Tras un fallo ya no avisa más.
         /// Un fallo inmediato puede avisar antes de que Escuchar devuelva.

@@ -268,13 +268,14 @@ namespace PriceMap.Tests.EditMode
         {
             Textos.Forzados = c => PrepararInterfaz.TextosEs[c];
             ServicioNavegacion navegacion = null;
+            ServicioCuentas cuentas = null;
             try
             {
                 var prefs = new PreferenciasFalsas();
                 var almacen = new Adaptadores.Firebase.AlmacenEnMemoria();
                 almacen.Poner("usuarios/falsa", new Dictionary<string, object> { ["tipo"] = "cliente" });
                 var auth = new Adaptadores.Firebase.CuentasFalsas();
-                var cuentas = new ServicioCuentas(auth, null, prefs, System.Threading.Tasks.Task.Delay, almacen);
+                cuentas = new ServicioCuentas(auth, null, prefs, System.Threading.Tasks.Task.Delay, almacen);
                 auth.Poner(Adaptadores.Firebase.CuentasFalsas.Ana);
                 navegacion = new ServicioNavegacion(new ServicioUbicacion(new GpsQuieto(), prefs),
                     new ServicioRutas(new RutasQuietas(), null, System.Threading.Tasks.Task.Delay), System.Threading.Tasks.Task.Delay);
@@ -282,6 +283,7 @@ namespace PriceMap.Tests.EditMode
                 Assert.IsTrue(Arranque.Arranque.Componer(new MapaFalso(), pantalla, NuevoTema(), Lugares(), Filtro(), Ahora,
                     navegacion: navegacion, cuentas: cuentas, notificaciones: avisos, preferenciasVisitas: prefs));
                 Assert.IsNotNull(cuentas.Visitas);
+                Assert.IsNotNull(cuentas.Aportes);
 
                 var destino = new Coordenada(0.005, 0);
                 navegacion.Empezar(new Ruta(new[] { new Coordenada(0, 0), destino }, 600, 180, null), destino, "Clínica Areas",
@@ -290,10 +292,11 @@ namespace PriceMap.Tests.EditMode
                 Assert.AreEqual(1, avisos.Programadas.Count);
                 Assert.AreEqual("¿Qué tal en Clínica Areas?", avisos.Programadas[0].titulo);
                 Assert.AreEqual("Cuéntanos cuánto pagaste y gana monedas.", avisos.Programadas[0].texto);
-                cuentas.Visitas.Dispose();
             }
             finally
             {
+                cuentas?.Aportes?.Dispose();
+                cuentas?.Visitas?.Dispose();
                 navegacion?.Terminar();
                 Textos.Forzados = null;
             }

@@ -19,6 +19,18 @@ namespace PriceMap.Adaptadores.Firebase
             catch (Exception e) { throw Traducido(e); }
         }
 
+        public async Task EscribirLote(IReadOnlyList<(string ruta, IReadOnlyDictionary<string, object> campos)> escrituras)
+        {
+            try
+            {
+                var lote = FirebaseFirestore.DefaultInstance.StartBatch();
+                foreach (var (ruta, campos) in escrituras)
+                    lote.Set(Referencia(ruta), ValoresFirestore.Mapa(campos), SetOptions.MergeAll);
+                await lote.CommitAsync();
+            }
+            catch (Exception e) { throw Traducido(e); }
+        }
+
         public async Task Escribir(string ruta, IReadOnlyDictionary<string, object> campos)
         {
             try { await Referencia(ruta).SetAsync(ValoresFirestore.Mapa(campos), SetOptions.MergeAll); }

@@ -57,6 +57,38 @@ namespace PriceMap.Adaptadores.Firebase
             return Task.FromResult(Resultado<bool>.Exito(true));
         }
 
+        public Func<Task<Resultado<bool>>> ResponderLote { get; set; }
+
+        public async Task<Resultado<bool>> EscribirLote(IReadOnlyList<(string ruta, IReadOnlyDictionary<string, object> campos)> escrituras)
+        {
+            if (escrituras == null || escrituras.Count == 0 || escrituras.Any(e =>
+                !AlmacenFirestore.EsDeDocumento(e.ruta) || e.campos == null || e.campos.Count == 0))
+                return Resultado<bool>.Fallo(ErroresServidor.NoValido);
+            var ahora = DateTime.UtcNow;
+            var preparados = escrituras.Select(e => {
+                var campos = new Dictionary<string, object>();
+                Juntar(campos, e.campos, ahora);
+                return (e.ruta, campos);
+            }).ToArray();
+            if (ResponderLote != null)
+            {
+                var respuesta = await ResponderLote();
+                if (!respuesta.Ok) return respuesta;
+            }
+            // Preparar todo antes de publicar; ninguna escucha ve medio lote.
+            var nuevos = new Dictionary<string, Dictionary<string, object>>();
+            foreach (var (ruta, campos) in preparados)
+            {
+                if (!nuevos.TryGetValue(ruta, out var copia))
+                    nuevos[ruta] = copia = documentos.TryGetValue(ruta, out var previo) ? Copia(previo) : new Dictionary<string, object>();
+                Juntar(copia, campos);
+            }
+            foreach (var par in nuevos) documentos[par.Key] = par.Value;
+            Escrituras.AddRange(escrituras);
+            foreach (var ruta in nuevos.Keys) Avisar(ruta);
+            return Resultado<bool>.Exito(true);
+        }
+
         public IDisposable Escuchar(string ruta, Action<Resultado<Documento>> alCambiar)
         {
             if (alCambiar == null) throw new ArgumentNullException(nameof(alCambiar));
@@ -128,7 +160,7 @@ namespace PriceMap.Adaptadores.Firebase
                 if (r == ruta && !escucha.Parada) alCambiar(Resultado<Documento>.Exito(Ver(ruta)));
         }
 
-        static void Juntar(Dictionary<string, object> destino, IReadOnlyDictionary<string, object> campos)
+        static void Juntar(Dictionary<string, object> destino, IReadOnlyDictionary<string, object> campos, DateTime? ahora = null)
         {
             foreach (var par in campos)
             {
@@ -136,17 +168,17 @@ namespace PriceMap.Adaptadores.Firebase
                 {
                     if (!(destino.TryGetValue(par.Key, out var antes) && antes is Dictionary<string, object> dentro))
                         destino[par.Key] = dentro = new Dictionary<string, object>();
-                    Juntar(dentro, mapa);
+                    Juntar(dentro, mapa, ahora);
                 }
-                else destino[par.Key] = Valor(par.Value);
+                else destino[par.Key] = Valor(par.Value, ahora);
             }
         }
 
-        static object Valor(object valor)
+        static object Valor(object valor, DateTime? ahora = null)
         {
             switch (valor)
             {
-                case HoraServidor _: return DateTime.UtcNow;
+                case HoraServidor _: return ahora ?? DateTime.UtcNow;
                 case int i: return (long)i;
                 case short s: return (long)s;
                 case float f: return (double)f;

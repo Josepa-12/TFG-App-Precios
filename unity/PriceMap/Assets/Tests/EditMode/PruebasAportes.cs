@@ -1,0 +1,280 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using NUnit.Framework;
+using PriceMap.Aplicacion;
+using PriceMap.Dominio;
+using PriceMap.Adaptadores.Firebase;
+
+namespace PriceMap.Tests.EditMode
+{
+    /// <summary>Historia 4.4, parte 1: confirmar lo que pagué (lógica).</summary>
+    public class PruebasAportes
+    {
+        sealed class Preferencias : IPreferencias
+        {
+            readonly Dictionary<string, string> datos = new Dictionary<string, string>();
+            public string Leer(string clave) => datos.TryGetValue(clave, out var v) ? v : null;
+            public void Guardar(string clave, string valor) => datos[clave] = valor;
+            public void Borrar(string clave) => datos.Remove(clave);
+        }
+        sealed class Gps : IUbicacion
+        {
+            public EstadoUbicacion Estado => EstadoUbicacion.Activa;
+            public Coordenada? Posicion { get; private set; } = Punto(0);
+            public float? Rumbo => null;
+            public bool PuedePedirPermiso => true;
+            public event Action Cambiado { add { } remove { } }
+            public void PedirPermiso() { }
+            public void Iniciar() { }
+            public void Detener() { }
+            public void AbrirAjustes() { }
+            public bool RutaActiva => false;
+            public bool RutaSoloPrimerPlano => false;
+            public Resultado<bool> IniciarRuta(string texto) => Resultado<bool>.Exito(false);
+            public void ActualizarNotificacion(string texto) { }
+            public void TerminarRuta() { }
+        }
+        sealed class Rutas : IRutas
+        {
+            public Task<Resultado<Ruta>> Calcular(Coordenada origen, Coordenada destino, ModoViaje modo, CancellationToken ct) =>
+                Task.FromResult(Resultado<Ruta>.Exito(new Ruta(new[] { origen, destino }, 600, 120, null)));
+        }
+        sealed class Avisos : INotificaciones
+        {
+            public EstadoNotificaciones Estado { get; set; } = EstadoNotificaciones.Concedido;
+            public event Action Cambiado { add { } remove { } }
+            public void PedirPermiso() { }
+            public readonly List<(string id, string titulo, string texto, DateTime cuando, string datos)> Programadas =
+                new List<(string, string, string, DateTime, string)>();
+            public readonly List<string> Canceladas = new List<string>();
+            public string Abierta;
+            public void Programar(string id, string titulo, string texto, DateTime cuando, string datos) =>
+                Programadas.Add((id, titulo, texto, cuando, datos));
+            public void Cancelar(string id) => Canceladas.Add(id);
+            public int Todas;
+            public void CancelarTodas() => Todas++;
+            public string TomarAbierta() { var d = Abierta; Abierta = null; return d; }
+        }
+
+        static Coordenada Punto(double metros) => new Coordenada(metros / 111194.9266, 0);
+
+        DateTime ahora;
+        Preferencias prefs;
+        AlmacenEnMemoria almacen;
+        CuentasFalsas auth;
+        ServicioCuentas cuentas;
+        ServicioNavegacion nav;
+        ServicioVisitas servicio;
+        Avisos avisos;
+
+        const string Uid = "falsa";
+        string IdHoy => "clinica-areas_" + ahora.ToString("yyyyMMdd");
+        string Ruta(string id) => "usuarios/" + Uid + "/visitas/" + id;
+
+        [SetUp] public void Preparar()
+        {
+            // Los documentos que escribe el servicio llevan la hora real (HoraServidor en memoria): «ahora» parte de ella
+            ahora = DateTime.UtcNow;
+            prefs = new Preferencias(); almacen = new AlmacenEnMemoria(); auth = new CuentasFalsas(); avisos = new Avisos();
+            almacen.Poner("usuarios/" + Uid, new Dictionary<string, object> { ["tipo"] = "cliente" });
+            cuentas = new ServicioCuentas(auth, null, prefs, Task.Delay, almacen);
+            auth.Poner(CuentasFalsas.Ana);
+            nav = new ServicioNavegacion(new ServicioUbicacion(new Gps(), prefs), new ServicioRutas(new Rutas(), null, Task.Delay),
+                Task.Delay, () => ahora);
+            Crear();
+        }
+        void Crear()
+        {
+            servicio?.Dispose();
+            servicio = new ServicioVisitas(nav, cuentas, new VisitasAlmacen(almacen), prefs, () => ahora, avisos,
+                lugar => "¿Qué tal en " + lugar + "?", () => "Cuéntanos cuánto pagaste y gana monedas.");
+        }
+        [TearDown] public void Cerrar() { aportes?.Dispose(); servicio.Dispose(); nav.Terminar(); }
+
+        void Poner(string id, DateTime creado, string estado = "nueva", bool aporte = false, string uid = Uid) =>
+            almacen.Poner("usuarios/" + uid + "/visitas/" + id, new Dictionary<string, object>
+            {
+                ["lugarId"] = id.Substring(0, id.LastIndexOf('_')), ["creado"] = creado,
+                ["aporteHecho"] = aporte, ["estado"] = estado,
+            });
+        object Estado(string id) => almacen.Leer(Ruta(id)).Result.Valor.Campos["estado"];
+
+        // ── Filas de la matriz ──
+
+        ServicioAportes aportes;
+        ServicioAportes Abrir(Lugar lugar, Func<int, Task> esperar = null)
+        {
+            aportes = new ServicioAportes(cuentas, servicio, new AportesFirestore(almacen), _ => lugar, () => ahora, esperar);
+            Poner(IdHoy, ahora.AddHours(-2), "pendiente");
+            Assert.True(servicio.AbrirPregunta(IdHoy));
+            return aportes;
+        }
+        [Test] public async Task ConfirmarVariante_LoteAnonimoExacto_Eventos_YVisitaRespondida()
+        {
+            var s = Abrir(PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto(variante: true)));
+            int respondidas = 0, creados = 0; Aporte aporte = null;
+            s.PreguntaRespondida += _ => respondidas++; s.AporteCreado += a => { creados++; aporte = a; };
+            s.HasIdo(true); s.Elegir("sesion@con-bono"); await s.Confirmar(); await s.Confirmar();
+            Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.IsNull(servicio.PreguntaAbierta);
+            Assert.AreEqual(1, respondidas); Assert.AreEqual(1, creados); Assert.AreEqual("confirmacion", aporte.Tipo);
+            Assert.AreEqual(3, almacen.Escrituras.Count);
+            var publico = almacen.Escrituras[0]; var privado = almacen.Escrituras[1]; var visita = almacen.Escrituras[2];
+            CollectionAssert.AreEquivalent(new[] { "lugarId", "conceptoId", "forma", "importeCent", "creado" }, publico.campos.Keys);
+            Assert.AreEqual("sesion@con-bono", publico.campos["conceptoId"]); Assert.AreEqual(4000, publico.campos["importeCent"]);
+            Assert.AreSame(HoraServidor.Ahora, publico.campos["creado"]); Assert.AreEqual(IdHoy, privado.campos["visitaId"]);
+            Assert.AreEqual(aporte.Id, visita.campos["aporteId"]); Assert.AreEqual("respondida", Estado(IdHoy));
+        }
+        [TestCase(true, "respondida", PasoPregunta.Gracias)] [TestCase(false, "descartada", PasoPregunta.GraciasNoFui)]
+        public void SinConceptosONoFui_SinAporte(bool si, string estado, PasoPregunta paso)
+        {
+            var s = Abrir(PruebasFlujoPregunta.Lugar()); s.HasIdo(si);
+            Assert.AreEqual(estado, Estado(IdHoy)); Assert.AreEqual(paso, s.Flujo.Paso);
+            Assert.AreEqual(1, almacen.Escrituras.Count); Assert.IsNull(servicio.PreguntaAbierta);
+        }
+        [Test] public void AtrasPrimero_Aplaza()
+        {
+            var s = Abrir(PruebasFlujoPregunta.Lugar()); int eventos = 0; s.PreguntaAplazada += _ => eventos++;
+            s.Atras(); Assert.AreEqual(1, eventos); Assert.IsNull(servicio.PreguntaAbierta); Assert.AreEqual("pendiente", Estado(IdHoy));
+        }
+        [TestCase(PasoPregunta.HasIdo)] [TestCase(PasoPregunta.QueUsaste)] [TestCase(PasoPregunta.TeCosto)] [TestCase(PasoPregunta.OtroPrecio)]
+        public void MasTarde_CierraYPreservaPendiente(PasoPregunta paso)
+        {
+            var s = Abrir(PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto(variante: true)));
+            if (paso != PasoPregunta.HasIdo) s.HasIdo(true);
+            if (paso == PasoPregunta.TeCosto || paso == PasoPregunta.OtroPrecio) s.Elegir("sesion");
+            if (paso == PasoPregunta.OtroPrecio) s.OtroPrecio();
+            s.MasTarde(); Assert.IsNull(servicio.PreguntaAbierta); Assert.IsNull(s.Flujo); Assert.AreEqual("pendiente", Estado(IdHoy));
+        }
+        [TestCase(ErroresServidor.SinPermiso)] [TestCase(ErroresServidor.CuotaAgotada)]
+        public async Task Error_NoCreaAporte(string error)
+        {
+            var s = Abrir(PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto()));
+            almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(error));
+            s.HasIdo(true); await s.Confirmar();
+            Assert.AreEqual(PasoPregunta.TeCosto, s.Flujo.Paso);
+            Assert.AreEqual(error == ErroresServidor.SinPermiso ? ServicioAportes.VisitaSinRespuestas : error, s.Error);
+            Assert.AreEqual(error == ErroresServidor.SinPermiso ? "descartada" : "pendiente", Estado(IdHoy));
+            Assert.False(almacen.Escrituras.Any(e => e.ruta.Contains("/aportes/")));
+        }
+        [Test] public async Task SinRespuesta_GraciasALos8s_LoteSigueVivo()
+        {
+            var plazo = new TaskCompletionSource<bool>(); var respuesta = new TaskCompletionSource<Resultado<bool>>(); int msEspera = 0;
+            var s = Abrir(PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto()), ms => { msEspera = ms; return plazo.Task; });
+            almacen.ResponderLote = () => respuesta.Task; s.HasIdo(true); var confirmar = s.Confirmar();
+            Assert.False(confirmar.IsCompleted); Assert.AreEqual(8000, msEspera); plazo.SetResult(true); await confirmar;
+            Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.False(respuesta.Task.IsCompleted);
+            respuesta.SetResult(Resultado<bool>.Exito(true)); await Task.Yield();
+            Assert.AreEqual("respondida", Estado(IdHoy)); Assert.AreEqual(3, almacen.Escrituras.Count);
+        }
+        [Test] public async Task LoteAtomico_NingunaEscuchaVeMedioLote()
+        {
+            var a = new Aporte("clinica-areas", "consulta", 4000); var v = new Visita("clinica-areas", ahora); bool vio = false;
+            using (almacen.Escuchar("lugares/clinica-areas/aportes/" + a.Id, r => {
+                if (!r.Valor.Existe) return; vio = true;
+                var privada = almacen.Leer("usuarios/falsa/aportes/" + a.Id).Result.Valor;
+                Assert.True(privada.Existe);
+                Assert.AreEqual(r.Valor.Campos["creado"], privada.Campos["creado"]);
+                Assert.AreEqual(a.Id, almacen.Leer(Ruta(v.Id)).Result.Valor.Campos["aporteId"]);
+            })) await new AportesFirestore(almacen).Crear("falsa", v, a);
+            Assert.True(vio);
+        }
+        [Test] public async Task CuentaNegocio_NoPuedeConfirmar()
+        {
+            var s = Abrir(PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto())); s.HasIdo(true);
+            auth.Poner(null);
+            almacen.Poner("usuarios/falsa", new Dictionary<string, object> { ["tipo"] = "negocio" });
+            auth.Poner(CuentasFalsas.Ana); await s.Confirmar();
+            Assert.False(almacen.Escrituras.Any(e => e.ruta.Contains("/aportes/")));
+        }
+        [Test] public async Task RechazoTrasPlazo_DescartaLaVisita()
+        {
+            var respuesta = new TaskCompletionSource<Resultado<bool>>();
+            var s = Abrir(PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto()), _ => Task.CompletedTask);
+            almacen.ResponderLote = () => respuesta.Task; s.HasIdo(true); await s.Confirmar();
+            respuesta.SetResult(Resultado<bool>.Fallo(ErroresServidor.SinPermiso)); await Task.Yield();
+            Assert.AreEqual("descartada", Estado(IdHoy)); Assert.AreEqual(ServicioAportes.VisitaSinRespuestas, s.Error);
+        }
+        [Test] public async Task RespuestaDeSesionAnterior_NoAfectaPreguntaNueva()
+        {
+            var respuesta = new TaskCompletionSource<Resultado<bool>>();
+            var s = Abrir(PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto()));
+            almacen.ResponderLote = () => respuesta.Task; s.HasIdo(true); var envio = s.Confirmar();
+            auth.Poner(null); auth.Poner(CuentasFalsas.Ana); Assert.True(servicio.AbrirPregunta(IdHoy));
+            var nueva = s.Flujo;
+            respuesta.SetResult(Resultado<bool>.Fallo(ErroresServidor.SinPermiso)); await envio;
+            Assert.AreSame(nueva, s.Flujo); Assert.AreEqual(PasoPregunta.HasIdo, s.Flujo.Paso); Assert.IsNull(s.Error);
+        }
+        [Test] public async Task LoteInvalido_NoEscribeNada()
+        {
+            var r = await almacen.EscribirLote(new (string, IReadOnlyDictionary<string, object>)[] {
+                ("usuarios/falsa", new Dictionary<string, object> { ["nombre"] = "otro" }),
+                ("invalida", new Dictionary<string, object> { ["a"] = 1 }) });
+            Assert.False(r.Ok); Assert.IsEmpty(almacen.Escrituras);
+            Assert.False((await almacen.Leer("usuarios/falsa")).Valor.Campos.ContainsKey("nombre"));
+        }
+        [Test] public async Task CuotaTrasPlazo_RestauraPendienteYError()
+        {
+            var plazo = new TaskCompletionSource<bool>();
+            var respuesta = new TaskCompletionSource<Resultado<bool>>();
+            var s = Abrir(PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto()), _ => plazo.Task);
+            almacen.ResponderLote = () => respuesta.Task;
+            s.HasIdo(true); var envio = s.Confirmar();
+            plazo.SetResult(true); await envio;
+            Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.IsEmpty(servicio.Pendientes);
+            respuesta.SetResult(Resultado<bool>.Fallo(ErroresServidor.CuotaAgotada)); await Task.Yield();
+            Assert.AreEqual(ErroresServidor.CuotaAgotada, s.Error);
+            var pendiente = servicio.Pendientes.Single();
+            Assert.AreEqual(IdHoy, pendiente.Id); Assert.AreEqual(EstadoVisita.Pendiente, pendiente.Estado);
+            Assert.False(pendiente.AporteHecho); Assert.IsNull(pendiente.AporteId);
+        }
+        [Test] public async Task MasTarde_Enviando_NoAplaza()
+        {
+            var respuesta = new TaskCompletionSource<Resultado<bool>>();
+            var s = Abrir(PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto()));
+            almacen.ResponderLote = () => respuesta.Task;
+            int aplazadas = 0; s.PreguntaAplazada += _ => aplazadas++;
+            s.HasIdo(true); var envio = s.Confirmar(); s.MasTarde();
+            Assert.True(s.Enviando); Assert.IsNotNull(servicio.PreguntaAbierta);
+            Assert.AreEqual(PasoPregunta.TeCosto, s.Flujo.Paso); Assert.AreEqual(0, aplazadas);
+            respuesta.SetResult(Resultado<bool>.Exito(true)); await envio;
+        }
+        [TestCase(true, true)] [TestCase(true, false)] [TestCase(false, true)] [TestCase(false, false)]
+        public void Gracias_AtrasOMasTarde_SoloLimpia(bool si, bool atras)
+        {
+            var s = Abrir(PruebasFlujoPregunta.Lugar()); s.HasIdo(si);
+            int aplazadas = 0, cambios = 0; s.PreguntaAplazada += _ => aplazadas++; s.Cambiado += () => cambios++;
+            int escrituras = almacen.Escrituras.Count;
+            if (atras) s.Atras(); else s.MasTarde();
+            Assert.IsNull(s.Flujo); Assert.IsNull(s.Error); Assert.AreEqual(1, cambios);
+            Assert.AreEqual(0, aplazadas); Assert.AreEqual(escrituras, almacen.Escrituras.Count);
+            s.MasTarde(); Assert.AreEqual(1, cambios); Assert.AreEqual(0, aplazadas);
+        }
+        [Test] public void LugarDesconocido_SePuedeAplazar()
+        {
+            var s = Abrir(null); int aplazadas = 0; s.PreguntaAplazada += _ => aplazadas++;
+            Assert.IsNull(s.Flujo); Assert.AreEqual(ErroresServidor.NoEncontrado, s.Error);
+            s.MasTarde(); Assert.IsNull(servicio.PreguntaAbierta); Assert.IsNull(s.Error);
+            Assert.AreEqual(1, aplazadas); Assert.AreEqual(IdHoy, servicio.Pendientes.Single().Id);
+        }
+        [Test] public void NoFui_VisitaCaducada_NoAvanzaSiNoSeDescarta()
+        {
+            var s = Abrir(PruebasFlujoPregunta.Lugar());
+            ahora = ahora.AddHours(25);
+            int respondidas = 0; s.PreguntaRespondida += _ => respondidas++;
+            s.HasIdo(false);
+            Assert.AreEqual(PasoPregunta.HasIdo, s.Flujo.Paso);
+            Assert.AreEqual(ServicioAportes.VisitaSinRespuestas, s.Error);
+            Assert.IsNotNull(servicio.PreguntaAbierta); Assert.AreEqual(0, respondidas);
+        }
+        [Test] public void ElegirIdDesconocido_NoLanzaNiAvanza()
+        {
+            var s = Abrir(PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto(variante: true))); s.HasIdo(true);
+            Assert.DoesNotThrow(() => s.Elegir("desconocido"));
+            Assert.AreEqual(ErroresServidor.NoValido, s.Error); Assert.AreEqual(PasoPregunta.QueUsaste, s.Flujo.Paso);
+            s.Elegir("sesion"); Assert.IsNull(s.Error); Assert.AreEqual(PasoPregunta.TeCosto, s.Flujo.Paso);
+        }
+    }
+}

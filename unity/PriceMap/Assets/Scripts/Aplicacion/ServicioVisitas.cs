@@ -294,6 +294,35 @@ namespace PriceMap.Aplicacion
             return true;
         }
 
+        /// <summary>Cierra una respuesta; con aporte el lote ya escribió el estado.</summary>
+        internal void Responder(Visita visita, string aporteId = null)
+        {
+            if (!Activo()) return;
+            if (aporteId == null) CambiarEstado(visita, EstadoVisita.Respondida);
+            conocidas[visita.Id] = new Visita(visita.LugarId, visita.Fecha, visita.Creado,
+                EstadoVisita.Respondida, aporteId != null, aporteId);
+            if (PreguntaAbierta?.Id == visita.Id) Cerrar();
+            notificaciones?.Cancelar(IdNotificacion(uid, visita.Id));
+            Actualizar();
+        }
+
+        internal void Restaurar(Visita visita)
+        {
+            if (!Activo()) return;
+            conocidas[visita.Id] = visita;
+            Actualizar();
+        }
+
+        internal void RechazarAporte(Visita visita)
+        {
+            if (!Activo()) return;
+            conocidas[visita.Id] = new Visita(visita.LugarId, visita.Fecha, visita.Creado, EstadoVisita.Descartada, false);
+            if (PreguntaAbierta?.Id == visita.Id) Cerrar();
+            notificaciones?.Cancelar(IdNotificacion(uid, visita.Id));
+            CambiarEstado(visita, EstadoVisita.Descartada);
+            Actualizar();
+        }
+
         bool Activo() => !cerrado && uid != null && leidas && cuentas.Usuario?.Uid == uid && cuentas.EsCliente && !cuentas.Borrando;
 
         void Abrir(Visita v)
@@ -440,7 +469,7 @@ namespace PriceMap.Aplicacion
                 : creadasAqui.TryGetValue(d.Id, out var local) ? local : ahora;
             bool aporte = c.TryGetValue("aporteHecho", out var a) && a is bool b && b;
             int corte = d.Id.LastIndexOf('_');
-            visita = new Visita(lugarId, corte >= 0 ? d.Id.Substring(corte + 1) : "", creado, estado, aporte);
+            visita = new Visita(lugarId, corte >= 0 ? d.Id.Substring(corte + 1) : "", creado, estado, aporte, c.TryGetValue("aporteId", out var aid) ? aid as string : null);
             return true;
         }
 

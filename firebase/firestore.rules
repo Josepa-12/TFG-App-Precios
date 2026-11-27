@@ -123,7 +123,7 @@ service cloud.firestore {
           ? ['lugarId', 'conceptoId', 'forma', 'creado', 'importeCent', 'minCent', 'maxCent', 'visitaId']
           : ['lugarId', 'conceptoId', 'forma', 'creado', 'importeCent', 'minCent', 'maxCent'])
         && (!privado || (d.visitaId is string && d.visitaId.matches('^[a-z0-9-]{1,60}_[0-9]{8}$')))
-        && identificadorValido(d.lugarId) && identificadorValido(d.conceptoId)
+        && identificadorValido(d.lugarId) && (d.conceptoId is string && d.conceptoId.matches('^[a-z0-9-]{1,60}(@[a-z0-9-]{1,60})?$'))
         && d.creado == request.time && valoresValidos(d);
     }
     // Cada lado exige !exists del otro (sin reutilizarlo) y lo compara con getAfter

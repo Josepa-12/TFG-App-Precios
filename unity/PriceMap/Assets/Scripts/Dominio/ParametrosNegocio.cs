@@ -6,6 +6,9 @@ namespace PriceMap.Dominio
     /// </summary>
     public static class ParametrosNegocio
     {
+        public const int AporteMaximoCent = 10000000;
+        public const int AporteEsperaSegundos = 8;
+
         // Visitas (historia 4.2)
         /// <summary>FR22: visita a 5 min o menos del destino; el día del id es UTC.</summary>
         public const int VisitaSegundosRestantes = 300;
