@@ -332,6 +332,7 @@ namespace PriceMap.UI
             CrearBuscador();
             if (cuentas != null) CrearCuenta(cuentas);
             CrearFavoritos(cuentas?.Favoritos, lugares);
+            CrearPreguntas(lugares);
 
             // Posición del usuario, encima de lugares y puntos, y la explicación del permiso (modal)
             if (this.ubicacion != null) CrearUbicacion();
@@ -799,7 +800,7 @@ namespace PriceMap.UI
         public bool AvisoAbierto => aviso != null && aviso.Abierta;
 
         /// <summary>True con alguna ventana modal de la ubicación (explicación o aviso), la bienvenida o la cuenta a la vista.</summary>
-        public bool ModalUbicacionAbierta => NombreFavoritoAbierto || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
+        public bool ModalUbicacionAbierta => PreguntasAbiertas || NombreFavoritoAbierto || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
             || PerfilAbierto;
 
         /// <summary>
@@ -1771,7 +1772,7 @@ namespace PriceMap.UI
         void ColocarAtribucion()
         {
             if (buscador == null || atribucion == null || rutaActiva || EligiendoRuta) return; // con ruta, encima de su tarjeta (ColocarControlesRuta)
-            atribucion.style.bottom = buscador.AltoCapsula + HojaBuscador.MargenAbajo + 8f;
+            atribucion.style.bottom = buscador.AltoCapsula + HojaBuscador.MargenAbajo + 8f + (BotonPreguntasVisible ? BotonPendientes.Hueco : 0f);
         }
 
         // El usuario empieza a desplegar el buscador: la ficha y el menú nunca están abiertos a la vez que la hoja
@@ -3509,6 +3510,8 @@ namespace PriceMap.UI
         /// </summary>
         public bool Atras()
         {
+            if (PreguntaVista != null) { visitasPreguntas.MasTarde(); return true; }
+            if (PendientesVista != null) { CerrarPendientes(); return true; }
             if (NombreFavoritoAbierto) { CerrarNombreFavorito(); return true; }
             if (BienvenidaAbierta) { bienvenida.Atras(); return true; }
             if (CuentaAbierta) { cuentas.Atras(); return true; }
@@ -3534,6 +3537,7 @@ namespace PriceMap.UI
 
         void Update()
         {
+            ColocarBotonPreguntas();
             if (Input.GetKeyDown(KeyCode.Escape)) TeclaAtras();
             if (compartidoPendiente != null) AplicarCompartidoPendiente(); // al cerrarse la ventana de ubicación
         }
@@ -3547,6 +3551,7 @@ namespace PriceMap.UI
         void OnDestroy()
         {
             if (tema != null) tema.Cambiado -= AlCambiarTema;
+            OlvidarPreguntas();
             OlvidarFavoritos();
             OlvidarAjustes();
             if (filtro != null) filtro.Cambiado -= AlCambiarFiltro;
@@ -3801,6 +3806,7 @@ namespace PriceMap.UI
             if (raiz == null) return zonasOcupadas;
             Ocupar(pildora);
             if (MenuAbierto) Ocupar(menu);
+            if (BotonPreguntasVisible) Ocupar(BotonPreguntas);
             Ocupar(columnaControles); // tema y ubicación
             if (zoom != null && zoom.ClassListContains("visible")) Ocupar(zoom);
             Ocupar(buscador); // la cápsula (o lo que cubre la hoja desplegada)

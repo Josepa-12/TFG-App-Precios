@@ -311,6 +311,7 @@ namespace PriceMap.Tests.EditMode
             Eleccion.Marcar(TipoCuenta.Cliente);
             Eleccion.PulsarContinuar();
             Assert.IsFalse(pantalla.Accesibilidad.Modal);
+            delMapa.Add(Textos.T(ClavesTexto.PreguntasNinguna));
             CollectionAssert.AreEqual(delMapa, Recorrido());
         }
 

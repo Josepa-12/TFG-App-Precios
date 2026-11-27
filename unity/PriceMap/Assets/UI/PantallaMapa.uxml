@@ -63,5 +63,7 @@
         <ui:VisualElement name="hueco-tipo-cuenta" class="hueco-explicacion" picking-mode="Ignore" />
         <!-- Bienvenida del primer arranque (PantallaBienvenida, historia 3.1): opaca y encima de todo; vacío después -->
         <ui:VisualElement name="hueco-bienvenida" class="hueco-explicacion" picking-mode="Ignore" />
+        <!-- La notificación puede abrir una pregunta sobre otra ventana; Atrás atiende esta hoja primero. -->
+        <ui:VisualElement name="hueco-preguntas" class="hueco-explicacion" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

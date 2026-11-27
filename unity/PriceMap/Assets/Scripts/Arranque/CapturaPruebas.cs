@@ -332,7 +332,7 @@ namespace PriceMap.Arranque
                 (nameof(NavegacionSigue), NavegacionSigue), (nameof(NavegacionFlecha), NavegacionFlecha),
                 (nameof(NavegacionVoz), NavegacionVoz), (nameof(Llegada), Llegada), (nameof(Bienvenida), Bienvenida),
                 (nameof(Cuenta), Cuenta), (nameof(CuentaCorreo), CuentaCorreo), (nameof(TipoDeCuenta), TipoDeCuenta),
-                (nameof(Perfil), Perfil), (nameof(Ajustes), Ajustes), (nameof(Favoritos), Favoritos),
+                (nameof(Perfil), Perfil), (nameof(Ajustes), Ajustes), (nameof(Favoritos), Favoritos), (nameof(Preguntas), Preguntas),
             };
             var solo = GruposPedidos();
             if (solo != null)
@@ -3037,6 +3037,70 @@ namespace PriceMap.Arranque
             yield return new WaitForSeconds(0.5f);
         }
 
+        IEnumerator Preguntas()
+        {
+            PonerTipoCaptura(true);
+            cuentasCaptura.Poner(PriceMap.Adaptadores.Firebase.CuentasFalsas.Ana);
+            var servicio = pantalla.Cuentas.Visitas;
+            if (servicio == null) { Debug.LogError("PriceMap: falta ServicioVisitas en la captura."); yield break; }
+            var lugares = pantalla.Capa.Marcadores.Select(m => m.Lugar).Where(l => !l.Publico).Take(3).ToArray();
+            var rutas = new List<string>();
+            void Poner(int cantidad)
+            {
+                foreach (var ruta in rutas) almacenCaptura.Poner(ruta, null);
+                rutas.Clear();
+                for (int i = 0; i < cantidad; i++)
+                {
+                    var creado = DateTime.UtcNow.AddHours(-2 - i);
+                    var visita = new Visita(lugares[i].Id, creado, EstadoVisita.Pendiente);
+                    var ruta = ServicioVisitas.Coleccion(pantalla.Cuentas.Usuario.Uid) + "/" + visita.Id;
+                    rutas.Add(ruta);
+                    almacenCaptura.Poner(ruta, new Dictionary<string, object> {
+                        ["lugarId"] = visita.LugarId, ["estado"] = "pendiente", ["creado"] = creado, ["aporteHecho"] = false });
+                }
+            }
+            try
+            {
+                foreach (bool oscuro in new[] { false, true })
+                {
+                    if ((tema.Actual == Tema.Oscuro) != oscuro) tema.Alternar();
+                    string sufijo = oscuro ? "-oscuro" : "";
+                    Poner(1);
+                    yield return new WaitForSeconds(.5f);
+                    yield return Capturar("preguntas-una" + sufijo);
+                    pantalla.AbrirPendientes();
+                    yield return new WaitForSeconds(.5f);
+                    yield return Capturar("pregunta" + sufijo);
+                    pantalla.Atras();
+                    Poner(3);
+                    yield return new WaitForSeconds(.5f);
+                    yield return Capturar("preguntas-tres" + sufijo);
+                    pantalla.AbrirPendientes();
+                    yield return new WaitForSeconds(.5f);
+                    yield return Capturar("preguntas-lista" + sufijo);
+                    EscalaFuente.Forzada = () => 2f;
+                    CambiarAnchoPanel(360f);
+                    EscalaFuente.Aplicar(pantalla.GetComponent<UIDocument>().rootVisualElement, 2f);
+                    yield return new WaitForSeconds(.5f);
+                    yield return Capturar("preguntas-lista-200" + sufijo);
+                    var lista = pantalla.PendientesVista;
+                    lista.Lista.ScrollTo(lista.Nota);
+                    yield return new WaitForSeconds(.3f);
+                    if (lista.Nota.worldBound.yMax > lista.Lista.contentViewport.worldBound.yMax + 1f)
+                        Debug.LogError("PriceMap: no se puede alcanzar el final de pendientes al 200 %.");
+                    yield return Capturar("preguntas-lista-200-final" + sufijo);
+                    pantalla.Atras(); RestaurarAnchoYFuente();
+                }
+            }
+            finally
+            {
+                servicio.MasTarde();
+                if (pantalla.PendientesVista != null) pantalla.Atras();
+                foreach (var ruta in rutas) almacenCaptura.Poner(ruta, null);
+                RestaurarAnchoYFuente(); cuentasCaptura.Poner(null);
+            }
+        }
+
         IEnumerator Favoritos()
         {
             PonerTipoCaptura(true);
@@ -3379,10 +3443,16 @@ namespace PriceMap.Arranque
             fondo.Create(); interfaz.Create();
             var destinoPanel = panel.targetTexture;
             var destinoCamara = camara.targetTexture;
+            var limpiarPanel = panel.clearColor;
+            var colorPanel = panel.colorClearValue;
+            panel.clearColor = true;
+            panel.colorClearValue = Color.clear;
             panel.targetTexture = interfaz;
             camara.targetTexture = fondo;
             yield return null;
             yield return new WaitForEndOfFrame();
+            // La ventana oculta puede omitir el render automático de la cámara.
+            camara.Render();
             var anterior = RenderTexture.active;
             var imagen = new Texture2D(Screen.width, Screen.height, TextureFormat.RGBA32, false);
             var ui = new Texture2D(Screen.width, Screen.height, TextureFormat.RGBA32, false);
@@ -3402,6 +3472,8 @@ namespace PriceMap.Arranque
             File.WriteAllBytes(Path.Combine(carpeta, nombre + ".png"), imagen.EncodeToPNG());
             RenderTexture.active = anterior;
             panel.targetTexture = destinoPanel;
+            panel.clearColor = limpiarPanel;
+            panel.colorClearValue = colorPanel;
             camara.targetTexture = destinoCamara;
             Destroy(imagen); Destroy(ui); fondo.Release(); interfaz.Release(); Destroy(fondo); Destroy(interfaz);
             yield return null;

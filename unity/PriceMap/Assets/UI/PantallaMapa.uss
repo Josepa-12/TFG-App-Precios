@@ -3897,3 +3897,38 @@
 
 .favoritos__punto { background-color: transparent; color: var(--color-chincheta-detalle); }
 .favoritos__punto .buscador__resultado-glifo { color: var(--color-chincheta); }
+.boton-pendientes {
+    position: absolute; right: 0; width: 56px; height: 56px;
+    background-color: var(--color-glass); color: var(--color-muted);
+    border-radius: 28px; border-width: 1px; border-color: var(--color-glass-edge);
+}
+.boton-pendientes:disabled { opacity: 1; }
+.boton-pendientes--activo {
+    background-color: var(--color-reward); color: var(--color-reward-ink); border-color: var(--color-reward-edge);
+}
+.boton-pendientes__numero {
+    position: absolute; right: -3px; top: -5px; min-width: 23px; min-height: 23px;
+    padding-left: 4px; padding-right: 4px; margin: 0; border-radius: 999px;
+    border-width: 2px; border-color: white; background-color: var(--color-danger);
+    color: white; font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.tema-oscuro .boton-pendientes__numero { border-color: var(--color-bg); color: var(--color-bg); }
+.preguntas-velo { position: absolute; left: 0; right: 0; top: 0; bottom: 0; justify-content: flex-end; background-color: rgba(0,0,0,0.28); }
+.preguntas-hoja { background-color: var(--color-surface); color: var(--color-text); border-top-left-radius: 28px; border-top-right-radius: 28px; padding: 20px 20px 28px 20px; max-height: 80%; flex-shrink: 1; }
+.preguntas-cabecera { flex-direction: row; align-items: center; flex-shrink: 0; }
+.preguntas-cabecera > .preguntas-texto { flex-grow: 1; flex-shrink: 1; }
+.preguntas-cabecera > .boton-redondo { flex-shrink: 0; }
+.preguntas-lista { flex-shrink: 1; }
+.preguntas-hoja .unity-scroll-view__content-and-vertical-scroll-container,
+.preguntas-hoja.unity-scroll-view .unity-scroll-view__content-and-vertical-scroll-container { flex-grow: 1; flex-shrink: 1; }
+.preguntas-hoja .unity-scroll-view__content-viewport { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
+.preguntas-hoja .unity-scroll-view__content-container { flex-shrink: 0; }
+.preguntas-texto { white-space: normal; margin: 0 0 12px 0; flex-shrink: 0; }
+.preguntas-texto.t-meta { color: var(--color-muted); }
+.preguntas-fila { flex-direction: row; align-items: center; min-height: 80px; flex-shrink: 0; background-color: var(--color-surface-2); border-width: 0; border-radius: 16px; margin: 4px 0; padding: 12px; color: var(--color-text); }
+.preguntas-fila-textos { flex-grow: 1; flex-shrink: 1; }
+.preguntas-fila .preguntas-texto { margin-bottom: 4px; }
+.preguntas-color { width: 12px; height: 40px; border-radius: 6px; flex-shrink: 0; margin-right: 12px; background-color: var(--color-pin-servicio); }
+.preguntas-color.ficha__muestra--hosteleria { background-color: var(--color-pin-hosteleria); }
+.preguntas-color.ficha__muestra--ocio { background-color: var(--color-pin-ocio); }
+.preguntas-mas-tarde { min-height: 52px; flex-shrink: 0; margin-top: 16px; padding: 12px; border-radius: 26px; border-width: 0; background-color: var(--color-reward); color: var(--color-reward-ink); white-space: normal; -unity-text-align: middle-center; }

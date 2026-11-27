@@ -20,8 +20,20 @@ namespace PriceMap.UI
         public const string FavoritosError = "favoritos.error";
 
         // Pregunta de llegada (historia 4.3)
+        public const string PreguntasTitulo = "preguntas.titulo";
+        public const string PreguntasSubtitulo = "preguntas.subtitulo";
+        public const string PreguntasCaducan = "preguntas.caducan";
+        public const string PreguntasAnuncio = "preguntas.anuncio";
+        public const string PreguntasNinguna = "preguntas.ninguna";
+        public const string PreguntasCerrar = "preguntas.cerrar";
+        public const string PreguntasHoy = "preguntas.hoy";
+        public const string PreguntasAyer = "preguntas.ayer";
+        public const string PreguntaHoy = "pregunta.hoy";
+        public const string PreguntaAyer = "pregunta.ayer";
+        public const string PreguntaVisita = "pregunta.visita";
+        public const string PreguntaMasTarde = "pregunta.mas-tarde";
         /// <summary>Título de la notificación +1 h: {0} lugar («¿Qué tal en Clínica Areas?»).</summary>
-        public const string PreguntaNotificacionTitulo = "pregunta.notificacion.titulo";
+        public const string PreguntaNotificacionTitulo ="pregunta.notificacion.titulo";
         /// <summary>Texto de la notificación +1 h («Cuéntanos cuánto pagaste y gana monedas.»).</summary>
         public const string PreguntaNotificacionTexto = "pregunta.notificacion.texto";
 
@@ -601,6 +613,7 @@ namespace PriceMap.UI
         public static readonly string[] Todas =
         {
             PreguntaNotificacionTitulo, PreguntaNotificacionTexto,
+            PreguntasTitulo, PreguntasSubtitulo, PreguntasCaducan, PreguntasAnuncio, PreguntasNinguna, PreguntasCerrar, PreguntasHoy, PreguntasAyer, PreguntaHoy, PreguntaAyer, PreguntaVisita, PreguntaMasTarde,
             LlegadaTitulo, LlegadaA, LlegadaCierre, LlegadaAnuncio,
             BienvenidaTituloPrecios, BienvenidaMira, BienvenidaNegocios, BienvenidaGuia, BienvenidaSiguiente,
             BienvenidaTituloPrivacidad, BienvenidaPrivacidadUbicacion, BienvenidaPrivacidadEnvios,

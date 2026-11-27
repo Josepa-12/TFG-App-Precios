@@ -173,10 +173,13 @@ namespace PriceMap.UI
             var r = Insignia.contentRect;
             float lado = Mathf.Min(r.width, r.height);
             if (lado <= 0f) return;
-            var c = r.center;
+            DibujarEuro(mgc.painter2D, r.center, lado, Insignia.resolvedStyle.color);
+        }
+
+        internal static void DibujarEuro(Painter2D p, Vector2 c, float lado, Color color)
+        {
             float radio = lado * 0.32f;
-            var p = mgc.painter2D;
-            p.strokeColor = Insignia.resolvedStyle.color;
+            p.strokeColor = color;
             p.lineWidth = Mathf.Max(1f, lado * 0.12f);
             p.lineCap = LineCap.Round;
             var centroC = c + new Vector2(lado * 0.08f, 0f);

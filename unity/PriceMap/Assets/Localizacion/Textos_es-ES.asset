@@ -1535,6 +1535,54 @@ MonoBehaviour:
     m_Localized: "Cu\xE9ntanos cu\xE1nto pagaste y gana monedas."
     m_Metadata:
       m_Items: []
+  - m_Id: 2980248529395816
+    m_Localized: "Preguntas pendientes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395817
+    m_Localized: "Elige un sitio para contarnos cuánto pagaste."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395818
+    m_Localized: "Las preguntas caducan 24 horas después de la visita."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395819
+    m_Localized: "Preguntas pendientes, {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395820
+    m_Localized: "Sin preguntas pendientes, desactivado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395821
+    m_Localized: "Cerrar preguntas pendientes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395822
+    m_Localized: "Hoy, {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395823
+    m_Localized: "Ayer, {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395824
+    m_Localized: "hoy, {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395825
+    m_Localized: "ayer, {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395826
+    m_Localized: "Visita de {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395827
+    m_Localized: "Más tarde"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

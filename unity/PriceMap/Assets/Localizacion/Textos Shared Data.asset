@@ -1507,6 +1507,54 @@ MonoBehaviour:
     m_Key: pregunta.notificacion.texto
     m_Metadata:
       m_Items: []
+  - m_Id: 2980248529395816
+    m_Key: preguntas.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395817
+    m_Key: preguntas.subtitulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395818
+    m_Key: preguntas.caducan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395819
+    m_Key: preguntas.anuncio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395820
+    m_Key: preguntas.ninguna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395821
+    m_Key: preguntas.cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395822
+    m_Key: preguntas.hoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395823
+    m_Key: preguntas.ayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395824
+    m_Key: pregunta.hoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395825
+    m_Key: pregunta.ayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395826
+    m_Key: pregunta.visita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2980248529395827
+    m_Key: pregunta.mas-tarde
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
