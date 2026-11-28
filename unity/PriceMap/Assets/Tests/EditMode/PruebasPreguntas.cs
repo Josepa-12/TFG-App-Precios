@@ -209,9 +209,9 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(2, EscriturasDe(id));       // creación y un único cambio de estado
         }
 
-        [Test] public void Caducada_25h_FueraDePendientes()
+        [Test] public void Caducada_8dias_FueraDePendientes()
         {
-            Poner("bar_vieja", ahora.AddHours(-25), "pendiente");
+            Poner("bar_vieja", ahora.AddDays(-8), "pendiente");
             Poner("bar_reciente", ahora.AddHours(-23), "pendiente");
             servicio.Revisar();
             CollectionAssert.AreEqual(new[] { "bar_reciente" }, servicio.Pendientes.Select(v => v.Id));
@@ -408,7 +408,7 @@ namespace PriceMap.Tests.EditMode
         [Test] public void AppDelanteMasDeUnaHora_ComprobarPasaAPendienteYQuitaCaducadas()
         {
             Poner("bar_x", ahora.AddMinutes(-30));
-            Poner("bar_y", ahora.AddHours(-23.5), "pendiente");
+            Poner("bar_y", ahora.AddHours(-167.5), "pendiente");
             servicio.Comprobar();
             CollectionAssert.AreEqual(new[] { "bar_y" }, servicio.Pendientes.Select(v => v.Id));
             ahora = ahora.AddMinutes(45);
@@ -453,7 +453,7 @@ namespace PriceMap.Tests.EditMode
             Assert.IsFalse(ReglaPreguntas.EsPendiente(nueva, t0.AddMinutes(59)));
             Assert.IsTrue(ReglaPreguntas.EsPendiente(nueva, t0.AddMinutes(60)));
             Assert.IsTrue(ReglaPreguntas.PasaAPendiente(nueva, t0.AddMinutes(60)));
-            Assert.IsFalse(ReglaPreguntas.EsPendiente(nueva, t0.AddHours(24)));
+            Assert.IsFalse(ReglaPreguntas.EsPendiente(nueva, t0.AddHours(168)));
             var conAporte = new Visita("bar", "20261118", t0, EstadoVisita.Pendiente, true);
             Assert.IsFalse(ReglaPreguntas.EsPendiente(conAporte, t0.AddHours(2)));
             Assert.AreEqual(t0.AddHours(1), ReglaPreguntas.Aviso(t0));

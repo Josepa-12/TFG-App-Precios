@@ -1,10 +1,12 @@
 using PriceMap.Aplicacion;
+using PriceMap.Dominio;
 using UnityEngine.UIElements;
 
 namespace PriceMap.UI
 {
     public partial class PantallaMapa
     {
+        ServicioAportes aportesPreguntas;
         ServicioVisitas visitasPreguntas;
         ServicioLugares lugaresPreguntas;
         object exclusivoAntesPreguntas;
@@ -30,12 +32,13 @@ namespace PriceMap.UI
             if (visitasPreguntas != null)
             {
                 visitasPreguntas.PendientesCambiadas += PintarPendientes;
-                visitasPreguntas.PreguntaCambiada += PintarPregunta;
+                visitasPreguntas.PreguntaCambiada += SeguirPreguntaVisitas;
             }
             PintarPendientes(); PintarPregunta();
         }
         void ColocarBotonPreguntas()
         {
+            EngancharAportes();
             if (BotonPreguntas == null) return;
             bool visible = BotonPreguntasVisible;
             bool cambio = (BotonPreguntas.style.display != DisplayStyle.None) != visible;
@@ -96,23 +99,66 @@ namespace PriceMap.UI
         {
             var vista = PendientesVista; PendientesVista = null; QuitarHojaPreguntas(vista);
         }
+        // Visitas avisa en mitad de las transiciones del servicio. Esperar a Cambiado evita
+        // limpiar Gracias antes de que ServicioAportes termine de notificar la respuesta.
+        void SeguirPreguntaVisitas()
+        {
+            EngancharAportes();
+            if (aportesPreguntas == null) PintarPregunta();
+        }
+        void EngancharAportes()
+        {
+            if (aportesPreguntas == cuentas?.Aportes) return;
+            if (aportesPreguntas != null) aportesPreguntas.Cambiado -= PintarPregunta;
+            aportesPreguntas = cuentas?.Aportes;
+            if (aportesPreguntas != null)
+            {
+                aportesPreguntas.Cambiado += PintarPregunta;
+                if (aportesPreguntas.Flujo != null) PintarPregunta();
+            }
+        }
+        void AplazarPregunta() { if (aportesPreguntas != null) aportesPreguntas.MasTarde(); else visitasPreguntas.MasTarde(); }
         void PintarPregunta()
         {
-            var visita = visitasPreguntas?.PreguntaAbierta;
-            var anterior = PreguntaVista; PreguntaVista = null; QuitarHojaPreguntas(anterior);
-            if (visita == null) return;
-            CerrarPendientes(); PlegarBuscadorPorOtraVentana();
-            exclusivoAntesPreguntas = accesibilidad.Exclusivo;
-            var vista = new HojaPregunta(visita, lugaresPreguntas?.Buscar(visita.LugarId), visitasPreguntas.MasTarde);
-            vista.RegisterCallback<GeometryChangedEvent>(_ => EscalaFuente.Aplicar(vista, EscalaFuente.Sistema));
-            PreguntaVista = vista; raiz.Q("hueco-preguntas").Add(vista);
-            foreach (var texto in new[] { vista.Fecha, vista.Titulo, vista.Explicacion })
+            EngancharAportes();
+            var flujo = aportesPreguntas?.Flujo;
+            if (flujo?.Paso == PasoPregunta.Gracias || flujo?.Paso == PasoPregunta.GraciasNoFui)
             {
-                var t = texto;
-                accesibilidad.Texto(t, () => t.text, enModal: true, grupo: vista);
+                string texto = Textos.T(flujo.Paso == PasoPregunta.Gracias ? ClavesTexto.PreguntaGracias : ClavesTexto.PreguntaGraciasNoFui);
+                aportesPreguntas.MasTarde(); MostrarToast(texto); return;
             }
-            accesibilidad.Boton(vista.MasTarde, () => vista.MasTarde.text, visitasPreguntas.MasTarde, enModal: true, grupo: vista);
-            accesibilidad.Exclusivo = vista; ModalNuevo(); accesibilidad.PedirFoco(vista.Titulo);
+            var visita = visitasPreguntas?.PreguntaAbierta;
+            if ((visita == null && flujo == null) ||
+                (visita != null && PreguntaVista != null && PreguntaVista.VisitaId != visita.Id))
+            {
+                var anterior = PreguntaVista; PreguntaVista = null; QuitarHojaPreguntas(anterior);
+                if (visita == null) return;
+            }
+            if (PreguntaVista == null)
+            {
+                if (visita == null) return;
+                toast?.Ocultar();
+                CerrarPendientes(); PlegarBuscadorPorOtraVentana();
+                exclusivoAntesPreguntas = accesibilidad.Exclusivo;
+                PreguntaVista = new HojaPregunta(visita, lugaresPreguntas?.Buscar(visita.LugarId), AplazarPregunta, aportesPreguntas);
+                var nueva = PreguntaVista;
+                nueva.RegisterCallback<GeometryChangedEvent>(_ => EscalaFuente.Aplicar(nueva, EscalaFuente.Sistema));
+                raiz.Q("hueco-preguntas").Add(nueva);
+            }
+            var vista = PreguntaVista;
+            accesibilidad.QuitarControles(vista);
+            EscalaFuente.Olvidar(vista);
+            vista.ConServicio(aportesPreguntas);
+            vista.Pintar(flujo, aportesPreguntas?.Error, aportesPreguntas?.Enviando ?? false);
+            accesibilidad.Texto(vista.Titulo, () => vista.Titulo.text, enModal: true, grupo: vista,
+                alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(vista.Titulo); });
+            foreach (var t in vista.TextosPaso)
+                if (t != vista.Titulo) accesibilidad.Texto(t, () => t.text, enModal: true, grupo: vista,
+                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(t); });
+            foreach (var b in vista.Botones)
+                accesibilidad.Boton(b.boton, () => b.anuncio, b.accion, enModal: true, grupo: vista,
+                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(b.boton); });
+            accesibilidad.Exclusivo = vista; ModalNuevo(); accesibilidad.Reconstruir(); accesibilidad.PedirFoco(vista.ErrorEnvio ?? vista.Titulo);
             ColocarBotonPreguntas();
         }
         void QuitarHojaPreguntas(VisualElement vista)
@@ -127,10 +173,11 @@ namespace PriceMap.UI
         }
         void OlvidarPreguntas()
         {
+            if (aportesPreguntas != null) aportesPreguntas.Cambiado -= PintarPregunta;
             if (visitasPreguntas != null)
             {
                 visitasPreguntas.PendientesCambiadas -= PintarPendientes;
-                visitasPreguntas.PreguntaCambiada -= PintarPregunta;
+                visitasPreguntas.PreguntaCambiada -= SeguirPreguntaVisitas;
             }
             if (cuentas != null)
             {

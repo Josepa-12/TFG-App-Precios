@@ -15,8 +15,8 @@ namespace PriceMap.Dominio
         // Pregunta de llegada (historia 4.3)
         /// <summary>FR23: la pregunta llega esta espera (en minutos) después de crear la visita.</summary>
         public const int PreguntaMinutosEspera = 60;
-        /// <summary>FR29: una visita sin contestar caduca a estas horas de crearse (igual que la regla del aporte, 24 h).</summary>
-        public const int VisitaHorasCaducidad = 24;
+        /// <summary>FR29: una visita sin contestar caduca a estas horas de crearse (igual que la regla del aporte, 7 días).</summary>
+        public const int VisitaHorasCaducidad = 168;
         // Frescura (FR-33). Los límites exactos cuentan como "podría haber cambiado".
         /// <summary>Hostelería: al día por debajo de estos días.</summary>
         public const int FrescuraHosteleriaDiasAlDia = 30;

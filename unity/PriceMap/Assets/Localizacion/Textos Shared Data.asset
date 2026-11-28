@@ -1555,6 +1555,86 @@ MonoBehaviour:
     m_Key: pregunta.mas-tarde
     m_Metadata:
       m_Items: []
+  - m_Id: 3651678346665984
+    m_Key: pregunta.Paso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026112
+    m_Key: pregunta.HasIdo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026113
+    m_Key: pregunta.SiFui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026114
+    m_Key: pregunta.NoFui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026115
+    m_Key: pregunta.Atras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026116
+    m_Key: pregunta.QueUsaste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026117
+    m_Key: pregunta.Elige
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026118
+    m_Key: pregunta.SinPrecio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026119
+    m_Key: pregunta.TeCosto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026120
+    m_Key: pregunta.SiPrecio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026121
+    m_Key: pregunta.NoPrecio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026122
+    m_Key: pregunta.Enviando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026123
+    m_Key: pregunta.Cuanto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026124
+    m_Key: pregunta.Pronto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026125
+    m_Key: pregunta.Gracias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026126
+    m_Key: pregunta.GraciasNoFui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026127
+    m_Key: pregunta.Caducada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026128
+    m_Key: pregunta.CaducadaTexto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026129
+    m_Key: pregunta.Cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026130
+    m_Key: pregunta.Error
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -262,7 +262,7 @@ namespace PriceMap.Tests.EditMode
         [Test] public void NoFui_VisitaCaducada_NoAvanzaSiNoSeDescarta()
         {
             var s = Abrir(PruebasFlujoPregunta.Lugar());
-            ahora = ahora.AddHours(25);
+            ahora = ahora.AddDays(8);
             int respondidas = 0; s.PreguntaRespondida += _ => respondidas++;
             s.HasIdo(false);
             Assert.AreEqual(PasoPregunta.HasIdo, s.Flujo.Paso);

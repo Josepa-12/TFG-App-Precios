@@ -131,7 +131,7 @@ namespace PriceMap.Tests.EditMode
         }
         [TearDown] public void Limpiar()
         {
-            Object.DestroyImmediate(objeto); visitas.Dispose(); nav.Terminar();
+            Object.DestroyImmediate(objeto); aportes?.Dispose(); aportes = null; visitas.Dispose(); nav.Terminar();
             Object.DestroyImmediate(ajustes); textura.Release(); Object.DestroyImmediate(textura);
             Textos.Forzados = null; EscalaFuente.Forzada = null; SynchronizationContext.SetSynchronizationContext(anterior);
         }
@@ -156,6 +156,152 @@ namespace PriceMap.Tests.EditMode
             almacen.Poner("usuarios/falsa/visitas/" + v.Id, new Dictionary<string, object> { ["lugarId"] = v.LugarId, ["creado"] = v.Creado.Value, ["estado"] = "pendiente", ["aporteHecho"] = false });
             Disponer(); return v.Id;
         }
+        ServicioAportes aportes;
+        ServicioAportes AbrirPasos(int cantidad = 3)
+        {
+            var conceptos = cantidad == 0 ? Array.Empty<Concepto>() : cantidad == 1
+                ? new[] { PruebasFlujoPregunta.Concepto(valor: ValorPrecio.Fijo(4000)) }
+                : new[] { PruebasFlujoPregunta.Concepto(valor: ValorPrecio.Fijo(4000), variante: true), PruebasFlujoPregunta.Concepto("otra") };
+            var lugar = new Lugar("lugar-1", "Sitio 1", "Clínica", default, default, conceptos: conceptos);
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora);
+            Poner(1); pantalla.AbrirPendientes(); Disponer(); return aportes;
+        }
+        void Pulsar(string texto) => Tocar(pantalla.PreguntaVista.Botones.First(b => b.anuncio == texto).boton);
+        [Test] public void Pasos_TresOpciones_TituloCabeceraYTalkBack()
+        {
+            AbrirPasos();
+            Assert.AreEqual("PASO 1 DE 3", pantalla.PreguntaVista.Cabecera.text);
+            Assert.AreSame(pantalla.PreguntaVista.Titulo, pantalla.Accesibilidad.UltimoFoco);
+            Pulsar("Sí, he ido");
+            Assert.AreEqual("PASO 2 DE 3", pantalla.PreguntaVista.Cabecera.text);
+            CollectionAssert.Contains(pantalla.Accesibilidad.Recorrido(), "Sesión · Con bono, desde " + FormatoPrecio.Euros(4000));
+            Assert.AreEqual(pantalla.PreguntaVista.Titulo.text, pantalla.Accesibilidad.Recorrido()[0]);
+            Pulsar("Sesión, " + FormatoPrecio.Euros(4000));
+            Assert.AreEqual("¿Te costó " + FormatoPrecio.Euros(4000) + "?", pantalla.PreguntaVista.Titulo.text);
+            Assert.AreEqual("PASO 3 DE 3", pantalla.PreguntaVista.Cabecera.text);
+            Assert.AreSame(pantalla.PreguntaVista.Titulo, pantalla.Accesibilidad.UltimoFoco);
+        }
+        [Test] public void UnaOpcion_SaltaSeleccion()
+        {
+            AbrirPasos(1); Pulsar("Sí, he ido");
+            Assert.AreEqual("PASO 2 DE 2", pantalla.PreguntaVista.Cabecera.text);
+        }
+        [TestCase(true)] [TestCase(false)] public void Gracias_CierraYToast(bool si)
+        {
+            AbrirPasos(0); Assert.IsNull(pantalla.PreguntaVista.Cabecera);
+            Visita respondida = null; aportes.PreguntaRespondida += v => respondida = v;
+            Pulsar(si ? "Sí, he ido" : "No he ido");
+            Assert.NotNull(respondida);
+            Assert.IsNull(pantalla.PreguntaVista); Assert.IsNull(aportes.Flujo);
+            Assert.AreEqual(si ? "¡Gracias por tu respuesta!" : "Gracias por avisar", pantalla.Toast.Texto.text);
+            Assert.IsTrue(pantalla.Toast.Visible); Assert.AreEqual(3000, Toast.DuracionMs);
+        }
+        [Test] public async Task Confirmar_DesactivaHastaCerrarConToast()
+        {
+            AbrirPasos(1); Pulsar("Sí, he ido");
+            var respuesta = new TaskCompletionSource<Resultado<bool>>(); almacen.ResponderLote = () => respuesta.Task;
+            var envio = aportes.Confirmar(); Disponer();
+            Assert.IsTrue(pantalla.PreguntaVista.Botones.All(b => !b.boton.enabledSelf));
+            Assert.IsTrue(pantalla.PreguntaVista.Botones.Any(b => b.anuncio == "Enviando…"));
+            respuesta.SetResult(Resultado<bool>.Exito(true)); await envio;
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+        }
+        [TestCase(true)] [TestCase(false)] public async Task Error_CaducadaORed(bool caducada)
+        {
+            AbrirPasos(1); Pulsar("Sí, he ido");
+            almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(caducada ? ErroresServidor.SinPermiso : ErroresServidor.SinConexion));
+            await aportes.Confirmar(); Disponer();
+            if (caducada)
+            {
+                Assert.AreEqual("Esta visita ya no admite respuestas", pantalla.PreguntaVista.Titulo.text);
+                Assert.AreEqual(1, pantalla.PreguntaVista.Botones.Count); Pulsar("Cerrar"); Assert.IsNull(pantalla.PreguntaVista);
+            }
+            else
+            {
+                var error = pantalla.PreguntaVista.TextosPaso.Single(t => t.text == "No se ha podido enviar. Inténtalo de nuevo.");
+                Assert.AreSame(error, pantalla.Accesibilidad.UltimoFoco);
+                Assert.IsTrue(pantalla.PreguntaVista.Botones.All(b => b.boton.enabledSelf));
+            }
+        }
+        [Test] public async Task Caducada_AndroidCierra()
+        {
+            AbrirPasos(1); Pulsar("Sí, he ido");
+            almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.SinPermiso));
+            await aportes.Confirmar();
+            Assert.IsNull(visitas.PreguntaAbierta); Assert.NotNull(pantalla.PreguntaVista);
+            pantalla.Atras(); Assert.IsNull(pantalla.PreguntaVista);
+        }
+        [TestCase(false)] [TestCase(true)] public void LugarDesconocido_ErrorYCerrar_ConservaPendiente(bool android)
+        {
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => null, () => ahora);
+            string id = Poner(99); visitas.AbrirPregunta(id); Disponer();
+            Assert.IsNull(aportes.Flujo); Assert.AreEqual(ErroresServidor.NoEncontrado, aportes.Error);
+            Assert.AreEqual(Textos.T(ClavesTexto.PreguntaError), pantalla.PreguntaVista.Titulo.text);
+            Assert.IsNull(pantalla.PreguntaVista.Fecha);
+            Assert.AreEqual(1, pantalla.PreguntaVista.Botones.Count);
+            Assert.AreSame(pantalla.PreguntaVista.MasTarde, pantalla.PreguntaVista.Botones[0].boton);
+            Assert.AreEqual("Cerrar", pantalla.PreguntaVista.MasTarde.text);
+            if (android) pantalla.Atras(); else Pulsar("Cerrar");
+            Assert.IsNull(pantalla.PreguntaVista); Assert.IsNull(visitas.PreguntaAbierta);
+            Assert.IsNull(aportes.Error); Assert.IsNull(aportes.Flujo);
+            Assert.AreEqual(id, visitas.Pendientes.Single().Id);
+        }
+        [Test] public async Task OtraVisitaAbiertaAlConfirmar_RecreaTituloYFecha()
+        {
+            AbrirPasos(1); string segunda = Poner(2, 5);
+            var anterior = pantalla.PreguntaVista;
+            aportes.PreguntaRespondida += _ => visitas.AbrirPregunta(segunda);
+            Pulsar("Sí, he ido"); await aportes.Confirmar(); Disponer();
+            Assert.AreEqual(segunda, visitas.PreguntaAbierta.Id);
+            Assert.AreNotSame(anterior, pantalla.PreguntaVista);
+            Assert.AreEqual(segunda, pantalla.PreguntaVista.VisitaId);
+            Assert.AreEqual("¿Has ido a Sitio 2?", pantalla.PreguntaVista.Titulo.text);
+            Assert.AreEqual(Textos.Formatear(Textos.T(ClavesTexto.PreguntaVisita), HojaPregunta.Hora(visitas.PreguntaAbierta, true)), pantalla.PreguntaVista.Fecha.text);
+        }
+        [TestCase(true)] [TestCase(false)] public void Atras_DesdePrecioVuelveASeleccion(bool android)
+        {
+            AbrirPasos(); Pulsar("Sí, he ido"); Pulsar("Sesión, " + FormatoPrecio.Euros(4000));
+            if (android) pantalla.Atras(); else Pulsar("‹ Atrás");
+            Assert.AreEqual(PasoPregunta.QueUsaste, aportes.Flujo.Paso);
+        }
+        [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)] public void Aplazar_DesdeCadaPaso(int paso)
+        {
+            AbrirPasos(); if (paso > 0) Pulsar("Sí, he ido");
+            if (paso > 1) Pulsar("Sesión, " + FormatoPrecio.Euros(4000));
+            if (paso > 2) Pulsar("No, fueron…");
+            Pulsar("Más tarde"); Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(1, visitas.Pendientes.Count);
+        }
+        [Test] public void Android_PrimerPasoAplaza()
+        { AbrirPasos(); pantalla.Atras(); Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(1, visitas.Pendientes.Count); }
+        [TestCase(6, 1)] [TestCase(8, 0)] public void Pendientes_SieteDias(int dias, int cantidad)
+        { Poner(1, dias * 24); Assert.AreEqual(cantidad, visitas.Pendientes.Count); }
+        [Test] public void SinPrecio_MuestraReservaDeLa45()
+        {
+            var lugar = new Lugar("lugar-1", "Sitio 1", "Clínica", default, default, conceptos: new[] {
+                new Concepto("sin", "", "Consulta", "", new FuentesPrecio(default)), PruebasFlujoPregunta.Concepto() });
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora);
+            Poner(1); pantalla.AbrirPendientes(); Pulsar("Sí, he ido"); Pulsar("Consulta, sin precio aún");
+            Assert.AreEqual("¿Cuánto te costó?", pantalla.PreguntaVista.Titulo.text);
+            Assert.AreEqual("Muy pronto podrás decir el precio que pagaste.", pantalla.PreguntaVista.Explicacion.text);
+            Assert.AreEqual(2, pantalla.PreguntaVista.Botones.Count);
+            Assert.AreEqual("PASO 3 DE 3", pantalla.PreguntaVista.Cabecera.text);
+        }
+        [Test] public void ServicioCreadoConHojaAbierta_SeEngancha()
+        {
+            Poner(1); pantalla.AbrirPendientes();
+            var lugar = PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto());
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora);
+            Disponer(); Pulsar("Sí, he ido"); Assert.AreEqual(PasoPregunta.TeCosto, aportes.Flujo.Paso);
+            Assert.AreEqual("PASO 2 DE 2", pantalla.PreguntaVista.Cabecera.text);
+        }
+        [Test] public void Opciones200_FinalAlcanzable()
+        {
+            EscalaFuente.Forzada = () => 2f; AbrirPasos(); Pulsar("Sí, he ido"); Disponer();
+            var vista = pantalla.PreguntaVista; var ultimo = vista.Botones.Last().boton;
+            vista.Contenido.ScrollTo(ultimo); Disponer();
+            Assert.LessOrEqual(ultimo.worldBound.yMax, vista.Contenido.contentViewport.worldBound.yMax + 1);
+            Assert.GreaterOrEqual(ultimo.worldBound.height, 48);
+        }
         [Test] public void Ninguna_DesactivadoSinPunto()
         {
             Assert.IsTrue(pantalla.BotonPreguntasVisible);
@@ -170,7 +316,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(id, visitas.PreguntaAbierta.Id); Assert.NotNull(pantalla.PreguntaVista);
             Assert.AreSame(pantalla.PreguntaVista, pantalla.Accesibilidad.Exclusivo);
             Assert.IsTrue(pantalla.ModalUbicacionAbierta);
-            Assert.AreEqual("¿Qué tal en Sitio 1?", pantalla.PreguntaVista.Titulo.text);
+            Assert.AreEqual("¿Has ido a Sitio 1?", pantalla.PreguntaVista.Titulo.text);
             Assert.AreEqual(20f, pantalla.PreguntaVista.Titulo.resolvedStyle.fontSize, .1f);
         }
         [Test] public void Varias_ListaYToqueEnFila()
@@ -235,7 +381,7 @@ namespace PriceMap.Tests.EditMode
         }
         [Test] public void FilaCaducada_RefrescaLaLista()
         {
-            string vieja = Poner(1, 23.5); Poner(2); Poner(3); Tocar(pantalla.BotonPreguntas);
+            string vieja = Poner(1, 167.5); Poner(2); Poner(3); Tocar(pantalla.BotonPreguntas);
             Assert.AreEqual(3, pantalla.PendientesVista.Filas.Count);
             ahora = ahora.AddHours(1); // caduca sin Revisar
             Tocar(pantalla.PendientesVista.Filas.First(f => f.id == vieja).boton);
@@ -291,9 +437,9 @@ namespace PriceMap.Tests.EditMode
         }
         [Test] public void ListaViva_SeActualizaYCierraAlCaducar()
         {
-            Poner(1, 23); Poner(2); Tocar(pantalla.BotonPreguntas);
+            Poner(1, 167); Poner(2); Tocar(pantalla.BotonPreguntas);
             ahora = ahora.AddHours(2); visitas.Revisar(); Assert.AreEqual(1, pantalla.PendientesVista.Filas.Count);
-            ahora = ahora.AddHours(24); visitas.Revisar(); Assert.IsNull(pantalla.PendientesVista);
+            ahora = ahora.AddHours(168); visitas.Revisar(); Assert.IsNull(pantalla.PendientesVista);
         }
         [Test] public void TocarFuera_EquivaleAMasTarde()
         {
@@ -325,6 +471,15 @@ namespace PriceMap.Tests.EditMode
             var hoy = DateTime.Now.Date.AddHours(17).AddMinutes(30);
             Assert.AreEqual("Hoy, 17:30", HojaPregunta.Hora(new Visita("uno", hoy.ToUniversalTime())));
             Assert.AreEqual("Ayer, 17:30", HojaPregunta.Hora(new Visita("uno", hoy.AddDays(-1).ToUniversalTime())));
+            var culturaAnterior = System.Globalization.CultureInfo.CurrentCulture;
+            try
+            {
+                System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("ar-SA");
+                var antigua = hoy.AddDays(-3);
+                Assert.AreEqual(antigua.ToString("dd/MM/yyyy, HH:mm", System.Globalization.CultureInfo.GetCultureInfo("es-ES")),
+                    HojaPregunta.Hora(new Visita("uno", antigua.ToUniversalTime())));
+            }
+            finally { System.Globalization.CultureInfo.CurrentCulture = culturaAnterior; }
         }
         [Test] public void Texto200_ListaDesplazableYBotonesGrandes()
         {

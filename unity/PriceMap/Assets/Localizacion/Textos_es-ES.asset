@@ -986,7 +986,8 @@ MonoBehaviour:
   - m_Id: 2353802987429916
     m_Localized: "En el m\xF3vil: tus ajustes y el mapa ya visto. Ni b\xFAsquedas
       ni recorridos. Si creas una cuenta, Google (Firebase) guarda tu correo, tus
-      favoritos y tus ajustes y, seg\xFAn c\xF3mo entres, tu nombre y tu foto o tu contrase\xF1a cifrada."
+      favoritos y tus ajustes y, seg\xFAn c\xF3mo entres, tu nombre y tu foto o tu
+      contrase\xF1a cifrada."
     m_Metadata:
       m_Items: []
   - m_Id: 2353802987429917
@@ -1480,51 +1481,51 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395800
-    m_Localized: "Favoritos"
+    m_Localized: Favoritos
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395801
-    m_Localized: "Guardar en favoritos"
+    m_Localized: Guardar en favoritos
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395802
-    m_Localized: "Quitar de favoritos"
+    m_Localized: Quitar de favoritos
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395803
-    m_Localized: "Quitado de favoritos"
+    m_Localized: Quitado de favoritos
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395804
-    m_Localized: "Deshacer"
+    m_Localized: Deshacer
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395805
-    m_Localized: "Ver todos ({0})"
+    m_Localized: Ver todos ({0})
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395806
-    m_Localized: "Ver menos"
+    m_Localized: Ver menos
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395807
-    m_Localized: "No se han podido actualizar tus favoritos. Int\u00e9ntalo de nuevo."
+    m_Localized: "No se han podido actualizar tus favoritos. Int\xE9ntalo de nuevo."
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395810
-    m_Localized: "Nombre del favorito, campo de texto"
+    m_Localized: Nombre del favorito, campo de texto
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395811
-    m_Localized: "Guardar"
+    m_Localized: Guardar
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395812
-    m_Localized: "Cancelar"
+    m_Localized: Cancelar
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395813
-    m_Localized: "{0}/40"
+    m_Localized: '{0}/40'
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395814
@@ -1536,51 +1537,131 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395816
-    m_Localized: "Preguntas pendientes"
+    m_Localized: Preguntas pendientes
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395817
-    m_Localized: "Elige un sitio para contarnos cuánto pagaste."
+    m_Localized: "Elige un sitio para contarnos cu\xE1nto pagaste."
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395818
-    m_Localized: "Las preguntas caducan 24 horas después de la visita."
+    m_Localized: "Las preguntas caducan 7 d\xEDas despu\xE9s de la visita."
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395819
-    m_Localized: "Preguntas pendientes, {0}"
+    m_Localized: Preguntas pendientes, {0}
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395820
-    m_Localized: "Sin preguntas pendientes, desactivado"
+    m_Localized: Sin preguntas pendientes, desactivado
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395821
-    m_Localized: "Cerrar preguntas pendientes"
+    m_Localized: Cerrar preguntas pendientes
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395822
-    m_Localized: "Hoy, {0}"
+    m_Localized: Hoy, {0}
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395823
-    m_Localized: "Ayer, {0}"
+    m_Localized: Ayer, {0}
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395824
-    m_Localized: "hoy, {0}"
+    m_Localized: hoy, {0}
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395825
-    m_Localized: "ayer, {0}"
+    m_Localized: ayer, {0}
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395826
-    m_Localized: "Visita de {0}"
+    m_Localized: Visita de {0}
     m_Metadata:
       m_Items: []
   - m_Id: 2980248529395827
-    m_Localized: "Más tarde"
+    m_Localized: "M\xE1s tarde"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678346665984
+    m_Localized: PASO {0} DE {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026112
+    m_Localized: "\xBFHas ido a {0}?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026113
+    m_Localized: "S\xED, he ido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026114
+    m_Localized: No he ido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026115
+    m_Localized: "\u2039 Atr\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026116
+    m_Localized: "\xBFQu\xE9 usaste en {0}?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026117
+    m_Localized: Elige el servicio o la actividad.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026118
+    m_Localized: "sin precio a\xFAn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026119
+    m_Localized: "\xBFTe cost\xF3 {0}?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026120
+    m_Localized: "S\xED, {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026121
+    m_Localized: "No, fueron\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026122
+    m_Localized: "Enviando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026123
+    m_Localized: "\xBFCu\xE1nto te cost\xF3?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026124
+    m_Localized: "Muy pronto podr\xE1s decir el precio que pagaste."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026125
+    m_Localized: "\xA1Gracias por tu respuesta!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026126
+    m_Localized: Gracias por avisar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026127
+    m_Localized: Esta visita ya no admite respuestas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026128
+    m_Localized: "Han pasado m\xE1s de 7 d\xEDas desde que llegaste."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026129
+    m_Localized: Cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026130
+    m_Localized: "No se ha podido enviar. Int\xE9ntalo de nuevo."
     m_Metadata:
       m_Items: []
   references:

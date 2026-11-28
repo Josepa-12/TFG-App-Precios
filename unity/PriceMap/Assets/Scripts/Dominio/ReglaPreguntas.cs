@@ -14,7 +14,7 @@ namespace PriceMap.Dominio
         /// <summary>Cuándo sale la notificación de una visita creada en ese momento.</summary>
         public static DateTime Aviso(DateTime creado) => creado.ToUniversalTime() + Espera;
 
-        /// <summary>Aún se puede contestar: sin aporte, nueva o pendiente y con menos de 24 h desde que se creó.</summary>
+        /// <summary>Aún se puede contestar: sin aporte, nueva o pendiente y con menos de 7 días desde que se creó.</summary>
         public static bool Abierta(Visita v, DateTime ahora) =>
             v != null && !v.AporteHecho && v.Creado.HasValue
             && (v.Estado == EstadoVisita.Nueva || v.Estado == EstadoVisita.Pendiente)

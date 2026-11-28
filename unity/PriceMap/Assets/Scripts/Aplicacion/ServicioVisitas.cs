@@ -10,7 +10,7 @@ namespace PriceMap.Aplicacion
     /// <summary>
     /// Visitas verificadas (historia 4.2) y su pregunta de llegada (historia 4.3): crea la visita al acercarse, programa la
     /// notificación +1 h, abre la pregunta al tocarla (o la deja pendiente), pasa a pendiente las que nadie tocó, lleva la
-    /// lista de pendientes (24 h) y cierra la pregunta con «Más tarde» o descartándola. Solo clientes con sesión.
+    /// lista de pendientes (7 días) y cierra la pregunta con «Más tarde» o descartándola. Solo clientes con sesión.
     /// </summary>
     public sealed class ServicioVisitas : IDisposable
     {
@@ -55,7 +55,7 @@ namespace PriceMap.Aplicacion
         /// <summary>Ha cambiado PreguntaAbierta.</summary>
         public event Action PreguntaCambiada;
         /// <summary>
-        /// Visitas propias sin aporte, pendientes (o nuevas con la hora pasada) y de menos de 24 h; la más reciente primero.
+        /// Visitas propias sin aporte, pendientes (o nuevas con la hora pasada) y de menos de 7 días; la más reciente primero.
         /// </summary>
         public IReadOnlyList<Visita> Pendientes { get; private set; } = Array.Empty<Visita>();
         /// <summary>Ha cambiado Pendientes.</summary>

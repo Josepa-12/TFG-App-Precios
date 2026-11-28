@@ -3039,25 +3039,48 @@ namespace PriceMap.Arranque
 
         IEnumerator Preguntas()
         {
-            PonerTipoCaptura(true);
-            cuentasCaptura.Poner(PriceMap.Adaptadores.Firebase.CuentasFalsas.Ana);
-            var servicio = pantalla.Cuentas.Visitas;
-            if (servicio == null) { Debug.LogError("PriceMap: falta ServicioVisitas en la captura."); yield break; }
-            var lugares = pantalla.Capa.Marcadores.Select(m => m.Lugar).Where(l => !l.Publico).Take(3).ToArray();
-            var rutas = new List<string>();
-            void Poner(int cantidad)
+            if (pantalla?.Cuentas == null || pantalla.Capa == null || cuentasCaptura == null || almacenCaptura == null || tema == null)
+            { Debug.LogError("PriceMap: faltan pantalla, cuentas, almacén, capa o tema en la captura de preguntas."); yield break; }
+            PonerTipoCaptura(true); cuentasCaptura.Poner(PriceMap.Adaptadores.Firebase.CuentasFalsas.Ana);
+            var servicio = pantalla.Cuentas?.Visitas; var aportes = pantalla.Cuentas?.Aportes;
+            if (servicio == null || aportes == null || pantalla.Cuentas.Usuario == null)
+            { Debug.LogError("PriceMap: faltan los servicios de preguntas en la captura."); yield break; }
+            var campo = typeof(PantallaMapa).GetField("lugaresPreguntas", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var lugares = campo?.GetValue(pantalla) as ServicioLugares;
+            var campoIndice = typeof(ServicioLugares).GetField("porId", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var indice = lugares == null ? null : campoIndice?.GetValue(lugares) as Dictionary<string, Lugar>;
+            if (indice == null)
+            { Debug.LogError("PriceMap: faltan los campos de lugares en la captura de preguntas."); yield break; }
+            var lugaresPendientes = pantalla.Capa.Marcadores.Select(m => m.Lugar).Where(l => !l.Publico).Take(3).ToArray();
+            if (lugaresPendientes.Length < 3)
+            { Debug.LogError("PriceMap: faltan lugares para la captura de pendientes."); yield break; }
+            var rutasPendientes = new List<string>();
+            void PonerPendientes(int cantidad)
             {
-                foreach (var ruta in rutas) almacenCaptura.Poner(ruta, null);
-                rutas.Clear();
+                foreach (var pendiente in rutasPendientes) almacenCaptura.Poner(pendiente, null);
+                rutasPendientes.Clear();
                 for (int i = 0; i < cantidad; i++)
                 {
                     var creado = DateTime.UtcNow.AddHours(-2 - i);
-                    var visita = new Visita(lugares[i].Id, creado, EstadoVisita.Pendiente);
-                    var ruta = ServicioVisitas.Coleccion(pantalla.Cuentas.Usuario.Uid) + "/" + visita.Id;
-                    rutas.Add(ruta);
-                    almacenCaptura.Poner(ruta, new Dictionary<string, object> {
-                        ["lugarId"] = visita.LugarId, ["estado"] = "pendiente", ["creado"] = creado, ["aporteHecho"] = false });
+                    var pendiente = new Visita(lugaresPendientes[i].Id, creado, EstadoVisita.Pendiente);
+                    var documento = ServicioVisitas.Coleccion(pantalla.Cuentas.Usuario.Uid) + "/" + pendiente.Id;
+                    rutasPendientes.Add(documento);
+                    almacenCaptura.Poner(documento, new Dictionary<string, object> {
+                        ["lugarId"] = pendiente.LugarId, ["estado"] = "pendiente", ["creado"] = creado, ["aporteHecho"] = false });
                 }
+            }
+            FuentesPrecio Fuente(int precio) => new FuentesPrecio(Plantilla.ServicioLocal, new PrecioWeb(ValorPrecio.Fijo(precio), "https://ejemplo.es", DateTime.UtcNow));
+            var lugar = new Lugar("preguntas-captura", "Clínica Areas", "Clínica", Plantilla.ServicioLocal, PantallaMapa.VistaInicial, conceptos: new[] {
+                new Concepto("sesion", "", "Sesión de fisioterapia", "sesión", Fuente(4000), new[] {
+                    new Variante("sesion@con-bono", CondicionVariante.DeCliente("con-bono"), Fuente(3500)) }),
+                new Concepto("consulta", "", "Primera consulta", "consulta", new FuentesPrecio(Plantilla.ServicioLocal)) });
+            indice[lugar.Id] = lugar;
+            var visita = new Visita(lugar.Id, DateTime.UtcNow.AddHours(-2), EstadoVisita.Pendiente);
+            string ruta = ServicioVisitas.Coleccion(pantalla.Cuentas.Usuario.Uid) + "/" + visita.Id;
+            void Abrir()
+            {
+                almacenCaptura.Poner(ruta, new Dictionary<string, object> { ["lugarId"] = lugar.Id, ["estado"] = "pendiente", ["creado"] = visita.Creado.Value, ["aporteHecho"] = false });
+                servicio.AbrirPregunta(visita.Id);
             }
             try
             {
@@ -3065,39 +3088,47 @@ namespace PriceMap.Arranque
                 {
                     if ((tema.Actual == Tema.Oscuro) != oscuro) tema.Alternar();
                     string sufijo = oscuro ? "-oscuro" : "";
-                    Poner(1);
-                    yield return new WaitForSeconds(.5f);
-                    yield return Capturar("preguntas-una" + sufijo);
+                    PonerPendientes(1);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("preguntas-una" + sufijo);
                     pantalla.AbrirPendientes();
-                    yield return new WaitForSeconds(.5f);
-                    yield return Capturar("pregunta" + sufijo);
-                    pantalla.Atras();
-                    Poner(3);
-                    yield return new WaitForSeconds(.5f);
-                    yield return Capturar("preguntas-tres" + sufijo);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("pregunta" + sufijo);
+                    pantalla.Atras(); PonerPendientes(3);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("preguntas-tres" + sufijo);
                     pantalla.AbrirPendientes();
-                    yield return new WaitForSeconds(.5f);
-                    yield return Capturar("preguntas-lista" + sufijo);
-                    EscalaFuente.Forzada = () => 2f;
-                    CambiarAnchoPanel(360f);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("preguntas-lista" + sufijo);
+                    EscalaFuente.Forzada = () => 2f; CambiarAnchoPanel(360f);
                     EscalaFuente.Aplicar(pantalla.GetComponent<UIDocument>().rootVisualElement, 2f);
-                    yield return new WaitForSeconds(.5f);
-                    yield return Capturar("preguntas-lista-200" + sufijo);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("preguntas-lista-200" + sufijo);
                     var lista = pantalla.PendientesVista;
-                    lista.Lista.ScrollTo(lista.Nota);
-                    yield return new WaitForSeconds(.3f);
+                    lista.Lista.ScrollTo(lista.Nota); yield return new WaitForSeconds(.3f);
                     if (lista.Nota.worldBound.yMax > lista.Lista.contentViewport.worldBound.yMax + 1f)
                         Debug.LogError("PriceMap: no se puede alcanzar el final de pendientes al 200 %.");
                     yield return Capturar("preguntas-lista-200-final" + sufijo);
-                    pantalla.Atras(); RestaurarAnchoYFuente();
+                    pantalla.Atras(); RestaurarAnchoYFuente(); PonerPendientes(0);
+                    Abrir(); yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-has-ido" + sufijo);
+                    aportes.HasIdo(true); yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-que-usaste" + sufijo);
+                    EscalaFuente.Forzada = () => 2f; CambiarAnchoPanel(360f);
+                    EscalaFuente.Aplicar(pantalla.GetComponent<UIDocument>().rootVisualElement, 2f);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-que-usaste-200" + sufijo);
+                    var vista = pantalla.PreguntaVista; var ultimo = vista.Botones.Last().boton;
+                    vista.Contenido.ScrollTo(ultimo); yield return new WaitForSeconds(.3f);
+                    if (ultimo.worldBound.yMax > vista.Contenido.contentViewport.worldBound.yMax + 1f) Debug.LogError("PriceMap: final de opciones inaccesible al 200 %.");
+                    yield return Capturar("pregunta-que-usaste-200-final" + sufijo); RestaurarAnchoYFuente();
+                    aportes.Elegir("sesion"); yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-te-costo" + sufijo);
+                    var envio = aportes.Confirmar(); yield return new WaitUntil(() => envio.IsCompleted);
+                    yield return Capturar("pregunta-gracias" + sufijo);
+                    Abrir(); aportes.HasIdo(true); aportes.Elegir("sesion");
+                    almacenCaptura.ResponderLote = () => System.Threading.Tasks.Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.SinPermiso));
+                    envio = aportes.Confirmar(); yield return new WaitUntil(() => envio.IsCompleted);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-caducada" + sufijo);
+                    aportes.MasTarde(); almacenCaptura.ResponderLote = null;
                 }
             }
             finally
             {
-                servicio.MasTarde();
-                if (pantalla.PendientesVista != null) pantalla.Atras();
-                foreach (var ruta in rutas) almacenCaptura.Poner(ruta, null);
-                RestaurarAnchoYFuente(); cuentasCaptura.Poner(null);
+                aportes.MasTarde(); almacenCaptura.ResponderLote = null; almacenCaptura.Poner(ruta, null);
+                PonerPendientes(0);
+                indice.Remove(lugar.Id); RestaurarAnchoYFuente(); cuentasCaptura.Poner(null);
             }
         }
 

@@ -3932,3 +3932,16 @@
 .preguntas-color.ficha__muestra--hosteleria { background-color: var(--color-pin-hosteleria); }
 .preguntas-color.ficha__muestra--ocio { background-color: var(--color-pin-ocio); }
 .preguntas-mas-tarde { min-height: 52px; flex-shrink: 0; margin-top: 16px; padding: 12px; border-radius: 26px; border-width: 0; background-color: var(--color-reward); color: var(--color-reward-ink); white-space: normal; -unity-text-align: middle-center; }
+
+.pregunta-boton { min-height: var(--zona-tactil-min); flex-shrink: 0; margin: 4px 0; padding: 12px; border-radius: 16px; white-space: normal; -unity-text-align: middle-center; }
+.pregunta-principal { background-color: var(--color-accent); color: var(--color-accent-ink); border-width: 0; }
+.pregunta-secundario, .pregunta-opcion { background-color: var(--color-surface-2); color: var(--color-text); border-width: 1px; border-color: var(--color-border); }
+.pregunta-textual { background-color: transparent; color: var(--color-accent-text); border-width: 0; }
+.pregunta-navegacion { flex-direction: row; justify-content: space-between; flex-shrink: 0; flex-wrap: wrap; }
+.pregunta-opcion { flex-direction: row; align-items: center; }
+.pregunta-opcion-nombre { -unity-text-align: middle-left; flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 0; }
+.pregunta-opcion-precio { flex-shrink: 1; margin: 0; -unity-text-align: middle-right; }
+.pregunta-error { color: var(--color-danger); }
+.pregunta-boton:disabled { opacity: 0.5; }
+
+.pregunta-opcion-importe { white-space: nowrap; flex-shrink: 0; }

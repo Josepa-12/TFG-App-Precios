@@ -75,12 +75,12 @@ test('aporte en lote: permitido y público sin datos del autor', async () => {
   assert.equal((await de().doc(rutaVisita()).get()).data().aporteId, ID);
 });
 test('aporte sin visita: denegado', async () => { await assertFails(lote({ gastar: false }).commit()); });
-test('visita de hace 25 h: denegada', async () => {
-  await preparar({ creado: new Date(ahora.getTime() - 25 * 3600000) });
+test('visita de hace 8 días: denegada', async () => {
+  await preparar({ creado: new Date(ahora.getTime() - 192 * 3600000) });
   await assertFails(lote().commit());
 });
-test('visita de hace 23 h 50 min: aporte permitido', async () => {
-  await preparar({ creado: new Date(ahora.getTime() - (23 * 60 + 50) * 60000) });
+test('visita de hace 6 días: aporte permitido', async () => {
+  await preparar({ creado: new Date(ahora.getTime() - 144 * 3600000) });
   await assertSucceeds(lote().commit());
 });
 test('segundo aporte con visita gastada: denegado', async () => {
@@ -121,8 +121,8 @@ test('gastar visita sin copia privada: denegado', async () => {
 });
 test('dos visitas y una pareja: no gastar otra visita con la misma copia', async () => {
   await preparar();
-  const otraVisita = `otro_${dia(new Date(ahora.getTime() - 25 * 3600000))}`;
-  await preparar({ lugarId: 'otro', creado: new Date(ahora.getTime() - 25 * 3600000) }, 'A', otraVisita);
+  const otraVisita = `otro_${dia(new Date(ahora.getTime() - 192 * 3600000))}`;
+  await preparar({ lugarId: 'otro', creado: new Date(ahora.getTime() - 192 * 3600000) }, 'A', otraVisita);
   const db = de(), batch = lote({ db });
   batch.update(db.doc(rutaVisita('A', otraVisita)), { aporteHecho: true, aporteId: ID });
   await assertFails(batch.commit());
@@ -289,7 +289,7 @@ test('resquicio aceptado: borrar usuario y visita, recrear y volver a aportar', 
 for (const conceptoId of ['consulta', 'consulta@con-bono']) {
   for (const caducada of [false, true]) {
     test(`4.4 lote exacto del adaptador: ${conceptoId}, caducada=${caducada}`, async () => {
-      await preparar({ creado: new Date(ahora.getTime() - (caducada ? 25 * 3600000 : 60000)) });
+      await preparar({ creado: new Date(ahora.getTime() - (caducada ? 192 * 3600000 : 60000)) });
       const db = de(); const batch = db.batch();
       const datos = aporte({ conceptoId, importeCent: 4000 });
       batch.set(db.doc(publica()), datos, { merge: true });

@@ -139,7 +139,7 @@ service cloud.firestore {
       let despues = getAfter(ruta).data;
       return antes.lugarId == d.lugarId && antes.aporteHecho == false
         && antes.creado <= request.time
-        && request.time - antes.creado < duration.value(24, 'h')
+        && request.time - antes.creado < duration.value(7, 'd')
         && despues.aporteHecho == true && despues.aporteId == id;
     }
     // La visita exige una copia nueva en el lote que apunte de vuelta a ella,

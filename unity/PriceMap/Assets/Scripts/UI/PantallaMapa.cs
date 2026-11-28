@@ -3510,7 +3510,13 @@ namespace PriceMap.UI
         /// </summary>
         public bool Atras()
         {
-            if (PreguntaVista != null) { visitasPreguntas.MasTarde(); return true; }
+            if (PreguntaVista != null)
+            {
+                var aportes = cuentas?.Aportes;
+                if (aportes?.Flujo == null || aportes.Error == ServicioAportes.VisitaSinRespuestas) AplazarPregunta();
+                else aportes.Atras();
+                return true;
+            }
             if (PendientesVista != null) { CerrarPendientes(); return true; }
             if (NombreFavoritoAbierto) { CerrarNombreFavorito(); return true; }
             if (BienvenidaAbierta) { bienvenida.Atras(); return true; }

@@ -31,6 +31,26 @@ namespace PriceMap.UI
         public const string PreguntaHoy = "pregunta.hoy";
         public const string PreguntaAyer = "pregunta.ayer";
         public const string PreguntaVisita = "pregunta.visita";
+        public const string PreguntaPaso = "pregunta.Paso";
+        public const string PreguntaHasIdo = "pregunta.HasIdo";
+        public const string PreguntaSiFui = "pregunta.SiFui";
+        public const string PreguntaNoFui = "pregunta.NoFui";
+        public const string PreguntaAtras = "pregunta.Atras";
+        public const string PreguntaQueUsaste = "pregunta.QueUsaste";
+        public const string PreguntaElige = "pregunta.Elige";
+        public const string PreguntaSinPrecio = "pregunta.SinPrecio";
+        public const string PreguntaTeCosto = "pregunta.TeCosto";
+        public const string PreguntaSiPrecio = "pregunta.SiPrecio";
+        public const string PreguntaNoPrecio = "pregunta.NoPrecio";
+        public const string PreguntaEnviando = "pregunta.Enviando";
+        public const string PreguntaCuanto = "pregunta.Cuanto";
+        public const string PreguntaPronto = "pregunta.Pronto";
+        public const string PreguntaGracias = "pregunta.Gracias";
+        public const string PreguntaGraciasNoFui = "pregunta.GraciasNoFui";
+        public const string PreguntaCaducada = "pregunta.Caducada";
+        public const string PreguntaCaducadaTexto = "pregunta.CaducadaTexto";
+        public const string PreguntaCerrar = "pregunta.Cerrar";
+        public const string PreguntaError = "pregunta.Error";
         public const string PreguntaMasTarde = "pregunta.mas-tarde";
         /// <summary>Título de la notificación +1 h: {0} lugar («¿Qué tal en Clínica Areas?»).</summary>
         public const string PreguntaNotificacionTitulo ="pregunta.notificacion.titulo";

@@ -328,3 +328,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-4-confirmar-lo-que-pague.md`
   summary: `AporteCreado` se lanza a los 8 s sin respuesta del servidor; la 4.11 (monedas) no debe premiar solo con ese evento, sino con el aporte confirmado.
   evidence: Revisión de la 4.4a, hallazgo 2 (low): el lote puede fallar después del plazo.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-4b-pantalla-de-los-pasos.md`
+  summary: Actualizar FR29 (caducidad de la pregunta, 24 h) a 7 días en el PRD, `epics.md` y `epic-4-context.md`.
+  evidence: Decisión del usuario del 27/11 en la 4.4b; la app y las reglas ya usan 7 días, los documentos de planificación aún dicen 24 h.
