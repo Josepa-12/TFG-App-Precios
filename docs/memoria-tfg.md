@@ -160,6 +160,8 @@ Decisión a justificar: en hostelería se usan tramos en lugar de mostrar un pre
 
 **Avance (30/11/2026, historia 4.5b):** la pantalla permite escribir el importe en el mismo sitio que el número (opción A de la maqueta) o arrastrar una regla de euros sin inercia cuyas marcas siguen al dedo (decisión del usuario en la revisión). Conserva el importe durante el envío y los errores, muestra los avisos de validación (sin aviso con el campo vacío) y reinicia al salir del paso. Textos localizados, temas claro y oscuro y fuente al 200 %, con envío alcanzable desplazando. Revisada (8 arreglos), 541/541 pruebas filtradas, build de PC y captura bien. **[Pendiente]** probar teclado y TalkBack en un móvil real; el control ajustable de TalkBack es la 4.5c.
 
+**Avance (30/11/2026, historia 4.5c):** la regla de precio funciona con TalkBack como control ajustable (rol de deslizador; cada gesto sube o baja 1 € y redondea antes los céntimos), el precio se dice en palabras («14 euros con 50 céntimos», «50 céntimos»), el campo para escribir entra en el recorrido con el foco y los avisos se leen una vez. La implementó un subagente de Claude (Codex sin uso). Revisada (3 arreglos), 561/561 pruebas filtradas. Con ella la historia 4.5 está completa. **[Pendiente]** probarla con TalkBack en un móvil real.
+
 ### 4.6 Reglas de cálculo del precio **[Parcial]**
 | Forma | Precio mostrado |
 |---|---|
@@ -1268,3 +1270,4 @@ Ideas de trabajo futuro ya identificadas:
 | 27/11/2026 | Historia 4.4b: pantalla de pasos y cierre automático con toast de tres segundos; caducidad ampliada a siete días en app y reglas locales | Decisiones aprobadas en el spec; las reglas las publicará el usuario. 505 pruebas de Unity y 124 de reglas en verde |
 | 30/11/2026 | Historia 4.5 dividida en lógica y pantalla; implementada la lógica, con tope de 100.000 € y tipo «distinto» salvo importe igual al elegido | Especificación aprobada; pantalla en 4.5b y pastillas de precios de otros en 4.10. 555/555 pruebas filtradas correctas |
 | 30/11/2026 | Historia 4.5b: número editable en el mismo sitio, regla de 24 dp por euro cuyas marcas siguen al dedo y envío que conserva el importe | Opción A de la maqueta y sentido de la regla decididos por el usuario; el control ajustable de TalkBack queda para la 4.5c. 541/541 pruebas filtradas y captura de PC bien |
+| 30/11/2026 | Historia 4.5c: la regla de precio como control ajustable de TalkBack, precio hablado y foco en el campo; historia 4.5 completa | Spec entero por decisión del usuario; subagente de Claude por falta de uso de Codex. 561/561 pruebas filtradas |

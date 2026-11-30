@@ -146,6 +146,14 @@ namespace PriceMap.UI
                 {
                     accesibilidad.RefrescarEtiqueta(nueva.Numero);
                     accesibilidad.RefrescarEtiqueta(nueva.Aviso);
+                    accesibilidad.RefrescarEtiqueta(nueva.Regla);
+                    accesibilidad.RefrescarEtiqueta(nueva.Campo);
+                };
+                nueva.EdicionCambiada += () =>
+                {
+                    if (PreguntaVista != nueva || nueva.panel == null) return;
+                    accesibilidad.Reconstruir();
+                    accesibilidad.PedirFoco(nueva.Editando ? (VisualElement)nueva.Campo : nueva.Numero);
                 };
                 nueva.RegisterCallback<GeometryChangedEvent>(_ => EscalaFuente.Aplicar(nueva, EscalaFuente.Sistema));
                 raiz.Q("hueco-preguntas").Add(nueva);
@@ -155,16 +163,49 @@ namespace PriceMap.UI
             EscalaFuente.Olvidar(vista);
             vista.ConServicio(aportesPreguntas);
             vista.Pintar(flujo, aportesPreguntas?.Error, aportesPreguntas?.Enviando ?? false);
-            accesibilidad.Texto(vista.Titulo, () => vista.Titulo.text, enModal: true, grupo: vista,
-                alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(vista.Titulo); });
-            foreach (var t in vista.TextosPaso)
-                if (t != vista.Titulo) accesibilidad.Texto(t, () => t.text, enModal: true, grupo: vista,
-                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(t); });
-            foreach (var b in vista.Botones)
-                accesibilidad.Boton(b.boton, () => b.boton == vista.Numero ? vista.AnuncioNumero : b.anuncio, () => { if (b.boton.enabledInHierarchy) b.accion(); }, enModal: true, grupo: vista,
-                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(b.boton); });
+            if (vista.Regla != null) DeclararPrecio(vista);
+            else
+            {
+                accesibilidad.Texto(vista.Titulo, () => vista.Titulo.text, enModal: true, grupo: vista,
+                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(vista.Titulo); });
+                foreach (var t in vista.TextosPaso)
+                    if (t != vista.Titulo) accesibilidad.Texto(t, () => t.text, enModal: true, grupo: vista,
+                        alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(t); });
+                foreach (var b in vista.Botones)
+                    accesibilidad.Boton(b.boton, () => b.boton == vista.Numero ? vista.AnuncioNumero : b.anuncio, () => { if (b.boton.enabledInHierarchy) b.accion(); }, enModal: true, grupo: vista,
+                        alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(b.boton); });
+            }
             accesibilidad.Exclusivo = vista; ModalNuevo(); accesibilidad.Reconstruir(); accesibilidad.PedirFoco(vista.ErrorEnvio ?? vista.Titulo);
             ColocarBotonPreguntas();
+        }
+        void DeclararPrecio(HojaPregunta vista)
+        {
+            void Texto(Label texto)
+            {
+                if (texto != null) accesibilidad.Texto(texto, () => texto.text, enModal: true, grupo: vista,
+                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(texto); });
+            }
+            void Boton(Button boton)
+            {
+                var b = vista.Botones.Find(x => x.boton == boton);
+                accesibilidad.Boton(boton, () => boton == vista.Numero ? vista.AnuncioNumero : b.anuncio,
+                    () => { if (boton.enabledInHierarchy) b.accion(); },
+                    visible: () => boton != vista.Numero || !vista.Editando, enModal: true, grupo: vista,
+                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(boton); });
+            }
+            Boton(vista.Botones[0].boton); Boton(vista.MasTarde);
+            Texto(vista.Cabecera); Texto(vista.Titulo); Texto(vista.Explicacion);
+            Boton(vista.Numero);
+            accesibilidad.Boton(vista.Campo, () => Textos.T(ClavesTexto.PrecioEtiqueta),
+                () => { if (vista.Campo.enabledInHierarchy) vista.Campo.Focus(); },
+                valor: () => string.IsNullOrEmpty(vista.Campo.value) ? Textos.T(ClavesTexto.PrecioVacio) : vista.Campo.value,
+                visible: () => vista.Editando, enModal: true, grupo: vista,
+                alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(vista.Campo); });
+            Texto(vista.Aviso);
+            accesibilidad.Ajustable(vista.Regla, () => Textos.T(ClavesTexto.PrecioEtiqueta), () => FormatoPrecio.Hablado(vista.Valor),
+                vista.Regla.Subir, vista.Regla.Bajar, visible: () => !vista.Editando, enModal: true, grupo: vista,
+                alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(vista.Regla); });
+            Texto(vista.ErrorEnvio); Boton(vista.Enviar);
         }
         void QuitarHojaPreguntas(VisualElement vista)
         {

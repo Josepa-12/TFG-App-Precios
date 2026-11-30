@@ -356,3 +356,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-5b-regla-de-precio-en-pantalla.md`
   summary: En el móvil, comprobar que tocar el número abre el teclado decimal con el texto seleccionado (`Focus()` en el mismo fotograma en que el campo pasa a visible) y que la hoja sube sobre el teclado.
   evidence: Revisión de la 4.5b, hallazgo 11 (maybe-false): en EditMode funciona; si en Android no abre, mover el foco a `schedule.Execute`. Sería medium.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-5c-regla-de-precio-con-talkback.md`
+  summary: En un móvil con TalkBack, probar la regla de precio: subir/bajar con deslizar arriba/abajo, que el precio se oiga una sola vez por gesto («14 euros con 50 céntimos»), el campo al tocar dos veces el número y el aviso hablado.
+  evidence: Verificación manual del spec de la 4.5c; las pruebas EditMode solo comprueban los nodos, no el lector real (hallazgo 8, posible doble lectura del valor).

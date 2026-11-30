@@ -26,8 +26,11 @@ namespace PriceMap.UI
         public ReglaPrecio Regla { get; private set; }
         public Button Enviar { get; private set; }
         public int Valor { get; private set; }
-        public string AnuncioNumero => Textos.Formatear(T(ClavesTexto.PreguntaEscribir), (Valor / 100m).ToString("0.##", CultureInfo.GetCultureInfo("es-ES")));
+        public string AnuncioNumero => Textos.Formatear(T(ClavesTexto.PreguntaEscribir), FormatoPrecio.Hablado(Valor));
         internal event Action PrecioCambiado;
+        internal event Action EdicionCambiada;
+        public bool Editando => editando;
+        string ultimoAviso;
         OpcionPregunta opcionPrecio;
         bool editando, bloqueada;
         MotivoImporte? aviso;
@@ -179,14 +182,14 @@ namespace PriceMap.UI
             editando = true; aviso = null;
             Campo.SetValueWithoutNotify((Valor / 100m).ToString("0.##", CultureInfo.GetCultureInfo("es-ES")));
             Numero.style.display = DisplayStyle.None; Campo.style.display = DisplayStyle.Flex;
-            ActualizarPrecio(); Campo.Focus(); Campo.SelectAll();
+            ActualizarPrecio(); Campo.Focus(); Campo.SelectAll(); EdicionCambiada?.Invoke();
         }
         public void TerminarEdicion()
         {
             if (!editando) return;
             editando = false; aviso = null; CerrarTeclado();
             Campo.style.display = DisplayStyle.None; Numero.style.display = DisplayStyle.Flex;
-            ActualizarPrecio();
+            ActualizarPrecio(); EdicionCambiada?.Invoke();
         }
         void CerrarTeclado()
         {
@@ -201,6 +204,9 @@ namespace PriceMap.UI
             Aviso.EnableInClassList("pregunta-aviso", aviso.HasValue); Campo.EnableInClassList("pregunta-campo-error", aviso.HasValue);
             Enviar.SetEnabled(!bloqueada && !aviso.HasValue && !(editando && string.IsNullOrEmpty(Campo.value)));
             PrecioCambiado?.Invoke();
+            string nuevoAviso = aviso.HasValue ? Aviso.text : null;
+            if (nuevoAviso != null && nuevoAviso != ultimoAviso) AccesibilidadPantalla.Anunciar(nuevoAviso);
+            ultimoAviso = nuevoAviso;
         }
         internal static Label Texto(string texto, string clase)
         {

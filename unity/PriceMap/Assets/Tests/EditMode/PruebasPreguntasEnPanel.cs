@@ -131,6 +131,7 @@ namespace PriceMap.Tests.EditMode
         }
         [TearDown] public void Limpiar()
         {
+            AccesibilidadPantalla.LectorForzado = null;
             Object.DestroyImmediate(objeto); aportes?.Dispose(); aportes = null; visitas.Dispose(); nav.Terminar();
             Object.DestroyImmediate(ajustes); textura.Release(); Object.DestroyImmediate(textura);
             Textos.Forzados = null; EscalaFuente.Forzada = null; SynchronizationContext.SetSynchronizationContext(anterior);
@@ -364,9 +365,131 @@ namespace PriceMap.Tests.EditMode
                 ArrastrarPrecio(h, 72);
                 Assert.AreEqual("Escribir el precio, 37 euros", numero.label);
                 h.EditarPrecio(); h.Campo.value = "0";
-                Assert.AreEqual("Escribe un precio mayor que 0", aviso.label);
+                Assert.AreEqual("Escribe un precio mayor que 0", pantalla.Accesibilidad.NodoDe(h.Aviso).label);
             }
             finally { AccesibilidadPantalla.LectorForzado = lectorAnterior; }
+        }
+        HojaPregunta AbrirOtroConLector()
+        {
+            AccesibilidadPantalla.LectorForzado = () => true;
+            return AbrirOtro();
+        }
+        void Gesto(VisualElement elemento, string evento)
+        {
+            var nodo = pantalla.Accesibilidad.NodoDe(elemento);
+            Assert.NotNull(nodo);
+            var campo = nodo.GetType().GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+                .Single(f => typeof(Delegate).IsAssignableFrom(f.FieldType) && f.Name.Equals(evento, StringComparison.OrdinalIgnoreCase));
+            var accion = (Delegate)campo.GetValue(nodo);
+            Assert.NotNull(accion); accion.DynamicInvoke();
+        }
+        [Test] public void Otro_TalkBackNodoAjustable()
+        {
+            var h = AbrirOtroConLector(); var nodo = pantalla.Accesibilidad.NodoDe(h.Regla);
+            Assert.AreEqual(UnityEngine.Accessibility.AccessibilityRole.Slider, nodo.role);
+            Assert.AreEqual("Precio", nodo.label); Assert.AreEqual("40 euros", nodo.value);
+        }
+        [Test] public void Otro_TalkBackSubirReleeSinMoverFoco()
+        {
+            var h = AbrirOtroConLector(); var a = pantalla.Accesibilidad;
+            a.PedirFoco(h.Regla); var nodo = a.NodoDe(h.Regla);
+            Gesto(h.Regla, "incremented");
+            Assert.AreEqual(4100, h.Valor); Assert.AreEqual("41 euros", nodo.value);
+            Assert.AreSame(nodo, a.NodoDe(h.Regla)); Assert.AreSame(h.Regla, a.UltimoFoco);
+        }
+        [TestCase("1", "decremented", 100)]
+        [TestCase("14,50", "incremented", 1500)]
+        [TestCase("14,50", "decremented", 1400)]
+        [TestCase("0,50", "incremented", 100)]
+        [TestCase("0,50", "decremented", 100)]
+        [TestCase("100000", "incremented", 10000000)]
+        public void Otro_TalkBackRedondeoYLimites(string precio, string gesto, int esperado)
+        {
+            var h = AbrirOtroConLector(); h.EditarPrecio(); h.Campo.value = precio; h.TerminarEdicion();
+            Gesto(h.Regla, gesto); Assert.AreEqual(esperado, h.Valor);
+            Assert.AreEqual(FormatoPrecio.Hablado(esperado), pantalla.Accesibilidad.NodoDe(h.Regla).value);
+        }
+        [TestCase("14,50", "14 euros con 50 c\u00e9ntimos")]
+        [TestCase("1", "1 euro")]
+        [TestCase("14,01", "14 euros con 1 c\u00e9ntimo")]
+        [TestCase("14", "14 euros")]
+        [TestCase("0,50", "50 céntimos")]
+        [TestCase("0,01", "1 céntimo")]
+        public void Otro_TalkBackPrecioHablado(string precio, string hablado)
+        {
+            var h = AbrirOtroConLector(); h.EditarPrecio(); h.Campo.value = precio; h.TerminarEdicion();
+            Assert.AreEqual(hablado, pantalla.Accesibilidad.NodoDe(h.Regla).value);
+            Assert.AreEqual("Escribir el precio, " + hablado, pantalla.Accesibilidad.NodoDe(h.Numero).label);
+        }
+        [Test] public void Otro_TalkBackAbrirCampoConFocoYValor()
+        {
+            var h = AbrirOtroConLector(); Gesto(h.Numero, "invoked");
+            Assert.IsTrue(h.Editando); Assert.AreSame(h.Campo, pantalla.Accesibilidad.Enfocado);
+            Assert.IsNull(pantalla.Accesibilidad.NodoDe(h.Numero)); Assert.IsNull(pantalla.Accesibilidad.NodoDe(h.Regla));
+            var campo = pantalla.Accesibilidad.NodoDe(h.Campo);
+            Assert.AreEqual("Precio", campo.label); Assert.AreEqual("40", campo.value);
+            h.Campo.value = ""; Assert.AreEqual("vac\u00edo", campo.value);
+            h.Campo.value = "14,50"; Assert.AreEqual("14,50", campo.value);
+        }
+        [Test] public void Otro_TalkBackHechoDevuelveFoco()
+        {
+            var h = AbrirOtroConLector(); Gesto(h.Numero, "invoked");
+            using (var e = KeyDownEvent.GetPooled(new Event { type = EventType.KeyDown, keyCode = KeyCode.Return })) h.Campo.SendEvent(e);
+            Assert.IsFalse(h.Editando); Assert.AreSame(h.Numero, pantalla.Accesibilidad.Enfocado);
+            Assert.NotNull(pantalla.Accesibilidad.NodoDe(h.Regla)); Assert.NotNull(pantalla.Accesibilidad.NodoDe(h.Numero));
+            Assert.IsNull(pantalla.Accesibilidad.NodoDe(h.Campo));
+        }
+        [Test] public void Otro_TalkBackAvisosSoloAlAparecerOCambiar()
+        {
+            var h = AbrirOtroConLector(); var anuncios = new List<string>();
+            AccesibilidadPantalla.AnuncioPedido += anuncios.Add;
+            try
+            {
+                h.EditarPrecio(); h.Campo.value = "0"; h.Campo.value = "abc";
+                h.Campo.value = "200000"; h.Campo.value = "300000";
+                h.Campo.value = "14"; h.Campo.value = "0"; h.Campo.value = ""; h.TerminarEdicion();
+                CollectionAssert.AreEqual(new[] { "Escribe un precio mayor que 0", "Ese precio es demasiado alto", "Escribe un precio mayor que 0" }, anuncios);
+            }
+            finally { AccesibilidadPantalla.AnuncioPedido -= anuncios.Add; }
+        }
+        [Test] public async Task Otro_TalkBackEnviandoNoAjustaNiActivaBotones()
+        {
+            var h = AbrirOtroConLector(); int envios = 0;
+            var respuesta = new TaskCompletionSource<Resultado<bool>>();
+            almacen.ResponderLote = () => { envios++; return respuesta.Task; };
+            Gesto(h.Enviar, "invoked"); Assert.IsTrue(aportes.Enviando);
+            Gesto(h.Regla, "incremented"); Gesto(h.Regla, "decremented");
+            foreach (var b in h.Botones) Assert.IsFalse(b.boton.enabledInHierarchy, b.anuncio);
+            foreach (var b in h.Botones.ToArray()) Gesto(b.boton, "invoked");
+            Assert.AreEqual(4000, h.Valor); Assert.AreEqual(1, envios);
+            Assert.IsFalse(h.Editando); Assert.AreSame(h, pantalla.PreguntaVista);
+            respuesta.SetResult(Resultado<bool>.Exito(true));
+            for (int i = 0; i < 100 && pantalla.PreguntaVista != null; i++) await Task.Delay(10);
+            Assert.IsNull(pantalla.PreguntaVista);
+        }
+        [Test] public void Otro_TalkBackMasTardeConCampoNoDejaFocoEnHojaQuitada()
+        {
+            var h = AbrirOtroConLector(); Gesto(h.Numero, "invoked"); Assert.IsTrue(h.Editando);
+            Gesto(h.MasTarde, "invoked");
+            Assert.AreNotSame(h, pantalla.PreguntaVista);
+            h.TerminarEdicion(); // por si el campo no perdió el foco al quitar la hoja
+            var enfocado = pantalla.Accesibilidad.Enfocado;
+            Assert.IsFalse(enfocado != null && (enfocado == h || h.Contains(enfocado)));
+        }
+        [Test] public async Task Otro_TalkBackOrdenConYSinError()
+        {
+            var h = AbrirOtroConLector();
+            void Comprobar()
+            {
+                var esperado = new List<string> { h.Botones[0].anuncio, h.MasTarde.text, h.Cabecera.text, h.Titulo.text,
+                    h.Explicacion.text, h.AnuncioNumero, h.Aviso.text, "Precio" };
+                if (h.ErrorEnvio != null) esperado.Add(h.ErrorEnvio.text);
+                esperado.Add(h.Enviar.text);
+                CollectionAssert.AreEqual(esperado, pantalla.Accesibilidad.Recorrido());
+            }
+            Comprobar();
+            almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.SinConexion));
+            await aportes.EnviarOtro(h.Valor); Comprobar();
         }
         [TestCase("3", 120, 100)] [TestCase("100000", -120, 10000000)]
         public void Otro_Limites(string texto, float desplazamiento, int esperado)
@@ -421,7 +544,7 @@ namespace PriceMap.Tests.EditMode
         [Test] public void Otro_SubirBajarUnEuroYLimites()
         {
             var h = AbrirOtro(); h.EditarPrecio(); h.Campo.value = "14,5"; h.TerminarEdicion();
-            h.Regla.Subir(); Assert.AreEqual(1550, h.Valor); h.Regla.Bajar(); Assert.AreEqual(1450, h.Valor);
+            h.Regla.Subir(); Assert.AreEqual(1500, h.Valor); h.Regla.Bajar(); Assert.AreEqual(1400, h.Valor);
             h.Regla.Valor = ParametrosNegocio.AporteMaximoCent; h.Regla.Subir(); Assert.AreEqual(ParametrosNegocio.AporteMaximoCent, h.Valor);
             h.Regla.Valor = 100; h.Regla.Bajar(); Assert.AreEqual(100, h.Valor);
         }

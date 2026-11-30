@@ -1655,6 +1655,38 @@ MonoBehaviour:
     m_Key: pregunta.Error
     m_Metadata:
       m_Items: []
+  - m_Id: 3651678376026206
+    m_Key: precio.PrecioEuro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026207
+    m_Key: precio.PrecioEuros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026208
+    m_Key: precio.PrecioConCentimo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026209
+    m_Key: precio.PrecioConCentimos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026210
+    m_Key: precio.PrecioEtiqueta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026211
+    m_Key: precio.PrecioVacio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026212
+    m_Key: precio.PrecioCentimo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026213
+    m_Key: precio.PrecioCentimos
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

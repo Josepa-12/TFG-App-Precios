@@ -24,7 +24,7 @@ namespace PriceMap.UI
             public VisualElement elemento;
             public Func<string> etiqueta, valor;
             public Func<bool> visible, seleccionado;
-            public Action accion;
+            public Action accion, subir, bajar;
             public bool enModal;
             public bool esTexto; // texto sin acción (rol StaticText), p. ej. el de una ventana modal
             public object grupo; // controles dinámicos que se dan de baja juntos (QuitarControles), p. ej. los de la ficha
@@ -121,6 +121,15 @@ namespace PriceMap.UI
             {
                 elemento = elemento, etiqueta = etiqueta, valor = valor, accion = accion, visible = visible,
                 seleccionado = seleccionado, enModal = enModal, grupo = grupo, alEnfocar = alEnfocar,
+            });
+
+        /// <summary>Declara un control ajustable con gestos de subir y bajar.</summary>
+        public void Ajustable(VisualElement elemento, Func<string> etiqueta, Func<string> valor, Action subir, Action bajar,
+            Func<bool> visible = null, bool enModal = false, object grupo = null, Action alEnfocar = null) =>
+            controles.Add(new Control
+            {
+                elemento = elemento, etiqueta = etiqueta, valor = valor, subir = subir, bajar = bajar,
+                visible = visible, enModal = enModal, grupo = grupo, alEnfocar = alEnfocar,
             });
 
         /// <summary>
@@ -357,7 +366,7 @@ namespace PriceMap.UI
             foreach (var c in ControlesEnRecorrido())
             {
                 var nodo = jerarquia.AddNode(c.etiqueta());
-                nodo.role = c.esTexto ? AccessibilityRole.StaticText : AccessibilityRole.Button;
+                nodo.role = c.subir != null || c.bajar != null ? AccessibilityRole.Slider : c.esTexto ? AccessibilityRole.StaticText : AccessibilityRole.Button;
                 if (c.valor != null) nodo.value = c.valor();
                 if (Seleccionado(c)) nodo.state = AccessibilityState.Selected;
                 nodosControles[c.elemento] = nodo;
@@ -365,6 +374,8 @@ namespace PriceMap.UI
                 nodo.frameGetter = () => MarcoEnPantalla(elemento);
                 var accion = c.accion;
                 if (accion != null) nodo.invoked += () => { accion(); return true; };
+                if (c.subir != null) nodo.incremented += () => { c.subir(); RefrescarEtiqueta(elemento); };
+                if (c.bajar != null) nodo.decremented += () => { c.bajar(); RefrescarEtiqueta(elemento); };
                 var alEnfocar = c.alEnfocar;
                 nodo.focusChanged += (_, enfocado) =>
                 {

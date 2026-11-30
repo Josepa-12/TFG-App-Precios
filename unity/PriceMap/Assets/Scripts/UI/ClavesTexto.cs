@@ -49,6 +49,14 @@ namespace PriceMap.UI
         public const string PreguntaInvalido = "pregunta.Invalido";
         public const string PreguntaAlto = "pregunta.Alto";
         public const string PreguntaEnviar = "pregunta.Enviar";
+        public const string PrecioEuro = "precio.PrecioEuro";
+        public const string PrecioEuros = "precio.PrecioEuros";
+        public const string PrecioConCentimo = "precio.PrecioConCentimo";
+        public const string PrecioConCentimos = "precio.PrecioConCentimos";
+        public const string PrecioCentimo = "precio.PrecioCentimo";
+        public const string PrecioCentimos = "precio.PrecioCentimos";
+        public const string PrecioEtiqueta = "precio.PrecioEtiqueta";
+        public const string PrecioVacio = "precio.PrecioVacio";
         public const string PreguntaEscribir = "pregunta.Escribir";
         public const string PreguntaGracias = "pregunta.Gracias";
         public const string PreguntaGraciasNoFui = "pregunta.GraciasNoFui";
@@ -637,6 +645,14 @@ namespace PriceMap.UI
 
         public static readonly string[] Todas =
         {
+            PrecioVacio,
+            PrecioEtiqueta,
+            PrecioCentimos,
+            PrecioCentimo,
+            PrecioConCentimos,
+            PrecioConCentimo,
+            PrecioEuros,
+            PrecioEuro,
             PreguntaNotificacionTitulo, PreguntaNotificacionTexto,
             PreguntasTitulo, PreguntasSubtitulo, PreguntasCaducan, PreguntasAnuncio, PreguntasNinguna, PreguntasCerrar, PreguntasHoy, PreguntasAyer, PreguntaHoy, PreguntaAyer, PreguntaVisita, PreguntaMasTarde,
             LlegadaTitulo, LlegadaA, LlegadaCierre, LlegadaAnuncio,

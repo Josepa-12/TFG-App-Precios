@@ -12,6 +12,14 @@ namespace PriceMap.UI
     /// </summary>
     public static class FormatoPrecio
     {
+        public static string Hablado(int centimos)
+        {
+            int euros = centimos / 100, resto = centimos % 100;
+            if (euros == 0) return Textos.Formatear(Textos.T(resto == 1 ? ClavesTexto.PrecioCentimo : ClavesTexto.PrecioCentimos), resto.ToString(CultureInfo.InvariantCulture));
+            string entero = Textos.Formatear(Textos.T(euros == 1 ? ClavesTexto.PrecioEuro : ClavesTexto.PrecioEuros), euros.ToString(CultureInfo.InvariantCulture));
+            return resto == 0 ? entero : Textos.Formatear(Textos.T(resto == 1 ? ClavesTexto.PrecioConCentimo : ClavesTexto.PrecioConCentimos), entero, resto.ToString(CultureInfo.InvariantCulture));
+        }
+
         const string EspacioDuro = " ";
 
         // Separadores fijos de es-ES: no dependen de los datos de cultura de la plataforma (IL2CPP)

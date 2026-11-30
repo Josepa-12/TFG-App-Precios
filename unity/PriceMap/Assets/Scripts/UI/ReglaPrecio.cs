@@ -72,8 +72,8 @@ namespace PriceMap.UI
         }
         void Soltar() { int id = puntero; puntero = -1; if (id >= 0 && this.HasPointerCapture(id)) this.ReleasePointer(id); }
         void Cambiar(int nuevo) { Valor = Mathf.Clamp(nuevo, 100, ParametrosNegocio.AporteMaximoCent); Cambiado?.Invoke(valor); }
-        public void Subir() { if (enabledInHierarchy) Cambiar(valor + 100); }
-        public void Bajar() { if (enabledInHierarchy) Cambiar(valor - 100); }
+        public void Subir() { if (enabledInHierarchy) Cambiar((valor / 100 + 1) * 100); }
+        public void Bajar() { if (enabledInHierarchy) Cambiar(((valor - 1) / 100) * 100); }
         void Actualizar()
         {
             float ancho = contentRect.width;

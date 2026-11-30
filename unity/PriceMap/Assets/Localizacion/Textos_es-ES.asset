@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3651678376026205
-    m_Localized: "Escribir el precio, {0} euros"
+    m_Localized: "Escribir el precio, {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 414179328
@@ -1682,6 +1682,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3651678376026130
     m_Localized: "No se ha podido enviar. Int\xE9ntalo de nuevo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026206
+    m_Localized: "{0} euro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026207
+    m_Localized: "{0} euros"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026208
+    m_Localized: "{0} con {1} céntimo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026209
+    m_Localized: "{0} con {1} céntimos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026210
+    m_Localized: "Precio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026211
+    m_Localized: "vacío"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026212
+    m_Localized: "{0} céntimo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026213
+    m_Localized: "{0} céntimos"
     m_Metadata:
       m_Items: []
   references:
