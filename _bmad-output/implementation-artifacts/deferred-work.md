@@ -344,3 +344,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-5-decir-otro-precio-con-la-regla.md`
   summary: Actualizar FR25 («sin tope») en el PRD, `epics.md` (l.46 y criterio de la 4.5) y `epic-4-context.md` al tope real de 100.000 € por aporte que fijaron las reglas de la 4.1.
   evidence: Revisión de la 4.5a, hallazgo 5: la app y las reglas usan `AporteMaximoCent` = 10.000.000 céntimos; los documentos de planificación aún dicen «sin tope».
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-5b-regla-de-precio-en-pantalla.md`
+  summary: 4.5c, la regla de precio como control ajustable de TalkBack: `AccesibilidadPantalla.Ajustable` (rol `AccessibilityRole.Slider`, `nodo.incremented/decremented` → `ReglaPrecio.Subir/Bajar` ±1 €), etiqueta «Precio» y valor «14 euros» releído con `RefrescarEtiqueta` sin mover el foco; declarado en `PantallaMapaPreguntas.PintarPregunta` (UX-DR10).
+  evidence: Decisión del usuario del 30/11: la 4.5b (unos 2.800 tokens) se parte y el ajustable de TalkBack va aparte.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-5b-regla-de-precio-en-pantalla.md`
+  summary: Para la 4.5c, además del ajustable: declarar el campo de escribir en TalkBack (etiqueta y foco al abrirlo, foco de vuelta al número al cerrarlo), anunciar el aviso al aparecer, leer los céntimos como «14 euros con 50 céntimos», que `Subir/Bajar` redondeen antes al euro (desde 0,50 € hoy da 1,50 €) y una prueba de que la acción de TalkBack no hace nada con el botón desactivado.
+  evidence: Revisión de la 4.5b, hallazgos 9, 10 y 23: fuera del TalkBack mínimo que pedía la 4.5b.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-5b-regla-de-precio-en-pantalla.md`
+  summary: En el móvil, comprobar que tocar el número abre el teclado decimal con el texto seleccionado (`Focus()` en el mismo fotograma en que el campo pasa a visible) y que la hoja sube sobre el teclado.
+  evidence: Revisión de la 4.5b, hallazgo 11 (maybe-false): en EditMode funciona; si en Android no abre, mover el foco a `schedule.Execute`. Sería medium.

@@ -4,6 +4,7 @@ using System.Globalization;
 using PriceMap.Dominio;
 using PriceMap.Aplicacion;
 using UnityEngine.UIElements;
+using UnityEngine;
 
 namespace PriceMap.UI
 {
@@ -19,6 +20,17 @@ namespace PriceMap.UI
         public Button MasTarde { get; private set; }
         public readonly List<Label> TextosPaso = new List<Label>();
         public readonly List<(Button boton, string anuncio, Action accion)> Botones = new List<(Button, string, Action)>();
+        public Button Numero { get; private set; }
+        public TextField Campo { get; private set; }
+        public Label Aviso { get; private set; }
+        public ReglaPrecio Regla { get; private set; }
+        public Button Enviar { get; private set; }
+        public int Valor { get; private set; }
+        public string AnuncioNumero => Textos.Formatear(T(ClavesTexto.PreguntaEscribir), (Valor / 100m).ToString("0.##", CultureInfo.GetCultureInfo("es-ES")));
+        internal event Action PrecioCambiado;
+        OpcionPregunta opcionPrecio;
+        bool editando, bloqueada;
+        MotivoImporte? aviso;
         readonly Visita visita;
         readonly Lugar lugar;
         readonly Action cerrar;
@@ -30,6 +42,19 @@ namespace PriceMap.UI
             name = "hoja-pregunta"; AddToClassList("preguntas-velo");
             RegisterCallback<ClickEvent>(e => { if (e.target == this) cerrar(); });
             Contenido = new ScrollView(); Contenido.AddToClassList("preguntas-hoja"); Add(Contenido);
+            RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (editando && e.target is VisualElement objetivo && objetivo != Campo && !Campo.Contains(objetivo)) TerminarEdicion();
+            }, TrickleDown.TrickleDown);
+            RegisterCallback<DetachFromPanelEvent>(_ => CerrarTeclado());
+            schedule.Execute(() =>
+            {
+                if (editando && Campo?.touchScreenKeyboard != null &&
+                    (Campo.touchScreenKeyboard.status == TouchScreenKeyboard.Status.Done || Campo.touchScreenKeyboard.status == TouchScreenKeyboard.Status.Canceled ||
+                     Campo.touchScreenKeyboard.status == TouchScreenKeyboard.Status.LostFocus)) TerminarEdicion();
+                float escala = panel == null || Screen.height == 0 ? 1f : panel.visualTree.worldBound.height / Screen.height;
+                style.paddingBottom = editando ? TecladoAndroid.Alto * escala : 0;
+            }).Every(200);
             Pintar(servicio?.Flujo, servicio?.Error, servicio?.Enviando ?? false);
         }
         Label Linea(string texto, string clase = "t-body")
@@ -44,6 +69,9 @@ namespace PriceMap.UI
         public static string Nombre(OpcionPregunta o) => o.NombreConcepto + (o.Condicion == null ? "" : " · " + FilaConcepto.TextoCondicion(o.Condicion, Textos.T));
         public void Pintar(FlujoPregunta flujo, string error, bool enviando)
         {
+            CerrarTeclado(); editando = false; bloqueada = enviando;
+            if (flujo?.Paso != PasoPregunta.OtroPrecio) opcionPrecio = null;
+            Numero = Enviar = null; Campo = null; Aviso = null; Regla = null;
             Contenido.Clear(); Contenido.scrollOffset = UnityEngine.Vector2.zero;
             TextosPaso.Clear(); Botones.Clear();
             Fecha = Cabecera = Explicacion = ErrorEnvio = null; MasTarde = null;
@@ -109,9 +137,70 @@ namespace PriceMap.UI
             else
             {
                 Titulo = Linea(T(ClavesTexto.PreguntaCuanto), "t-title");
-                Explicacion = Linea(T(ClavesTexto.PreguntaPronto));
+                PintarPrecio(flujo, error, enviando);
             }
             foreach (var b in Botones) b.boton.SetEnabled(!enviando);
+            if (Enviar != null) ActualizarPrecio();
+        }
+        void PintarPrecio(FlujoPregunta flujo, string error, bool enviando)
+        {
+            if (opcionPrecio != flujo.Elegida) { opcionPrecio = flujo.Elegida; Valor = flujo.ImporteInicial; aviso = null; }
+            Explicacion = Linea(Nombre(flujo.Elegida));
+            Numero = Boton(FormatoPrecio.Euros(Valor), EditarPrecio, "pregunta-numero");
+            Numero.RemoveFromClassList("t-label"); Numero.AddToClassList("t-price-grande");
+            Numero.generateVisualContent += ctx =>
+            {
+                var p = ctx.painter2D; p.strokeColor = Numero.resolvedStyle.color; p.lineWidth = 1;
+                float w = Numero.contentRect.width, y = Numero.contentRect.yMax;
+                for (float x = w * .2f; x < w * .8f; x += 8) { p.BeginPath(); p.MoveTo(new Vector2(x, y)); p.LineTo(new Vector2(x + 4, y)); p.Stroke(); }
+            };
+            Campo = new TextField { keyboardType = TouchScreenKeyboardType.DecimalPad };
+            Campo.AddToClassList("pregunta-campo"); Campo.AddToClassList("t-price-grande");
+            Campo.style.display = DisplayStyle.None; Contenido.Add(Campo);
+            Campo.RegisterValueChangedCallback(e =>
+            {
+                var lectura = ReglaImporte.Leer(e.newValue); aviso = string.IsNullOrEmpty(e.newValue) ? null : lectura.Motivo;
+                if (lectura.Ok) Valor = lectura.ImporteCent.Value;
+                ActualizarPrecio();
+            });
+            Campo.RegisterCallback<FocusInEvent>(_ => TecladoAndroid.PasarToques(true), TrickleDown.TrickleDown);
+            Campo.RegisterCallback<FocusOutEvent>(_ => TerminarEdicion(), TrickleDown.TrickleDown);
+            Campo.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { TerminarEdicion(); e.StopPropagation(); } }, TrickleDown.TrickleDown);
+            Aviso = Linea(T(ClavesTexto.PreguntaAyuda), "t-meta");
+            Regla = new ReglaPrecio { Valor = Valor }; Contenido.Add(Regla); Regla.SetEnabled(!enviando); Campo.SetEnabled(!enviando);
+            Regla.Cambiado += v => { Valor = v; aviso = null; ActualizarPrecio(); };
+            if (!string.IsNullOrEmpty(error)) { ErrorEnvio = Linea(T(ClavesTexto.PreguntaError)); ErrorEnvio.AddToClassList("pregunta-error"); }
+            Enviar = Boton(enviando ? T(ClavesTexto.PreguntaEnviando) : T(ClavesTexto.PreguntaEnviar), () =>
+            { if (Enviar.enabledSelf && servicio != null) _ = servicio.EnviarOtro(Valor); }, "pregunta-principal");
+        }
+        public void EditarPrecio()
+        {
+            if (bloqueada || Campo == null) return;
+            editando = true; aviso = null;
+            Campo.SetValueWithoutNotify((Valor / 100m).ToString("0.##", CultureInfo.GetCultureInfo("es-ES")));
+            Numero.style.display = DisplayStyle.None; Campo.style.display = DisplayStyle.Flex;
+            ActualizarPrecio(); Campo.Focus(); Campo.SelectAll();
+        }
+        public void TerminarEdicion()
+        {
+            if (!editando) return;
+            editando = false; aviso = null; CerrarTeclado();
+            Campo.style.display = DisplayStyle.None; Numero.style.display = DisplayStyle.Flex;
+            ActualizarPrecio();
+        }
+        void CerrarTeclado()
+        {
+            if (Campo?.touchScreenKeyboard != null) Campo.touchScreenKeyboard.active = false;
+            TecladoAndroid.PasarToques(false); style.paddingBottom = 0;
+        }
+        void ActualizarPrecio()
+        {
+            Numero.text = FormatoPrecio.Euros(Valor); Regla.Valor = Valor;
+            Aviso.text = T(aviso.HasValue ? (aviso == MotivoImporte.Alto ? ClavesTexto.PreguntaAlto : ClavesTexto.PreguntaInvalido)
+                : editando ? ClavesTexto.PreguntaAyudaEscribir : ClavesTexto.PreguntaAyuda);
+            Aviso.EnableInClassList("pregunta-aviso", aviso.HasValue); Campo.EnableInClassList("pregunta-campo-error", aviso.HasValue);
+            Enviar.SetEnabled(!bloqueada && !aviso.HasValue && !(editando && string.IsNullOrEmpty(Campo.value)));
+            PrecioCambiado?.Invoke();
         }
         internal static Label Texto(string texto, string clase)
         {

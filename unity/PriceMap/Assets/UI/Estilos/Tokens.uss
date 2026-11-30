@@ -359,3 +359,5 @@
 /* Botón «Continuar con Google» (historia 3.3): 16 sp, 600 */
 .t-google { -unity-font: url("../Fuentes/NunitoSans-SemiBold.ttf"); font-size: 16px; }
 .t-price { -unity-font: url("../Fuentes/NunitoSans-ExtraBold.ttf"); font-size: 22px; }
+
+.t-price-grande { -unity-font: url("../Fuentes/NunitoSans-ExtraBold.ttf"); font-size: 44px; }

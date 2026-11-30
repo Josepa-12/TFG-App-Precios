@@ -156,7 +156,9 @@ Decisión a justificar: en hostelería se usan tramos en lugar de mostrar un pre
 - El número se puede **pulsar para escribirlo** con el teclado numérico.
 - Botones con los precios que ya han dicho otros usuarios.
 
-**Avance (30/11/2026, historia 4.5a):** implementada la lógica para decir otro precio: valor inicial del elegido (o mínimo del rango, o 10 €), lectura decimal en céntimos (acepta coma o punto y entradas a medio escribir como «14,») y redondeo al euro entre 1 € y el tope de 100.000 € que ya fijaban las reglas de la 4.1. El envío comparte lote, espera de 8 s y tratamiento de errores con la confirmación. El tipo distingue confirmación y precio distinto en memoria, sin añadir campos a Firestore. Revisada (4 arreglos). **[Pendiente]** pantalla de regla y teclado en 4.5b; los botones con precios de otros pasan a la 4.10.
+**Avance (30/11/2026, historia 4.5a):** implementada la lógica para decir otro precio: valor inicial del elegido (o mínimo del rango, o 10 €), lectura decimal en céntimos (acepta coma o punto y entradas a medio escribir como «14,») y redondeo al euro entre 1 € y el tope de 100.000 € que ya fijaban las reglas de la 4.1. El envío comparte lote, espera de 8 s y tratamiento de errores con la confirmación. El tipo distingue confirmación y precio distinto en memoria, sin añadir campos a Firestore. Revisada (4 arreglos). Los botones con precios de otros pasan a la 4.10.
+
+**Avance (30/11/2026, historia 4.5b):** la pantalla permite escribir el importe en el mismo sitio que el número (opción A de la maqueta) o arrastrar una regla de euros sin inercia cuyas marcas siguen al dedo (decisión del usuario en la revisión). Conserva el importe durante el envío y los errores, muestra los avisos de validación (sin aviso con el campo vacío) y reinicia al salir del paso. Textos localizados, temas claro y oscuro y fuente al 200 %, con envío alcanzable desplazando. Revisada (8 arreglos), 541/541 pruebas filtradas, build de PC y captura bien. **[Pendiente]** probar teclado y TalkBack en un móvil real; el control ajustable de TalkBack es la 4.5c.
 
 ### 4.6 Reglas de cálculo del precio **[Parcial]**
 | Forma | Precio mostrado |
@@ -1265,3 +1267,4 @@ Ideas de trabajo futuro ya identificadas:
 
 | 27/11/2026 | Historia 4.4b: pantalla de pasos y cierre automático con toast de tres segundos; caducidad ampliada a siete días en app y reglas locales | Decisiones aprobadas en el spec; las reglas las publicará el usuario. 505 pruebas de Unity y 124 de reglas en verde |
 | 30/11/2026 | Historia 4.5 dividida en lógica y pantalla; implementada la lógica, con tope de 100.000 € y tipo «distinto» salvo importe igual al elegido | Especificación aprobada; pantalla en 4.5b y pastillas de precios de otros en 4.10. 555/555 pruebas filtradas correctas |
+| 30/11/2026 | Historia 4.5b: número editable en el mismo sitio, regla de 24 dp por euro cuyas marcas siguen al dedo y envío que conserva el importe | Opción A de la maqueta y sentido de la regla decididos por el usuario; el control ajustable de TalkBack queda para la 4.5c. 541/541 pruebas filtradas y captura de PC bien |

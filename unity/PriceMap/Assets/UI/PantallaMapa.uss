@@ -3945,3 +3945,13 @@
 .pregunta-boton:disabled { opacity: 0.5; }
 
 .pregunta-opcion-importe { white-space: nowrap; flex-shrink: 0; }
+
+.pregunta-numero { background-color: transparent; color: var(--color-text); border-width: 0; border-radius: 0; padding: 8px 0 12px; }
+.pregunta-campo { flex-shrink: 0; margin: 4px 0; }
+.pregunta-campo .unity-text-field__input { background-color: var(--color-surface); color: var(--color-text); border-width: 2px; border-color: var(--color-accent); border-radius: 12px; padding: 8px 0 12px; -unity-text-align: middle-center; }
+.pregunta-campo-error .unity-text-field__input { border-color: var(--color-error-texto); }
+.preguntas-texto.pregunta-aviso { color: var(--color-error-texto); }
+.regla-precio { height: 88px; flex-shrink: 0; margin: 8px 0 20px; background-color: var(--color-surface-2); color: var(--color-muted); overflow: hidden; }
+.regla-precio-indicador { position: absolute; left: 0; right: 0; top: 0; bottom: 0; color: var(--color-accent); }
+
+.regla-precio-bordes { position: absolute; left: 0; right: 0; top: 0; bottom: 0; color: var(--color-surface); }

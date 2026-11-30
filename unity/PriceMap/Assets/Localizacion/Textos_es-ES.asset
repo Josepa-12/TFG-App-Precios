@@ -18,6 +18,30 @@ MonoBehaviour:
   m_Metadata:
     m_Items: []
   m_TableData:
+  - m_Id: 3651678376026200
+    m_Localized: "Toca el n\u00famero para escribirlo o desliza la regla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026201
+    m_Localized: "Escribe el precio con c\u00e9ntimos si hace falta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026202
+    m_Localized: "Escribe un precio mayor que 0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026203
+    m_Localized: "Ese precio es demasiado alto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026204
+    m_Localized: "Enviar precio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026205
+    m_Localized: "Escribir el precio, {0} euros"
+    m_Metadata:
+      m_Items: []
   - m_Id: 414179328
     m_Localized: Cambiar tema
     m_Metadata:
@@ -1634,10 +1658,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3651678376026123
     m_Localized: "\xBFCu\xE1nto te cost\xF3?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3651678376026124
-    m_Localized: "Muy pronto podr\xE1s decir el precio que pagaste."
     m_Metadata:
       m_Items: []
   - m_Id: 3651678376026125

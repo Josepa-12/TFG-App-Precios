@@ -142,6 +142,11 @@ namespace PriceMap.UI
                 exclusivoAntesPreguntas = accesibilidad.Exclusivo;
                 PreguntaVista = new HojaPregunta(visita, lugaresPreguntas?.Buscar(visita.LugarId), AplazarPregunta, aportesPreguntas);
                 var nueva = PreguntaVista;
+                nueva.PrecioCambiado += () =>
+                {
+                    accesibilidad.RefrescarEtiqueta(nueva.Numero);
+                    accesibilidad.RefrescarEtiqueta(nueva.Aviso);
+                };
                 nueva.RegisterCallback<GeometryChangedEvent>(_ => EscalaFuente.Aplicar(nueva, EscalaFuente.Sistema));
                 raiz.Q("hueco-preguntas").Add(nueva);
             }
@@ -156,7 +161,7 @@ namespace PriceMap.UI
                 if (t != vista.Titulo) accesibilidad.Texto(t, () => t.text, enModal: true, grupo: vista,
                     alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(t); });
             foreach (var b in vista.Botones)
-                accesibilidad.Boton(b.boton, () => b.anuncio, b.accion, enModal: true, grupo: vista,
+                accesibilidad.Boton(b.boton, () => b.boton == vista.Numero ? vista.AnuncioNumero : b.anuncio, () => { if (b.boton.enabledInHierarchy) b.accion(); }, enModal: true, grupo: vista,
                     alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(b.boton); });
             accesibilidad.Exclusivo = vista; ModalNuevo(); accesibilidad.Reconstruir(); accesibilidad.PedirFoco(vista.ErrorEnvio ?? vista.Titulo);
             ColocarBotonPreguntas();

@@ -3115,6 +3115,21 @@ namespace PriceMap.Arranque
                     if (ultimo.worldBound.yMax > vista.Contenido.contentViewport.worldBound.yMax + 1f) Debug.LogError("PriceMap: final de opciones inaccesible al 200 %.");
                     yield return Capturar("pregunta-que-usaste-200-final" + sufijo); RestaurarAnchoYFuente();
                     aportes.Elegir("sesion"); yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-te-costo" + sufijo);
+                    aportes.OtroPrecio(); yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-otro-precio" + sufijo);
+                    var precio = pantalla.PreguntaVista;
+                    precio.EditarPrecio(); precio.Campo.value = "14,5";
+                    yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-otro-precio-teclado" + sufijo);
+                    precio.Campo.value = "0";
+                    yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-otro-precio-aviso" + sufijo);
+                    precio.Campo.value = "14,5"; precio.TerminarEdicion();
+                    EscalaFuente.Forzada = () => 2f; CambiarAnchoPanel(360f);
+                    EscalaFuente.Aplicar(pantalla.GetComponent<UIDocument>().rootVisualElement, 2f);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-otro-precio-200" + sufijo);
+                    precio.Contenido.ScrollTo(precio.Enviar); yield return new WaitForSeconds(.3f);
+                    if (precio.Enviar.worldBound.yMax > precio.Contenido.contentViewport.worldBound.yMax + 1f)
+                        Debug.LogError("PriceMap: Enviar precio inaccesible al 200 %.");
+                    yield return Capturar("pregunta-otro-precio-200-final" + sufijo);
+                    RestaurarAnchoYFuente(); aportes.Atras();
                     var envio = aportes.Confirmar(); yield return new WaitUntil(() => envio.IsCompleted);
                     yield return Capturar("pregunta-gracias" + sufijo);
                     Abrir(); aportes.HasIdo(true); aportes.Elegir("sesion");

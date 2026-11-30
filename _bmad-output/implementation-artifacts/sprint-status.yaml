@@ -72,7 +72,7 @@ development_status:
   4-2-la-visita-queda-verificada-al-acercarme: review  # partes 1 (crear) y 2 (borrar con la cuenta) hechas y revisadas juntas; falta verla en Firebase con una ruta real
   4-3-la-pregunta-llega-una-hora-después-o-la-retomo-con-el-botón: review  # 4.3a (lógica) y 4.3b (botón €, lista y hoja) hechas y revisadas; falta probar la notificación en el móvil
   4-4-confirmar-lo-que-pagué: review  # 4.4a (lógica) y 4.4b (pantalla de los pasos, caducidad 7 días) hechas y revisadas; reglas de 7 días sin publicar (28/11)
-  4-5-decir-otro-precio-con-la-regla: in-progress  # 4.5a (lógica) hecha y revisada; falta 4.5b (pantalla de la regla)
+  4-5-decir-otro-precio-con-la-regla: in-progress  # 4.5a (lógica) y 4.5b (pantalla de la regla) hechas y revisadas; falta 4.5c (TalkBack ajustable)
   4-6-tramos-de-gasto-en-hostelería: ready-for-dev
   4-7-ser-el-primero-en-dar-un-precio: ready-for-dev
   4-8-valorar-si-quiero: ready-for-dev

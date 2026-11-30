@@ -15,6 +15,30 @@ MonoBehaviour:
   m_TableCollectionName: Textos
   m_TableCollectionNameGuidString: eb986bdf4d683c046bc2dc1fb27490da
   m_Entries:
+  - m_Id: 3651678376026200
+    m_Key: "pregunta.Ayuda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026201
+    m_Key: "pregunta.AyudaEscribir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026202
+    m_Key: "pregunta.Invalido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026203
+    m_Key: "pregunta.Alto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026204
+    m_Key: "pregunta.Enviar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026205
+    m_Key: "pregunta.Escribir"
+    m_Metadata:
+      m_Items: []
   - m_Id: 414179328
     m_Key: tema.cambiar
     m_Metadata:
@@ -1605,10 +1629,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3651678376026123
     m_Key: pregunta.Cuanto
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3651678376026124
-    m_Key: pregunta.Pronto
     m_Metadata:
       m_Items: []
   - m_Id: 3651678376026125

@@ -275,17 +275,170 @@ namespace PriceMap.Tests.EditMode
         { AbrirPasos(); pantalla.Atras(); Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(1, visitas.Pendientes.Count); }
         [TestCase(6, 1)] [TestCase(8, 0)] public void Pendientes_SieteDias(int dias, int cantidad)
         { Poner(1, dias * 24); Assert.AreEqual(cantidad, visitas.Pendientes.Count); }
-        [Test] public void SinPrecio_MuestraReservaDeLa45()
+        [Test] public void SinPrecio_EmpiezaEnDiezEuros()
         {
             var lugar = new Lugar("lugar-1", "Sitio 1", "Clínica", default, default, conceptos: new[] {
                 new Concepto("sin", "", "Consulta", "", new FuentesPrecio(default)), PruebasFlujoPregunta.Concepto() });
             aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora);
             Poner(1); pantalla.AbrirPendientes(); Pulsar("Sí, he ido"); Pulsar("Consulta, sin precio aún");
             Assert.AreEqual("¿Cuánto te costó?", pantalla.PreguntaVista.Titulo.text);
-            Assert.AreEqual("Muy pronto podrás decir el precio que pagaste.", pantalla.PreguntaVista.Explicacion.text);
-            Assert.AreEqual(2, pantalla.PreguntaVista.Botones.Count);
+            Assert.AreEqual("Consulta", pantalla.PreguntaVista.Explicacion.text);
+            Assert.AreEqual(1000, pantalla.PreguntaVista.Valor);
+            Assert.AreEqual(FormatoPrecio.Euros(1000), pantalla.PreguntaVista.Numero.text);
+            Assert.AreEqual(4, pantalla.PreguntaVista.Botones.Count);
             Assert.AreEqual("PASO 3 DE 3", pantalla.PreguntaVista.Cabecera.text);
         }
+        HojaPregunta AbrirOtro()
+        {
+            AbrirPasos(1); aportes.HasIdo(true); aportes.OtroPrecio(); Disponer(); return pantalla.PreguntaVista;
+        }
+        void DedoPrecio(EventType tipo, Vector2 punto)
+        {
+            var sistema = new Event { type = tipo, mousePosition = punto, button = 0, clickCount = 1, pointerType = UnityEngine.PointerType.Touch };
+            using (EventBase e = tipo == EventType.MouseDown ? PointerDownEvent.GetPooled(sistema)
+                : tipo == EventType.MouseDrag ? PointerMoveEvent.GetPooled(sistema) : (EventBase)PointerUpEvent.GetPooled(sistema))
+                raiz.panel.visualTree.SendEvent(e);
+            Disponer();
+        }
+        void ArrastrarPrecio(HojaPregunta h, float desplazamientoDerecha)
+        {
+            Disponer(); var punto = h.Regla.worldBound.center;
+            DedoPrecio(EventType.MouseDown, punto);
+            DedoPrecio(EventType.MouseDrag, punto + new Vector2(desplazamientoDerecha, 0));
+            DedoPrecio(EventType.MouseUp, punto + new Vector2(desplazamientoDerecha, 0));
+        }
+        [Test] public void Otro_EntradaYAccesibilidad()
+        {
+            var h = AbrirOtro(); Assert.AreEqual(4000, h.Valor); Assert.AreEqual(4000, h.Regla.Valor);
+            Assert.AreEqual(FormatoPrecio.Euros(4000), h.Numero.text);
+            Assert.AreSame(h.Titulo, pantalla.Accesibilidad.UltimoFoco);
+            CollectionAssert.Contains(pantalla.Accesibilidad.Recorrido(), "Escribir el precio, 40 euros");
+            CollectionAssert.Contains(pantalla.Accesibilidad.Recorrido(), "Enviar precio");
+            Tocar(h.Numero); Assert.AreEqual(DisplayStyle.Flex, h.Campo.style.display.value);
+            Assert.AreEqual(TouchScreenKeyboardType.DecimalPad, h.Campo.keyboardType);
+        }
+        [Test] public void Otro_ArrastrarTresMarcas_NoMueveHoja()
+        {
+            var h = AbrirOtro(); var antes = h.Contenido.worldBound; var scroll = h.Contenido.scrollOffset;
+            ArrastrarPrecio(h, 72); Assert.AreEqual(3700, h.Valor); Assert.AreEqual(FormatoPrecio.Euros(3700), h.Numero.text);
+            Assert.AreEqual(antes, h.Contenido.worldBound); Assert.AreEqual(scroll, h.Contenido.scrollOffset);
+            Assert.IsNull(raiz.panel.GetCapturingElement(UnityEngine.UIElements.PointerId.touchPointerIdBase));
+        }
+        [Test] public void Otro_CentimosRedondeanAlEmpezarArrastre()
+        {
+            var h = AbrirOtro(); h.EditarPrecio(); h.Campo.value = "14,50"; h.TerminarEdicion();
+            ArrastrarPrecio(h, 1); Assert.AreEqual(1500, h.Valor);
+        }
+        [Test] public void Otro_ToqueSinMovimientoConservaCentimos()
+        {
+            var h = AbrirOtro(); h.EditarPrecio(); h.Campo.value = "14,50"; h.TerminarEdicion();
+            int cambios = 0; h.Regla.Cambiado += _ => cambios++;
+            Tocar(h.Regla); Assert.AreEqual(1450, h.Valor);
+            ArrastrarPrecio(h, 0); Assert.AreEqual(1450, h.Valor);
+            Assert.AreEqual(0, cambios);
+        }
+        [Test] public void Otro_CampoVacioSinAvisoConservaUltimoValido()
+        {
+            var h = AbrirOtro(); Tocar(h.Numero); h.Campo.value = "14,5"; h.Campo.value = "";
+            Assert.AreEqual(Textos.T(ClavesTexto.PreguntaAyudaEscribir), h.Aviso.text);
+            Assert.IsFalse(h.Aviso.ClassListContains("pregunta-aviso"));
+            Assert.IsFalse(h.Campo.ClassListContains("pregunta-campo-error"));
+            Assert.IsFalse(h.Enviar.enabledSelf);
+            Tocar(h.Titulo);
+            Assert.AreEqual(FormatoPrecio.Euros(1450), h.Numero.text);
+            Assert.IsTrue(h.Enviar.enabledSelf);
+            Assert.AreEqual(Textos.T(ClavesTexto.PreguntaAyuda), h.Aviso.text);
+        }
+        [Test] public void Otro_TalkBackReleeNumeroYAviso()
+        {
+            var lectorAnterior = AccesibilidadPantalla.LectorForzado;
+            try
+            {
+                AccesibilidadPantalla.LectorForzado = () => true;
+                var h = AbrirOtro();
+                if (UnityEngine.Accessibility.AssistiveSupport.activeHierarchy == null)
+                    Assert.Ignore("En este editor no se puede activar una jerarquía de accesibilidad.");
+                var numero = pantalla.Accesibilidad.NodoDe(h.Numero);
+                var aviso = pantalla.Accesibilidad.NodoDe(h.Aviso);
+                Assert.NotNull(numero); Assert.NotNull(aviso);
+                ArrastrarPrecio(h, 72);
+                Assert.AreEqual("Escribir el precio, 37 euros", numero.label);
+                h.EditarPrecio(); h.Campo.value = "0";
+                Assert.AreEqual("Escribe un precio mayor que 0", aviso.label);
+            }
+            finally { AccesibilidadPantalla.LectorForzado = lectorAnterior; }
+        }
+        [TestCase("3", 120, 100)] [TestCase("100000", -120, 10000000)]
+        public void Otro_Limites(string texto, float desplazamiento, int esperado)
+        {
+            var h = AbrirOtro(); h.EditarPrecio(); h.Campo.value = texto; h.TerminarEdicion();
+            ArrastrarPrecio(h, desplazamiento); Assert.AreEqual(esperado, h.Valor);
+        }
+        [Test] public void Otro_EscribirCentimosYHecho()
+        {
+            var h = AbrirOtro(); Tocar(h.Numero); Assert.IsTrue(TecladoAndroid.Pasados); h.Campo.value = "14,5";
+            Assert.AreEqual(1450, h.Regla.Valor);
+            using (var e = KeyDownEvent.GetPooled(new Event { type = EventType.KeyDown, keyCode = KeyCode.Return })) h.Campo.SendEvent(e);
+            Assert.AreEqual(FormatoPrecio.Euros(1450), h.Numero.text); Assert.AreEqual(DisplayStyle.None, h.Campo.style.display.value);
+            Assert.IsFalse(TecladoAndroid.Pasados);
+        }
+        [TestCase("0", "Escribe un precio mayor que 0")]
+        [TestCase("abc", "Escribe un precio mayor que 0")]
+        [TestCase("200000", "Ese precio es demasiado alto")]
+        public void Otro_AvisoYUltimoValido(string texto, string aviso)
+        {
+            var h = AbrirOtro(); h.EditarPrecio(); Assert.IsTrue(TecladoAndroid.Pasados); h.Campo.value = "14,5"; h.Campo.value = texto;
+            Assert.AreEqual(aviso, h.Aviso.text); Assert.IsFalse(h.Enviar.enabledSelf);
+            Assert.IsTrue(h.Campo.ClassListContains("pregunta-campo-error"));
+            Tocar(h.Titulo); Assert.AreEqual(FormatoPrecio.Euros(1450), h.Numero.text);
+            Assert.AreEqual(DisplayStyle.None, h.Campo.style.display.value);
+            Assert.IsFalse(TecladoAndroid.Pasados);
+            Assert.IsTrue(h.Enviar.enabledSelf);
+            Assert.AreEqual(Textos.T(ClavesTexto.PreguntaAyuda), h.Aviso.text);
+            Assert.IsFalse(h.Campo.ClassListContains("pregunta-campo-error"));
+        }
+        [Test] public async Task Otro_EnviarConservaValorYBloqueaHastaGracias()
+        {
+            var h = AbrirOtro(); ArrastrarPrecio(h, 72);
+            var respuesta = new TaskCompletionSource<Resultado<bool>>(); almacen.ResponderLote = () => respuesta.Task;
+            Tocar(h.Enviar); Disponer(); Assert.IsTrue(aportes.Enviando); Assert.AreEqual(3700, h.Valor);
+            Assert.IsFalse(h.Regla.enabledSelf); Assert.IsFalse(h.Campo.enabledSelf);
+            Assert.IsTrue(h.Botones.All(b => !b.boton.enabledSelf)); Assert.AreEqual("Enviando\u2026", h.Enviar.text);
+            respuesta.SetResult(Resultado<bool>.Exito(true));
+            for (int i = 0; i < 100 && pantalla.PreguntaVista != null; i++) await Task.Delay(10);
+            Assert.IsNull(pantalla.PreguntaVista); Assert.IsTrue(pantalla.Toast.Visible);
+            Assert.AreEqual(3700, almacen.Escrituras.Single(e => e.ruta.StartsWith("lugares/lugar-1/aportes/")).campos["importeCent"]);
+        }
+        [Test] public async Task Otro_ErrorConservaYPermiteReintentar()
+        {
+            var h = AbrirOtro(); ArrastrarPrecio(h, 72);
+            almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.SinConexion));
+            await aportes.EnviarOtro(h.Valor); Disponer();
+            Assert.AreEqual(3700, h.Valor); Assert.NotNull(h.ErrorEnvio); Assert.IsTrue(h.Enviar.enabledSelf); Assert.IsTrue(h.Regla.enabledSelf);
+            Assert.IsTrue(h.Campo.enabledSelf); Assert.IsTrue(h.Numero.enabledSelf);
+            almacen.ResponderLote = null; Tocar(h.Enviar); Assert.IsNull(pantalla.PreguntaVista);
+        }
+        [Test] public void Otro_SubirBajarUnEuroYLimites()
+        {
+            var h = AbrirOtro(); h.EditarPrecio(); h.Campo.value = "14,5"; h.TerminarEdicion();
+            h.Regla.Subir(); Assert.AreEqual(1550, h.Valor); h.Regla.Bajar(); Assert.AreEqual(1450, h.Valor);
+            h.Regla.Valor = ParametrosNegocio.AporteMaximoCent; h.Regla.Subir(); Assert.AreEqual(ParametrosNegocio.AporteMaximoCent, h.Valor);
+            h.Regla.Valor = 100; h.Regla.Bajar(); Assert.AreEqual(100, h.Valor);
+        }
+        [Test] public void Otro_FuenteDobleEnviarAlcanzable()
+        {
+            var h = AbrirOtro(); EscalaFuente.Forzada = () => 2f; EscalaFuente.Aplicar(h, 2f); Disponer();
+            h.Contenido.ScrollTo(h.Enviar); Disponer();
+            Assert.LessOrEqual(h.Enviar.worldBound.yMax, h.Contenido.contentViewport.worldBound.yMax + 1);
+            Assert.GreaterOrEqual(h.Enviar.worldBound.yMin, h.Contenido.contentViewport.worldBound.yMin - 1);
+            Assert.AreEqual(88, h.Numero.resolvedStyle.fontSize);
+        }
+        [Test] public void Otro_AtrasReinicia()
+        {
+            var h = AbrirOtro(); ArrastrarPrecio(h, 72); pantalla.Atras(); aportes.OtroPrecio();
+            Assert.AreEqual(4000, pantalla.PreguntaVista.Valor);
+        }
+
         [Test] public void ServicioCreadoConHojaAbierta_SeEngancha()
         {
             Poner(1); pantalla.AbrirPendientes();
