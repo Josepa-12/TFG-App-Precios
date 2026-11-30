@@ -137,6 +137,7 @@ Solo en hostelería y ocio. Son **3 criterios por categoría**, de 1 a 5 estrell
 Los servicios locales no llevan valoración. Además de simplificar la app, se evita pedir opiniones sobre servicios sensibles como la psicología.
 
 ### 4.5 Flujo de llegada al destino **[Parcial]**
+
 La app pregunta **solo cuando el usuario ha navegado hasta el sitio con ella**, sin seguimiento en segundo plano.
 
 | Caso | Flujo |
@@ -154,6 +155,8 @@ Decisión a justificar: en hostelería se usan tramos en lugar de mostrar un pre
 - Una **regla deslizable** de 1 € por marca, que con el dedo permite saltos grandes.
 - El número se puede **pulsar para escribirlo** con el teclado numérico.
 - Botones con los precios que ya han dicho otros usuarios.
+
+**Avance (30/11/2026, historia 4.5a):** implementada la lógica para decir otro precio: valor inicial del elegido (o mínimo del rango, o 10 €), lectura decimal en céntimos (acepta coma o punto y entradas a medio escribir como «14,») y redondeo al euro entre 1 € y el tope de 100.000 € que ya fijaban las reglas de la 4.1. El envío comparte lote, espera de 8 s y tratamiento de errores con la confirmación. El tipo distingue confirmación y precio distinto en memoria, sin añadir campos a Firestore. Revisada (4 arreglos). **[Pendiente]** pantalla de regla y teclado en 4.5b; los botones con precios de otros pasan a la 4.10.
 
 ### 4.6 Reglas de cálculo del precio **[Parcial]**
 | Forma | Precio mostrado |
@@ -1261,3 +1264,4 @@ Ideas de trabajo futuro ya identificadas:
 | 27/11/2026 | Historia 4.4 partida en lógica (4.4a) y pantalla (4.4b); 4.4a hecha y revisada. «No, fueron…» lleva al paso de otro precio (4.5); rango, «Consultar» o sin precio se saltan «¿Te costó?»; lugar sin conceptos da las gracias sin aporte; las reglas aceptan variantes | Decisiones del usuario; el aporte siempre es lo que pagó una persona (fijo) |
 
 | 27/11/2026 | Historia 4.4b: pantalla de pasos y cierre automático con toast de tres segundos; caducidad ampliada a siete días en app y reglas locales | Decisiones aprobadas en el spec; las reglas las publicará el usuario. 505 pruebas de Unity y 124 de reglas en verde |
+| 30/11/2026 | Historia 4.5 dividida en lógica y pantalla; implementada la lógica, con tope de 100.000 € y tipo «distinto» salvo importe igual al elegido | Especificación aprobada; pantalla en 4.5b y pastillas de precios de otros en 4.10. 555/555 pruebas filtradas correctas |

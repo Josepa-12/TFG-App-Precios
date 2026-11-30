@@ -114,9 +114,18 @@ namespace PriceMap.Aplicacion
         public async Task Confirmar()
         {
             if (!Puede() || Flujo.Paso != PasoPregunta.TeCosto) return;
-            var actual = Flujo; var v = visita; var uid = propietario; var turno = sesion;
+            await EnviarPrecio(Flujo.ImporteCent.Value, "confirmacion", Flujo.Confirmar);
+        }
+        public async Task EnviarOtro(int importeCent)
+        {
+            if (!Puede() || Flujo.Paso != PasoPregunta.OtroPrecio) return;
+            await EnviarPrecio(importeCent, importeCent == Flujo.ImporteCent ? "confirmacion" : "distinto", Flujo.Enviado);
+        }
+        async Task EnviarPrecio(int importeCent, string tipo, Action terminar)
+        {
+            var v = visita; var uid = propietario; var turno = sesion;
             Aporte aporte;
-            try { aporte = new Aporte(v.LugarId, actual.Elegida.ConceptoId, actual.ImporteCent.Value); }
+            try { aporte = new Aporte(v.LugarId, Flujo.Elegida.ConceptoId, importeCent, tipo: tipo); }
             catch (ArgumentException) { Error = ErroresServidor.NoValido; Cambiado?.Invoke(); return; }
             Enviando = true; Error = null; Cambiado?.Invoke();
             var envio = Enviar(uid, v, aporte);
@@ -126,7 +135,7 @@ namespace PriceMap.Aplicacion
             Enviando = false;
             if (resultado.Ok)
             {
-                actual.Confirmar();
+                terminar();
                 respondiendo = true;
                 try { visitas.Responder(v, aporte.Id); }
                 finally { respondiendo = false; }

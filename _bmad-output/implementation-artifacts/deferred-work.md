@@ -332,3 +332,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-4b-pantalla-de-los-pasos.md`
   summary: Actualizar FR29 (caducidad de la pregunta, 24 h) a 7 días en el PRD, `epics.md` y `epic-4-context.md`.
   evidence: Decisión del usuario del 27/11 en la 4.4b; la app y las reglas ya usan 7 días, los documentos de planificación aún dicen 24 h.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-5-decir-otro-precio-con-la-regla.md`
+  summary: 4.5b, pantalla del paso «¿Cuánto te costó?»: regla de precio (marca cada 1 €, deslizar, se alarga sin tope), número que se toca para escribir con teclado decimal, «Enviar precio» con `EnviarOtro`, avisos de 0/alto, TalkBack ajustable (`AccessibilityRole.Slider`, `incremented/decremented` ±1 €) y capturas `pregunta-otro-precio*` (claro, oscuro, teclado, 200 %); maqueta antes.
+  evidence: Decisión del usuario del 30/11: la 4.5 se parte en lógica (4.5a) y pantalla (4.5b); el spec entero medía unos 2.700 tokens.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-5-decir-otro-precio-con-la-regla.md`
+  summary: En el paso de otro precio, pastillas con hasta 3 importes más repetidos de ese concepto en `lugares/<id>/aportes` (6 meses); tocar una pone la regla ahí (FR25).
+  evidence: Decisión del usuario del 30/11: se deja para la 4.10, que es la que lee los aportes públicos.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-5-decir-otro-precio-con-la-regla.md`
+  summary: Actualizar FR25 («sin tope») en el PRD, `epics.md` (l.46 y criterio de la 4.5) y `epic-4-context.md` al tope real de 100.000 € por aporte que fijaron las reglas de la 4.1.
+  evidence: Revisión de la 4.5a, hallazgo 5: la app y las reglas usan `AporteMaximoCent` = 10.000.000 céntimos; los documentos de planificación aún dicen «sin tope».

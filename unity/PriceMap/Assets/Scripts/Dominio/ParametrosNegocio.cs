@@ -6,6 +6,7 @@ namespace PriceMap.Dominio
     /// </summary>
     public static class ParametrosNegocio
     {
+        public const int PrecioInicialCent = 1000;
         public const int AporteMaximoCent = 10000000;
         public const int AporteEsperaSegundos = 8;
 

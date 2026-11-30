@@ -24,6 +24,9 @@ namespace PriceMap.Dominio
         public IReadOnlyList<OpcionPregunta> Opciones { get; }
         public OpcionPregunta Elegida { get; private set; }
         public int? ImporteCent => Elegida?.ImporteCent;
+        public int ImporteInicial => ImporteCent ??
+            (Elegida?.Precio.Valor is ValorPrecio v && v.Forma == FormaPrecio.Rango
+                ? v.MinCent : ParametrosNegocio.PrecioInicialCent);
         public FlujoPregunta(Lugar lugar, DateTime ahora)
         {
             if (lugar == null) throw new ArgumentNullException(nameof(lugar));
@@ -54,6 +57,7 @@ namespace PriceMap.Dominio
             Ir(Precio());
         }
         public void OtroPrecio() { Exigir(PasoPregunta.TeCosto); Ir(PasoPregunta.OtroPrecio); }
+        public void Enviado() { Exigir(PasoPregunta.OtroPrecio); Ir(PasoPregunta.Gracias); }
         public void Confirmar() { Exigir(PasoPregunta.TeCosto); Ir(PasoPregunta.Gracias); }
         /// <summary>False en el primer paso: la aplicación debe aplazar.</summary>
         public bool Atras()

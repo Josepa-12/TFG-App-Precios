@@ -56,5 +56,32 @@ namespace PriceMap.Tests.EditMode
             Assert.False(f.Atras()); Assert.AreEqual(paso, f.Paso);
             Assert.Throws<InvalidOperationException>(() => f.Confirmar());
         }
+        [TestCase(0, 4000)] [TestCase(1, 4000)] [TestCase(2, 1500)] [TestCase(3, 1000)] [TestCase(4, 1000)]
+        [TestCase(5, 1000)]
+        public void Otro_ImporteInicialYSalida(int tipo, int esperado)
+        {
+            var fuente = tipo == 4 ? new FuentesPrecio(default) : Fuente(tipo == 0 ? ValorPrecio.Fijo(4000) :
+                tipo == 1 ? ValorPrecio.Desde(4000) : tipo == 2 ? ValorPrecio.Rango(1500, 2500) : (ValorPrecio?)null);
+            if (tipo == 5)
+            {
+                fuente = new FuentesPrecio(default, new PrecioWeb(null, "https://example.org/consultar", Ahora));
+                Assert.True(CalculadoraPrecio.Calcular(fuente, Ahora).EsConsultar);
+            }
+            var f = new FlujoPregunta(Lugar(new Concepto("consulta", "", "Consulta", "", fuente), Concepto()), Ahora);
+            Assert.Throws<InvalidOperationException>(() => f.Enviado());
+            f.HasIdo(true); f.Elegir("consulta");
+            if (tipo < 2) f.OtroPrecio();
+            Assert.AreEqual(esperado, f.ImporteInicial);
+            f.Atras(); Assert.AreEqual(tipo < 2 ? PasoPregunta.TeCosto : PasoPregunta.QueUsaste, f.Paso);
+            if (tipo < 2) f.OtroPrecio(); else f.Elegir("consulta");
+            f.Enviado(); Assert.AreEqual(PasoPregunta.Gracias, f.Paso); Assert.False(f.Atras());
+            Assert.Throws<InvalidOperationException>(() => f.Enviado());
+        }
+        [TestCase("confirmacion")] [TestCase("distinto")]
+        public void Aporte_TiposPermitidos(string tipo)
+        { Assert.AreEqual(tipo, new Aporte("clinica", "sesion", 100, tipo: tipo).Tipo); }
+        [TestCase(null)] [TestCase("")] [TestCase("otro")]
+        public void Aporte_TipoInvalido(string tipo)
+        { Assert.Throws<ArgumentException>(() => new Aporte("clinica", "sesion", 100, tipo: tipo)); }
     }
 }
