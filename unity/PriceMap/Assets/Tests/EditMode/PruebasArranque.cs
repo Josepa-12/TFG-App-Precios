@@ -302,6 +302,48 @@ namespace PriceMap.Tests.EditMode
             }
         }
 
+        class UnaBarberia : IRepositorioLugares
+        {
+            public Resultado<IReadOnlyList<Lugar>> Cargar() => Resultado<IReadOnlyList<Lugar>>.Exito(new[] {
+                new Lugar("chemabarber", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, new Coordenada(0.005, 0)) });
+        }
+
+        /// <summary>Historia 4.7: Arranque pasa el catálogo de sugeridos; sin él un sitio sin precio daría las gracias.</summary>
+        [Test]
+        public void ComponerPasaElCatalogoDeSugeridosALosAportes()
+        {
+            ServicioNavegacion navegacion = null;
+            ServicioCuentas cuentas = null;
+            try
+            {
+                var prefs = new PreferenciasFalsas();
+                var almacen = new Adaptadores.Firebase.AlmacenEnMemoria();
+                almacen.Poner("usuarios/falsa", new Dictionary<string, object> { ["tipo"] = "cliente" });
+                var auth = new Adaptadores.Firebase.CuentasFalsas();
+                cuentas = new ServicioCuentas(auth, null, prefs, System.Threading.Tasks.Task.Delay, almacen);
+                auth.Poner(Adaptadores.Firebase.CuentasFalsas.Ana);
+                navegacion = new ServicioNavegacion(new ServicioUbicacion(new GpsQuieto(), prefs),
+                    new ServicioRutas(new RutasQuietas(), null, System.Threading.Tasks.Task.Delay), System.Threading.Tasks.Task.Delay);
+                var lugares = new ServicioLugares(new UnaBarberia()); lugares.Cargar();
+                Assert.IsTrue(Arranque.Arranque.Componer(new MapaFalso(), pantalla, NuevoTema(), lugares, Filtro(), Ahora,
+                    navegacion: navegacion, cuentas: cuentas, notificaciones: new AvisosFalsos(), preferenciasVisitas: prefs));
+
+                var visita = new Visita("chemabarber", System.DateTime.UtcNow.AddHours(-2), EstadoVisita.Pendiente);
+                almacen.Poner("usuarios/falsa/visitas/" + visita.Id, new Dictionary<string, object>
+                    { ["lugarId"] = visita.LugarId, ["creado"] = visita.Creado.Value, ["estado"] = "pendiente", ["aporteHecho"] = false });
+                Assert.IsTrue(cuentas.Visitas.AbrirPregunta(visita.Id));
+                cuentas.Aportes.HasIdo(true);
+                Assert.AreEqual(PasoPregunta.Pionero, cuentas.Aportes.Flujo.Paso);
+                Assert.IsNotEmpty(cuentas.Aportes.Flujo.Sugeridos);
+            }
+            finally
+            {
+                cuentas?.Aportes?.Dispose();
+                cuentas?.Visitas?.Dispose();
+                navegacion?.Terminar();
+            }
+        }
+
         [Test]
         public void SinServicioDeLugaresAvisaYNoLanzaExcepcion()
         {

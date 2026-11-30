@@ -30,7 +30,12 @@ namespace PriceMap.Dominio
         public int ImporteInicial => ImporteCent ??
             (Elegida?.Precio.Valor is ValorPrecio v && v.Forma == FormaPrecio.Rango
                 ? v.MinCent : ParametrosNegocio.PrecioInicialCent);
-        public FlujoPregunta(Lugar lugar, DateTime ahora)
+        /// <summary>Pionero (4.7): conceptos que se proponen si el sitio no tiene ninguno y no es de hostelería; si no, vacía.</summary>
+        public IReadOnlyList<ConceptoSugerido> Sugeridos { get; }
+        /// <summary>Tras «Sí» se pide el primer precio de un concepto sugerido.</summary>
+        public bool EsPionero => Sugeridos.Count > 0;
+        public ConceptoSugerido SugeridoElegido { get; private set; }
+        public FlujoPregunta(Lugar lugar, DateTime ahora, IReadOnlyList<ConceptoSugerido> sugeridos = null)
         {
             if (lugar == null) throw new ArgumentNullException(nameof(lugar));
             var opciones = new List<OpcionPregunta>();
@@ -42,6 +47,9 @@ namespace PriceMap.Dominio
             }
             Opciones = opciones.AsReadOnly();
             EsHosteleria = lugar.Plantilla == Plantilla.Hosteleria;
+            Sugeridos = EsHosteleria || opciones.Count > 0 || sugeridos == null
+                ? (IReadOnlyList<ConceptoSugerido>)Array.Empty<ConceptoSugerido>()
+                : sugeridos.Where(s => s != null).ToList().AsReadOnly();
         }
         void Ir(PasoPregunta paso) { anteriores.Push(Paso); Paso = paso; }
         void Exigir(PasoPregunta paso) { if (Paso != paso) throw new InvalidOperationException("Respuesta fuera de paso."); }
@@ -50,7 +58,7 @@ namespace PriceMap.Dominio
             Exigir(PasoPregunta.HasIdo);
             if (!si) Ir(PasoPregunta.GraciasNoFui);
             else if (EsHosteleria) Ir(PasoPregunta.Tramo);
-            else if (Opciones.Count == 0) Ir(PasoPregunta.Gracias);
+            else if (Opciones.Count == 0) Ir(EsPionero ? PasoPregunta.Pionero : PasoPregunta.Gracias);
             else if (Opciones.Count == 1) { Elegida = Opciones[0]; Ir(Precio()); }
             else Ir(PasoPregunta.QueUsaste);
         }
@@ -60,6 +68,13 @@ namespace PriceMap.Dominio
             Exigir(PasoPregunta.QueUsaste);
             Elegida = Opciones.FirstOrDefault(o => o.ConceptoId == conceptoId) ?? throw new ArgumentException("Opción desconocida.");
             Ir(Precio());
+        }
+        /// <summary>Pionero: el concepto sugerido elegido; sigue con la regla de precio (10 € de partida).</summary>
+        public void ElegirSugerido(string id)
+        {
+            Exigir(PasoPregunta.Pionero);
+            SugeridoElegido = Sugeridos.FirstOrDefault(s => s.Id == id) ?? throw new ArgumentException("Sugerido desconocido.");
+            Ir(PasoPregunta.OtroPrecio);
         }
         public void OtroPrecio() { Exigir(PasoPregunta.TeCosto); Ir(PasoPregunta.OtroPrecio); }
         /// <summary>Marca el tramo que se va a enviar; el paso no cambia hasta <see cref="Enviado"/>.</summary>

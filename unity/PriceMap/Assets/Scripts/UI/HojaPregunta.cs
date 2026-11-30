@@ -37,7 +37,8 @@ namespace PriceMap.UI
         internal event Action EdicionCambiada;
         public bool Editando => editando;
         string ultimoAviso;
-        OpcionPregunta opcionPrecio;
+        /// <summary>Opción (o sugerido de pionero) con la que se puso el valor inicial de la regla.</summary>
+        object opcionPrecio;
         bool editando, bloqueada;
         MotivoImporte? aviso;
         readonly Visita visita;
@@ -150,6 +151,11 @@ namespace PriceMap.UI
                 }
                 if (enviando) TextoEnviando = Linea(T(ClavesTexto.PreguntaEnviando), "t-meta");
             }
+            else if (paso == PasoPregunta.Pionero)
+            {
+                // Historia 4.7, parte 1: solo Atrás y Más tarde; la lista de sugeridos se pinta en la 4.7b
+                Titulo = Linea(Textos.Formatear(T(ClavesTexto.PreguntaQueUsaste), nombre), "t-title");
+            }
             else if (paso == PasoPregunta.TeCosto)
             {
                 string precio = FormatoPrecio.Euros(flujo.ImporteCent.Value);
@@ -173,8 +179,9 @@ namespace PriceMap.UI
         }
         void PintarPrecio(FlujoPregunta flujo, string error, bool enviando)
         {
-            if (opcionPrecio != flujo.Elegida) { opcionPrecio = flujo.Elegida; Valor = flujo.ImporteInicial; aviso = null; }
-            Explicacion = Linea(Nombre(flujo.Elegida));
+            object opcion = (object)flujo.Elegida ?? flujo.SugeridoElegido;
+            if (opcionPrecio != opcion) { opcionPrecio = opcion; Valor = flujo.ImporteInicial; aviso = null; }
+            Explicacion = Linea(flujo.Elegida != null ? Nombre(flujo.Elegida) : flujo.SugeridoElegido?.Nombre ?? "");
             Numero = Boton(FormatoPrecio.Euros(Valor), EditarPrecio, "pregunta-numero");
             Numero.RemoveFromClassList("t-label"); Numero.AddToClassList("t-price-grande");
             Numero.generateVisualContent += ctx =>

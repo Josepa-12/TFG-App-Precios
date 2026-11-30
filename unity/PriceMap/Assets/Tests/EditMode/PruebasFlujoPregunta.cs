@@ -130,5 +130,51 @@ namespace PriceMap.Tests.EditMode
             Assert.Throws<ArgumentException>(() => new Aporte("bar", "gasto-persona", 100, tipo: "tramo"));
             Assert.False(new Aporte("clinica", "sesion", 100).EsTramo);
         }
+        // ── Historia 4.7, parte 1: ser el primero en dar un precio ──
+        public static readonly ConceptoSugerido[] Barberia = {
+            new ConceptoSugerido("corte-de-pelo", "Corte de pelo", "servicio"),
+            new ConceptoSugerido("arreglo-de-barba", "Arreglo de barba", "servicio"),
+            new ConceptoSugerido("corte-y-barba", "Corte y barba", "servicio") };
+        static Lugar ChemaBarber(params Concepto[] conceptos) =>
+            new Lugar("chemabarber", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default, conceptos: conceptos);
+        [Test] public void Pionero_SinConceptos_VaAPionero_ElegirYAtras()
+        {
+            var f = new FlujoPregunta(ChemaBarber(), Ahora, Barberia);
+            Assert.True(f.EsPionero); CollectionAssert.AreEqual(new[] { "corte-de-pelo", "arreglo-de-barba", "corte-y-barba" }, f.Sugeridos.Select(s => s.Id));
+            Assert.Throws<InvalidOperationException>(() => f.ElegirSugerido("corte-de-pelo"));
+            f.HasIdo(true); Assert.AreEqual(PasoPregunta.Pionero, f.Paso);
+            Assert.Throws<ArgumentException>(() => f.ElegirSugerido("otro")); Assert.AreEqual(PasoPregunta.Pionero, f.Paso);
+            f.ElegirSugerido("corte-de-pelo");
+            Assert.AreEqual(PasoPregunta.OtroPrecio, f.Paso); Assert.AreEqual(1000, f.ImporteInicial); Assert.IsNull(f.ImporteCent);
+            Assert.AreEqual("Corte de pelo", f.SugeridoElegido.Nombre); Assert.AreEqual("servicio", f.SugeridoElegido.Unidad);
+            Assert.True(f.Atras()); Assert.AreEqual(PasoPregunta.Pionero, f.Paso);
+            Assert.True(f.Atras()); Assert.AreEqual(PasoPregunta.HasIdo, f.Paso); Assert.False(f.Atras());
+            f.HasIdo(true); f.ElegirSugerido("corte-y-barba"); f.Enviado();
+            Assert.AreEqual(PasoPregunta.Gracias, f.Paso); Assert.AreEqual("corte-y-barba", f.SugeridoElegido.Id);
+        }
+        [Test] public void Pionero_UnoSolo_TambienPasaPorLaLista()
+        {
+            var f = new FlujoPregunta(ChemaBarber(), Ahora, new[] { new ConceptoSugerido("servicio", "Servicio", "servicio") });
+            f.HasIdo(true); Assert.AreEqual(PasoPregunta.Pionero, f.Paso); Assert.AreEqual(1, f.Sugeridos.Count);
+        }
+        [Test] public void Pionero_NoFui_DaLasGraciasNoFui()
+        { var f = new FlujoPregunta(ChemaBarber(), Ahora, Barberia); f.HasIdo(false); Assert.AreEqual(PasoPregunta.GraciasNoFui, f.Paso); }
+        [Test] public void Pionero_HosteleriaYConConceptos_SinCambios()
+        {
+            var bar = new FlujoPregunta(Bar(), Ahora, Barberia); Assert.False(bar.EsPionero); Assert.IsEmpty(bar.Sugeridos);
+            bar.HasIdo(true); Assert.AreEqual(PasoPregunta.Tramo, bar.Paso);
+            var clinica = new FlujoPregunta(Lugar(Concepto(), Concepto("consulta")), Ahora, Barberia); Assert.False(clinica.EsPionero);
+            clinica.HasIdo(true); Assert.AreEqual(PasoPregunta.QueUsaste, clinica.Paso);
+            Assert.Throws<InvalidOperationException>(() => clinica.ElegirSugerido("corte-de-pelo"));
+        }
+        [Test] public void ConceptoSugerido_YAportePionero_Validan()
+        {
+            Assert.Throws<ArgumentException>(() => new ConceptoSugerido("Corte de pelo", "Corte", "servicio"));
+            Assert.Throws<ArgumentException>(() => new ConceptoSugerido("corte", "", "servicio"));
+            Assert.Throws<ArgumentException>(() => new ConceptoSugerido("corte", "Corte", null));
+            var a = new Aporte("chemabarber", "corte-de-pelo", 1400, tipo: "pionero");
+            Assert.AreEqual("pionero", a.Tipo); Assert.AreEqual(FormaPrecio.Fijo, a.Forma); Assert.False(a.EsTramo);
+            Assert.Throws<ArgumentException>(() => new Aporte("chemabarber", "corte-de-pelo", 0, tipo: "pionero"));
+        }
     }
 }

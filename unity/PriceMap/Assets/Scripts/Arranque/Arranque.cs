@@ -324,7 +324,8 @@ namespace PriceMap.Arranque
                     titulo: lugar => Textos.T(ClavesTexto.PreguntaNotificacionTitulo, lugar),
                     texto: () => Textos.T(ClavesTexto.PreguntaNotificacionTexto), registrar: m => Debug.Log(m));
             if (cuentas?.Visitas != null && cuentas.Aportes == null)
-                _ = new ServicioAportes(cuentas, cuentas.Visitas, new AportesFirestore(cuentas.Almacen), lugares.Buscar);
+                _ = new ServicioAportes(cuentas, cuentas.Visitas, new AportesFirestore(cuentas.Almacen), lugares.Buscar,
+                    catalogo: new CatalogoConceptosJson());
             pantallaMapa.Inicializar(mapa, tema, lugares, ahora, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca, geocodificador,
                 resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones);
             tema.Iniciar();

@@ -364,3 +364,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-6-tramos-de-gasto-en-hosteleria.md`
   summary: Publicar en la consola de Firebase las reglas con la forma `tramo` (cinco pares exactos, `gasto-persona`, enteros) junto con las de 7 días de la 4.4b; hasta entonces el servidor rechaza los aportes de tramo.
   evidence: La 4.6 cambia `firebase/firestore.rules` (129/129 en el emulador); solo el usuario publica.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-7-ser-el-primero-en-dar-un-precio.md`
+  summary: 4.7b, pantalla del pionero: paso «¿Qué pagaste en {lugar}?» («PASO 2 DE 3», «Aún no tiene precio: serás el primero en aportarlo.», un botón por sugerido con la unidad a la derecha), precio con «PASO 3 DE 3» y «{concepto} · por {unidad}», toast de 3 s «¡Pionero! Eres el primero en dar el precio de {lugar}», TalkBack genérico y capturas `pregunta-pionero*` (claro, oscuro, 200 %); maqueta antes.
+  evidence: Decisión del usuario del 30/11: la 4.7 (unos 2.800 tokens) se parte en lógica (4.7a) y pantalla (4.7b).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-7-ser-el-primero-en-dar-un-precio.md`
+  summary: En el pionero, poder escribir un concepto propio con su unidad, guardando nombre y unidad aparte (p. ej. `lugares/<id>/conceptos/<id>` en el mismo lote, con reglas y pruebas), cuando la 4.10 lea y muestre los aportes.
+  evidence: Decisión del usuario del 30/11: los aportes solo guardan `conceptoId`; sin sitio para el nombre con tildes ni la unidad.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-7-ser-el-primero-en-dar-un-precio.md`
+  summary: En la 4.10/4.11, decidir quién es de verdad pionero (hoy todo aporte en un sitio sin conceptos en la app sale `tipo: pionero` y el tipo no se guarda) y tratar los ids de `conceptos-sugeridos.json` como contrato: no renombrarlos ni reutilizarlos; la 4.10 debe sacar de ahí nombre y unidad de esos aportes y ver cómo conviven con conceptos que el negocio declare luego con el mismo id.
+  evidence: Revisión de la 4.7a, hallazgos 5 y 6 (medium): hasta que se lean los aportes, varios clientes cobrarían el premio de pionero.

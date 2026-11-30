@@ -211,6 +211,24 @@ namespace PriceMap.Tests.EditMode
             foreach (var t in TextosTramo) CollectionAssert.Contains(recorrido, t);
             Assert.AreSame(vista.Titulo, pantalla.Accesibilidad.UltimoFoco);
         }
+        // ── Historia 4.7, parte 1: el paso Pionero no rompe la hoja (la pintura es de la 4.7b) ──
+        [Test] public void Pionero_HojaNoFalla_AtrasYMasTarde_YReglaDesde10()
+        {
+            var lugar = new Lugar("lugar-1", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default);
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora,
+                catalogo: new PriceMap.Adaptadores.Datos.CatalogoConceptosJson());
+            Poner(1); pantalla.AbrirPendientes(); Disponer();
+            Pulsar("Sí, he ido");
+            var vista = pantalla.PreguntaVista;
+            Assert.AreEqual(PasoPregunta.Pionero, aportes.Flujo.Paso);
+            Assert.NotNull(vista.Titulo); Assert.NotNull(vista.MasTarde);
+            Assert.NotNull(vista.Botones.FirstOrDefault(b => b.anuncio == "‹ Atrás").boton);
+            aportes.ElegirSugerido("corte-de-pelo"); Disponer();
+            Assert.AreEqual(PasoPregunta.OtroPrecio, aportes.Flujo.Paso);
+            Assert.AreEqual(1000, pantalla.PreguntaVista.Valor); Assert.AreEqual("Corte de pelo", pantalla.PreguntaVista.Explicacion.text);
+            Pulsar("‹ Atrás"); Assert.AreEqual(PasoPregunta.Pionero, aportes.Flujo.Paso);
+            Pulsar("‹ Atrás"); Assert.AreEqual(PasoPregunta.HasIdo, aportes.Flujo.Paso);
+        }
         [Test] public void Tramos_OtraPlantillaSinCambios()
         {
             AbrirPasos(); Pulsar("Sí, he ido");

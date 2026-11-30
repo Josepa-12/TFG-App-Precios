@@ -7,6 +7,7 @@ using NUnit.Framework;
 using PriceMap.Aplicacion;
 using PriceMap.Dominio;
 using PriceMap.Adaptadores.Firebase;
+using PriceMap.Adaptadores.Datos;
 
 namespace PriceMap.Tests.EditMode
 {
@@ -105,9 +106,9 @@ namespace PriceMap.Tests.EditMode
         // ── Filas de la matriz ──
 
         ServicioAportes aportes;
-        ServicioAportes Abrir(Lugar lugar, Func<int, Task> esperar = null)
+        ServicioAportes Abrir(Lugar lugar, Func<int, Task> esperar = null, ICatalogoConceptos catalogo = null)
         {
-            aportes = new ServicioAportes(cuentas, servicio, new AportesFirestore(almacen), _ => lugar, () => ahora, esperar);
+            aportes = new ServicioAportes(cuentas, servicio, new AportesFirestore(almacen), _ => lugar, () => ahora, esperar, catalogo);
             Poner(IdHoy, ahora.AddHours(-2), "pendiente");
             Assert.True(servicio.AbrirPregunta(IdHoy));
             return aportes;
@@ -446,6 +447,114 @@ namespace PriceMap.Tests.EditMode
             Assert.DoesNotThrow(() => s.Elegir("desconocido"));
             Assert.AreEqual(ErroresServidor.NoValido, s.Error); Assert.AreEqual(PasoPregunta.QueUsaste, s.Flujo.Paso);
             s.Elegir("sesion"); Assert.IsNull(s.Error); Assert.AreEqual(PasoPregunta.TeCosto, s.Flujo.Paso);
+        }
+        // ── Historia 4.7, parte 1: ser el primero en dar un precio ──
+        static Lugar Sitio(string tipo, Plantilla plantilla, params Concepto[] conceptos) =>
+            new Lugar("clinica-areas", "ChemaBarber", tipo, plantilla, default, conceptos: conceptos);
+        static CatalogoConceptosJson Real() => new CatalogoConceptosJson();
+        [Test] public void Pionero_Barberia_SugeridosDelCatalogoReal()
+        {
+            var s = Abrir(Sitio("Barbería", Plantilla.ServicioLocal), catalogo: Real());
+            s.HasIdo(true);
+            Assert.AreEqual(PasoPregunta.Pionero, s.Flujo.Paso); Assert.True(s.Flujo.EsPionero);
+            CollectionAssert.AreEqual(new[] { "Corte de pelo", "Arreglo de barba", "Corte y barba" }, s.Flujo.Sugeridos.Select(c => c.Nombre));
+            Assert.IsNotNull(servicio.PreguntaAbierta); Assert.AreEqual("pendiente", Estado(IdHoy));
+        }
+        [TestCase(Plantilla.ServicioLocal, "servicio", "Servicio", "servicio")]
+        [TestCase(Plantilla.Ocio, "entrada", "Entrada", "persona")]
+        public void Pionero_TipoSinCatalogo_GrupoPorDefecto(Plantilla plantilla, string id, string nombre, string unidad)
+        {
+            var s = Abrir(Sitio("Tipo inventado", plantilla), catalogo: Real());
+            s.HasIdo(true); Assert.AreEqual(PasoPregunta.Pionero, s.Flujo.Paso);
+            var unico = s.Flujo.Sugeridos.Single();
+            Assert.AreEqual(id, unico.Id); Assert.AreEqual(nombre, unico.Nombre); Assert.AreEqual(unidad, unico.Unidad);
+        }
+        [TestCase("{roto")] [TestCase("")]
+        [TestCase("{\"porDefecto\":[{\"plantilla\":\"servicio\",\"conceptos\":[{\"id\":\"a\",\"nombre\":\"A\",\"unidad\":\"u\"}]},{\"plantilla\":\"servicio\",\"conceptos\":[{\"id\":\"b\",\"nombre\":\"B\",\"unidad\":\"u\"}]}],\"tipos\":[{\"tipo\":\"Barbería\",\"conceptos\":[{\"id\":\"corte\",\"nombre\":\"Corte\",\"unidad\":\"servicio\"}]}]}")]
+[TestCase("{\"tipos\":[{\"tipo\":\"Barbería\",\"conceptos\":[{\"id\":\"Mal Id\",\"nombre\":\"x\",\"unidad\":\"y\"}]}]}")]
+        public void Pionero_CatalogoRoto_SoloElGrupoPorDefecto(string json)
+        {
+            var catalogo = new CatalogoConceptosJson(json);
+            Assert.AreEqual("servicio", catalogo.Sugeridos("Barbería", Plantilla.ServicioLocal).Single().Id);
+            Assert.AreEqual("entrada", catalogo.Sugeridos("Monumento", Plantilla.Ocio).Single().Id);
+            Assert.False(catalogo.Leido);
+            Assert.AreEqual("servicio", new CatalogoConceptosJson("no-existe", true).Sugeridos("Barbería", Plantilla.ServicioLocal).Single().Id);
+        }
+        [Test] public async Task Pionero_ElegirYEnviar_LoteFijoTipoPionero()
+        {
+            var s = Abrir(Sitio("Barbería", Plantilla.ServicioLocal), catalogo: Real());
+            int respondidas = 0, creados = 0; Aporte aporte = null;
+            s.PreguntaRespondida += _ => respondidas++; s.AporteCreado += a => { creados++; aporte = a; };
+            s.HasIdo(true); s.ElegirSugerido("corte-de-pelo");
+            Assert.AreEqual(PasoPregunta.OtroPrecio, s.Flujo.Paso); Assert.AreEqual(1000, s.Flujo.ImporteInicial);
+            Assert.AreEqual("Corte de pelo", s.Flujo.SugeridoElegido.Nombre); Assert.AreEqual("servicio", s.Flujo.SugeridoElegido.Unidad);
+            await s.EnviarOtro(1400); await s.EnviarOtro(1400);
+            Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.AreEqual(1, respondidas); Assert.AreEqual(1, creados);
+            Assert.AreEqual("pionero", aporte.Tipo); Assert.AreEqual(3, almacen.Escrituras.Count);
+            var publico = almacen.Escrituras[0];
+            CollectionAssert.AreEquivalent(new[] { "lugarId", "conceptoId", "forma", "importeCent", "creado" }, publico.campos.Keys);
+            Assert.AreEqual("fijo", publico.campos["forma"]); Assert.AreEqual("corte-de-pelo", publico.campos["conceptoId"]);
+            Assert.AreEqual(1400, publico.campos["importeCent"]);
+            Assert.AreEqual(IdHoy, almacen.Escrituras[1].campos["visitaId"]); Assert.AreEqual(aporte.Id, almacen.Escrituras[2].campos["aporteId"]);
+            Assert.AreEqual("respondida", Estado(IdHoy)); Assert.IsNull(servicio.PreguntaAbierta);
+        }
+        [Test] public void Pionero_ElegirMal_SigueEnPionero_ConNoValido()
+        {
+            var s = Abrir(Sitio("Barbería", Plantilla.ServicioLocal), catalogo: Real()); s.HasIdo(true);
+            Assert.DoesNotThrow(() => s.ElegirSugerido("tinte"));
+            Assert.AreEqual(PasoPregunta.Pionero, s.Flujo.Paso); Assert.AreEqual(ErroresServidor.NoValido, s.Error);
+            s.ElegirSugerido("corte-y-barba"); Assert.IsNull(s.Error); Assert.AreEqual(PasoPregunta.OtroPrecio, s.Flujo.Paso);
+        }
+        [Test] public void Pionero_Atras_PasoAPaso()
+        {
+            var s = Abrir(Sitio("Barbería", Plantilla.ServicioLocal), catalogo: Real());
+            int aplazadas = 0; s.PreguntaAplazada += _ => aplazadas++;
+            s.HasIdo(true); s.ElegirSugerido("corte-de-pelo");
+            s.Atras(); Assert.AreEqual(PasoPregunta.Pionero, s.Flujo.Paso);
+            s.Atras(); Assert.AreEqual(PasoPregunta.HasIdo, s.Flujo.Paso); Assert.AreEqual(0, aplazadas);
+            Assert.IsEmpty(almacen.Escrituras.Where(e => e.ruta.Contains("/aportes/")));
+        }
+        [Test] public void Pionero_MasTarde_PreservaPendiente()
+        {
+            var s = Abrir(Sitio("Barbería", Plantilla.ServicioLocal), catalogo: Real()); s.HasIdo(true);
+            s.MasTarde(); Assert.IsNull(s.Flujo); Assert.AreEqual("pendiente", Estado(IdHoy));
+        }
+        [Test] public async Task Pionero_Error_SigueEnOtroPrecio()
+        {
+            var s = Abrir(Sitio("Barbería", Plantilla.ServicioLocal), catalogo: Real());
+            almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.CuotaAgotada));
+            s.HasIdo(true); s.ElegirSugerido("corte-de-pelo"); await s.EnviarOtro(1400);
+            Assert.AreEqual(PasoPregunta.OtroPrecio, s.Flujo.Paso); Assert.AreEqual(ErroresServidor.CuotaAgotada, s.Error);
+            Assert.AreEqual("pendiente", Estado(IdHoy));
+        }
+        [Test] public void Pionero_HosteleriaSinConceptos_VaATramo()
+        {
+            var s = Abrir(Sitio("Bar", Plantilla.Hosteleria), catalogo: Real());
+            s.HasIdo(true); Assert.AreEqual(PasoPregunta.Tramo, s.Flujo.Paso); Assert.False(s.Flujo.EsPionero);
+        }
+        [Test] public void Pionero_ConConceptos_IgualQueHoy()
+        {
+            var s = Abrir(PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto(), PruebasFlujoPregunta.Concepto("consulta")), catalogo: Real());
+            s.HasIdo(true); Assert.AreEqual(PasoPregunta.QueUsaste, s.Flujo.Paso); Assert.False(s.Flujo.EsPionero);
+        }
+        [Test] public void CatalogoReal_CubreLosTiposDeLugares_YLosIdsCumplenElPatron()
+        {
+            var catalogo = Real(); Assert.True(catalogo.Leido);
+            var lugares = new PriceMap.Adaptadores.Datos.RepositorioLugaresJson().Cargar();
+            Assert.True(lugares.Ok);
+            var tipos = lugares.Valor.Where(l => l.Plantilla != Plantilla.Hosteleria).Select(l => (l.Tipo, l.Plantilla)).Distinct().ToList();
+            Assert.IsNotEmpty(tipos);
+            foreach (var (tipo, plantilla) in tipos)
+            {
+                var sugeridos = catalogo.Sugeridos(tipo, plantilla);
+                Assert.IsNotEmpty(sugeridos, tipo);
+                // Cada tipo real tiene su propio grupo: un tipo mal escrito caería en el de la plantilla
+                Assert.AreNotSame(catalogo.Sugeridos("Tipo inexistente", plantilla), sugeridos, tipo + " no tiene grupo propio");
+                foreach (var c in sugeridos) StringAssert.IsMatch("^[a-z0-9-]{1,60}$", c.Id, tipo);
+                Assert.AreEqual(sugeridos.Count, sugeridos.Select(c => c.Id).Distinct().Count(), tipo);
+            }
+            Assert.IsEmpty(catalogo.Sugeridos("Bar", Plantilla.Hosteleria));
+            CollectionAssert.AreEqual(new[] { "corte-de-pelo", "arreglo-de-barba", "corte-y-barba" }, catalogo.Sugeridos("Barbería", Plantilla.ServicioLocal).Select(c => c.Id));
         }
     }
 }

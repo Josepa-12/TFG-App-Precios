@@ -1,0 +1,70 @@
+{
+  "porDefecto": [
+    { "plantilla": "servicio", "conceptos": [ { "id": "servicio", "nombre": "Servicio", "unidad": "servicio" } ] },
+    { "plantilla": "ocio", "conceptos": [ { "id": "entrada", "nombre": "Entrada", "unidad": "persona" } ] }
+  ],
+  "tipos": [
+    { "tipo": "Barbería", "conceptos": [
+      { "id": "corte-de-pelo", "nombre": "Corte de pelo", "unidad": "servicio" },
+      { "id": "arreglo-de-barba", "nombre": "Arreglo de barba", "unidad": "servicio" },
+      { "id": "corte-y-barba", "nombre": "Corte y barba", "unidad": "servicio" } ] },
+    { "tipo": "Peluquería", "conceptos": [
+      { "id": "corte-de-pelo", "nombre": "Corte de pelo", "unidad": "servicio" },
+      { "id": "lavar-y-peinar", "nombre": "Lavar y peinar", "unidad": "servicio" },
+      { "id": "tinte", "nombre": "Tinte", "unidad": "servicio" } ] },
+    { "tipo": "Centro de belleza", "conceptos": [
+      { "id": "manicura", "nombre": "Manicura", "unidad": "servicio" },
+      { "id": "limpieza-facial", "nombre": "Limpieza facial", "unidad": "servicio" },
+      { "id": "depilacion-de-piernas", "nombre": "Depilación de piernas", "unidad": "servicio" } ] },
+    { "tipo": "Clínica dental", "conceptos": [
+      { "id": "revision", "nombre": "Revisión", "unidad": "servicio" },
+      { "id": "limpieza-dental", "nombre": "Limpieza dental", "unidad": "servicio" },
+      { "id": "empaste", "nombre": "Empaste", "unidad": "servicio" } ] },
+    { "tipo": "Clínica médica", "conceptos": [
+      { "id": "consulta", "nombre": "Consulta", "unidad": "consulta" } ] },
+    { "tipo": "Clínica privada", "conceptos": [
+      { "id": "consulta", "nombre": "Consulta", "unidad": "consulta" } ] },
+    { "tipo": "Fisioterapia", "conceptos": [
+      { "id": "sesion-de-fisioterapia", "nombre": "Sesión de fisioterapia", "unidad": "sesión" } ] },
+    { "tipo": "Veterinario", "conceptos": [
+      { "id": "consulta", "nombre": "Consulta", "unidad": "servicio" },
+      { "id": "vacuna", "nombre": "Vacuna", "unidad": "servicio" } ] },
+    { "tipo": "Lavandería", "conceptos": [
+      { "id": "lavado", "nombre": "Lavado", "unidad": "lavadora" },
+      { "id": "secado", "nombre": "Secado", "unidad": "lavadora" } ] },
+    { "tipo": "Taller", "conceptos": [
+      { "id": "cambio-de-aceite", "nombre": "Cambio de aceite", "unidad": "servicio" },
+      { "id": "revision", "nombre": "Revisión", "unidad": "servicio" },
+      { "id": "mano-de-obra", "nombre": "Mano de obra", "unidad": "hora" } ] },
+    { "tipo": "Visita turística", "conceptos": [
+      { "id": "entrada-general", "nombre": "Entrada general", "unidad": "persona" },
+      { "id": "entrada-reducida", "nombre": "Entrada reducida", "unidad": "persona" } ] },
+    { "tipo": "Monumento", "conceptos": [
+      { "id": "entrada-general", "nombre": "Entrada general", "unidad": "persona" },
+      { "id": "entrada-reducida", "nombre": "Entrada reducida", "unidad": "persona" } ] },
+    { "tipo": "Aparcamiento", "conceptos": [
+      { "id": "una-hora", "nombre": "Una hora", "unidad": "hora" },
+      { "id": "dia-completo", "nombre": "Día completo", "unidad": "día" } ] },
+    { "tipo": "Cine", "conceptos": [
+      { "id": "entrada", "nombre": "Entrada", "unidad": "persona" } ] },
+    { "tipo": "Piscina", "conceptos": [
+      { "id": "entrada", "nombre": "Entrada", "unidad": "persona" } ] },
+    { "tipo": "Club de golf", "conceptos": [
+      { "id": "green-fee", "nombre": "Green fee", "unidad": "persona" } ] },
+    { "tipo": "Club náutico", "conceptos": [
+      { "id": "amarre", "nombre": "Amarre", "unidad": "día" },
+      { "id": "curso-de-vela", "nombre": "Curso de vela", "unidad": "curso" } ] },
+    { "tipo": "Pista de pádel", "conceptos": [
+      { "id": "alquiler-de-pista", "nombre": "Alquiler de pista", "unidad": "hora" },
+      { "id": "entrada", "nombre": "Entrada", "unidad": "persona" } ] },
+    { "tipo": "Recinto deportivo", "conceptos": [
+      { "id": "alquiler-de-pista", "nombre": "Alquiler de pista", "unidad": "hora" },
+      { "id": "entrada", "nombre": "Entrada", "unidad": "persona" } ] },
+    { "tipo": "Centro deportivo", "conceptos": [
+      { "id": "alquiler-de-pista", "nombre": "Alquiler de pista", "unidad": "hora" },
+      { "id": "entrada", "nombre": "Entrada", "unidad": "persona" } ] },
+    { "tipo": "Campo de fútbol", "conceptos": [
+      { "id": "alquiler-de-pista", "nombre": "Alquiler de pista", "unidad": "hora" },
+      { "id": "entrada", "nombre": "Entrada", "unidad": "persona" } ] }
+  ]
+}

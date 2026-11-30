@@ -74,7 +74,7 @@ development_status:
   4-4-confirmar-lo-que-pagué: review  # 4.4a (lógica) y 4.4b (pantalla de los pasos, caducidad 7 días) hechas y revisadas; reglas de 7 días sin publicar (28/11)
   4-5-decir-otro-precio-con-la-regla: review  # 4.5a (lógica), 4.5b (pantalla de la regla) y 4.5c (TalkBack) hechas y revisadas; falta probar teclado y TalkBack en el móvil
   4-6-tramos-de-gasto-en-hostelería: review  # hecha y revisada; forma tramo en las reglas (sin publicar)
-  4-7-ser-el-primero-en-dar-un-precio: ready-for-dev
+  4-7-ser-el-primero-en-dar-un-precio: in-progress  # 4.7a (lógica) hecha y revisada; falta 4.7b (pantalla)
   4-8-valorar-si-quiero: ready-for-dev
   4-9-mi-aporte-llega-aunque-no-tenga-conexión-y-lo-ven-todos: ready-for-dev
   4-10-mandan-los-clientes: ready-for-dev

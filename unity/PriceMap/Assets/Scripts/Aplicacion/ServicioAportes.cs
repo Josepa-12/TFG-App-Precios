@@ -14,6 +14,7 @@ namespace PriceMap.Aplicacion
         readonly Func<string, Lugar> buscar;
         readonly Func<DateTime> reloj;
         readonly Func<int, Task> esperar;
+        readonly ICatalogoConceptos catalogo;
         Visita visita;
         string propietario;
         bool cerrado, respondiendo;
@@ -27,9 +28,10 @@ namespace PriceMap.Aplicacion
         public event Action<Aporte> AporteCreado;
 
         public ServicioAportes(ServicioCuentas cuentas, ServicioVisitas visitas, IAportes aportes,
-            Func<string, Lugar> buscar, Func<DateTime> reloj = null, Func<int, Task> esperar = null)
+            Func<string, Lugar> buscar, Func<DateTime> reloj = null, Func<int, Task> esperar = null,
+            ICatalogoConceptos catalogo = null)
         {
-            this.cuentas = cuentas; this.visitas = visitas; this.aportes = aportes; this.buscar = buscar;
+            this.cuentas = cuentas; this.visitas = visitas; this.aportes = aportes; this.buscar = buscar; this.catalogo = catalogo;
             this.reloj = reloj ?? (() => DateTime.UtcNow); this.esperar = esperar ?? Task.Delay;
             cuentas.Aportes = this;
             visitas.PreguntaCambiada += Seguir;
@@ -56,10 +58,17 @@ namespace PriceMap.Aplicacion
             {
                 var lugar = buscar(abierta.LugarId);
                 visita = abierta; propietario = cuentas.Usuario?.Uid;
-                Flujo = lugar == null ? null : new FlujoPregunta(lugar, reloj());
+                Flujo = lugar == null ? null : new FlujoPregunta(lugar, reloj(), Sugeridos(lugar));
                 Error = lugar == null ? ErroresServidor.NoEncontrado : null;
             }
             Cambiado?.Invoke();
+        }
+        System.Collections.Generic.IReadOnlyList<ConceptoSugerido> Sugeridos(Lugar lugar)
+        {
+            // Solo hace falta en un sitio sin conceptos fuera de hostelería (FlujoPregunta ignora el resto)
+            if (catalogo == null || lugar.Plantilla == Plantilla.Hosteleria || lugar.Conceptos.Count > 0) return null;
+            try { return catalogo.Sugeridos(lugar.Tipo, lugar.Plantilla); }
+            catch { return null; }
         }
         bool Puede() => !cerrado && !Enviando && Flujo != null && visita != null &&
             propietario == cuentas.Usuario?.Uid && cuentas.EsCliente && !cuentas.Borrando &&
@@ -83,6 +92,12 @@ namespace PriceMap.Aplicacion
         public void Elegir(string conceptoId)
         { if (Puede() && Flujo.Paso == PasoPregunta.QueUsaste) {
             try { Flujo.Elegir(conceptoId); Error = null; }
+            catch (ArgumentException) { Error = ErroresServidor.NoValido; }
+            Cambiado?.Invoke(); } }
+        /// <summary>Pionero (4.7): el concepto sugerido; un id que no está deja el paso y pone <see cref="ErroresServidor.NoValido"/>.</summary>
+        public void ElegirSugerido(string id)
+        { if (Puede() && Flujo.Paso == PasoPregunta.Pionero) {
+            try { Flujo.ElegirSugerido(id); Error = null; }
             catch (ArgumentException) { Error = ErroresServidor.NoValido; }
             Cambiado?.Invoke(); } }
         public void OtroPrecio()
@@ -119,8 +134,11 @@ namespace PriceMap.Aplicacion
         public async Task EnviarOtro(int importeCent)
         {
             if (!Puede() || Flujo.Paso != PasoPregunta.OtroPrecio) return;
-            var tipo = importeCent == Flujo.ImporteCent ? "confirmacion" : "distinto";
-            await EnviarPrecio(() => new Aporte(visita.LugarId, Flujo.Elegida.ConceptoId, importeCent, tipo: tipo), Flujo.Enviado);
+            // Pionero (4.7): primer precio de un concepto sugerido; misma forma fija y mismo lote
+            bool pionero = Flujo.EsPionero;
+            var tipo = pionero ? "pionero" : importeCent == Flujo.ImporteCent ? "confirmacion" : "distinto";
+            var concepto = pionero ? Flujo.SugeridoElegido?.Id : Flujo.Elegida?.ConceptoId;
+            await EnviarPrecio(() => new Aporte(visita.LugarId, concepto, importeCent, tipo: tipo), Flujo.Enviado);
         }
         /// <summary>Hostelería: el tramo de gasto por persona (índice en <see cref="TramoGasto.Todos"/>); un toque envía.</summary>
         public async Task ElegirTramo(int indice)

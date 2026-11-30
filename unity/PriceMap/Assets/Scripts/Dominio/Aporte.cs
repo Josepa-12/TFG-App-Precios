@@ -13,7 +13,7 @@ namespace PriceMap.Dominio
         /// <summary>Solo en un tramo (hostelería).</summary>
         public int? MinCent { get; }
         public int? MaxCent { get; }
-        /// <summary>«confirmacion», «distinto» o «tramo».</summary>
+        /// <summary>«confirmacion», «distinto», «pionero» o «tramo».</summary>
         public string Tipo { get; }
         public bool EsTramo => Tipo == "tramo";
         public FormaPrecio Forma => EsTramo ? FormaPrecio.Rango : FormaPrecio.Fijo;
@@ -21,7 +21,7 @@ namespace PriceMap.Dominio
         public Aporte(string lugarId, string conceptoId, int importeCent, string id = null, string tipo = "confirmacion")
         {
             id = Validar(id, lugarId, conceptoId);
-            if ((tipo != "confirmacion" && tipo != "distinto") || importeCent <= 0 || importeCent > ParametrosNegocio.AporteMaximoCent)
+            if ((tipo != "confirmacion" && tipo != "distinto" && tipo != "pionero") || importeCent <= 0 || importeCent > ParametrosNegocio.AporteMaximoCent)
                 throw new ArgumentException("Aporte no válido.");
             Tipo = tipo; Id = id; LugarId = lugarId; ConceptoId = conceptoId; ImporteCent = importeCent;
         }
