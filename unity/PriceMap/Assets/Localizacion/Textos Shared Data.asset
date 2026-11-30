@@ -16,27 +16,27 @@ MonoBehaviour:
   m_TableCollectionNameGuidString: eb986bdf4d683c046bc2dc1fb27490da
   m_Entries:
   - m_Id: 3651678376026200
-    m_Key: "pregunta.Ayuda"
+    m_Key: pregunta.Ayuda
     m_Metadata:
       m_Items: []
   - m_Id: 3651678376026201
-    m_Key: "pregunta.AyudaEscribir"
+    m_Key: pregunta.AyudaEscribir
     m_Metadata:
       m_Items: []
   - m_Id: 3651678376026202
-    m_Key: "pregunta.Invalido"
+    m_Key: pregunta.Invalido
     m_Metadata:
       m_Items: []
   - m_Id: 3651678376026203
-    m_Key: "pregunta.Alto"
+    m_Key: pregunta.Alto
     m_Metadata:
       m_Items: []
   - m_Id: 3651678376026204
-    m_Key: "pregunta.Enviar"
+    m_Key: pregunta.Enviar
     m_Metadata:
       m_Items: []
   - m_Id: 3651678376026205
-    m_Key: "pregunta.Escribir"
+    m_Key: pregunta.Escribir
     m_Metadata:
       m_Items: []
   - m_Id: 414179328
@@ -1713,6 +1713,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3651678376026220
     m_Key: pregunta.Tramo5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4796206873042944
+    m_Key: pregunta.PioneroTitulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4796206927568896
+    m_Key: pregunta.PioneroTexto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4796206927568897
+    m_Key: pregunta.PioneroPor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4796206927568898
+    m_Key: pregunta.GraciasPionero
     m_Metadata:
       m_Items: []
   m_Metadata:

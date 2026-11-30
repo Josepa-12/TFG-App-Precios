@@ -124,7 +124,10 @@ namespace PriceMap.UI
             var flujo = aportesPreguntas?.Flujo;
             if (flujo?.Paso == PasoPregunta.Gracias || flujo?.Paso == PasoPregunta.GraciasNoFui)
             {
-                string texto = Textos.T(flujo.Paso == PasoPregunta.Gracias ? ClavesTexto.PreguntaGracias : ClavesTexto.PreguntaGraciasNoFui);
+                string lugarNombre = PreguntaVista?.Lugar?.Nombre;
+                string texto = flujo.Paso == PasoPregunta.Gracias && flujo.EsPionero && !string.IsNullOrEmpty(lugarNombre)
+                    ? Textos.Formatear(Textos.T(ClavesTexto.PreguntaGraciasPionero), lugarNombre)
+                    : Textos.T(flujo.Paso == PasoPregunta.Gracias ? ClavesTexto.PreguntaGracias : ClavesTexto.PreguntaGraciasNoFui);
                 aportesPreguntas.MasTarde(); MostrarToast(texto); return;
             }
             var visita = visitasPreguntas?.PreguntaAbierta;

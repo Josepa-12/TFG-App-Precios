@@ -3092,6 +3092,16 @@ namespace PriceMap.Arranque
                 almacenCaptura.Poner(rutaBar, new Dictionary<string, object> { ["lugarId"] = bar.Id, ["estado"] = "pendiente", ["creado"] = visitaBar.Creado.Value, ["aporteHecho"] = false });
                 servicio.AbrirPregunta(visitaBar.Id);
             }
+            // 4.7b: un sitio de servicios sin conceptos, con sugeridos del catálogo.
+            var pionero = new Lugar("pionero-captura", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, PantallaMapa.VistaInicial);
+            indice[pionero.Id] = pionero;
+            var visitaPionero = new Visita(pionero.Id, DateTime.UtcNow.AddHours(-2), EstadoVisita.Pendiente);
+            string rutaPionero = ServicioVisitas.Coleccion(pantalla.Cuentas.Usuario.Uid) + "/" + visitaPionero.Id;
+            void AbrirPionero()
+            {
+                almacenCaptura.Poner(rutaPionero, new Dictionary<string, object> { ["lugarId"] = pionero.Id, ["estado"] = "pendiente", ["creado"] = visitaPionero.Creado.Value, ["aporteHecho"] = false });
+                servicio.AbrirPregunta(visitaPionero.Id);
+            }
             try
             {
                 foreach (bool oscuro in new[] { false, true })
@@ -3142,6 +3152,38 @@ namespace PriceMap.Arranque
                     RestaurarAnchoYFuente(); aportes.Atras();
                     var envio = aportes.Confirmar(); yield return new WaitUntil(() => envio.IsCompleted);
                     yield return Capturar("pregunta-gracias" + sufijo);
+                    AbrirPionero(); aportes.HasIdo(true);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-pionero" + sufijo);
+                    var pioneroVista = pantalla.PreguntaVista;
+                    if (pioneroVista == null || pioneroVista.Sugeridos.Count == 0 || aportes.Flujo?.Paso != PasoPregunta.Pionero)
+                    {
+                        Debug.LogError("PriceMap: faltan sugeridos o la hoja de pionero no está en Pionero.");
+                    }
+                    else
+                    {
+                        EscalaFuente.Forzada = () => 2f; CambiarAnchoPanel(360f);
+                        EscalaFuente.Aplicar(pantalla.GetComponent<UIDocument>().rootVisualElement, 2f);
+                        yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-pionero-lista-200" + sufijo);
+                        var ultimoPionero = pioneroVista.Sugeridos.Last();
+                        pioneroVista.Contenido.ScrollTo(ultimoPionero); yield return new WaitForSeconds(.3f);
+                        if (ultimoPionero.worldBound.yMax > pioneroVista.Contenido.contentViewport.worldBound.yMax + 1f)
+                            Debug.LogError("PriceMap: último sugerido pionero inaccesible al 200 %.");
+                        yield return Capturar("pregunta-pionero-lista-200-final" + sufijo); RestaurarAnchoYFuente();
+                        aportes.ElegirSugerido(aportes.Flujo.Sugeridos[0].Id); yield return new WaitForSeconds(.5f);
+                    yield return Capturar("pregunta-pionero-precio" + sufijo);
+                    EscalaFuente.Forzada = () => 2f; CambiarAnchoPanel(360f);
+                    EscalaFuente.Aplicar(pantalla.GetComponent<UIDocument>().rootVisualElement, 2f);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-pionero-200" + sufijo);
+                    var pioneroEnviar = pantalla.PreguntaVista.Enviar;
+                    pantalla.PreguntaVista.Contenido.ScrollTo(pioneroEnviar); yield return new WaitForSeconds(.3f);
+                    if (pioneroEnviar.worldBound.yMax > pantalla.PreguntaVista.Contenido.contentViewport.worldBound.yMax + 1f)
+                        Debug.LogError("PriceMap: Enviar precio pionero inaccesible al 200 %.");
+                    yield return Capturar("pregunta-pionero-200-final" + sufijo); RestaurarAnchoYFuente();
+                    var envioPionero = aportes.EnviarOtro(1400); yield return new WaitUntil(() => envioPionero.IsCompleted);
+                    if (pantalla.Toast?.Texto?.text?.Contains("ChemaBarber") != true)
+                        Debug.LogError("PriceMap: el toast de pionero no contiene ChemaBarber.");
+                    yield return Capturar("pregunta-pionero-gracias" + sufijo);
+                    }
                     Abrir(); aportes.HasIdo(true); aportes.Elegir("sesion");
                     almacenCaptura.ResponderLote = () => System.Threading.Tasks.Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.SinPermiso));
                     envio = aportes.Confirmar(); yield return new WaitUntil(() => envio.IsCompleted);
@@ -3171,7 +3213,7 @@ namespace PriceMap.Arranque
             finally
             {
                 aportes.MasTarde(); almacenCaptura.ResponderLote = null; almacenCaptura.Poner(ruta, null);
-                almacenCaptura.Poner(rutaBar, null); indice.Remove(bar.Id);
+                almacenCaptura.Poner(rutaBar, null); almacenCaptura.Poner(rutaPionero, null); indice.Remove(bar.Id); indice.Remove(pionero.Id);
                 PonerPendientes(0);
                 indice.Remove(lugar.Id); RestaurarAnchoYFuente(); cuentasCaptura.Poner(null);
             }

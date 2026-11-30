@@ -1692,6 +1692,8 @@
     background-color: var(--color-toast);
     color: var(--color-toast-texto);
     white-space: normal;
+    min-width: 0;
+    flex-shrink: 1;
     -unity-text-align: middle-center;
 }
 

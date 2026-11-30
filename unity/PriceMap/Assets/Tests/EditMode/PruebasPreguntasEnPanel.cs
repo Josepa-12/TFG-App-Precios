@@ -168,6 +168,12 @@ namespace PriceMap.Tests.EditMode
             Poner(1); pantalla.AbrirPendientes(); Disponer(); return aportes;
         }
         void Pulsar(string texto) => Tocar(pantalla.PreguntaVista.Botones.First(b => b.anuncio == texto).boton);
+        void LugarEnPanel(Lugar lugar)
+        {
+            var servicio = (ServicioLugares)typeof(PantallaMapa).GetField("lugaresPreguntas", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(pantalla);
+            var indice = (Dictionary<string, Lugar>)typeof(ServicioLugares).GetField("porId", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(servicio);
+            indice[lugar.Id] = lugar;
+        }
         [Test] public void Pasos_TresOpciones_TituloCabeceraYTalkBack()
         {
             AbrirPasos();
@@ -215,19 +221,75 @@ namespace PriceMap.Tests.EditMode
         [Test] public void Pionero_HojaNoFalla_AtrasYMasTarde_YReglaDesde10()
         {
             var lugar = new Lugar("lugar-1", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default);
+            LugarEnPanel(lugar);
             aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora,
                 catalogo: new PriceMap.Adaptadores.Datos.CatalogoConceptosJson());
             Poner(1); pantalla.AbrirPendientes(); Disponer();
             Pulsar("Sí, he ido");
             var vista = pantalla.PreguntaVista;
             Assert.AreEqual(PasoPregunta.Pionero, aportes.Flujo.Paso);
-            Assert.NotNull(vista.Titulo); Assert.NotNull(vista.MasTarde);
+            Assert.AreEqual("PASO 2 DE 3", pantalla.PreguntaVista.Cabecera.text);
+            Assert.AreEqual("¿Qué pagaste en ChemaBarber?", vista.Titulo.text);
+            Assert.AreEqual("Aún no tiene precio: serás el primero en aportarlo.", vista.Explicacion.text);
+            Assert.AreEqual(3, vista.Sugeridos.Count);
+            Assert.AreEqual("Corte de pelo", vista.Sugeridos[0].Q<Label>(className: "pregunta-opcion-nombre").text);
+            Assert.AreEqual("por servicio", vista.Sugeridos[0].Q<Label>(className: "pregunta-opcion-precio").text);
+            Assert.AreSame(vista.Sugeridos[0], vista.Botones.First(b => b.anuncio == "Corte de pelo, por servicio").boton);
+            Assert.NotNull(vista.MasTarde);
             Assert.NotNull(vista.Botones.FirstOrDefault(b => b.anuncio == "‹ Atrás").boton);
-            aportes.ElegirSugerido("corte-de-pelo"); Disponer();
+            Tocar(vista.Sugeridos[1]);
             Assert.AreEqual(PasoPregunta.OtroPrecio, aportes.Flujo.Paso);
-            Assert.AreEqual(1000, pantalla.PreguntaVista.Valor); Assert.AreEqual("Corte de pelo", pantalla.PreguntaVista.Explicacion.text);
+            Assert.AreEqual("arreglo-de-barba", aportes.Flujo.SugeridoElegido.Id);
+            Pulsar("‹ Atrás");
+            Tocar(vista.Sugeridos[0]); Disponer();
+            Assert.AreEqual(PasoPregunta.OtroPrecio, aportes.Flujo.Paso);
+            Assert.AreEqual("PASO 3 DE 3", pantalla.PreguntaVista.Cabecera.text);
+            Assert.AreEqual(1000, pantalla.PreguntaVista.Valor); Assert.AreEqual("Corte de pelo · por servicio", pantalla.PreguntaVista.Explicacion.text);
             Pulsar("‹ Atrás"); Assert.AreEqual(PasoPregunta.Pionero, aportes.Flujo.Paso);
             Pulsar("‹ Atrás"); Assert.AreEqual(PasoPregunta.HasIdo, aportes.Flujo.Paso);
+        }
+        [Test] public async Task Pionero_EnviarMuestraToastConLugar()
+        {
+            var lugar = new Lugar("lugar-1", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default);
+            LugarEnPanel(lugar);
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora,
+                catalogo: new PriceMap.Adaptadores.Datos.CatalogoConceptosJson());
+            Poner(1); pantalla.AbrirPendientes(); aportes.HasIdo(true); aportes.ElegirSugerido("corte-de-pelo");
+            await aportes.EnviarOtro(1400); Disponer();
+            Assert.IsNull(pantalla.PreguntaVista);
+            Assert.AreEqual("¡Pionero! Eres el primero en dar el precio de ChemaBarber", pantalla.Toast.Texto.text);
+        }
+        [Test] public void Pionero_HasIdo_MuestraPasoUnoDeTres()
+        {
+            var lugar = new Lugar("lugar-1", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default);
+            LugarEnPanel(lugar);
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora,
+                catalogo: new PriceMap.Adaptadores.Datos.CatalogoConceptosJson());
+            Poner(1); pantalla.AbrirPendientes();
+            Assert.AreEqual("PASO 1 DE 3", pantalla.PreguntaVista.Cabecera.text);
+        }
+        [Test] public void Pionero_UnoSolo_UsaSugeridoPorDefecto()
+        {
+            var lugar = new Lugar("lugar-1", "Servicio genérico", "Tipo no catalogado", Plantilla.ServicioLocal, default);
+            LugarEnPanel(lugar);
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora,
+                catalogo: new PriceMap.Adaptadores.Datos.CatalogoConceptosJson());
+            Poner(1); pantalla.AbrirPendientes(); aportes.HasIdo(true); Disponer();
+            Assert.AreEqual(1, pantalla.PreguntaVista.Sugeridos.Count);
+            Assert.AreEqual("Servicio", pantalla.PreguntaVista.Sugeridos[0].Q<Label>(className: "pregunta-opcion-nombre").text);
+            Assert.AreEqual("por servicio", pantalla.PreguntaVista.Sugeridos[0].Q<Label>(className: "pregunta-opcion-precio").text);
+        }
+        [Test] public async Task Pionero_ErrorDeEnvio_MantienePrecioYError()
+        {
+            var lugar = new Lugar("lugar-1", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default);
+            LugarEnPanel(lugar);
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora,
+                catalogo: new PriceMap.Adaptadores.Datos.CatalogoConceptosJson());
+            Poner(1); pantalla.AbrirPendientes(); aportes.HasIdo(true); aportes.ElegirSugerido("corte-de-pelo");
+            almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.SinConexion));
+            await aportes.EnviarOtro(1400); Disponer();
+            Assert.NotNull(pantalla.PreguntaVista); Assert.AreEqual(PasoPregunta.OtroPrecio, aportes.Flujo.Paso);
+            Assert.NotNull(pantalla.PreguntaVista.ErrorEnvio);
         }
         [Test] public void Tramos_OtraPlantillaSinCambios()
         {

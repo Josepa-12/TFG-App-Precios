@@ -12,6 +12,7 @@ namespace PriceMap.UI
     {
         public ScrollView Contenido { get; }
         public string VisitaId => visita.Id;
+        public Lugar Lugar => lugar;
         public Label ErrorEnvio { get; private set; }
         public Label Fecha { get; private set; }
         public Label Titulo { get; private set; }
@@ -23,6 +24,7 @@ namespace PriceMap.UI
         public Button Numero { get; private set; }
         /// <summary>Paso Tramo (hostelería): los cinco botones, en el orden de <see cref="TramoGasto.Todos"/>.</summary>
         public readonly List<Button> Tramos = new List<Button>();
+        public readonly List<Button> Sugeridos = new List<Button>();
         public Label TextoEnviando { get; private set; }
         static readonly string[] ClavesTramo = { ClavesTexto.PreguntaTramo1, ClavesTexto.PreguntaTramo2,
             ClavesTexto.PreguntaTramo3, ClavesTexto.PreguntaTramo4, ClavesTexto.PreguntaTramo5 };
@@ -83,7 +85,7 @@ namespace PriceMap.UI
             if (flujo?.Paso != PasoPregunta.OtroPrecio) opcionPrecio = null;
             Numero = Enviar = null; Campo = null; Aviso = null; Regla = null;
             Contenido.Clear(); Contenido.scrollOffset = UnityEngine.Vector2.zero;
-            TextosPaso.Clear(); Botones.Clear(); Tramos.Clear();
+            TextosPaso.Clear(); Botones.Clear(); Tramos.Clear(); Sugeridos.Clear();
             Fecha = Cabecera = Explicacion = ErrorEnvio = TextoEnviando = null; MasTarde = null;
             if (error == ServicioAportes.VisitaSinRespuestas)
             {
@@ -104,9 +106,9 @@ namespace PriceMap.UI
                 Boton(T(ClavesTexto.PreguntaAtras), () => servicio?.Atras(), "pregunta-textual", fila);
                 MasTarde = Boton(T(ClavesTexto.PreguntaMasTarde), cerrar, "pregunta-textual", fila);
             }
-            int m = flujo?.EsHosteleria == true ? 2
+            int m = flujo?.EsHosteleria == true ? 2 : flujo?.EsPionero == true ? 3
                 : 1 + (flujo?.Opciones.Count > 1 ? 1 : 0) + (flujo?.Opciones.Count > 0 ? 1 : 0);
-            int n = paso == PasoPregunta.HasIdo ? 1 : paso == PasoPregunta.QueUsaste ? 2 : m;
+            int n = paso == PasoPregunta.HasIdo ? 1 : paso == PasoPregunta.QueUsaste || paso == PasoPregunta.Pionero ? 2 : m;
             if (m > 1) Cabecera = Linea(Textos.Formatear(T(ClavesTexto.PreguntaPaso), n.ToString(), m.ToString()), "t-meta");
             string nombre = lugar?.Nombre ?? visita.LugarId;
             if (paso == PasoPregunta.HasIdo)
@@ -153,8 +155,18 @@ namespace PriceMap.UI
             }
             else if (paso == PasoPregunta.Pionero)
             {
-                // Historia 4.7, parte 1: solo Atrás y Más tarde; la lista de sugeridos se pinta en la 4.7b
-                Titulo = Linea(Textos.Formatear(T(ClavesTexto.PreguntaQueUsaste), nombre), "t-title");
+                Titulo = Linea(Textos.Formatear(T(ClavesTexto.PreguntaPioneroTitulo), nombre), "t-title");
+                Explicacion = Linea(T(ClavesTexto.PreguntaPioneroTexto));
+                foreach (var s in flujo.Sugeridos)
+                {
+                    var sugerido = s;
+                    string unidad = Textos.Formatear(T(ClavesTexto.PreguntaPioneroPor), sugerido.Unidad);
+                    var b = Boton(sugerido.Nombre + ", " + unidad, () => servicio?.ElegirSugerido(sugerido.Id), "pregunta-opcion");
+                    b.text = "";
+                    var etiqueta = Texto(sugerido.Nombre, "t-label"); etiqueta.AddToClassList("pregunta-opcion-nombre"); b.Add(etiqueta);
+                    var detalle = Texto(unidad, "t-meta"); detalle.AddToClassList("pregunta-opcion-precio"); b.Add(detalle);
+                    Sugeridos.Add(b);
+                }
             }
             else if (paso == PasoPregunta.TeCosto)
             {
@@ -181,7 +193,8 @@ namespace PriceMap.UI
         {
             object opcion = (object)flujo.Elegida ?? flujo.SugeridoElegido;
             if (opcionPrecio != opcion) { opcionPrecio = opcion; Valor = flujo.ImporteInicial; aviso = null; }
-            Explicacion = Linea(flujo.Elegida != null ? Nombre(flujo.Elegida) : flujo.SugeridoElegido?.Nombre ?? "");
+            Explicacion = Linea(flujo.Elegida != null ? Nombre(flujo.Elegida) :
+                (flujo.SugeridoElegido?.Nombre ?? "") + " · " + Textos.Formatear(T(ClavesTexto.PreguntaPioneroPor), flujo.SugeridoElegido?.Unidad ?? ""));
             Numero = Boton(FormatoPrecio.Euros(Valor), EditarPrecio, "pregunta-numero");
             Numero.RemoveFromClassList("t-label"); Numero.AddToClassList("t-price-grande");
             Numero.generateVisualContent += ctx =>
