@@ -21,6 +21,12 @@ namespace PriceMap.UI
         public readonly List<Label> TextosPaso = new List<Label>();
         public readonly List<(Button boton, string anuncio, Action accion)> Botones = new List<(Button, string, Action)>();
         public Button Numero { get; private set; }
+        /// <summary>Paso Tramo (hostelería): los cinco botones, en el orden de <see cref="TramoGasto.Todos"/>.</summary>
+        public readonly List<Button> Tramos = new List<Button>();
+        public Label TextoEnviando { get; private set; }
+        static readonly string[] ClavesTramo = { ClavesTexto.PreguntaTramo1, ClavesTexto.PreguntaTramo2,
+            ClavesTexto.PreguntaTramo3, ClavesTexto.PreguntaTramo4, ClavesTexto.PreguntaTramo5 };
+        public static string TextoTramo(int indice) => Textos.T(ClavesTramo[indice]);
         public TextField Campo { get; private set; }
         public Label Aviso { get; private set; }
         public ReglaPrecio Regla { get; private set; }
@@ -76,8 +82,8 @@ namespace PriceMap.UI
             if (flujo?.Paso != PasoPregunta.OtroPrecio) opcionPrecio = null;
             Numero = Enviar = null; Campo = null; Aviso = null; Regla = null;
             Contenido.Clear(); Contenido.scrollOffset = UnityEngine.Vector2.zero;
-            TextosPaso.Clear(); Botones.Clear();
-            Fecha = Cabecera = Explicacion = ErrorEnvio = null; MasTarde = null;
+            TextosPaso.Clear(); Botones.Clear(); Tramos.Clear();
+            Fecha = Cabecera = Explicacion = ErrorEnvio = TextoEnviando = null; MasTarde = null;
             if (error == ServicioAportes.VisitaSinRespuestas)
             {
                 Titulo = Linea(T(ClavesTexto.PreguntaCaducada), "t-title");
@@ -97,7 +103,8 @@ namespace PriceMap.UI
                 Boton(T(ClavesTexto.PreguntaAtras), () => servicio?.Atras(), "pregunta-textual", fila);
                 MasTarde = Boton(T(ClavesTexto.PreguntaMasTarde), cerrar, "pregunta-textual", fila);
             }
-            int m = 1 + (flujo?.Opciones.Count > 1 ? 1 : 0) + (flujo?.Opciones.Count > 0 ? 1 : 0);
+            int m = flujo?.EsHosteleria == true ? 2
+                : 1 + (flujo?.Opciones.Count > 1 ? 1 : 0) + (flujo?.Opciones.Count > 0 ? 1 : 0);
             int n = paso == PasoPregunta.HasIdo ? 1 : paso == PasoPregunta.QueUsaste ? 2 : m;
             if (m > 1) Cabecera = Linea(Textos.Formatear(T(ClavesTexto.PreguntaPaso), n.ToString(), m.ToString()), "t-meta");
             string nombre = lugar?.Nombre ?? visita.LugarId;
@@ -123,6 +130,25 @@ namespace PriceMap.UI
                     if (o.Precio.TienePrecio) importe.AddToClassList("pregunta-opcion-importe");
                     b.Add(importe);
                 }
+            }
+            else if (paso == PasoPregunta.Tramo)
+            {
+                Titulo = Linea(Textos.Formatear(T(ClavesTexto.PreguntaTramoTitulo), nombre), "t-title");
+                Explicacion = Linea(T(ClavesTexto.PreguntaTramoTexto));
+                if (!string.IsNullOrEmpty(error))
+                {
+                    ErrorEnvio = Linea(T(ClavesTexto.PreguntaError));
+                    ErrorEnvio.AddToClassList("pregunta-error");
+                }
+                for (int i = 0; i < TramoGasto.Todos.Count; i++)
+                {
+                    int indice = i;
+                    var b = Boton(TextoTramo(i), () => { if (servicio != null) _ = servicio.ElegirTramo(indice); }, "pregunta-opcion");
+                    b.AddToClassList("pregunta-tramo");
+                    b.EnableInClassList("pregunta-tramo-marcado", enviando && flujo.TramoElegido == TramoGasto.Todos[i]);
+                    Tramos.Add(b);
+                }
+                if (enviando) TextoEnviando = Linea(T(ClavesTexto.PreguntaEnviando), "t-meta");
             }
             else if (paso == PasoPregunta.TeCosto)
             {

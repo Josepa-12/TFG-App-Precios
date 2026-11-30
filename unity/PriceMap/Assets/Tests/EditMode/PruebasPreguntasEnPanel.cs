@@ -182,6 +182,87 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("PASO 3 DE 3", pantalla.PreguntaVista.Cabecera.text);
             Assert.AreSame(pantalla.PreguntaVista.Titulo, pantalla.Accesibilidad.UltimoFoco);
         }
+        // ── Historia 4.6: tramos de gasto en hostelería ──
+        static readonly string[] TextosTramo = { "Menos de 10 €", "10–20 €", "20–30 €", "30–50 €", "Más de 50 €" };
+        ServicioAportes AbrirBar()
+        {
+            var lugar = new Lugar("lugar-1", "Bar Cachón", "Bar", Plantilla.Hosteleria, default,
+                conceptos: new[] { PruebasFlujoPregunta.Concepto(valor: ValorPrecio.Fijo(4000)) });
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora);
+            Poner(1); pantalla.AbrirPendientes(); Disponer(); return aportes;
+        }
+        [Test] public void Tramos_PasoDosDeDos_TituloTextoYCincoTramos_TalkBack()
+        {
+            AbrirBar();
+            Assert.AreEqual("PASO 1 DE 2", pantalla.PreguntaVista.Cabecera.text);
+            Pulsar("Sí, he ido");
+            var vista = pantalla.PreguntaVista;
+            Assert.AreEqual(PasoPregunta.Tramo, aportes.Flujo.Paso);
+            Assert.AreEqual("PASO 2 DE 2", vista.Cabecera.text);
+            Assert.AreEqual("¿Cuánto gastaste por persona en Sitio 1?", vista.Titulo.text);
+            Assert.AreEqual("Aproximado, con bebida incluida.", vista.Explicacion.text);
+            CollectionAssert.AreEqual(TextosTramo, vista.Tramos.Select(b => b.text));
+            Assert.IsTrue(vista.Tramos.All(b => b.ClassListContains("pregunta-opcion") && b.enabledSelf));
+            Assert.IsNull(vista.TextoEnviando); Assert.IsNull(vista.ErrorEnvio);
+            Assert.NotNull(vista.Botones.FirstOrDefault(b => b.anuncio == "‹ Atrás").boton); Assert.NotNull(vista.MasTarde);
+            var recorrido = pantalla.Accesibilidad.Recorrido();
+            Assert.AreEqual(vista.Titulo.text, recorrido[0]);
+            CollectionAssert.Contains(recorrido, "Aproximado, con bebida incluida.");
+            foreach (var t in TextosTramo) CollectionAssert.Contains(recorrido, t);
+            Assert.AreSame(vista.Titulo, pantalla.Accesibilidad.UltimoFoco);
+        }
+        [Test] public void Tramos_OtraPlantillaSinCambios()
+        {
+            AbrirPasos(); Pulsar("Sí, he ido");
+            Assert.AreEqual(PasoPregunta.QueUsaste, aportes.Flujo.Paso); Assert.AreEqual(0, pantalla.PreguntaVista.Tramos.Count);
+        }
+        [TestCase(2, 2000, 3000)] [TestCase(4, 5000, null)] [TestCase(0, 0, 1000)]
+        public async Task Tramos_ToqueEnvia_CierraConToast(int indice, int min, int? max)
+        {
+            AbrirBar(); Pulsar("Sí, he ido");
+            var respuesta = new TaskCompletionSource<Resultado<bool>>(); almacen.ResponderLote = () => respuesta.Task;
+            Tocar(pantalla.PreguntaVista.Tramos[indice]);
+            var vista = pantalla.PreguntaVista;
+            Assert.IsTrue(aportes.Enviando);
+            Assert.IsTrue(vista.Tramos.All(b => !b.enabledSelf)); Assert.IsTrue(vista.Botones.All(b => !b.boton.enabledSelf));
+            Assert.IsTrue(vista.Tramos[indice].ClassListContains("pregunta-tramo-marcado"));
+            Assert.AreEqual(1, vista.Tramos.Count(b => b.ClassListContains("pregunta-tramo-marcado")));
+            Assert.AreEqual("Enviando…", vista.TextoEnviando.text);
+            respuesta.SetResult(Resultado<bool>.Exito(true));
+            for (int i = 0; i < 20 && pantalla.PreguntaVista != null; i++) await Task.Yield();
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+            var publico = almacen.Escrituras.First(e => e.ruta.StartsWith("lugares/"));
+            Assert.AreEqual("tramo", publico.campos["forma"]); Assert.AreEqual("gasto-persona", publico.campos["conceptoId"]);
+            Assert.AreEqual(min, publico.campos["minCent"]); Assert.AreEqual(max, publico.campos["maxCent"]);
+            Assert.False(publico.campos.ContainsKey("importeCent"));
+        }
+        [TestCase(true)] [TestCase(false)] public async Task Tramos_ErrorCaducadaORed(bool caducada)
+        {
+            AbrirBar(); Pulsar("Sí, he ido");
+            almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(caducada ? ErroresServidor.SinPermiso : ErroresServidor.SinConexion));
+            await aportes.ElegirTramo(1); Disponer();
+            var vista = pantalla.PreguntaVista;
+            if (caducada) { Assert.AreEqual("Esta visita ya no admite respuestas", vista.Titulo.text); return; }
+            Assert.AreEqual("No se ha podido enviar. Inténtalo de nuevo.", vista.ErrorEnvio.text);
+            Assert.AreSame(vista.ErrorEnvio, pantalla.Accesibilidad.UltimoFoco);
+            Assert.Less(vista.Contenido.IndexOf(vista.ErrorEnvio), vista.Contenido.IndexOf(vista.Tramos[0]));
+            Assert.IsTrue(vista.Tramos.All(b => b.enabledSelf && !b.ClassListContains("pregunta-tramo-marcado")));
+            Assert.IsNull(vista.TextoEnviando);
+        }
+        [TestCase(true)] [TestCase(false)] public void Tramos_AtrasVuelveAHasIdo(bool android)
+        {
+            AbrirBar(); Pulsar("Sí, he ido");
+            if (android) pantalla.Atras(); else Pulsar("‹ Atrás");
+            Assert.AreEqual(PasoPregunta.HasIdo, aportes.Flujo.Paso); Assert.AreEqual("PASO 1 DE 2", pantalla.PreguntaVista.Cabecera.text);
+        }
+        [Test] public void Tramos200_UltimoAlcanzable()
+        {
+            EscalaFuente.Forzada = () => 2f; AbrirBar(); Pulsar("Sí, he ido"); Disponer();
+            var vista = pantalla.PreguntaVista; var ultimo = vista.Tramos.Last();
+            vista.Contenido.ScrollTo(ultimo); Disponer();
+            Assert.LessOrEqual(ultimo.worldBound.yMax, vista.Contenido.contentViewport.worldBound.yMax + 1f);
+            Assert.GreaterOrEqual(ultimo.worldBound.height, 48);
+        }
         [Test] public void UnaOpcion_SaltaSeleccion()
         {
             AbrirPasos(1); Pulsar("Sí, he ido");

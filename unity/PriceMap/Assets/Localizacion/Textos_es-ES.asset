@@ -1716,6 +1716,34 @@ MonoBehaviour:
     m_Localized: "{0} céntimos"
     m_Metadata:
       m_Items: []
+  - m_Id: 3651678376026214
+    m_Localized: "¿Cuánto gastaste por persona en {0}?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026215
+    m_Localized: "Aproximado, con bebida incluida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026216
+    m_Localized: "Menos de 10 €"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026217
+    m_Localized: "10–20 €"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026218
+    m_Localized: "20–30 €"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026219
+    m_Localized: "30–50 €"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026220
+    m_Localized: "Más de 50 €"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

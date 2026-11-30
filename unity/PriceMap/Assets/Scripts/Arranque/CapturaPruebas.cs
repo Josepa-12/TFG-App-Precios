@@ -3082,6 +3082,16 @@ namespace PriceMap.Arranque
                 almacenCaptura.Poner(ruta, new Dictionary<string, object> { ["lugarId"] = lugar.Id, ["estado"] = "pendiente", ["creado"] = visita.Creado.Value, ["aporteHecho"] = false });
                 servicio.AbrirPregunta(visita.Id);
             }
+            // 4.6: un bar (hostelería) con su visita para el paso de los tramos.
+            var bar = new Lugar("tramos-captura", "Bar Cachón", "Bar", Plantilla.Hosteleria, PantallaMapa.VistaInicial);
+            indice[bar.Id] = bar;
+            var visitaBar = new Visita(bar.Id, DateTime.UtcNow.AddHours(-2), EstadoVisita.Pendiente);
+            string rutaBar = ServicioVisitas.Coleccion(pantalla.Cuentas.Usuario.Uid) + "/" + visitaBar.Id;
+            void AbrirBar()
+            {
+                almacenCaptura.Poner(rutaBar, new Dictionary<string, object> { ["lugarId"] = bar.Id, ["estado"] = "pendiente", ["creado"] = visitaBar.Creado.Value, ["aporteHecho"] = false });
+                servicio.AbrirPregunta(visitaBar.Id);
+            }
             try
             {
                 foreach (bool oscuro in new[] { false, true })
@@ -3137,11 +3147,31 @@ namespace PriceMap.Arranque
                     envio = aportes.Confirmar(); yield return new WaitUntil(() => envio.IsCompleted);
                     yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-caducada" + sufijo);
                     aportes.MasTarde(); almacenCaptura.ResponderLote = null;
+                    AbrirBar(); aportes.HasIdo(true);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-tramos" + sufijo);
+                    var tramos = pantalla.PreguntaVista;
+                    if (tramos?.Tramos.Count != 5) Debug.LogError("PriceMap: faltan los tramos de hostelería.");
+                    EscalaFuente.Forzada = () => 2f; CambiarAnchoPanel(360f);
+                    EscalaFuente.Aplicar(pantalla.GetComponent<UIDocument>().rootVisualElement, 2f);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-tramos-200" + sufijo);
+                    var ultimoTramo = pantalla.PreguntaVista.Tramos.Last();
+                    pantalla.PreguntaVista.Contenido.ScrollTo(ultimoTramo); yield return new WaitForSeconds(.3f);
+                    if (ultimoTramo.worldBound.yMax > pantalla.PreguntaVista.Contenido.contentViewport.worldBound.yMax + 1f)
+                        Debug.LogError("PriceMap: último tramo inaccesible al 200 %.");
+                    yield return Capturar("pregunta-tramos-200-final" + sufijo); RestaurarAnchoYFuente();
+                    var lote = new System.Threading.Tasks.TaskCompletionSource<Resultado<bool>>();
+                    almacenCaptura.ResponderLote = () => lote.Task;
+                    var envioTramo = aportes.ElegirTramo(2);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-tramos-enviando" + sufijo);
+                    lote.SetResult(Resultado<bool>.Exito(true));
+                    yield return new WaitUntil(() => envioTramo.IsCompleted);
+                    almacenCaptura.ResponderLote = null; aportes.MasTarde();
                 }
             }
             finally
             {
                 aportes.MasTarde(); almacenCaptura.ResponderLote = null; almacenCaptura.Poner(ruta, null);
+                almacenCaptura.Poner(rutaBar, null); indice.Remove(bar.Id);
                 PonerPendientes(0);
                 indice.Remove(lugar.Id); RestaurarAnchoYFuente(); cuentasCaptura.Poner(null);
             }

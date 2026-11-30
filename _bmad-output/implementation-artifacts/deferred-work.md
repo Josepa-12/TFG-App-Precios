@@ -360,3 +360,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-5c-regla-de-precio-con-talkback.md`
   summary: En un móvil con TalkBack, probar la regla de precio: subir/bajar con deslizar arriba/abajo, que el precio se oiga una sola vez por gesto («14 euros con 50 céntimos»), el campo al tocar dos veces el número y el aviso hablado.
   evidence: Verificación manual del spec de la 4.5c; las pruebas EditMode solo comprueban los nodos, no el lector real (hallazgo 8, posible doble lectura del valor).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-6-tramos-de-gasto-en-hosteleria.md`
+  summary: Publicar en la consola de Firebase las reglas con la forma `tramo` (cinco pares exactos, `gasto-persona`, enteros) junto con las de 7 días de la 4.4b; hasta entonces el servidor rechaza los aportes de tramo.
+  evidence: La 4.6 cambia `firebase/firestore.rules` (129/129 en el emulador); solo el usuario publica.

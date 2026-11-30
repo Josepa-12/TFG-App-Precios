@@ -49,6 +49,13 @@ namespace PriceMap.UI
         public const string PreguntaInvalido = "pregunta.Invalido";
         public const string PreguntaAlto = "pregunta.Alto";
         public const string PreguntaEnviar = "pregunta.Enviar";
+        public const string PreguntaTramoTitulo = "pregunta.TramoTitulo";
+        public const string PreguntaTramoTexto = "pregunta.TramoTexto";
+        public const string PreguntaTramo1 = "pregunta.Tramo1";
+        public const string PreguntaTramo2 = "pregunta.Tramo2";
+        public const string PreguntaTramo3 = "pregunta.Tramo3";
+        public const string PreguntaTramo4 = "pregunta.Tramo4";
+        public const string PreguntaTramo5 = "pregunta.Tramo5";
         public const string PrecioEuro = "precio.PrecioEuro";
         public const string PrecioEuros = "precio.PrecioEuros";
         public const string PrecioConCentimo = "precio.PrecioConCentimo";

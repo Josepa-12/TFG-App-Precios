@@ -23,6 +23,9 @@ namespace PriceMap.Dominio
         public PasoPregunta Paso { get; private set; } = PasoPregunta.HasIdo;
         public IReadOnlyList<OpcionPregunta> Opciones { get; }
         public OpcionPregunta Elegida { get; private set; }
+        /// <summary>Hostelería: tras «Sí» se pide el tramo de gasto por persona, aunque haya conceptos.</summary>
+        public bool EsHosteleria { get; }
+        public TramoGasto TramoElegido { get; private set; }
         public int? ImporteCent => Elegida?.ImporteCent;
         public int ImporteInicial => ImporteCent ??
             (Elegida?.Precio.Valor is ValorPrecio v && v.Forma == FormaPrecio.Rango
@@ -38,6 +41,7 @@ namespace PriceMap.Dominio
                     opciones.Add(new OpcionPregunta(v.Id, c.Nombre, v.Condicion, v.Fuentes, ahora));
             }
             Opciones = opciones.AsReadOnly();
+            EsHosteleria = lugar.Plantilla == Plantilla.Hosteleria;
         }
         void Ir(PasoPregunta paso) { anteriores.Push(Paso); Paso = paso; }
         void Exigir(PasoPregunta paso) { if (Paso != paso) throw new InvalidOperationException("Respuesta fuera de paso."); }
@@ -45,6 +49,7 @@ namespace PriceMap.Dominio
         {
             Exigir(PasoPregunta.HasIdo);
             if (!si) Ir(PasoPregunta.GraciasNoFui);
+            else if (EsHosteleria) Ir(PasoPregunta.Tramo);
             else if (Opciones.Count == 0) Ir(PasoPregunta.Gracias);
             else if (Opciones.Count == 1) { Elegida = Opciones[0]; Ir(Precio()); }
             else Ir(PasoPregunta.QueUsaste);
@@ -57,7 +62,18 @@ namespace PriceMap.Dominio
             Ir(Precio());
         }
         public void OtroPrecio() { Exigir(PasoPregunta.TeCosto); Ir(PasoPregunta.OtroPrecio); }
-        public void Enviado() { Exigir(PasoPregunta.OtroPrecio); Ir(PasoPregunta.Gracias); }
+        /// <summary>Marca el tramo que se va a enviar; el paso no cambia hasta <see cref="Enviado"/>.</summary>
+        public TramoGasto ElegirTramo(int indice)
+        {
+            Exigir(PasoPregunta.Tramo);
+            if (indice < 0 || indice >= TramoGasto.Todos.Count) throw new ArgumentException("Tramo desconocido.");
+            return TramoElegido = TramoGasto.Todos[indice];
+        }
+        public void Enviado()
+        {
+            if (Paso != PasoPregunta.OtroPrecio && Paso != PasoPregunta.Tramo) throw new InvalidOperationException("Respuesta fuera de paso.");
+            Ir(PasoPregunta.Gracias);
+        }
         public void Confirmar() { Exigir(PasoPregunta.TeCosto); Ir(PasoPregunta.Gracias); }
         /// <summary>False en el primer paso: la aplicación debe aplazar.</summary>
         public bool Atras()

@@ -114,18 +114,25 @@ namespace PriceMap.Aplicacion
         public async Task Confirmar()
         {
             if (!Puede() || Flujo.Paso != PasoPregunta.TeCosto) return;
-            await EnviarPrecio(Flujo.ImporteCent.Value, "confirmacion", Flujo.Confirmar);
+            await EnviarPrecio(() => new Aporte(visita.LugarId, Flujo.Elegida.ConceptoId, Flujo.ImporteCent.Value), Flujo.Confirmar);
         }
         public async Task EnviarOtro(int importeCent)
         {
             if (!Puede() || Flujo.Paso != PasoPregunta.OtroPrecio) return;
-            await EnviarPrecio(importeCent, importeCent == Flujo.ImporteCent ? "confirmacion" : "distinto", Flujo.Enviado);
+            var tipo = importeCent == Flujo.ImporteCent ? "confirmacion" : "distinto";
+            await EnviarPrecio(() => new Aporte(visita.LugarId, Flujo.Elegida.ConceptoId, importeCent, tipo: tipo), Flujo.Enviado);
         }
-        async Task EnviarPrecio(int importeCent, string tipo, Action terminar)
+        /// <summary>Hostelería: el tramo de gasto por persona (índice en <see cref="TramoGasto.Todos"/>); un toque envía.</summary>
+        public async Task ElegirTramo(int indice)
+        {
+            if (!Puede() || Flujo.Paso != PasoPregunta.Tramo) return;
+            await EnviarPrecio(() => Aporte.DeTramo(visita.LugarId, Flujo.ElegirTramo(indice)), Flujo.Enviado);
+        }
+        async Task EnviarPrecio(Func<Aporte> crear, Action terminar)
         {
             var v = visita; var uid = propietario; var turno = sesion;
             Aporte aporte;
-            try { aporte = new Aporte(v.LugarId, Flujo.Elegida.ConceptoId, importeCent, tipo: tipo); }
+            try { aporte = crear(); }
             catch (ArgumentException) { Error = ErroresServidor.NoValido; Cambiado?.Invoke(); return; }
             Enviando = true; Error = null; Cambiado?.Invoke();
             var envio = Enviar(uid, v, aporte);

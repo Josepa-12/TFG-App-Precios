@@ -1687,6 +1687,34 @@ MonoBehaviour:
     m_Key: precio.PrecioCentimos
     m_Metadata:
       m_Items: []
+  - m_Id: 3651678376026214
+    m_Key: pregunta.TramoTitulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026215
+    m_Key: pregunta.TramoTexto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026216
+    m_Key: pregunta.Tramo1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026217
+    m_Key: pregunta.Tramo2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026218
+    m_Key: pregunta.Tramo3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026219
+    m_Key: pregunta.Tramo4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3651678376026220
+    m_Key: pregunta.Tramo5
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

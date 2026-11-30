@@ -111,10 +111,18 @@ service cloud.firestore {
       return d.forma == 'fijo'
         ? d.keys().hasAll(['importeCent']) && !d.keys().hasAny(['minCent', 'maxCent'])
           && centimosValidos(d.importeCent)
-        : d.forma in ['rango', 'desde'] && !('importeCent' in d)
-          && d.keys().hasAll(['minCent', 'maxCent']) && centimosValidos(d.minCent)
-          && (d.forma == 'desde' ? d.maxCent == null
-            : centimosValidos(d.maxCent) && d.maxCent > d.minCent);
+        : d.forma == 'tramo' && d.conceptoId == 'gasto-persona' && !('importeCent' in d)
+          && d.keys().hasAll(['minCent', 'maxCent']) && tramoValido(d.minCent, d.maxCent);
+    }
+    // Los cinco tramos de gasto por persona en hostelería (TramoGasto), exactos.
+    // `==` da 1000.0 == 1000: se exige además que sean enteros.
+    function tramoValido(min, max) {
+      return min is int && (max == null || max is int) && tramoExacto(min, max);
+    }
+    function tramoExacto(min, max) {
+      return (min == 0 && max == 1000) || (min == 1000 && max == 2000)
+        || (min == 2000 && max == 3000) || (min == 3000 && max == 5000)
+        || (min == 5000 && max == null);
     }
     function aporteValido(d, id, privado) {
       return id.matches('^[A-Za-z0-9]{20}$')

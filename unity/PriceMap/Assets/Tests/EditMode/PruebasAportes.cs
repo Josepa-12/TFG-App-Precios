@@ -124,6 +124,7 @@ namespace PriceMap.Tests.EditMode
             var publico = almacen.Escrituras[0]; var privado = almacen.Escrituras[1]; var visita = almacen.Escrituras[2];
             CollectionAssert.AreEquivalent(new[] { "lugarId", "conceptoId", "forma", "importeCent", "creado" }, publico.campos.Keys);
             Assert.AreEqual("sesion@con-bono", publico.campos["conceptoId"]); Assert.AreEqual(4000, publico.campos["importeCent"]);
+            Assert.AreEqual("fijo", publico.campos["forma"]);
             Assert.AreSame(HoraServidor.Ahora, publico.campos["creado"]); Assert.AreEqual(IdHoy, privado.campos["visitaId"]);
             Assert.AreEqual(aporte.Id, visita.campos["aporteId"]); Assert.AreEqual("respondida", Estado(IdHoy));
         }
@@ -196,6 +197,64 @@ namespace PriceMap.Tests.EditMode
             almacen.ResponderLote = () => respuesta.Task; s.HasIdo(true); await s.Confirmar();
             respuesta.SetResult(Resultado<bool>.Fallo(ErroresServidor.SinPermiso)); await Task.Yield();
             Assert.AreEqual("descartada", Estado(IdHoy)); Assert.AreEqual(ServicioAportes.VisitaSinRespuestas, s.Error);
+        }
+        // ── Historia 4.6: tramos de gasto en hostelería ──
+        static Lugar Bar() => new Lugar("clinica-areas", "Bar Cachón", "Bar", Plantilla.Hosteleria, default,
+            conceptos: new[] { PruebasFlujoPregunta.Concepto() });
+        [TestCase(0, 0, 1000)] [TestCase(2, 2000, 3000)] [TestCase(4, 5000, null)]
+        public async Task Tramo_LoteConFormaTramo_YVisitaRespondida(int indice, int min, int? max)
+        {
+            var s = Abrir(Bar()); Aporte aporte = null; int respondidas = 0;
+            s.AporteCreado += a => aporte = a; s.PreguntaRespondida += _ => respondidas++;
+            s.HasIdo(true); Assert.AreEqual(PasoPregunta.Tramo, s.Flujo.Paso);
+            await s.ElegirTramo(indice); await s.ElegirTramo(indice);
+            Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.IsNull(servicio.PreguntaAbierta); Assert.AreEqual(1, respondidas);
+            Assert.AreEqual("tramo", aporte.Tipo); Assert.AreEqual(3, almacen.Escrituras.Count);
+            var publico = almacen.Escrituras[0]; var privado = almacen.Escrituras[1]; var visita = almacen.Escrituras[2];
+            CollectionAssert.AreEquivalent(new[] { "lugarId", "conceptoId", "forma", "minCent", "maxCent", "creado" }, publico.campos.Keys);
+            Assert.AreEqual("tramo", publico.campos["forma"]); Assert.AreEqual("gasto-persona", publico.campos["conceptoId"]);
+            Assert.AreEqual(min, publico.campos["minCent"]); Assert.AreEqual(max, publico.campos["maxCent"]);
+            CollectionAssert.AreEquivalent(new[] { "lugarId", "conceptoId", "forma", "minCent", "maxCent", "creado", "visitaId" }, privado.campos.Keys);
+            Assert.AreEqual(IdHoy, privado.campos["visitaId"]); Assert.AreEqual(aporte.Id, visita.campos["aporteId"]);
+            Assert.AreEqual("respondida", Estado(IdHoy));
+        }
+        [Test] public async Task Tramo_Enviando_TodoBloqueado_LuegoGracias()
+        {
+            var respuesta = new TaskCompletionSource<Resultado<bool>>();
+            var s = Abrir(Bar(), _ => new TaskCompletionSource<bool>().Task);
+            almacen.ResponderLote = () => respuesta.Task; s.HasIdo(true);
+            var envio = s.ElegirTramo(1);
+            Assert.True(s.Enviando); Assert.AreSame(TramoGasto.Todos[1], s.Flujo.TramoElegido);
+            s.Atras(); s.MasTarde(); await s.ElegirTramo(3);
+            Assert.AreEqual(PasoPregunta.Tramo, s.Flujo.Paso); Assert.AreSame(TramoGasto.Todos[1], s.Flujo.TramoElegido);
+            respuesta.SetResult(Resultado<bool>.Exito(true)); await envio;
+            Assert.False(s.Enviando); Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso);
+        }
+        [TestCase(ErroresServidor.SinPermiso)] [TestCase(ErroresServidor.CuotaAgotada)]
+        public async Task Tramo_Error_SigueEnTramo(string error)
+        {
+            var s = Abrir(Bar());
+            almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(error));
+            s.HasIdo(true); await s.ElegirTramo(2);
+            Assert.AreEqual(PasoPregunta.Tramo, s.Flujo.Paso); Assert.False(s.Enviando);
+            Assert.AreEqual(error == ErroresServidor.SinPermiso ? ServicioAportes.VisitaSinRespuestas : error, s.Error);
+            Assert.AreEqual(error == ErroresServidor.SinPermiso ? "descartada" : "pendiente", Estado(IdHoy));
+            if (error != ErroresServidor.SinPermiso)
+            {
+                almacen.ResponderLote = null; await s.ElegirTramo(2);
+                Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.IsNull(s.Error);
+            }
+        }
+        [Test] public void Tramo_AtrasVuelveAHasIdo_YFueraDePasoNoEnvia()
+        {
+            var s = Abrir(Bar()); _ = s.ElegirTramo(0); Assert.AreEqual(PasoPregunta.HasIdo, s.Flujo.Paso);
+            s.HasIdo(true); s.Atras(); Assert.AreEqual(PasoPregunta.HasIdo, s.Flujo.Paso);
+            Assert.False(almacen.Escrituras.Any(e => e.ruta.Contains("/aportes/")));
+        }
+        [Test] public void OtraPlantilla_SiguePorQueUsaste()
+        {
+            var s = Abrir(PruebasFlujoPregunta.Lugar(PruebasFlujoPregunta.Concepto(), PruebasFlujoPregunta.Concepto("consulta")));
+            s.HasIdo(true); Assert.AreEqual(PasoPregunta.QueUsaste, s.Flujo.Paso);
         }
         [Test] public async Task RespuestaDeSesionAnterior_NoAfectaPreguntaNueva()
         {
@@ -345,7 +404,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso);
             Assert.AreEqual(1, respondidas); Assert.AreEqual(1, creados); Assert.AreEqual(tipo, aporte.Tipo);
             Assert.AreEqual(3, almacen.Escrituras.Count);
-            Assert.AreEqual(cent, almacen.Escrituras[0].campos["importeCent"]);
+            Assert.AreEqual(cent, almacen.Escrituras[0].campos["importeCent"]); Assert.AreEqual("fijo", almacen.Escrituras[0].campos["forma"]);
             CollectionAssert.AreEquivalent(new[] { "lugarId", "conceptoId", "forma", "importeCent", "creado" }, almacen.Escrituras[0].campos.Keys);
             Assert.False(almacen.Escrituras[1].campos.ContainsKey("tipo"));
             Assert.AreEqual("respondida", Estado(IdHoy)); Assert.IsNull(servicio.PreguntaAbierta);

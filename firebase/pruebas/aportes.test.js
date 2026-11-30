@@ -160,26 +160,40 @@ test('borrar usuario, visita y copia privada en un mismo lote: permitido', async
 test('público sin copia privada: denegado', async () => {
   await preparar(); await assertFails(lote({ privado: false }).commit());
 });
-const tramo = (forma, minCent, maxCent) => {
-  const datos = aporte({ forma, minCent, maxCent }); delete datos.importeCent; return datos;
+const tramo = (minCent, maxCent, forma = 'tramo', conceptoId = 'gasto-persona') => {
+  const datos = aporte({ forma, minCent, maxCent, conceptoId }); delete datos.importeCent; return datos;
 };
-for (const forma of ['rango', 'desde']) test(`${forma} con importeCent extra: denegado`, async () => {
-  await preparar();
-  await assertFails(lote({ datos: { ...tramo(forma, 1000, forma === 'desde' ? null : 2000), importeCent: 1500 } }).commit());
+for (const [min, max] of [[0, 1000], [1000, 2000], [2000, 3000], [3000, 5000], [5000, null]])
+  test(`tramo [${min}, ${max}]: permitido`, async () => {
+    await preparar(); await assertSucceeds(lote({ datos: tramo(min, max) }).commit());
+  });
+test('tramo válido con otro conceptoId: denegado', async () => {
+  await preparar(); await assertFails(lote({ datos: tramo(1000, 2000, 'tramo', 'consulta') }).commit());
 });
-test('desde sin clave maxCent: denegado', async () => {
+test('tramo con decimales de valor entero (1000.0, 2000.0): denegado', async () => {
   await preparar();
-  const datos = tramo('desde', 5000, null); delete datos.maxCent;
+  // El SDK manda como integerValue todo número JS entero (isSafeInteger usa Number.isInteger): mientras se
+  // arma el lote, Number.isInteger devuelve false y los números salen como doubleValue. Si el truco dejara
+  // de funcionar llegarían enteros válidos y la prueba fallaría, no pasaría en falso.
+  const db = de(); const original = Number.isInteger; let batch;
+  Number.isInteger = () => false;
+  try { batch = lote({ datos: tramo(1000, 2000), db }); } finally { Number.isInteger = original; }
+  await assertFails(batch.commit());
+});
+test('tramo con importeCent extra: denegado', async () => {
+  await preparar(); await assertFails(lote({ datos: { ...tramo(1000, 2000), importeCent: 1500 } }).commit());
+});
+test('tramo sin clave maxCent: denegado', async () => {
+  await preparar();
+  const datos = tramo(5000, null); delete datos.maxCent;
   await assertFails(lote({ datos }).commit());
 });
-for (const [nombre, forma, min, max, permitido] of [
-  ['rango válido', 'rango', 1000, 2000, true], ['rango nulo', 'rango', 1000, null, false],
-  ['desde abierto', 'desde', 5000, null, true], ['desde cerrado', 'desde', 5000, 6000, false],
-  ['máximo igual', 'rango', 1000, 1000, false], ['máximo menor', 'rango', 1000, 999, false],
-  ['mínimo supera tope', 'desde', 10000001, null, false], ['máximo supera tope', 'rango', 1000, 10000001, false],
-  ['mínimo cero', 'rango', 0, 1000, false], ['máximo decimal', 'rango', 1000, 2000.5, false],
-]) test(`${nombre}: ${permitido ? 'permitido' : 'denegado'}`, async () => {
-  await preparar(); await (permitido ? assertSucceeds : assertFails)(lote({ datos: tramo(forma, min, max) }).commit());
+for (const [nombre, min, max, forma] of [
+  ['tramo inventado', 1500, 2500], ['tramo con mínimo negativo', -1000, 1000], ['menos de 10 sin mínimo', null, 1000],
+  ['más de 50 cerrado', 5000, 6000], ['tramo como texto', '1000', '2000'], ['tramo decimal', 1000, 2000.5],
+  ['tramo al revés', 2000, 1000], ['forma rango', 1000, 2000, 'rango'], ['forma desde', 5000, null, 'desde'],
+]) test(`${nombre}: denegado`, async () => {
+  await preparar(); await assertFails(lote({ datos: tramo(min, max, forma) }).commit());
 });
 for (const importe of [-1, 0.5, '5000', 10000001]) test(`importe inválido ${JSON.stringify(importe)}: denegado`, async () => {
   await preparar(); await assertFails(lote({ datos: aporte({ importeCent: importe }) }).commit());

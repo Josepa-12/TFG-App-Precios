@@ -13,7 +13,9 @@ namespace PriceMap.Adaptadores.Firebase
             if (string.IsNullOrWhiteSpace(uid) || uid.Contains("/") || visita == null || aporte == null || visita.LugarId != aporte.LugarId)
                 return Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.NoValido));
             var publico = new Dictionary<string, object> { ["lugarId"] = aporte.LugarId, ["conceptoId"] = aporte.ConceptoId,
-                ["forma"] = "fijo", ["importeCent"] = aporte.ImporteCent, ["creado"] = HoraServidor.Ahora };
+                ["forma"] = aporte.EsTramo ? "tramo" : "fijo", ["creado"] = HoraServidor.Ahora };
+            if (aporte.EsTramo) { publico["minCent"] = aporte.MinCent.Value; publico["maxCent"] = aporte.MaxCent; }
+            else publico["importeCent"] = aporte.ImporteCent;
             var privado = new Dictionary<string, object>(publico) { ["visitaId"] = visita.Id };
             return almacen.EscribirLote(new (string ruta, IReadOnlyDictionary<string, object> campos)[] {
                 ("lugares/" + aporte.LugarId + "/aportes/" + aporte.Id, publico),

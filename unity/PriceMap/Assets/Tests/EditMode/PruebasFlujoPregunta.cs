@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 using PriceMap.Dominio;
 namespace PriceMap.Tests.EditMode
@@ -83,5 +84,51 @@ namespace PriceMap.Tests.EditMode
         [TestCase(null)] [TestCase("")] [TestCase("otro")]
         public void Aporte_TipoInvalido(string tipo)
         { Assert.Throws<ArgumentException>(() => new Aporte("clinica", "sesion", 100, tipo: tipo)); }
+
+        // Historia 4.6: tramos de gasto en hostelería.
+        static Lugar Bar(params Concepto[] conceptos) => new Lugar("bar-cachon", "Bar Cachón", "Bar", Plantilla.Hosteleria, default, conceptos: conceptos);
+        [Test] public void Tramos_CincoParesEnCentimos()
+        {
+            var pares = TramoGasto.Todos.Select(t => (t.MinCent, t.MaxCent)).ToArray();
+            CollectionAssert.AreEqual(new (int, int?)[] { (0, 1000), (1000, 2000), (2000, 3000), (3000, 5000), (5000, null) }, pares);
+            Assert.True(TramoGasto.Existe(0, 1000)); Assert.False(TramoGasto.Existe(1500, 2500)); Assert.False(TramoGasto.Existe(5000, 6000));
+        }
+        [Test] public void Hosteleria_SiVaATramo_AunqueTengaConceptos_YAtrasVuelve()
+        {
+            foreach (var f in new[] { new FlujoPregunta(Bar(), Ahora), new FlujoPregunta(Bar(Concepto(), Concepto("menu")), Ahora) })
+            {
+                Assert.True(f.EsHosteleria); f.HasIdo(true); Assert.AreEqual(PasoPregunta.Tramo, f.Paso);
+                Assert.True(f.Atras()); Assert.AreEqual(PasoPregunta.HasIdo, f.Paso); Assert.False(f.Atras());
+            }
+        }
+        [Test] public void Hosteleria_NoHeIdo_DaLasGracias()
+        { var f = new FlujoPregunta(Bar(), Ahora); f.HasIdo(false); Assert.AreEqual(PasoPregunta.GraciasNoFui, f.Paso); }
+        [Test] public void OtraPlantilla_NoPasaPorTramo()
+        {
+            var f = new FlujoPregunta(Lugar(Concepto(), Concepto("consulta")), Ahora); Assert.False(f.EsHosteleria);
+            f.HasIdo(true); Assert.AreEqual(PasoPregunta.QueUsaste, f.Paso);
+            Assert.Throws<InvalidOperationException>(() => f.ElegirTramo(0));
+        }
+        [Test] public void Tramo_ElegirYEnviadoDaLasGracias()
+        {
+            var f = new FlujoPregunta(Bar(), Ahora);
+            Assert.Throws<InvalidOperationException>(() => f.ElegirTramo(0));
+            f.HasIdo(true);
+            Assert.Throws<ArgumentException>(() => f.ElegirTramo(5)); Assert.Throws<ArgumentException>(() => f.ElegirTramo(-1));
+            Assert.AreSame(TramoGasto.Todos[4], f.ElegirTramo(4)); Assert.AreEqual(PasoPregunta.Tramo, f.Paso);
+            f.Enviado(); Assert.AreEqual(PasoPregunta.Gracias, f.Paso); Assert.False(f.Atras());
+        }
+        [Test] public void Aporte_DeTramo()
+        {
+            var a = Aporte.DeTramo("bar-cachon", TramoGasto.Todos[2]);
+            Assert.AreEqual("tramo", a.Tipo); Assert.True(a.EsTramo); Assert.AreEqual("gasto-persona", a.ConceptoId);
+            Assert.AreEqual(2000, a.MinCent); Assert.AreEqual(3000, a.MaxCent); Assert.AreEqual(0, a.ImporteCent);
+            StringAssert.IsMatch("^[A-Za-z0-9]{20}$", a.Id);
+            var abierto = Aporte.DeTramo("bar-cachon", TramoGasto.Todos[4]); Assert.AreEqual(5000, abierto.MinCent); Assert.IsNull(abierto.MaxCent);
+            Assert.Throws<ArgumentException>(() => Aporte.DeTramo("bar-cachon", null));
+            Assert.Throws<ArgumentException>(() => Aporte.DeTramo("Bar Malo", TramoGasto.Todos[0]));
+            Assert.Throws<ArgumentException>(() => new Aporte("bar", "gasto-persona", 100, tipo: "tramo"));
+            Assert.False(new Aporte("clinica", "sesion", 100).EsTramo);
+        }
     }
 }

@@ -162,6 +162,8 @@ Decisión a justificar: en hostelería se usan tramos en lugar de mostrar un pre
 
 **Avance (30/11/2026, historia 4.5c):** la regla de precio funciona con TalkBack como control ajustable (rol de deslizador; cada gesto sube o baja 1 € y redondea antes los céntimos), el precio se dice en palabras («14 euros con 50 céntimos», «50 céntimos»), el campo para escribir entra en el recorrido con el foco y los avisos se leen una vez. La implementó un subagente de Claude (Codex sin uso). Revisada (3 arreglos), 561/561 pruebas filtradas. Con ella la historia 4.5 está completa. **[Pendiente]** probarla con TalkBack en un móvil real.
 
+**Avance (30/11/2026, historia 4.6):** en hostelería, tras «Sí, he ido» se elige el gasto por persona entre cinco tramos (menos de 10, 10–20, 20–30, 30–50 y más de 50 €) sin que la app proponga ningún número; un toque lo envía. Se guarda como forma `tramo` con `minCent`/`maxCent` (sin máximo en «más de 50») y concepto `gasto-persona`. Las reglas de Firestore solo aceptan esos cinco pares exactos, enteros y con ese concepto (decisión del usuario, como la arquitectura). La implementó un subagente de Claude (Codex sin uso). Revisada (3 arreglos), 627/627 pruebas filtradas y 129/129 reglas. **[Pendiente]** publicar las reglas.
+
 ### 4.6 Reglas de cálculo del precio **[Parcial]**
 | Forma | Precio mostrado |
 |---|---|
@@ -1271,3 +1273,4 @@ Ideas de trabajo futuro ya identificadas:
 | 30/11/2026 | Historia 4.5 dividida en lógica y pantalla; implementada la lógica, con tope de 100.000 € y tipo «distinto» salvo importe igual al elegido | Especificación aprobada; pantalla en 4.5b y pastillas de precios de otros en 4.10. 555/555 pruebas filtradas correctas |
 | 30/11/2026 | Historia 4.5b: número editable en el mismo sitio, regla de 24 dp por euro cuyas marcas siguen al dedo y envío que conserva el importe | Opción A de la maqueta y sentido de la regla decididos por el usuario; el control ajustable de TalkBack queda para la 4.5c. 541/541 pruebas filtradas y captura de PC bien |
 | 30/11/2026 | Historia 4.5c: la regla de precio como control ajustable de TalkBack, precio hablado y foco en el campo; historia 4.5 completa | Spec entero por decisión del usuario; subagente de Claude por falta de uso de Codex. 561/561 pruebas filtradas |
+| 30/11/2026 | Historia 4.6: tramos de gasto por persona en hostelería con forma `tramo` y solo los cinco pares exactos en las reglas | Decisión del usuario (la arquitectura ya decía `tramo`; las reglas de la 4.1 no admitían mínimo 0). 627/627 pruebas y 129/129 reglas; reglas sin publicar |

@@ -3945,6 +3945,9 @@
 .pregunta-boton:disabled { opacity: 0.5; }
 
 .pregunta-opcion-importe { white-space: nowrap; flex-shrink: 0; }
+.pregunta-tramo { -unity-text-align: middle-left; padding-left: 16px; padding-right: 16px; min-height: 56px; }
+.pregunta-tramo-marcado { border-width: 2px; border-color: var(--color-accent); }
+.pregunta-tramo-marcado:disabled { opacity: 1; }
 
 .pregunta-numero { background-color: transparent; color: var(--color-text); border-width: 0; border-radius: 0; padding: 8px 0 12px; }
 .pregunta-campo { flex-shrink: 0; margin: 4px 0; }
