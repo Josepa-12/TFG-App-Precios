@@ -47,10 +47,15 @@ namespace PriceMap.UI
 
         /// <summary>Cada fotograma: la lista de escuchas se rehace al cambiar la ficha o, si no, como mucho una vez por segundo.</summary>
         void ActualizarAportes() =>
-            aportesLugares?.Actualizar(ficha != null && ficha.Abierta ? ficha.Lugar?.Id : null, VisiblesPorCercania, RelojAportes);
+            aportesLugares?.Actualizar(ficha != null && ficha.Abierta ? ficha.Lugar?.Id : null, VisiblesPorCercania, RelojAportes,
+                LugarPreguntaAportes);
 
         /// <summary>Al abrir la ficha de un lugar, su escucha empieza ya (no espera al siguiente fotograma).</summary>
-        void EscucharAportesDe(Lugar lugar) => aportesLugares?.Actualizar(lugar?.Id, VisiblesPorCercania, RelojAportes);
+        void EscucharAportesDe(Lugar lugar) =>
+            aportesLugares?.Actualizar(lugar?.Id, VisiblesPorCercania, RelojAportes, LugarPreguntaAportes);
+
+        /// <summary>4.10c: el lugar de la pregunta de llegada abierta se escucha tras la ficha, aunque no se vea en el mapa.</summary>
+        string LugarPreguntaAportes => PreguntaVista?.LugarId;
 
         /// <summary>Centro de la pantalla en dp del panel ((0, 0) sin disposición).</summary>
         internal Vector2 CentroPantallaDp
@@ -88,6 +93,7 @@ namespace PriceMap.UI
                         m.CambiarResumen(ResumenConAportes(m.Lugar));
                         accesibilidad?.RefrescarEtiqueta(m.Cuerpo); // TalkBack lee ya el «desde» nuevo
                     }
+            RefrescarPastillasPregunta(lugarId); // 4.10c: la hoja de la pregunta tapa la ficha, pero sus pastillas siguen vivas
             if (ficha == null || !ficha.Abierta || ficha.Lugar?.Id != lugarId) return;
             // TalkBack: si estaba en una fila de precio, se vuelve a la misma fila (ya con su precio nuevo)
             var foco = accesibilidad?.UltimoFoco;

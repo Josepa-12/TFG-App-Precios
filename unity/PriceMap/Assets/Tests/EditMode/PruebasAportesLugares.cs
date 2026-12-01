@@ -308,6 +308,39 @@ namespace PriceMap.Tests.EditMode
             Assert.IsTrue(servicio.Actualizar("ficha", Visibles, 11.6));
         }
 
+        // ── Lugar de la pregunta de llegada (historia 4.10, parte 3) ──
+
+        [Test]
+        public void ElLugarDeLaPreguntaSeEscuchaTrasLaFichaAunqueNoSeVea()
+        {
+            servicio.Actualizar("ficha", () => Ids(40), 0, "pregunta");
+            Assert.AreEqual(ParametrosNegocio.AportesEscuchasMaximo, servicio.Escuchados.Count, "Dentro del máximo.");
+            Assert.AreEqual("ficha", servicio.Escuchados[0]);
+            Assert.AreEqual("pregunta", servicio.Escuchados[1]);
+            CollectionAssert.AreEqual(Ids(28), servicio.Escuchados.Skip(2));
+            Fijo("pregunta", "menu", 1450);
+            Assert.AreEqual(1, servicio.De("pregunta").Count);
+            CollectionAssert.Contains(cambiados, "pregunta");
+        }
+
+        [Test]
+        public void AlAbrirYCerrarLaPreguntaLaListaSeRehaceAlMomento()
+        {
+            Assert.IsTrue(servicio.Actualizar(null, () => new[] { "a" }, 10));
+            Assert.IsTrue(servicio.Actualizar(null, () => new[] { "a" }, 10.1, "pregunta"), "Pregunta nueva: al momento.");
+            CollectionAssert.AreEqual(new[] { "pregunta", "a" }, servicio.Escuchados);
+            Assert.IsFalse(servicio.Actualizar(null, () => new[] { "a" }, 10.2, "pregunta"));
+            Assert.IsTrue(servicio.Actualizar(null, () => new[] { "a" }, 10.3), "Al cerrarla, vuelve la lista normal.");
+            CollectionAssert.AreEqual(new[] { "a" }, servicio.Escuchados);
+        }
+
+        [Test]
+        public void LaPreguntaDelLugarDeLaFichaNoSeCuentaDosVeces()
+        {
+            servicio.Actualizar("clinica", () => new[] { "clinica", "bar" }, 0, "clinica");
+            CollectionAssert.AreEqual(new[] { "clinica", "bar" }, servicio.Escuchados);
+        }
+
         [Test]
         public void ElResumenDelServicioDeLugaresUsaLosAportes()
         {

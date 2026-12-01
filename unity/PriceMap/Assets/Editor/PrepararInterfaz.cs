@@ -446,6 +446,7 @@ namespace PriceMap.EditorTools
             [ClavesTexto.PreguntaCuanto] = "¿Cuánto te costó?",
             [ClavesTexto.PreguntaAyuda] = "Toca el número para escribirlo o desliza la regla",
             [ClavesTexto.PreguntaAyudaEscribir] = "Escribe el precio con céntimos si hace falta",
+            [ClavesTexto.PreguntaOtrosClientes] = "Lo que pagaron otros clientes",
             [ClavesTexto.PreguntaInvalido] = "Escribe un precio mayor que 0",
             [ClavesTexto.PreguntaAlto] = "Ese precio es demasiado alto",
             [ClavesTexto.PreguntaEnviar] = "Enviar precio",

@@ -3956,6 +3956,15 @@
 .pregunta-campo .unity-text-field__input { background-color: var(--color-surface); color: var(--color-text); border-width: 2px; border-color: var(--color-accent); border-radius: 12px; padding: 8px 0 12px; -unity-text-align: middle-center; }
 .pregunta-campo-error .unity-text-field__input { border-color: var(--color-error-texto); }
 .preguntas-texto.pregunta-aviso { color: var(--color-error-texto); }
+/* Historia 4.10, parte 3: precios que ya aportaron otros clientes (maqueta A) */
+.preguntas-texto.pregunta-pastillas-rotulo { margin: 4px 0 8px 0; }
+.pregunta-pastillas { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin: 0 0 4px 0; }
+.pregunta-pastilla { flex-direction: row; align-items: center; justify-content: center; flex-shrink: 0; min-height: 44px; height: 44px; margin: 0 8px 8px 0; padding: 0 16px; border-radius: 22px; border-width: 1px; background-color: var(--color-surface-2); border-color: var(--color-border); color: var(--color-text); }
+.pregunta-pastilla:disabled { opacity: 0.5; }
+.pregunta-pastilla-importe { margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-center; color: var(--color-text); }
+.pregunta-pastilla-marca { width: 14px; height: 14px; flex-shrink: 0; margin-right: 6px; color: var(--color-accent-text); }
+.pregunta-pastilla--elegida { border-width: 2px; border-color: var(--color-accent); padding: 0 15px; }
+.pregunta-pastilla--elegida .pregunta-pastilla-importe { color: var(--color-accent-text); }
 .regla-precio { height: 88px; flex-shrink: 0; margin: 8px 0 20px; background-color: var(--color-surface-2); color: var(--color-muted); overflow: hidden; }
 .regla-precio-indicador { position: absolute; left: 0; right: 0; top: 0; bottom: 0; color: var(--color-accent); }
 

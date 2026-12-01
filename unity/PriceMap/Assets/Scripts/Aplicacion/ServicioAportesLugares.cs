@@ -21,7 +21,7 @@ namespace PriceMap.Aplicacion
         readonly Dictionary<string, Escucha> escuchas = new Dictionary<string, Escucha>(StringComparer.Ordinal);
         readonly List<string> deseados = new List<string>();
         readonly HashSet<string> enLista = new HashSet<string>(StringComparer.Ordinal);
-        string fichaActual;
+        string fichaActual, preguntaActual;
         double siguienteLista = double.NegativeInfinity, ultimoTiempo;
 
         /// <summary>Han cambiado los aportes de ese lugar (llegan, cambian o se olvidan).</summary>
@@ -68,16 +68,23 @@ namespace PriceMap.Aplicacion
         /// (los visibles solo se piden entonces); al cambiar la ficha, al momento. Devuelve si la ha rehecho.
         /// </summary>
         /// <param name="tiempo">Segundos de un reloj que avanza (p. ej. desde que arrancó la app).</param>
-        public bool Actualizar(string fichaId, Func<IEnumerable<string>> visiblesPorCercania, double tiempo)
+        /// <param name="preguntaId">
+        /// Lugar de la pregunta de llegada abierta (historia 4.10, parte 3): se escucha tras la ficha y antes de los
+        /// visibles, aunque no se vea en el mapa; al cambiarlo, la lista se rehace al momento, como con la ficha.
+        /// </param>
+        public bool Actualizar(string fichaId, Func<IEnumerable<string>> visiblesPorCercania, double tiempo, string preguntaId = null)
         {
             ultimoTiempo = tiempo;
-            if (string.Equals(fichaId, fichaActual, StringComparison.Ordinal) && tiempo < siguienteLista) return false;
+            if (string.Equals(fichaId, fichaActual, StringComparison.Ordinal)
+                && string.Equals(preguntaId, preguntaActual, StringComparison.Ordinal) && tiempo < siguienteLista) return false;
             fichaActual = fichaId;
+            preguntaActual = preguntaId;
             siguienteLista = tiempo + ParametrosNegocio.AportesSegundosLista;
 
             deseados.Clear();
             enLista.Clear();
             Anadir(fichaId);
+            Anadir(preguntaId);
             if (visiblesPorCercania != null)
                 foreach (var id in visiblesPorCercania())
                 {
@@ -157,7 +164,7 @@ namespace PriceMap.Aplicacion
             }
             deseados.Clear();
             enLista.Clear();
-            fichaActual = null;
+            fichaActual = preguntaActual = null;
             siguienteLista = double.NegativeInfinity;
         }
 

@@ -30,6 +30,9 @@ namespace PriceMap.Dominio
         public const double AportesSegundosLista = 1;
         /// <summary>Tras fallar una escucha, segundos hasta volver a intentarla si el lugar sigue en la lista.</summary>
         public const double AportesSegundosReintento = 10;
+        // Pastillas con precios ya aportados en «otro precio» (historia 4.10, parte 3; FR25)
+        /// <summary>Importes ya aportados que se ofrecen como mucho encima de la regla.</summary>
+        public const int PastillasMaximo = 3;
         /// <summary>Percentil del precio «desde» con aportes fijos.</summary>
         public const int PercentilDesde = 15;
         /// <summary>Percentiles de un rango (bajo y alto).</summary>

@@ -161,6 +161,9 @@ namespace PriceMap.UI
                 exclusivoAntesPreguntas = accesibilidad.Exclusivo;
                 PreguntaVista = new HojaPregunta(visita, lugaresPreguntas?.Buscar(visita.LugarId), AplazarPregunta, aportesPreguntas);
                 var nueva = PreguntaVista;
+                // 4.10c: pastillas con los aportes del lugar, que se escucha mientras la hoja está abierta
+                nueva.ConAportes(() => aportesLugares?.De(nueva.LugarId), () => System.DateTime.UtcNow); // reloj vivo: la ventana avanza
+                ActualizarAportes();
                 nueva.ValoracionCambiada += fila => accesibilidad.RefrescarEtiqueta(fila);
                 nueva.PrecioCambiado += () =>
                 {
@@ -168,6 +171,7 @@ namespace PriceMap.UI
                     accesibilidad.RefrescarEtiqueta(nueva.Aviso);
                     accesibilidad.RefrescarEtiqueta(nueva.Regla);
                     accesibilidad.RefrescarEtiqueta(nueva.Campo);
+                    foreach (var p in nueva.Pastillas) accesibilidad.RefrescarEtiqueta(p); // su estado elegido
                 };
                 nueva.EdicionCambiada += () =>
                 {
@@ -245,10 +249,53 @@ namespace PriceMap.UI
                 visible: () => vista.Editando, enModal: true, grupo: vista,
                 alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(vista.Campo); });
             Texto(vista.Aviso);
+            // 4.10c: rótulo y pastillas tras el texto de ayuda y antes de la regla (solo si hay pastillas)
+            if (vista.RotuloPastillas != null)
+                accesibilidad.Texto(vista.RotuloPastillas, () => vista.RotuloPastillas.text, visible: () => vista.Pastillas.Count > 0,
+                    enModal: true, grupo: vista,
+                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(vista.RotuloPastillas); });
+            for (int i = 0; i < vista.Pastillas.Count; i++)
+            {
+                int indice = i; var pastilla = vista.Pastillas[i];
+                accesibilidad.Boton(pastilla,
+                    () => indice < vista.Aportados.Count ? FormatoPrecio.Hablado(vista.Aportados[indice].ImporteCent) : "",
+                    () =>
+                    {
+                        if (!pastilla.enabledInHierarchy) return;
+                        bool editaba = vista.Editando;
+                        vista.ElegirPastilla(indice);
+                        if (editaba) accesibilidad.PedirFoco(pastilla); // terminar la edición no lleva el foco al número
+                    },
+                    seleccionado: () => vista.PastillaElegida(indice), enModal: true, grupo: vista,
+                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(pastilla); });
+            }
             accesibilidad.Ajustable(vista.Regla, () => Textos.T(ClavesTexto.PrecioEtiqueta), () => FormatoPrecio.Hablado(vista.Valor),
                 vista.Regla.Subir, vista.Regla.Bajar, visible: () => !vista.Editando, enModal: true, grupo: vista,
                 alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(vista.Regla); });
             Texto(vista.ErrorEnvio); Boton(vista.Enviar);
+        }
+        /// <summary>
+        /// 4.10c: llegan aportes del lugar de la pregunta abierta. Solo se rehace la fila de pastillas (el valor, lo escrito y
+        /// la edición siguen); si cambia cuántas hay, se redeclara el paso en TalkBack y el foco vuelve donde estaba.
+        /// </summary>
+        void RefrescarPastillasPregunta(string lugarId)
+        {
+            var vista = PreguntaVista;
+            if (vista == null || vista.Regla == null || vista.LugarId != lugarId) return;
+            var foco = accesibilidad?.UltimoFoco;
+            int pastillaEnfocada = foco is Button b ? vista.Pastillas.IndexOf(b) : -1;
+            if (!vista.RefrescarPastillas())
+            {
+                foreach (var p in vista.Pastillas) accesibilidad?.RefrescarEtiqueta(p);
+                return;
+            }
+            if (accesibilidad == null) return;
+            accesibilidad.QuitarControles(vista);
+            DeclararPrecio(vista);
+            accesibilidad.Reconstruir();
+            if (accesibilidad.RecuperarFoco()) return;
+            if (pastillaEnfocada >= 0 && AccesibilidadPantalla.LectorActivo)
+                accesibilidad.PedirFoco(vista.Pastillas.Count > 0 ? vista.Pastillas[System.Math.Min(pastillaEnfocada, vista.Pastillas.Count - 1)] : (VisualElement)vista.Aviso);
         }
         void QuitarHojaPreguntas(VisualElement vista)
         {

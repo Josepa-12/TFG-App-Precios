@@ -3103,6 +3103,22 @@ namespace PriceMap.Arranque
                 almacenCaptura.Poner(rutaPionero, new Dictionary<string, object> { ["lugarId"] = pionero.Id, ["estado"] = "pendiente", ["creado"] = visitaPionero.Creado.Value, ["aporteHecho"] = false });
                 servicio.AbrirPregunta(visitaPionero.Id);
             }
+            // 4.10c: aportes públicos de «Sesión de fisioterapia» (42 € ×3, 40 € ×2, 38 €, 45 €) solo durante su captura
+            var rutasPastillas = new List<string>();
+            void PonerAportesPastillas(bool poner)
+            {
+                foreach (var r in rutasPastillas) almacenCaptura.Poner(r, null);
+                rutasPastillas.Clear();
+                if (!poner) return;
+                int[] importes = { 4200, 4200, 4200, 4000, 4000, 3800, 4500 };
+                for (int i = 0; i < importes.Length; i++)
+                {
+                    string r = AportesPublicosAlmacen.Coleccion(lugar.Id) + "/pastilla" + i;
+                    rutasPastillas.Add(r);
+                    almacenCaptura.Poner(r, new Dictionary<string, object> { ["lugarId"] = lugar.Id, ["conceptoId"] = "sesion",
+                        ["forma"] = "fijo", ["importeCent"] = importes[i], ["creado"] = DateTime.UtcNow.AddDays(-1 - i) });
+                }
+            }
             try
             {
                 foreach (bool oscuro in new[] { false, true })
@@ -3137,6 +3153,24 @@ namespace PriceMap.Arranque
                     yield return Capturar("pregunta-que-usaste-200-final" + sufijo); RestaurarAnchoYFuente();
                     aportes.Elegir("sesion"); yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-te-costo" + sufijo);
                     aportes.OtroPrecio(); yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-otro-precio" + sufijo);
+                    // 4.10c: aportes inventados solo en la captura → pastillas encima de la regla; se toca la primera (en
+                    // oscuro, 40 €: cuenta también el 40 € que confirmó la vuelta en claro)
+                    PonerAportesPastillas(true); yield return new WaitForSeconds(.8f);
+                    var conPastillas = pantalla.PreguntaVista;
+                    if (conPastillas?.Pastillas.Count != 3) Debug.LogError("PriceMap: el paso «otro precio» no tiene tres pastillas.");
+                    else
+                    {
+                        conPastillas.ElegirPastilla(0); yield return new WaitForSeconds(.3f);
+                        if (conPastillas.Aviso.worldBound.yMax > conPastillas.RotuloPastillas.worldBound.yMin + 1f
+                            || conPastillas.RotuloPastillas.worldBound.yMax > conPastillas.FilaPastillas.worldBound.yMin + 1f
+                            || conPastillas.FilaPastillas.worldBound.yMax > conPastillas.Regla.worldBound.yMin + 1f)
+                            Debug.LogError("PriceMap: las pastillas se solapan con el texto de ayuda o con la regla.");
+                        if (conPastillas.Pastillas.Any(p => p.worldBound.height < 44f - .5f)) Debug.LogError("PriceMap: pastilla menor de 44 dp.");
+                        if (!conPastillas.PastillaElegida(0) || conPastillas.Valor != conPastillas.Aportados[0].ImporteCent)
+                            Debug.LogError("PriceMap: tocar la pastilla no pone su importe.");
+                    }
+                    yield return Capturar("pregunta-pastillas" + sufijo);
+                    PonerAportesPastillas(false); yield return new WaitForSeconds(.3f);
                     var precio = pantalla.PreguntaVista;
                     precio.EditarPrecio(); precio.Campo.value = "14,5";
                     yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-otro-precio-teclado" + sufijo);
@@ -3227,6 +3261,7 @@ namespace PriceMap.Arranque
             }
             finally
             {
+                PonerAportesPastillas(false);
                 aportes.MasTarde(); almacenCaptura.ResponderLote = null; almacenCaptura.Poner(ruta, null);
                 almacenCaptura.Poner(rutaBar, null); almacenCaptura.Poner(rutaPionero, null); indice.Remove(bar.Id); indice.Remove(pionero.Id);
                 PonerPendientes(0);

@@ -103,6 +103,7 @@ namespace PriceMap.Tests.EditMode
         AlmacenEnMemoria almacen;
         Avisos avisos;
         ServicioNavegacion nav;
+        ServicioAportesLugares aportesLugares;
         SynchronizationContext anterior;
         DateTime ahora;
         [SetUp] public void Crear()
@@ -126,7 +127,9 @@ namespace PriceMap.Tests.EditMode
             visitas = new ServicioVisitas(nav, cuentas, new VisitasAlmacen(almacen), prefs, () => ahora, avisos);
             var tema = new ServicioTema(prefs, new SistemaClaro());
             var lugares = new ServicioLugares(new Lugares()); lugares.Cargar();
-            pantalla.Inicializar(new MapaFalso(), tema, lugares, ahora, raiz, ubicacion: ubicacion, rutas: rutas, navegacion: nav, cuentas: cuentas);
+            aportesLugares = new ServicioAportesLugares(new AportesPublicosAlmacen(almacen), lugares, reloj: () => ahora);
+            pantalla.Inicializar(new MapaFalso(), tema, lugares, ahora, raiz, ubicacion: ubicacion, rutas: rutas, navegacion: nav, cuentas: cuentas,
+                aportesLugares: aportesLugares);
             tema.Iniciar(); Disponer();
         }
         [TearDown] public void Limpiar()
@@ -416,6 +419,17 @@ namespace PriceMap.Tests.EditMode
             await aportes.EnviarOtro(1400); Disponer();
             Assert.NotNull(pantalla.PreguntaVista); Assert.AreEqual(PasoPregunta.OtroPrecio, aportes.Flujo.Paso);
             Assert.NotNull(pantalla.PreguntaVista.ErrorEnvio);
+        }
+        [Test] public void Pastillas_EnPioneroUsanElSugeridoElegido()
+        {
+            var lugar = new Lugar("lugar-1", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default);
+            LugarEnPanel(lugar);
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora,
+                catalogo: new PriceMap.Adaptadores.Datos.CatalogoConceptosJson());
+            AportePublico("corte-de-pelo", 1250); AportePublico("arreglo-de-barba", 800);
+            Poner(1); pantalla.AbrirPendientes(); aportes.HasIdo(true); aportes.ElegirSugerido("corte-de-pelo"); Disponer();
+            Assert.AreEqual(PasoPregunta.OtroPrecio, aportes.Flujo.Paso);
+            CollectionAssert.AreEqual(new[] { 1250 }, ImportesPastillas(pantalla.PreguntaVista));
         }
         [Test] public void Tramos_OtraPlantillaSinCambios()
         {
@@ -714,6 +728,133 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(FormatoPrecio.Euros(1450), h.Numero.text);
             Assert.IsTrue(h.Enviar.enabledSelf);
             Assert.AreEqual(Textos.T(ClavesTexto.PreguntaAyuda), h.Aviso.text);
+        }
+        // ── Historia 4.10, parte 3: pastillas con precios ya aportados ──
+        int siguienteAporte;
+        void AportePublico(string concepto, int cent, double diasAtras = 1, string lugar = "lugar-1") =>
+            almacen.Poner(AportesPublicosAlmacen.Coleccion(lugar) + "/p" + (siguienteAporte++), new Dictionary<string, object>
+            {
+                ["lugarId"] = lugar, ["conceptoId"] = concepto, ["forma"] = "fijo", ["importeCent"] = cent,
+                ["creado"] = ahora.AddDays(-diasAtras),
+            });
+        static int[] ImportesPastillas(HojaPregunta h) => h.Aportados.Select(p => p.ImporteCent).ToArray();
+        [Test] public void Pastillas_TocarPoneImporteSinEnviar()
+        {
+            AportePublico("sesion", 1450); AportePublico("sesion", 1450, 2); AportePublico("sesion", 1500);
+            var h = AbrirOtro();
+            CollectionAssert.AreEqual(new[] { 1450, 1500 }, ImportesPastillas(h));
+            Assert.AreEqual(2, h.Pastillas.Count);
+            Assert.AreEqual(FormatoPrecio.Euros(1450), h.Pastillas[0].Q<Label>("importe").text);
+            Assert.AreEqual(DisplayStyle.Flex, h.RotuloPastillas.style.display.value);
+            Assert.AreEqual("Lo que pagaron otros clientes", h.RotuloPastillas.text);
+            int i = h.Contenido.IndexOf(h.Aviso);
+            Assert.AreEqual(i + 1, h.Contenido.IndexOf(h.RotuloPastillas), "Tras el texto de ayuda.");
+            Assert.AreEqual(i + 2, h.Contenido.IndexOf(h.FilaPastillas));
+            Assert.AreEqual(i + 3, h.Contenido.IndexOf(h.Regla), "Antes de la regla.");
+            Assert.GreaterOrEqual(h.Pastillas[0].worldBound.height, 44f - .5f);
+            h.EditarPrecio(); h.Campo.value = "12"; h.TerminarEdicion(); Assert.AreEqual(1200, h.Valor);
+            Assert.IsFalse(h.PastillaElegida(0));
+            int escrituras = almacen.Escrituras.Count;
+            Tocar(h.Pastillas[0]);
+            Assert.AreEqual(1450, h.Valor); Assert.AreEqual(1450, h.Regla.Valor);
+            Assert.AreEqual(FormatoPrecio.Euros(1450), h.Numero.text);
+            Assert.IsTrue(h.PastillaElegida(0)); Assert.IsTrue(h.Pastillas[0].ClassListContains("pregunta-pastilla--elegida"));
+            Assert.IsFalse(h.Pastillas[1].ClassListContains("pregunta-pastilla--elegida"));
+            Assert.AreEqual(DisplayStyle.Flex, h.Pastillas[0].Q("marca").style.display.value);
+            Assert.AreEqual(DisplayStyle.None, h.Pastillas[1].Q("marca").style.display.value);
+            Assert.IsTrue(h.Enviar.enabledSelf);
+            Assert.AreEqual(PasoPregunta.OtroPrecio, aportes.Flujo.Paso, "Tocar no envía.");
+            Assert.AreEqual(escrituras, almacen.Escrituras.Count, "Nada escrito.");
+            ArrastrarPrecio(h, 48); Assert.AreNotEqual(1450, h.Valor); Assert.IsFalse(h.PastillaElegida(0), "Mover la regla la desmarca.");
+        }
+        [Test] public void Pastillas_LaDelValorActualSaleMarcada()
+        {
+            AportePublico("sesion", 4000); AportePublico("sesion", 3800); AportePublico("sesion", 3800);
+            var h = AbrirOtro();
+            CollectionAssert.AreEqual(new[] { 3800, 4000 }, ImportesPastillas(h));
+            Assert.IsTrue(h.PastillaElegida(1)); Assert.IsFalse(h.PastillaElegida(0));
+        }
+        [Test] public void Pastillas_EscribiendoTerminaLaEdicion()
+        {
+            AportePublico("sesion", 1450);
+            var h = AbrirOtro(); Tocar(h.Numero); h.Campo.value = "12";
+            Assert.IsTrue(h.Editando); Assert.AreEqual(1200, h.Valor);
+            Tocar(h.Pastillas[0]);
+            Assert.IsFalse(h.Editando); Assert.AreEqual(1450, h.Valor); Assert.AreEqual(FormatoPrecio.Euros(1450), h.Numero.text);
+            h.EditarPrecio(); h.Campo.value = "13"; Assert.IsFalse(h.PastillaElegida(0), "Escribir otro importe la desmarca.");
+        }
+        [Test] public void Pastillas_SoloLosDeEsaVariante()
+        {
+            AportePublico("sesion@con-bono", 3000); AportePublico("sesion", 4100);
+            var h = AbrirOtro();
+            CollectionAssert.AreEqual(new[] { 4100 }, ImportesPastillas(h));
+        }
+        [Test] public void Pastillas_FueraDeVentanaYTramosNoSalen()
+        {
+            AportePublico("sesion", 4100, 200);
+            almacen.Poner(AportesPublicosAlmacen.Coleccion("lugar-1") + "/tramo", new Dictionary<string, object>
+            {
+                ["lugarId"] = "lugar-1", ["conceptoId"] = "sesion", ["forma"] = "tramo", ["minCent"] = 1000, ["maxCent"] = 2000,
+                ["creado"] = ahora.AddDays(-1),
+            });
+            var h = AbrirOtro();
+            Assert.IsEmpty(h.Pastillas);
+        }
+        [Test] public void Pastillas_LlegaUnAporteConElPasoAbierto_ValorYEdicionIntactos()
+        {
+            AportePublico("sesion", 1450);
+            var h = AbrirOtro(); var campo = h.Campo; var regla = h.Regla; var primera = h.Pastillas[0];
+            Tocar(h.Numero); h.Campo.value = "13";
+            AportePublico("sesion", 1600); AportePublico("sesion", 1600); Disponer();
+            Assert.AreSame(h, pantalla.PreguntaVista);
+            CollectionAssert.AreEqual(new[] { 1600, 1450 }, ImportesPastillas(h));
+            Assert.AreSame(primera, h.Pastillas[0], "Se reutilizan los botones.");
+            Assert.AreEqual(FormatoPrecio.Euros(1600), h.Pastillas[0].Q<Label>("importe").text);
+            Assert.AreSame(campo, h.Campo); Assert.AreSame(regla, h.Regla);
+            Assert.IsTrue(h.Editando); Assert.AreEqual("13", h.Campo.value); Assert.AreEqual(1300, h.Valor);
+            CollectionAssert.Contains(pantalla.Accesibilidad.Recorrido(), FormatoPrecio.Hablado(1450), "TalkBack ya tiene la pastilla nueva.");
+        }
+        [Test] public void Pastillas_LugarNoVisibleSeEscuchaMientrasLaHojaEstaAbierta()
+        {
+            var h = AbrirOtro();
+            CollectionAssert.Contains(aportesLugares.Escuchados, "lugar-1");
+            Assert.IsEmpty(h.Pastillas);
+            AportePublico("sesion", 1450); Disponer();
+            CollectionAssert.AreEqual(new[] { 1450 }, ImportesPastillas(h));
+            Assert.AreEqual(DisplayStyle.Flex, h.FilaPastillas.style.display.value);
+            aportes.MasTarde(); Disponer();
+            Assert.IsNull(pantalla.PreguntaVista);
+            typeof(PantallaMapa).GetMethod("ActualizarAportes", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(pantalla, null);
+            CollectionAssert.DoesNotContain(aportesLugares.Escuchados, "lugar-1", "Al cerrarla, vuelve la lista normal.");
+        }
+        [Test] public void Pastillas_SinAportesNiServicio_PasoComoAntes()
+        {
+            var h = AbrirOtro();
+            Assert.IsEmpty(h.Pastillas);
+            Assert.AreEqual(DisplayStyle.None, h.RotuloPastillas.style.display.value);
+            Assert.AreEqual(DisplayStyle.None, h.FilaPastillas.style.display.value);
+            CollectionAssert.DoesNotContain(pantalla.Accesibilidad.Recorrido(), "Lo que pagaron otros clientes");
+            h.ConAportes(() => throw new InvalidOperationException("escucha rota"), () => ahora);
+            Assert.IsFalse(h.RefrescarPastillas()); Assert.IsEmpty(h.Pastillas);
+            h.ConAportes(null, null);
+            Assert.IsFalse(h.RefrescarPastillas()); Assert.IsEmpty(h.Pastillas);
+        }
+        [Test] public void Pastillas_TalkBackTrasLaAyudaConImporteYEstado()
+        {
+            AportePublico("sesion", 1450); AportePublico("sesion", 1450); AportePublico("sesion", 1500);
+            var h = AbrirOtro();
+            var r = pantalla.Accesibilidad.RecorridoConEstado();
+            int ayuda = r.FindIndex(x => x.etiqueta == h.Aviso.text);
+            int rotulo = r.FindIndex(x => x.etiqueta == "Lo que pagaron otros clientes");
+            int primera = r.FindIndex(x => x.etiqueta == FormatoPrecio.Hablado(1450));
+            int segunda = r.FindIndex(x => x.etiqueta == FormatoPrecio.Hablado(1500));
+            int regla = r.FindIndex(x => x.etiqueta == Textos.T(ClavesTexto.PrecioEtiqueta));
+            Assert.That(ayuda >= 0 && rotulo == ayuda + 1 && primera == rotulo + 1 && segunda == primera + 1 && regla > segunda,
+                string.Join(" | ", r.Select(x => x.etiqueta)));
+            Assert.IsFalse(r[primera].seleccionada);
+            Tocar(h.Pastillas[0]);
+            r = pantalla.Accesibilidad.RecorridoConEstado();
+            Assert.IsTrue(r[primera].seleccionada); Assert.IsFalse(r[segunda].seleccionada);
         }
         [Test] public void Otro_TalkBackReleeNumeroYAviso()
         {

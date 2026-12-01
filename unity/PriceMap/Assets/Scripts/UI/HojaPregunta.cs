@@ -54,6 +54,25 @@ namespace PriceMap.UI
         public TextField Campo { get; private set; }
         public Label Aviso { get; private set; }
         public ReglaPrecio Regla { get; private set; }
+        // Historia 4.10, parte 3: precios que ya aportaron otros clientes, entre el texto de ayuda y la regla
+        /// <summary>Rótulo «Lo que pagaron otros clientes» (oculto sin pastillas; null fuera de «otro precio»).</summary>
+        public Label RotuloPastillas { get; private set; }
+        /// <summary>Fila que salta de línea con las pastillas (oculta sin ellas).</summary>
+        public VisualElement FilaPastillas { get; private set; }
+        /// <summary>Una pastilla por importe, en el orden de <see cref="Aportados"/>.</summary>
+        public readonly List<Button> Pastillas = new List<Button>();
+        /// <summary>Importes de las pastillas (de <see cref="ReglaPreciosAportados.MasRepetidos"/>).</summary>
+        public IReadOnlyList<PrecioAportado> Aportados => aportados;
+        readonly List<PrecioAportado> aportados = new List<PrecioAportado>();
+        Func<IReadOnlyList<AportePrecio>> aportesLugar;
+        Func<DateTime> relojPastillas;
+        /// <summary>De dónde salen los aportes públicos del lugar y el «ahora» (UTC) de la ventana; sin ellos, no hay pastillas.</summary>
+        internal void ConAportes(Func<IReadOnlyList<AportePrecio>> aportes, Func<DateTime> ahora)
+        { aportesLugar = aportes; relojPastillas = ahora; }
+        public string LugarId => visita.LugarId;
+        /// <summary>Si la pastilla de ese índice es la elegida (su importe es el valor actual).</summary>
+        public bool PastillaElegida(int indice) => indice >= 0 && indice < aportados.Count && aportados[indice].ImporteCent == Valor
+            && !aviso.HasValue && !(editando && string.IsNullOrEmpty(Campo?.value));
         public Button Enviar { get; private set; }
         public int Valor { get; private set; }
         public string AnuncioNumero => Textos.Formatear(T(ClavesTexto.PreguntaEscribir), FormatoPrecio.Hablado(Valor));
@@ -106,6 +125,7 @@ namespace PriceMap.UI
             CerrarTeclado(); editando = false; bloqueada = enviando;
             if (flujo?.Paso != PasoPregunta.OtroPrecio) opcionPrecio = null;
             Numero = Enviar = null; Campo = null; Aviso = null; Regla = null;
+            RotuloPastillas = null; FilaPastillas = null; Pastillas.Clear(); aportados.Clear();
             Contenido.Clear(); Contenido.scrollOffset = UnityEngine.Vector2.zero;
             TextosPaso.Clear(); Botones.Clear(); Tramos.Clear(); Sugeridos.Clear(); Criterios.Clear(); Estrellas.Clear();
             if (flujo?.Paso != PasoPregunta.Valorar) puntuaciones.Clear();
@@ -264,11 +284,82 @@ namespace PriceMap.UI
             Campo.RegisterCallback<FocusOutEvent>(_ => TerminarEdicion(), TrickleDown.TrickleDown);
             Campo.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { TerminarEdicion(); e.StopPropagation(); } }, TrickleDown.TrickleDown);
             Aviso = Linea(T(ClavesTexto.PreguntaAyuda), "t-meta");
+            conceptoPastillas = flujo.Elegida?.ConceptoId ?? flujo.SugeridoElegido?.Id;
+            RotuloPastillas = Texto(T(ClavesTexto.PreguntaOtrosClientes), "t-meta"); RotuloPastillas.name = "pregunta-pastillas-rotulo";
+            RotuloPastillas.AddToClassList("pregunta-pastillas-rotulo"); Contenido.Add(RotuloPastillas);
+            FilaPastillas = new VisualElement { name = "pregunta-pastillas" }; FilaPastillas.AddToClassList("pregunta-pastillas");
+            Contenido.Add(FilaPastillas);
+            RefrescarPastillas();
             Regla = new ReglaPrecio { Valor = Valor }; Contenido.Add(Regla); Regla.SetEnabled(!enviando); Campo.SetEnabled(!enviando);
             Regla.Cambiado += v => { Valor = v; aviso = null; ActualizarPrecio(); };
             if (!string.IsNullOrEmpty(error)) { ErrorEnvio = Linea(T(ClavesTexto.PreguntaError)); ErrorEnvio.AddToClassList("pregunta-error"); }
             Enviar = Boton(enviando ? T(ClavesTexto.PreguntaEnviando) : T(ClavesTexto.PreguntaEnviar), () =>
             { if (Enviar.enabledSelf && servicio != null) _ = servicio.EnviarOtro(Valor); }, "pregunta-principal");
+        }
+        string conceptoPastillas;
+        /// <summary>
+        /// Rehace solo la fila de pastillas con los aportes de ahora (llegan en vivo): el valor, lo escrito y la edición no
+        /// cambian. Reutiliza los botones que siguen (el foco de TalkBack no se pierde). Devuelve si cambió cuántas hay.
+        /// </summary>
+        public bool RefrescarPastillas()
+        {
+            if (FilaPastillas == null) return false;
+            IReadOnlyList<PrecioAportado> nuevos;
+            try { nuevos = aportesLugar == null ? null : ReglaPreciosAportados.MasRepetidos(aportesLugar(), conceptoPastillas, relojPastillas?.Invoke() ?? DateTime.UtcNow); }
+            catch (Exception e)
+            {
+                Debug.LogWarning("PriceMap: no se pudieron leer los aportes para las pastillas: " + e.Message);
+                nuevos = null; // una escucha rota deja el paso como sin aportes
+            }
+            int antes = Pastillas.Count;
+            aportados.Clear();
+            if (nuevos != null) aportados.AddRange(nuevos);
+            while (Pastillas.Count > aportados.Count) { Pastillas[Pastillas.Count - 1].RemoveFromHierarchy(); Pastillas.RemoveAt(Pastillas.Count - 1); }
+            while (Pastillas.Count < aportados.Count)
+            {
+                int indice = Pastillas.Count;
+                var b = new Button(() => ElegirPastilla(indice)) { name = "pregunta-pastilla-" + indice, text = "" };
+                b.AddToClassList("pregunta-pastilla"); b.AddToClassList("t-label");
+                var marca = new VisualElement { name = "marca", pickingMode = PickingMode.Ignore };
+                marca.AddToClassList("pregunta-pastilla-marca");
+                marca.generateVisualContent += ctx =>
+                {
+                    var p = ctx.painter2D; var r = marca.contentRect;
+                    p.strokeColor = marca.resolvedStyle.color; p.lineWidth = 2; p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round;
+                    p.BeginPath(); p.MoveTo(new Vector2(r.width * .15f, r.height * .55f));
+                    p.LineTo(new Vector2(r.width * .42f, r.height * .8f)); p.LineTo(new Vector2(r.width * .88f, r.height * .22f)); p.Stroke();
+                };
+                b.Add(marca);
+                var importe = new Label { name = "importe", pickingMode = PickingMode.Ignore }; importe.AddToClassList("pregunta-pastilla-importe");
+                b.Add(importe);
+                FilaPastillas.Add(b); Pastillas.Add(b);
+            }
+            for (int i = 0; i < Pastillas.Count; i++)
+            {
+                Pastillas[i].Q<Label>("importe").text = FormatoPrecio.Euros(aportados[i].ImporteCent);
+                Pastillas[i].SetEnabled(!bloqueada);
+            }
+            var mostrar = aportados.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            RotuloPastillas.style.display = mostrar; FilaPastillas.style.display = mostrar;
+            MarcarPastillas();
+            return antes != Pastillas.Count;
+        }
+        /// <summary>Pone el importe de esa pastilla en el número y la regla (sin enviar); termina la edición si la había.</summary>
+        public void ElegirPastilla(int indice)
+        {
+            if (bloqueada || Regla == null || indice < 0 || indice >= aportados.Count) return;
+            TerminarEdicion();
+            Valor = aportados[indice].ImporteCent; aviso = null;
+            ActualizarPrecio();
+        }
+        void MarcarPastillas()
+        {
+            for (int i = 0; i < Pastillas.Count; i++)
+            {
+                bool elegida = PastillaElegida(i);
+                Pastillas[i].EnableInClassList("pregunta-pastilla--elegida", elegida);
+                Pastillas[i].Q("marca").style.display = elegida ? DisplayStyle.Flex : DisplayStyle.None;
+            }
         }
         public void EditarPrecio()
         {
@@ -297,6 +388,7 @@ namespace PriceMap.UI
                 : editando ? ClavesTexto.PreguntaAyudaEscribir : ClavesTexto.PreguntaAyuda);
             Aviso.EnableInClassList("pregunta-aviso", aviso.HasValue); Campo.EnableInClassList("pregunta-campo-error", aviso.HasValue);
             Enviar.SetEnabled(!bloqueada && !aviso.HasValue && !(editando && string.IsNullOrEmpty(Campo.value)));
+            MarcarPastillas();
             PrecioCambiado?.Invoke();
             string nuevoAviso = aviso.HasValue ? Aviso.text : null;
             if (nuevoAviso != null && nuevoAviso != ultimoAviso) AccesibilidadPantalla.Anunciar(nuevoAviso);
