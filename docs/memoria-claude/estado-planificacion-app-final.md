@@ -1,6 +1,6 @@
 ---
 name: estado-planificacion-app-final
-description: "Dónde quedó el trabajo: épica 4: 4.1–4.9 y 4.10a hechas, sin push; siguiente la 4.10b"
+description: "Dónde quedó el trabajo: épica 4: 4.1–4.9, 4.10a y 4.10b hechas, sin push; siguiente la 4.10c"
 metadata:
   node_type: memory
   type: project
@@ -114,3 +114,5 @@ Commits:
 - **01/12 (3):** 4.9 partida (usuario): «lo ven todos» → 4.10; 4.9a (avisos del aporte sin conexión con la app abierta; avisos solo si tarda; rechazo según el motivo) por un subagente de Claude, revisada (7 arreglos), 690/690, commit de seguridad sin push. Sin capturas (solo textos de toast). **Siguiente:** 4.9b (reinicio con aportes en cola, entrada en `deferred-work`).
 - **01/12 (4):** 4.9b (aportes en cola tras reiniciar; sin aviso al abrir, decisión del usuario) por un subagente de Claude, revisada (5 arreglos), 734/734, commit de seguridad sin push. **Historia 4.9 completa** (sprint en `review`). **Siguiente:** 4.10 (mandan los clientes), que incluye «lo ven todos» (escuchar aportes de otros) movido desde la 4.9.
 - **01/12 (5):** 4.10 partida (usuario) en a cálculo, b leer en tiempo real, c pastillas. 4.10a por un subagente de Claude, revisada (6 arreglos), 209/210 (falla una de `PruebasFiltro` anterior, desde la 4.3b), commit de seguridad sin push. Por preguntar al usuario: si un precio oficial más nuevo que todos los aportes debe ganar (hoy mandan los clientes). **Siguiente:** 4.10b.
+- **01/12 (6):** el usuario decidió que un precio oficial más nuevo que el último aporte gana; hecho como cambio de un paso (`spec-4-10-oficial-mas-nuevo-gana`, por Claude directamente), 176/176, commit de seguridad sin push. Por decidir: la web usa su fecha de consulta (`deferred-work`). **Siguiente:** 4.10b.
+- **01/12 (7):** web solo «más nueva» si cambia su precio: decidido, para cuando se relean las webs (`deferred-work`). 4.10b (aportes en tiempo real en ficha y mapa; filas «Gasto por persona» y sugeridos; rango desde 1 €; todos los rangos con la unidad debajo, decisiones del usuario) por un subagente de Claude, revisada (6 arreglos), 577/577, commit de seguridad sin push. Capturas: https://claude.ai/artifact/3z3RZzasA4J9KKJYgjfQfw. **Siguiente:** 4.10c (pastillas en «otro precio», maqueta antes).
