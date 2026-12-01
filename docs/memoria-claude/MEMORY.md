@@ -4,7 +4,7 @@
 - [Commit de seguridad](commit-de-seguridad.md) — commit al terminar implementación+revisión, antes de la revisión del usuario
 - [Nombre de la app: PriceMap](nombre-app-pricemap.md) — PriceMap, com.pricemap.app, mapa OSM sin Cesium
 - [Ahorrar tokens](ahorrar-tokens.md) — usar CLAUDE.md como mapa, leer solo rangos, mantenerlo al día
-- [Estado del trabajo](estado-planificacion-app-final.md) — épica 4: 4.1–4.9 hechas, sin push; siguiente la 4.10
+- [Estado del trabajo](estado-planificacion-app-final.md) — épica 4: 4.1–4.9 y 4.10a hechas, sin push; siguiente la 4.10b
 - [Captura al cerrar historia](captura-al-cerrar-historia.md) — página Artifact con capturas de lo hecho al terminar cada historia; maqueta antes de cambios visuales
 - [Ritmo de la tanda seguida](ritmo-implementacion-seguida.md) — preguntas una a una, parar por épica, subagentes sí, commit por historia
 - [Tokens en la pregunta de tamaño](tokens-en-pregunta-tamano.md) — al preguntar si se parte un spec, decir cuántos tokens mide el total

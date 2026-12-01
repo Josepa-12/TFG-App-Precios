@@ -1,6 +1,6 @@
 ---
 name: estado-planificacion-app-final
-description: "Dónde quedó el trabajo: épica 4: 4.1–4.9 hechas, sin push; siguiente la 4.10"
+description: "Dónde quedó el trabajo: épica 4: 4.1–4.9 y 4.10a hechas, sin push; siguiente la 4.10b"
 metadata:
   node_type: memory
   type: project
@@ -113,3 +113,4 @@ Commits:
 - **01/12 (2):** 4.8b (pantalla de estrellas; maqueta https://claude.ai/artifact/C5C3sDhcNQsiCX1xcSZtRx, opción A: «Saltar» bajo «Enviar valoración»; mismo toast; spec entero ~2.300 tokens por decisión del usuario) hecha por un subagente de Claude (Codex sin uso hasta el 2/12 13:59; el usuario lo eligió), revisada (6 arreglos), 293/293, captura bien, commit de seguridad sin push. Capturas: https://claude.ai/artifact/2VMKQY8BZxMmtbLsonRsov. **Historia 4.8 completa** (sprint en `review`). Por preguntar al usuario: que TalkBack lea «PASO 3 DE 3» en el paso de valorar (en `deferred-work`). **Reglas de valoraciones (4.8a) sin publicar.** **Siguiente:** 4.9.
 - **01/12 (3):** 4.9 partida (usuario): «lo ven todos» → 4.10; 4.9a (avisos del aporte sin conexión con la app abierta; avisos solo si tarda; rechazo según el motivo) por un subagente de Claude, revisada (7 arreglos), 690/690, commit de seguridad sin push. Sin capturas (solo textos de toast). **Siguiente:** 4.9b (reinicio con aportes en cola, entrada en `deferred-work`).
 - **01/12 (4):** 4.9b (aportes en cola tras reiniciar; sin aviso al abrir, decisión del usuario) por un subagente de Claude, revisada (5 arreglos), 734/734, commit de seguridad sin push. **Historia 4.9 completa** (sprint en `review`). **Siguiente:** 4.10 (mandan los clientes), que incluye «lo ven todos» (escuchar aportes de otros) movido desde la 4.9.
+- **01/12 (5):** 4.10 partida (usuario) en a cálculo, b leer en tiempo real, c pastillas. 4.10a por un subagente de Claude, revisada (6 arreglos), 209/210 (falla una de `PruebasFiltro` anterior, desde la 4.3b), commit de seguridad sin push. Por preguntar al usuario: si un precio oficial más nuevo que todos los aportes debe ganar (hoy mandan los clientes). **Siguiente:** 4.10b.
