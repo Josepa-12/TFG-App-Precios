@@ -83,6 +83,14 @@ namespace PriceMap.UI
         public const string PreguntaGracias = "pregunta.Gracias";
         public const string PreguntaGraciasPionero = "pregunta.GraciasPionero";
         public const string PreguntaGraciasNoFui = "pregunta.GraciasNoFui";
+        /// <summary>4.9: el aporte pasó la espera y sigue en la cola de Firestore.</summary>
+        public const string AportePendiente = "aporte.Pendiente";
+        /// <summary>4.9: el aporte pendiente ya se publicó.</summary>
+        public const string AportePublicado = "aporte.Publicado";
+        /// <summary>4.9: el aporte pendiente se rechazó por visita caducada.</summary>
+        public const string AporteCaducado = "aporte.Caducado";
+        /// <summary>4.9: el aporte pendiente falló por otro motivo; la visita vuelve al botón €.</summary>
+        public const string AporteFallido = "aporte.Fallido";
         public const string PreguntaCaducada = "pregunta.Caducada";
         public const string PreguntaCaducadaTexto = "pregunta.CaducadaTexto";
         public const string PreguntaCerrar = "pregunta.Cerrar";
@@ -678,6 +686,7 @@ namespace PriceMap.UI
             PrecioEuro,
             PreguntaNotificacionTitulo, PreguntaNotificacionTexto,
             PreguntasTitulo, PreguntasSubtitulo, PreguntasCaducan, PreguntasAnuncio, PreguntasNinguna, PreguntasCerrar, PreguntasHoy, PreguntasAyer, PreguntaHoy, PreguntaAyer, PreguntaVisita, PreguntaMasTarde,
+            AportePendiente, AportePublicado, AporteCaducado, AporteFallido,
             ValoracionTitulo, ValoracionTexto, ValoracionEnviar, ValoracionSaltar, ValoracionSinPuntuar, ValoracionEstrellas,
             CriterioCalidad, CriterioServicio, CriterioAmbiente, CriterioInstalaciones, CriterioAtencion, CriterioCalidadprecio,
             LlegadaTitulo, LlegadaA, LlegadaCierre, LlegadaAnuncio,

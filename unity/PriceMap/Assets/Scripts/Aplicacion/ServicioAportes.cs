@@ -26,8 +26,19 @@ namespace PriceMap.Aplicacion
         public event Action Cambiado;
         public event Action<Visita> PreguntaRespondida;
         public event Action<Visita> PreguntaAplazada;
+        /// <summary>Salta al dar por bueno el envío, también si vence la espera y el lote sigue en la cola.
+        /// La recompensa de la 4.11 debe usar <see cref="AportePublicado"/> o un envío confirmado.</summary>
         public event Action<Aporte> AporteCreado;
         public event Action<Valoracion> Valorado;
+        /// <summary>4.9: aportes que pasaron la espera y siguen en la cola de Firestore (solo memoria).</summary>
+        readonly System.Collections.Generic.List<Aporte> pendientes = new System.Collections.Generic.List<Aporte>();
+        public System.Collections.Generic.IReadOnlyList<Aporte> Pendientes => pendientes;
+        /// <summary>El último envío del flujo actual venció la espera: la pantalla elige el toast «se enviará…».</summary>
+        public bool EnvioPendiente { get; private set; }
+        /// <summary>Un aporte pendiente se publicó (una sola vez por aporte).</summary>
+        public event Action<Aporte> AportePublicado;
+        /// <summary>Un aporte pendiente se rechazó; el error es el de <see cref="ErroresServidor"/>.</summary>
+        public event Action<Aporte, string> AporteRechazado;
 
         public ServicioAportes(ServicioCuentas cuentas, ServicioVisitas visitas, IAportes aportes,
             Func<string, Lugar> buscar, Func<DateTime> reloj = null, Func<int, Task> esperar = null,
@@ -44,7 +55,7 @@ namespace PriceMap.Aplicacion
         void Sesion()
         {
             if (propietario != cuentas.Usuario?.Uid || !cuentas.EsCliente)
-            { sesion++; visita = null; Flujo = null; propietario = null; Error = null; Enviando = false; Cambiado?.Invoke(); }
+            { sesion++; visita = null; Flujo = null; propietario = null; Error = null; Enviando = false; EnvioPendiente = false; pendientes.Clear(); Cambiado?.Invoke(); }
             Seguir();
         }
         void Seguir()
@@ -59,7 +70,7 @@ namespace PriceMap.Aplicacion
             else if (visita?.Id != abierta.Id || propietario != cuentas.Usuario?.Uid)
             {
                 var lugar = buscar(abierta.LugarId);
-                visita = abierta; propietario = cuentas.Usuario?.Uid;
+                visita = abierta; propietario = cuentas.Usuario?.Uid; EnvioPendiente = false;
                 Flujo = lugar == null ? null : new FlujoPregunta(lugar, reloj(), Sugeridos(lugar));
                 Error = lugar == null ? ErroresServidor.NoEncontrado : null;
             }
@@ -127,7 +138,7 @@ namespace PriceMap.Aplicacion
         bool Terminada() => Flujo?.Paso == PasoPregunta.Gracias || Flujo?.Paso == PasoPregunta.GraciasNoFui;
         void Limpiar()
         {
-            visita = null; Flujo = null; Error = null;
+            visita = null; Flujo = null; Error = null; EnvioPendiente = false;
             Cambiado?.Invoke();
         }
         public async Task Confirmar()
@@ -189,12 +200,14 @@ namespace PriceMap.Aplicacion
             Aporte aporte;
             try { aporte = crear(); }
             catch (ArgumentException) { Error = ErroresServidor.NoValido; Cambiado?.Invoke(); return; }
-            Enviando = true; Error = null; Cambiado?.Invoke();
+            Enviando = true; Error = null; EnvioPendiente = false; Cambiado?.Invoke();
             var envio = Enviar(uid, v, aporte);
             var primero = await Task.WhenAny(envio, esperar(ParametrosNegocio.AporteEsperaSegundos * 1000));
             var resultado = primero == envio ? await envio : Resultado<bool>.Exito(true);
             if (cerrado || turno != sesion || cuentas.Usuario?.Uid != uid || !cuentas.EsCliente) return;
             Enviando = false;
+            // 4.9: vencida la espera, el lote sigue en la cola de Firestore; se avisa al resolverse
+            if (primero != envio) { pendientes.Add(aporte); EnvioPendiente = true; }
             if (resultado.Ok)
             {
                 terminar();
@@ -213,17 +226,24 @@ namespace PriceMap.Aplicacion
             else Error = resultado.Error;
             if (visitas.PreguntaAbierta != null && visitas.PreguntaAbierta.Id != v.Id) Seguir();
             Cambiado?.Invoke();
-            if (primero != envio) _ = Observar(envio, uid, v, turno);
+            if (primero != envio) _ = Observar(envio, uid, v, turno, aporte);
         }
         async Task<Resultado<bool>> Enviar(string uid, Visita v, Aporte aporte)
         {
             try { return await aportes.Crear(uid, v, aporte); }
             catch { return Resultado<bool>.Fallo(ErroresServidor.Desconocido); }
         }
-        async Task Observar(Task<Resultado<bool>> envio, string uid, Visita v, int turno)
+        async Task Observar(Task<Resultado<bool>> envio, string uid, Visita v, int turno, Aporte aporte)
         {
             var r = await envio;
-            if (cerrado || turno != sesion || cuentas.Usuario?.Uid != uid || r.Ok) return;
+            // Otra cuenta o sesión: Sesion() ya vació Pendientes y no se avisa de la anterior
+            if (cerrado || turno != sesion || cuentas.Usuario?.Uid != uid) return;
+            // La lista solo decide el aviso (uno por aporte, nunca repetido; ninguno mientras se borra la cuenta)
+            bool salio = pendientes.Remove(aporte);
+            bool avisar = salio && !cuentas.Borrando;
+            // Resuelto durante la valoración: el «Gracias» posterior vuelve al texto normal
+            if (salio && visita?.Id == v.Id) EnvioPendiente = false;
+            if (r.Ok) { Cambiado?.Invoke(); if (avisar) AportePublicado?.Invoke(aporte); return; }
             if (r.Error == ErroresServidor.SinPermiso)
             { visitas.RechazarAporte(v); if (visita?.Id == v.Id) Error = VisitaSinRespuestas; }
             else
@@ -232,6 +252,7 @@ namespace PriceMap.Aplicacion
                 if (visita?.Id == v.Id) Error = r.Error;
             }
             Cambiado?.Invoke();
+            if (avisar) AporteRechazado?.Invoke(aporte, r.Error);
         }
         public void Dispose()
         {

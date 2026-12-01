@@ -109,14 +109,27 @@ namespace PriceMap.UI
         void EngancharAportes()
         {
             if (aportesPreguntas == cuentas?.Aportes) return;
-            if (aportesPreguntas != null) aportesPreguntas.Cambiado -= PintarPregunta;
+            SoltarAportes();
             aportesPreguntas = cuentas?.Aportes;
             if (aportesPreguntas != null)
             {
                 aportesPreguntas.Cambiado += PintarPregunta;
+                aportesPreguntas.AportePublicado += AvisarPublicado;
+                aportesPreguntas.AporteRechazado += AvisarRechazado;
                 if (aportesPreguntas.Flujo != null) PintarPregunta();
             }
         }
+        void SoltarAportes()
+        {
+            if (aportesPreguntas == null) return;
+            aportesPreguntas.Cambiado -= PintarPregunta;
+            aportesPreguntas.AportePublicado -= AvisarPublicado;
+            aportesPreguntas.AporteRechazado -= AvisarRechazado;
+        }
+        // 4.9: avisos del aporte que pasó la espera; salen con la hoja cerrada o con otra pregunta abierta
+        void AvisarPublicado(Aporte aporte) => MostrarToast(Textos.T(ClavesTexto.AportePublicado));
+        void AvisarRechazado(Aporte aporte, string error) =>
+            MostrarToast(Textos.T(error == ErroresServidor.SinPermiso ? ClavesTexto.AporteCaducado : ClavesTexto.AporteFallido));
         void AplazarPregunta() { if (aportesPreguntas != null) aportesPreguntas.MasTarde(); else visitasPreguntas.MasTarde(); }
         void PintarPregunta()
         {
@@ -125,7 +138,10 @@ namespace PriceMap.UI
             if (flujo?.Paso == PasoPregunta.Gracias || flujo?.Paso == PasoPregunta.GraciasNoFui)
             {
                 string lugarNombre = PreguntaVista?.Lugar?.Nombre;
-                string texto = flujo.Paso == PasoPregunta.Gracias && flujo.EsPionero && !string.IsNullOrEmpty(lugarNombre)
+                // 4.9: si el envío pasó la espera, el toast dice que se enviará (también en pionero)
+                string texto = flujo.Paso == PasoPregunta.Gracias && aportesPreguntas.EnvioPendiente
+                    ? Textos.T(ClavesTexto.AportePendiente)
+                    : flujo.Paso == PasoPregunta.Gracias && flujo.EsPionero && !string.IsNullOrEmpty(lugarNombre)
                     ? Textos.Formatear(Textos.T(ClavesTexto.PreguntaGraciasPionero), lugarNombre)
                     : Textos.T(flujo.Paso == PasoPregunta.Gracias ? ClavesTexto.PreguntaGracias : ClavesTexto.PreguntaGraciasNoFui);
                 aportesPreguntas.MasTarde(); MostrarToast(texto); return;
@@ -246,7 +262,7 @@ namespace PriceMap.UI
         }
         void OlvidarPreguntas()
         {
-            if (aportesPreguntas != null) aportesPreguntas.Cambiado -= PintarPregunta;
+            SoltarAportes();
             if (visitasPreguntas != null)
             {
                 visitasPreguntas.PendientesCambiadas -= PintarPendientes;

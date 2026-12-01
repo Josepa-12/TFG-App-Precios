@@ -1,78 +1,75 @@
 ---
-title: 'Historia 4.9: mi aporte llega aunque no tenga conexión, y lo ven todos'
+title: 'Historia 4.9, parte 1: avisos del aporte sin conexión'
 type: 'feature'
-created: '2026-11-18'
-status: 'draft'
+created: '2026-12-01'
+status: 'done'
+baseline_commit: 'c98f7bd5bd3f97ffd6a140b7b85fc3b422fea99f'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/planning-artifacts/epics.md#Épica 4'
-  - '{project-root}/_bmad-output/implementation-artifacts/spec-4-4-confirmar-lo-que-pague.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/epic-4-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** Sin conexión el lote del aporte no se valida en el servidor, y los demás no ven aportes nuevos porque la ficha solo lee datos empaquetados (FR36, AD-8, NFR-2).
+**Problem:** Sin conexión el lote del aporte queda en la cola de Firestore; a los 8 s la app lo da por bueno con «¡Gracias por tu respuesta!» y nunca dice si luego se publicó o se rechazó (FR30, AD-8, UX-DR15/16).
 
-**Approach:** Todos los aportes (4.4–4.7) usan un único método de lote. Sin conexión queda en la cola de Firestore y la recompensa sale "pendiente de enviar"; al sincronizar, toast de confirmación o de rechazo. `ServicioLugares` escucha en tiempo real los aportes de lugares visibles o abiertos: la ficha se actualiza en < 1 min.
+**Approach:** Un aporte que pasa la espera queda «pendiente» con un aviso que lo dice; cuando el lote se resuelve, aviso de publicado o de rechazo. Sin cola propia: solo la de Firestore. Esta parte cubre la app abierta; tras cerrar y abrir la app, la 4.9b.
 
 ## Boundaries & Constraints
 
-**Always:**
-- **Un solo camino:** `IAportes.CrearEnLote(Aporte, Visita, ConceptoNuevo?, Valoracion?)`; ninguna otra ruta escribe aportes. Prueba que recorre los usos.
-- **Sin conexión:** no se espera `WriteBatch.CommitAsync` para mostrar la pantalla final; el servicio guarda el estado "enviando" y lo resuelve al terminar el `Task` (Firestore lo completa al reconectar, también tras reiniciar gracias a la persistencia).
-  - Mientras: recompensa con "Se enviará cuando tengas conexión" (UX-DR16).
-  - Al completarse: toast "Tu precio ya está publicado" (UX-DR15).
-  - Rechazo del servidor (visita caducada): toast "No se pudo publicar tu precio: la visita ha caducado"; sin monedas (la 4.11 suma tras la confirmación).
-- **Reinicio sin conexión:** el `Task` se pierde; al arrancar, `ServicioAportes` mira con un listener de `usuarios/<uid>/aportes` y `SnapshotMetadata.HasPendingWrites` cuáles siguen pendientes y espera a que dejen de estarlo.
-- **Tiempo real:** `IRepositorioAportes.Escuchar(lugarId)`, listener de `lugares/<id>/aportes` (solo últimos 6 meses) para la ficha abierta y los lugares visibles, máximo 30 listeners activos; los aportes se mezclan con las fuentes del Dominio (`FuentesPrecio`) y el precio se recalcula al leer (AD-3). Regla de cálculo: 4.10.
-- **Anonimato:** la parte pública nunca incluye datos del autor (prueba con el lote real).
+**Decisiones (01/12, usuario):** 1) «Lo ven todos» (escuchar los aportes de otros en la ficha) pasa a la 4.10; 2) avisos solo si tarda; 3) rechazo según el motivo; 4) historia partida: reinicio con aportes en cola → 4.9b.
 
-**Never:** sin cola propia fuera de Firestore (AD-8), sin guardar el precio calculado.
+**Always:**
+- **Con conexión** (el lote responde antes de 8 s): igual que hoy, «¡Gracias por tu respuesta!» (o «¡Pionero!…»).
+- **Pendiente** (vence la espera): `Gracias` y toast «¡Gracias! Se enviará cuando tengas conexión» (también si era pionero). El aporte entra en `ServicioAportes.Pendientes` (memoria).
+- **Se publica** después: toast «Tu precio ya está publicado»; evento `AportePublicado(Aporte)`; sale de `Pendientes`.
+- **Rechazo `SinPermiso`** (visita caducada): `visitas.RechazarAporte` (como hoy) y toast «No se pudo publicar tu precio: la visita ha caducado». **Otro error:** `visitas.Restaurar` (vuelve a pendientes, como hoy) y toast «No se pudo enviar tu precio. Puedes repetirlo desde €». Evento `AporteRechazado(Aporte, string error)`; sale de `Pendientes`. Ninguno da recompensa (la 4.11 sumará solo tras publicar).
+- Los avisos salen aunque la hoja esté cerrada o haya otra pregunta abierta; uno por aporte, nunca repetido. Al cambiar de cuenta o cerrar sesión, `Pendientes` se vacía y no salen avisos de la cuenta anterior.
+- **Un solo camino:** solo `AportesFirestore` escribe en `/aportes/` (prueba que recorre `Assets/Scripts`); la parte pública sigue sin autor.
+- Textos con clave en `ClavesTexto` (y en `Todas`) + `TextosEs` + tabla de Localization.
+
+**Never:** cola o reintentos propios (AD-8); vigilar aportes tras reiniciar (4.9b); escuchar aportes de otros o tocar la ficha (4.10); avisos de la valoración; recompensa o monedas (4.11); cambiar reglas de Firebase.
 
 ## I/O & Edge-Case Matrix
 
-| Scenario | Input / State | Expected Output / Behavior |
-|----------|--------------|---------------------------|
-| Con conexión | Aporte enviado | Recompensa normal; toast de publicado |
-| Sin conexión | Aporte | Recompensa con "Se enviará…"; nada perdido |
-| Reconectar | Lote pendiente | Toast "Tu precio ya está publicado" |
-| Rechazo | Visita caducada al sincronizar | Toast de error; sin monedas |
-| Reinicio offline | Cerrar y abrir sin red | Sigue pendiente; se confirma al reconectar |
-| Otro usuario | Ficha abierta del lugar | Ve el aporte en < 1 min |
-| Lugar fuera de vista | Más de 30 lugares visibles | Solo 30 listeners (los más cercanos al centro) |
+| Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----------|--------------|---------------------------|----------------|
+| Con conexión | Lote responde en < 8 s | «¡Gracias por tu respuesta!»; `Pendientes` vacío | N/A |
+| Sin conexión | Lote sin respuesta a los 8 s | `Gracias`, toast «¡Gracias! Se enviará…», aporte en `Pendientes` | N/A |
+| Pionero pendiente | Pionero sin respuesta a los 8 s | Toast pendiente (no el de pionero) | N/A |
+| Se publica | Lote pendiente termina bien | Toast «Tu precio ya está publicado», `AportePublicado` una vez | N/A |
+| Caducada | Lote pendiente → `SinPermiso` | Visita descartada, toast «…la visita ha caducado» | Sin recompensa |
+| Otro fallo | Lote pendiente → `Desconocido` | Visita a pendientes, toast «…Puedes repetirlo desde €» | Sin recompensa |
+| Hoja cerrada | Se publica con la hoja cerrada | Toast igualmente | N/A |
+| Cambio de cuenta | Sesión cambia con un pendiente que luego responde | Sin aviso, `Pendientes` vacío | N/A |
+| Un solo camino | Código fuente | Solo `AportesFirestore` escribe `/aportes/` | N/A |
 
 </frozen-after-approval>
 
 ## Code Map
 
-- `Aplicacion/IAportes.cs`, `ServicioAportes.cs` (estado de envío), nuevo `Aplicacion/IRepositorioAportes.cs`.
-- `Adaptadores/Firebase/AportesFirestore.cs` (lote único, `HasPendingWrites`, listeners).
-- `Aplicacion/ServicioLugares.cs` y `Dominio/FuentesPrecio.cs` (aportes como fuente).
-- `UI/HojaPregunta.cs` (texto pendiente), `UI/Toast.cs`, `UI/FichaLugar.cs` (refresco).
-- Tests: `PruebasAportes.cs` con adaptador falso que simula pendiente, éxito y rechazo.
+- `Scripts/Aplicacion/ServicioAportes.cs` -- `EnviarPrecio` (l.186-217: `WhenAny` con `esperar`; l.195 da por bueno al vencer): marcar pendiente (`Pendientes`, y `EnvioPendiente` del flujo actual para elegir el texto del toast). `Observar` (l.223-235) ya hace `RechazarAporte`/`Restaurar`; añadir el resultado bueno (`AportePublicado`) y `AporteRechazado`, y lanzar el evento aunque la visita ya no esté abierta (hoy el `Error` solo se pone si sigue abierta: mantenerlo). La guarda de sesión (`turno != sesion`, uid) evita avisos de otra cuenta; `Sesion()` (l.43-48) vacía `Pendientes`. `AporteCreado` sigue igual (sin suscriptores).
+- `Scripts/UI/PantallaMapaPreguntas.cs` -- toast de gracias l.125-131: con `EnvioPendiente`, el texto pendiente; suscribirse (y desuscribirse al destruir) a `AportePublicado`/`AporteRechazado` → `MostrarToast` (`PantallaMapa.cs:2466-2476`).
+- `Scripts/UI/ClavesTexto.cs`, `Editor/PrepararInterfaz.cs` (`TextosEs`, `AsegurarTextos`), `Localizacion/*.asset` -- cuatro textos nuevos (regenerar con `AsegurarTextos`).
+- Pruebas: `Tests/EditMode/PruebasAportes.cs` (espera controlada y `ResponderLote` con `TaskCompletionSource`; modelos de espera l.~166 y ~411), `PruebasPreguntasEnPanel.cs` (toasts, `pantalla.Toast.Texto.text`), prueba de un solo camino (modelo: las que leen código, p. ej. «Java leído» en `PruebasInicio`).
 
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Lote único y prueba de que no hay otra ruta.
-- [ ] Estados de envío, toasts y reinicio sin conexión.
-- [ ] Listeners de aportes y mezcla en `FuentesPrecio`.
-- [ ] Pruebas de la matriz.
+- [x] `ServicioAportes.cs` -- pendientes, eventos y cambio de cuenta.
+- [x] `PantallaMapaPreguntas.cs` + textos -- los cuatro avisos.
+- [x] Pruebas -- una por fila de la matriz.
 
 **Acceptance Criteria:**
-- Dada la suite EditMode, cuando se ejecuta, entonces cada fila de la matriz pasa.
-
-## Spec Change Log
-
-## Review Triage Log
+- Dada la suite filtrada, cuando se ejecuta, entonces cada fila de la matriz pasa y nada de preguntas, aportes, visitas ni cuentas se rompe.
 
 ## Verification
 
 **Commands:**
-- Pruebas EditMode por lotes.
+- Unity por lotes: `-testFilter "PruebasPreguntas|PruebasPreguntasEnPanel|PruebasFlujoPregunta|PruebasAportes|PruebasVisitas|PruebasCuentas|PruebasArranque|PruebasTextos"` -- expected: todo en verde.
 
-**Manual checks:**
-- Modo avión, aportar, cerrar y abrir, quitar el modo avión; otro móvil con la ficha abierta ve el cambio.
+**Manual checks (móvil):**
+- Modo avión, aportar (toast pendiente), quitar el modo avión con la app abierta → «Tu precio ya está publicado».

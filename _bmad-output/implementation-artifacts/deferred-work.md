@@ -388,3 +388,23 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-8b-pantalla-de-la-valoracion.md`
   summary: TalkBack no lee la cabecera «PASO 3 DE 3» en el paso de valorar (los demás pasos sí); decidir con el usuario si se añade antes del título.
   evidence: `DeclararValorar` no declara `vista.Cabecera`, y el orden congelado del spec 4.8b no la incluye.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-9-mi-aporte-llega-aunque-no-tenga-conexion-y-lo-ven-todos.md`
+  summary: «Lo ven todos» (FR36): escuchar en tiempo real `lugares/<id>/aportes` de la ficha abierta y los lugares visibles (máx. 30, últimos 6 meses) y mezclarlos en `FuentesPrecio`; va con la 4.10.
+  evidence: Decisión del usuario del 01/12: sin la regla de cálculo de la 4.10 no hay qué precio enseñar.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-9-mi-aporte-llega-aunque-no-tenga-conexion-y-lo-ven-todos.md`
+  summary: 4.9b, reinicio con aportes en cola: al tener sesión de cliente, escuchar `usuarios/<uid>/aportes` con metadatos (`EscucharColeccion` con `MetadataChanges.Include` opcional en `IAlmacen`/`AccesoFirestore`/`AlmacenFirestore`, simulación en `AlmacenEnMemoria`; `IAportes.EscucharPendientes`); los documentos con `HasPendingWrites` entran en `Pendientes`; al confirmarse, toast «Tu precio ya está publicado»; si desaparecen sin confirmarse, «No se pudo enviar tu precio. Puedes repetirlo desde €».
+  evidence: Decisión del usuario del 01/12: la 4.9 (unos 2.100 tokens) se parte en avisos con la app abierta (4.9a) y reinicio (4.9b).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-9-mi-aporte-llega-aunque-no-tenga-conexion-y-lo-ven-todos.md`
+  summary: Si al vencer la espera del aporte se abre otra pregunta pendiente, `Seguir` cambia el flujo y no sale ni el «¡Gracias…!» ni el «Se enviará…» (el de publicado sí llega luego).
+  evidence: `ServicioAportes.EnviarPrecio` llama a `Seguir()` cuando hay otra visita abierta; ya pasaba antes de la 4.9 con el agradecimiento normal.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-9-mi-aporte-llega-aunque-no-tenga-conexion-y-lo-ven-todos.md`
+  summary: Comprobar en el móvil (modo avión) si un lote ya confirmado cuya respuesta se perdió puede volver como `SinPermiso`; entonces la app diría «la visita ha caducado» con el precio publicado.
+  evidence: Sin verificar (maybe-false); las reglas rechazan una segunda escritura de `aporteId` en la visita.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-9-mi-aporte-llega-aunque-no-tenga-conexion-y-lo-ven-todos.md`
+  summary: Prueba de que la pantalla destruida no recibe avisos de aportes (`OnDestroy` por reflexión, como `PruebasCuentas.Destruir`).
+  evidence: Hueco de verificación; `PantallaMapa` solo se destruye al cerrar la app.

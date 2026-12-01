@@ -158,13 +158,13 @@ namespace PriceMap.Tests.EditMode
             Disponer(); return v.Id;
         }
         ServicioAportes aportes;
-        ServicioAportes AbrirPasos(int cantidad = 3)
+        ServicioAportes AbrirPasos(int cantidad = 3, Func<int, Task> esperar = null)
         {
             var conceptos = cantidad == 0 ? Array.Empty<Concepto>() : cantidad == 1
                 ? new[] { PruebasFlujoPregunta.Concepto(valor: ValorPrecio.Fijo(4000)) }
                 : new[] { PruebasFlujoPregunta.Concepto(valor: ValorPrecio.Fijo(4000), variante: true), PruebasFlujoPregunta.Concepto("otra") };
             var lugar = new Lugar("lugar-1", "Sitio 1", "Clínica", default, default, conceptos: conceptos);
-            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora);
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora, esperar);
             Poner(1); pantalla.AbrirPendientes(); Disponer(); return aportes;
         }
         void Pulsar(string texto) => Tocar(pantalla.PreguntaVista.Botones.First(b => b.anuncio == texto).boton);
@@ -190,11 +190,11 @@ namespace PriceMap.Tests.EditMode
         }
         // ── Historia 4.6: tramos de gasto en hostelería ──
         static readonly string[] TextosTramo = { "Menos de 10 €", "10–20 €", "20–30 €", "30–50 €", "Más de 50 €" };
-        ServicioAportes AbrirBar()
+        ServicioAportes AbrirBar(Func<int, Task> esperar = null)
         {
             var lugar = new Lugar("lugar-1", "Bar Cachón", "Bar", Plantilla.Hosteleria, default,
                 conceptos: new[] { PruebasFlujoPregunta.Concepto(valor: ValorPrecio.Fijo(4000)) });
-            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora);
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora, esperar);
             Poner(1); pantalla.AbrirPendientes(); Disponer(); return aportes;
         }
         async Task<HojaPregunta> AbrirValoracion()
@@ -494,6 +494,83 @@ namespace PriceMap.Tests.EditMode
             Assert.IsTrue(pantalla.PreguntaVista.Botones.Any(b => b.anuncio == "Enviando…"));
             respuesta.SetResult(Resultado<bool>.Exito(true)); await envio;
             Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+        }
+        // ── Historia 4.9, parte 1: avisos del aporte sin conexión ──
+        const string ToastPendiente = "¡Gracias! Se enviará cuando tengas conexión";
+        async Task<TaskCompletionSource<Resultado<bool>>> EnviarSinConexion()
+        {
+            AbrirPasos(1, _ => Task.CompletedTask); Pulsar("Sí, he ido");
+            var respuesta = new TaskCompletionSource<Resultado<bool>>(); almacen.ResponderLote = () => respuesta.Task;
+            await aportes.Confirmar(); Disponer();
+            return respuesta;
+        }
+        [Test] public async Task SinConexion_ToastPendiente_YHojaCerrada()
+        {
+            await EnviarSinConexion();
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(ToastPendiente, pantalla.Toast.Texto.text);
+            Assert.AreEqual(1, aportes.Pendientes.Count);
+        }
+        [Test] public async Task SinConexion_PioneroMuestraElToastPendiente()
+        {
+            var lugar = new Lugar("lugar-1", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default);
+            LugarEnPanel(lugar);
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora,
+                _ => Task.CompletedTask, new PriceMap.Adaptadores.Datos.CatalogoConceptosJson());
+            var respuesta = new TaskCompletionSource<Resultado<bool>>(); almacen.ResponderLote = () => respuesta.Task;
+            Poner(1); pantalla.AbrirPendientes(); aportes.HasIdo(true); aportes.ElegirSugerido("corte-de-pelo");
+            await aportes.EnviarOtro(1400); Disponer();
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(ToastPendiente, pantalla.Toast.Texto.text);
+        }
+        [TestCase("ok", "Tu precio ya está publicado")]
+        [TestCase(ErroresServidor.SinPermiso, "No se pudo publicar tu precio: la visita ha caducado")]
+        [TestCase(ErroresServidor.Desconocido, "No se pudo enviar tu precio. Puedes repetirlo desde €")]
+        public async Task SinConexion_AlResolverse_AvisoConLaHojaCerrada(string salida, string texto)
+        {
+            var respuesta = await EnviarSinConexion();
+            respuesta.SetResult(salida == "ok" ? Resultado<bool>.Exito(true) : Resultado<bool>.Fallo(salida)); Disponer();
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(texto, pantalla.Toast.Texto.text);
+            Assert.IsTrue(pantalla.Toast.Visible); Assert.AreEqual(0, aportes.Pendientes.Count);
+            // Otro fallo: la visita vuelve al botón €
+            Assert.AreEqual(salida == ErroresServidor.Desconocido ? 1 : 0, visitas.Pendientes.Count);
+        }
+        async Task<TaskCompletionSource<Resultado<bool>>> TramoSinConexion()
+        {
+            AbrirBar(_ => Task.CompletedTask); Pulsar("Sí, he ido");
+            var respuesta = new TaskCompletionSource<Resultado<bool>>(); almacen.ResponderLote = () => respuesta.Task;
+            await aportes.ElegirTramo(1); Disponer();
+            Assert.AreEqual(PasoPregunta.Valorar, aportes.Flujo.Paso);
+            return respuesta;
+        }
+        [Test] public async Task SinConexion_BarSaltarValoracion_ToastPendiente()
+        {
+            await TramoSinConexion(); Pulsar("Saltar");
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(ToastPendiente, pantalla.Toast.Texto.text);
+        }
+        [Test] public async Task SinConexion_BarPublicadoAlValorar_LuegoGraciasNormal()
+        {
+            var respuesta = await TramoSinConexion();
+            respuesta.SetResult(Resultado<bool>.Exito(true)); Disponer();
+            Assert.AreEqual("Tu precio ya está publicado", pantalla.Toast.Texto.text);
+            Assert.IsNotNull(pantalla.PreguntaVista); Assert.AreEqual(PasoPregunta.Valorar, aportes.Flujo.Paso);
+            Pulsar("Saltar");
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+        }
+        [Test] public async Task SinConexion_AvisoConOtraPreguntaAbierta()
+        {
+            var respuesta = await EnviarSinConexion();
+            var otra = Poner(2); Assert.IsTrue(visitas.AbrirPregunta(otra)); Disponer();
+            Assert.IsNotNull(pantalla.PreguntaVista);
+            respuesta.SetResult(Resultado<bool>.Exito(true)); Disponer();
+            Assert.AreEqual("Tu precio ya está publicado", pantalla.Toast.Texto.text); Assert.IsTrue(pantalla.Toast.Visible);
+            Assert.IsNotNull(pantalla.PreguntaVista); Assert.AreEqual(otra, pantalla.PreguntaVista.VisitaId);
+        }
+        [Test] public async Task SinConexion_CambioDeCuenta_SinAviso()
+        {
+            var respuesta = await EnviarSinConexion();
+            auth.Poner(null); pantalla.Toast.Ocultar(); auth.Poner(CuentasFalsas.Ana);
+            respuesta.SetResult(Resultado<bool>.Exito(true)); Disponer();
+            Assert.IsFalse(pantalla.Toast.Visible);
+            Assert.AreEqual(0, aportes.Pendientes.Count);
         }
         [TestCase(true)] [TestCase(false)] public async Task Error_CaducadaORed(bool caducada)
         {

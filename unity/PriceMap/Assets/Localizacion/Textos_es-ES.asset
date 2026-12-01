@@ -1808,6 +1808,22 @@ MonoBehaviour:
     m_Localized: Calidad-precio
     m_Metadata:
       m_Items: []
+  - m_Id: 5151031561281536
+    m_Localized: "\xA1Gracias! Se enviar\xE1 cuando tengas conexi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447360
+    m_Localized: "Tu precio ya est\xE1 publicado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447361
+    m_Localized: 'No se pudo publicar tu precio: la visita ha caducado'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447362
+    m_Localized: "No se pudo enviar tu precio. Puedes repetirlo desde \u20AC"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

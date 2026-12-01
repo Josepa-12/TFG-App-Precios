@@ -12,7 +12,7 @@ using PriceMap.Adaptadores.Datos;
 namespace PriceMap.Tests.EditMode
 {
     /// <summary>Historia 4.4, parte 1: confirmar lo que pagué (lógica).</summary>
-    public class PruebasAportes
+    public partial class PruebasAportes
     {
         sealed class Preferencias : IPreferencias
         {

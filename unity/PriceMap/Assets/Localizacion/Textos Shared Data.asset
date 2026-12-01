@@ -1779,6 +1779,22 @@ MonoBehaviour:
     m_Key: pregunta.Criterio.calidad-precio
     m_Metadata:
       m_Items: []
+  - m_Id: 5151031561281536
+    m_Key: aporte.Pendiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447360
+    m_Key: aporte.Publicado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447361
+    m_Key: aporte.Caducado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447362
+    m_Key: aporte.Fallido
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
