@@ -563,6 +563,55 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(ValorPrecio.Rango(1500, 4000), desde.Valor);
         }
 
+        // Decisión del usuario (01/12): un precio oficial posterior al último aporte gana
+        [Test]
+        public void UnaDeclaracionPosteriorAlUltimoAporteGana()
+        {
+            var fuentes = new FuentesPrecio(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000)),
+                new[] { new Declaracion(ValorPrecio.Fijo(5500), Ahora.AddDays(-1)) }, new[] { F(4500, 10), F(5000, 12), F(6000, 15) });
+            var p = CalculadoraPrecio.Calcular(fuentes, Ahora);
+            Assert.AreEqual(ValorPrecio.Fijo(5500), p.Valor);
+            Assert.AreEqual(TipoOrigen.Declarado, p.Origen.Tipo);
+            Assert.AreEqual(Ahora.AddDays(-1), p.Frescura.Value.UltimaConfirmacion);
+        }
+
+        [Test]
+        public void UnaDeclaracionFuturaNoGanaAUnAporteDeAhora()
+        {
+            // Reloj del servidor adelantado: las dos fechas se limitan a "ahora" y con la misma fecha mandan los clientes
+            var fuentes = new FuentesPrecio(Plantilla.ServicioLocal, null,
+                new[] { new Declaracion(ValorPrecio.Fijo(5500), Ahora.AddMinutes(2)) }, new[] { F(4500, 10), F(5000, 12), F(6000, 0) });
+            Assert.AreEqual(TipoOrigen.Clientes, CalculadoraPrecio.Calcular(fuentes, Ahora).Origen.Tipo);
+        }
+
+        [Test]
+        public void UnaWebConsultadaDespuesDelUltimoAporteGana()
+        {
+            var p = Con(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000), Ahora.AddDays(-1)), F(4500, 10), F(5000, 12), F(6000, 15));
+            Assert.AreEqual(ValorPrecio.Fijo(4000), p.Valor);
+            Assert.AreEqual(TipoOrigen.Web, p.Origen.Tipo);
+        }
+
+        [Test]
+        public void ConLaMismaFechaOUnAportePosteriorMandanLosClientes()
+        {
+            var mismaFecha = Con(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000), Ahora.AddDays(-10)), F(4500, 10), F(5000, 12), F(6000, 15));
+            Assert.AreEqual(TipoOrigen.Clientes, mismaFecha.Origen.Tipo);
+            var posterior = new FuentesPrecio(Plantilla.ServicioLocal, null,
+                new[] { new Declaracion(ValorPrecio.Fijo(5500), Ahora.AddDays(-5)) }, new[] { F(4500, 10), F(5000, 12), F(6000, 2) });
+            var p = CalculadoraPrecio.Calcular(posterior, Ahora);
+            Assert.AreEqual(TipoOrigen.Clientes, p.Origen.Tipo);
+            Assert.AreEqual(ValorPrecio.Fijo(5000), p.Valor);
+        }
+
+        [Test]
+        public void UnaWebAConsultarNoTieneFechaYMandanLosClientes()
+        {
+            var p = Con(Plantilla.ServicioLocal, new PrecioWeb(null, UrlAreas, Ahora.AddDays(-1)), F(1000, 10), F(1200, 12), F(1400, 15));
+            Assert.AreEqual(TipoOrigen.Clientes, p.Origen.Tipo);
+            Assert.AreEqual(ValorPrecio.Fijo(1200), p.Valor);
+        }
+
         [Test]
         public void LosUmbralesDeLosClientesVienenDeParametrosNegocio()
         {

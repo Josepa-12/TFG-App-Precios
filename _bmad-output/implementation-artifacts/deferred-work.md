@@ -432,3 +432,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-10-mandan-los-clientes.md`
   summary: Prueba de la ficha con un precio de clientes («Según N clientes» y su anuncio de TalkBack) cuando la 4.10b meta los aportes en `FuentesPrecio`.
   evidence: Hueco de verificación de la 4.10a; hoy ningún camino real rellena `FuentesPrecio.Aportes`.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-10-oficial-mas-nuevo-gana.md`
+  summary: Para «gana lo oficial más nuevo», la web usa su fecha de consulta: una web releída con el mismo precio taparía a los clientes; decidir si la web solo cuenta cuando su importe cambia (o guardar la fecha del cambio).
+  evidence: Revisión del cambio (medium, producto); la pregunta sobre el precio oficial más nuevo ya la respondió el usuario el 01/12 (gana lo oficial).

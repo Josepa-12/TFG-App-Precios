@@ -17,8 +17,9 @@ namespace PriceMap.Dominio
 
         /// <summary>
         /// Con al menos <see cref="ParametrosNegocio.MinAportesClientes"/> aportes de los últimos
-        /// <see cref="ParametrosNegocio.VentanaAportesDias"/> días mandan los clientes («según N clientes»); si no,
-        /// la declaración válida más reciente del negocio; si no hay, la web oficial; si tampoco, "sin precio".
+        /// <see cref="ParametrosNegocio.VentanaAportesDias"/> días mandan los clientes («según N clientes»), salvo que
+        /// la fuente oficial que manda tenga fecha posterior al último aporte; si no, la declaración válida más reciente
+        /// del negocio; si no hay, la web oficial; si tampoco, "sin precio".
         /// </summary>
         public static PrecioMostrado Calcular(FuentesPrecio fuentes, DateTime ahora)
         {
@@ -26,7 +27,15 @@ namespace PriceMap.Dominio
 
             var oficial = Oficial(fuentes, ahora);
             var clientes = DeClientes(fuentes, oficial.Valor?.Forma, ahora);
-            return clientes ?? oficial;
+            if (clientes == null) return oficial;
+            // Un precio oficial con fecha posterior al último aporte gana: el negocio lo cambió después (decisión del
+            // usuario, 01/12). Sin fecha (web «a consultar», sin precio), mandan los clientes
+            // Las dos fechas en UTC y nunca después de "ahora", como la de los aportes
+            var fechaOficial = oficial.Frescura?.UltimaConfirmacion;
+            if (!fechaOficial.HasValue) return clientes;
+            var oficialComparable = Comparable(fechaOficial.Value);
+            if (oficialComparable > Comparable(ahora)) oficialComparable = Comparable(ahora);
+            return oficialComparable > clientes.Frescura.Value.UltimaConfirmacion ? oficial : clientes;
         }
 
         static PrecioMostrado Oficial(FuentesPrecio fuentes, DateTime ahora)
