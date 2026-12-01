@@ -1,10 +1,15 @@
-- [Memoria TFG viva](memoria-tfg-viva.md) — update docs/memoria-tfg.md after every decision/progress step
+﻿- [Memoria TFG viva](memoria-tfg-viva.md) — update docs/memoria-tfg.md after every decision/progress step
 - [Sin commits sin revisión](sin-commits-sin-revision.md) — no commit/push hasta que el usuario revise; trabajar en rama "revision"
 - [BMAD sin saltar pasos](bmad-sin-saltar-pasos.md) — ejecutar todos los pasos de los flujos BMAD, incluido el pulido final
 - [Commit de seguridad](commit-de-seguridad.md) — commit al terminar implementación+revisión, antes de la revisión del usuario
 - [Nombre de la app: PriceMap](nombre-app-pricemap.md) — PriceMap, com.pricemap.app, mapa OSM sin Cesium
 - [Ahorrar tokens](ahorrar-tokens.md) — usar CLAUDE.md como mapa, leer solo rangos, mantenerlo al día
-- [Estado del trabajo](estado-planificacion-app-final.md) — épica 2, pantalla de inicio, 3.1, 3.2 y 3.3 hechas; arreglos tras la primera prueba en el Redmi (cono, hoja del buscador) ya en origin/unity; siguiente: 3.4 y seguir la prueba en el móvil
+- [Estado del trabajo](estado-planificacion-app-final.md) — épica 4: 4.1–4.9 hechas, sin push; siguiente la 4.10
 - [Captura al cerrar historia](captura-al-cerrar-historia.md) — página Artifact con capturas de lo hecho al terminar cada historia; maqueta antes de cambios visuales
 - [Ritmo de la tanda seguida](ritmo-implementacion-seguida.md) — preguntas una a una, parar por épica, subagentes sí, commit por historia
 - [Tokens en la pregunta de tamaño](tokens-en-pregunta-tamano.md) — al preguntar si se parte un spec, decir cuántos tokens mide el total
+- [Pruebas por épica](pruebas-por-epica.md) — en una épica solo sus pruebas; suite entera, APK y captura completa al cerrarla
+- [Codex implementa](codex-implementa.md) — Claude orquesta con BMAD y revisa; el código de la app lo escribe Codex
+- [Pruebas sin gastar tokens](pruebas-sin-gastar-tokens.md) — filtros estrechos, solo resúmenes de XML/log, sin repetir ejecuciones ni capturas
+- [Todo en español](todo-en-espanol.md) — respuestas y ventanas de preguntas siempre en español
+- [Commit de la memoria](commit-de-la-memoria.md) — antes de quedarse sin uso, copiar la memoria a la rama memoria-claude y commit

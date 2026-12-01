@@ -4,6 +4,7 @@ description: "Al terminar cada historia, enseñar al usuario capturas de lo hech
 metadata:
   node_type: memory
   type: feedback
+  originSessionId: c257d298-92fd-4033-a89d-7438d119e386
   modified: 2026-11-18T17:33:06.613Z
 ---
 

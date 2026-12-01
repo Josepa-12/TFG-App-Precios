@@ -4,6 +4,7 @@ description: El usuario se queja del gasto de tokens; orientarse con CLAUDE.md y
 metadata:
   node_type: memory
   type: feedback
+  originSessionId: b1b4b4c2-75da-40a8-bca6-1401bc506558
   modified: 2026-11-18T11:17:27.328Z
 ---
 

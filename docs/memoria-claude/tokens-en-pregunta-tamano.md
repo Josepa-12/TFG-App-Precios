@@ -4,6 +4,7 @@ description: "Al preguntar si se parte un spec, decir en la misma pregunta cuán
 metadata:
   node_type: memory
   type: feedback
+  originSessionId: cffeac96-5af7-44d9-bab5-4bacb122525a
   modified: 2026-11-21T12:53:27.329Z
 ---
 

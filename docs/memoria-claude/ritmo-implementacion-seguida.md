@@ -4,6 +4,7 @@ description: "Cómo implementar las historias pendientes seguidas (decidido el 1
 metadata:
   node_type: memory
   type: feedback
+  originSessionId: fa0bf7c4-8209-4b0f-8639-26ecf0b3667c
   modified: 2026-11-18T11:50:52.125Z
 ---
 

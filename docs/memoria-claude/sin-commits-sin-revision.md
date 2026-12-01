@@ -4,6 +4,7 @@ description: "No commit (ni push) hasta que el usuario revise el código; trabaj
 metadata:
   node_type: memory
   type: feedback
+  originSessionId: 23d4ca8f-b3cc-42b6-bad9-7492841632ae
   modified: 2026-11-16T14:11:52.279Z
 ---
 

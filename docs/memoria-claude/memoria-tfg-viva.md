@@ -4,6 +4,7 @@ description: Keep docs/memoria-tfg.md updated after every decision or progress s
 metadata:
   node_type: memory
   type: feedback
+  originSessionId: 23d4ca8f-b3cc-42b6-bad9-7492841632ae
   modified: 2026-11-12T11:43:31.071Z
 ---
 

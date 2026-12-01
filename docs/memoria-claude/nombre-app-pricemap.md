@@ -4,6 +4,7 @@ description: "La app final se llama PriceMap (no PrecioLocal); paquete Android c
 metadata:
   node_type: memory
   type: project
+  originSessionId: 7de4e3b9-6afd-463e-9d7d-e2f6f7816dc5
   modified: 2026-11-17T10:17:58.673Z
 ---
 

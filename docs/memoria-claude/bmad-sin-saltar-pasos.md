@@ -4,6 +4,7 @@ description: "En los flujos de BMAD, ejecutar todos los pasos (incluido el pulid
 metadata:
   node_type: memory
   type: feedback
+  originSessionId: a2a49772-2438-4b8d-8e40-6c77edcadd54
   modified: 2026-11-16T22:09:00.067Z
 ---
 
