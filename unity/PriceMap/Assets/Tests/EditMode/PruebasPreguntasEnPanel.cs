@@ -297,7 +297,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(PasoPregunta.QueUsaste, aportes.Flujo.Paso); Assert.AreEqual(0, pantalla.PreguntaVista.Tramos.Count);
         }
         [TestCase(2, 2000, 3000)] [TestCase(4, 5000, null)] [TestCase(0, 0, 1000)]
-        public async Task Tramos_ToqueEnvia_CierraConToast(int indice, int min, int? max)
+        public void Tramos_ToqueEnvia_CierraConToast(int indice, int min, int? max)
         {
             AbrirBar(); Pulsar("Sí, he ido");
             var respuesta = new TaskCompletionSource<Resultado<bool>>(); almacen.ResponderLote = () => respuesta.Task;
@@ -309,7 +309,8 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(1, vista.Tramos.Count(b => b.ClassListContains("pregunta-tramo-marcado")));
             Assert.AreEqual("Enviando…", vista.TextoEnviando.text);
             respuesta.SetResult(Resultado<bool>.Exito(true));
-            for (int i = 0; i < 20 && pantalla.PreguntaVista != null; i++) await Task.Yield();
+            Assert.AreEqual(PasoPregunta.Valorar, aportes.Flujo.Paso); Assert.IsNotNull(pantalla.PreguntaVista);
+            Pulsar("Saltar");
             Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
             var publico = almacen.Escrituras.First(e => e.ruta.StartsWith("lugares/"));
             Assert.AreEqual("tramo", publico.campos["forma"]); Assert.AreEqual("gasto-persona", publico.campos["conceptoId"]);

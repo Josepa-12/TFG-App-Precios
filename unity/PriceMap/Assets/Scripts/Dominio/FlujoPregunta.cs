@@ -25,6 +25,7 @@ namespace PriceMap.Dominio
         public OpcionPregunta Elegida { get; private set; }
         /// <summary>Hostelería: tras «Sí» se pide el tramo de gasto por persona, aunque haya conceptos.</summary>
         public bool EsHosteleria { get; }
+        public IReadOnlyList<string> Criterios { get; }
         public TramoGasto TramoElegido { get; private set; }
         public int? ImporteCent => Elegida?.ImporteCent;
         public int ImporteInicial => ImporteCent ??
@@ -47,6 +48,7 @@ namespace PriceMap.Dominio
             }
             Opciones = opciones.AsReadOnly();
             EsHosteleria = lugar.Plantilla == Plantilla.Hosteleria;
+            Criterios = CriteriosValoracion.De(lugar.Plantilla);
             Sugeridos = EsHosteleria || opciones.Count > 0 || sugeridos == null
                 ? (IReadOnlyList<ConceptoSugerido>)Array.Empty<ConceptoSugerido>()
                 : sugeridos.Where(s => s != null).ToList().AsReadOnly();
@@ -87,12 +89,15 @@ namespace PriceMap.Dominio
         public void Enviado()
         {
             if (Paso != PasoPregunta.OtroPrecio && Paso != PasoPregunta.Tramo) throw new InvalidOperationException("Respuesta fuera de paso.");
-            Ir(PasoPregunta.Gracias);
+            Ir(Criterios.Count > 0 ? PasoPregunta.Valorar : PasoPregunta.Gracias);
         }
-        public void Confirmar() { Exigir(PasoPregunta.TeCosto); Ir(PasoPregunta.Gracias); }
+        public void Confirmar() { Exigir(PasoPregunta.TeCosto); Ir(Criterios.Count > 0 ? PasoPregunta.Valorar : PasoPregunta.Gracias); }
+        public void Valorar() { Exigir(PasoPregunta.Valorar); Ir(PasoPregunta.Gracias); }
+        public void Saltar() { Exigir(PasoPregunta.Valorar); Ir(PasoPregunta.Gracias); }
         /// <summary>False en el primer paso: la aplicación debe aplazar.</summary>
         public bool Atras()
         {
+            if (Paso == PasoPregunta.Valorar) return false;
             if (Paso == PasoPregunta.Gracias || Paso == PasoPregunta.GraciasNoFui || anteriores.Count == 0) return false;
             Paso = anteriores.Pop();
             return true;

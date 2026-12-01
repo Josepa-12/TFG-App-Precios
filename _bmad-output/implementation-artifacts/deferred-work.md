@@ -376,3 +376,11 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-7-ser-el-primero-en-dar-un-precio.md`
   summary: En la 4.10/4.11, decidir quién es de verdad pionero (hoy todo aporte en un sitio sin conceptos en la app sale `tipo: pionero` y el tipo no se guarda) y tratar los ids de `conceptos-sugeridos.json` como contrato: no renombrarlos ni reutilizarlos; la 4.10 debe sacar de ahí nombre y unidad de esos aportes y ver cómo conviven con conceptos que el negocio declare luego con el mismo id.
   evidence: Revisión de la 4.7a, hallazgos 5 y 6 (medium): hasta que se lean los aportes, varios clientes cobrarían el premio de pionero.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-8-valorar-si-quiero.md`
+  summary: 4.8b, pantalla de la valoración: tres filas de cinco estrellas vectoriales (`Painter2D`, 48 dp por estrella), «Enviar valoración» activo con al menos un criterio, «Saltar» siempre, cuenta de pasos (hostelería pasa de «2 DE 2»), TalkBack ajustable («Calidad, 3 de 5 estrellas», subir/bajar 1) y capturas `pregunta-valorar*` (claro, oscuro, 200 %); maqueta antes.
+  evidence: Decisión del usuario del 30/11: la 4.8 (unos 2.600 tokens) se parte en lógica y reglas (4.8a) y pantalla (4.8b).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-8-valorar-si-quiero.md`
+  summary: Si el lote de la valoración (o del aporte) falla después de los 8 s, `Valorado`/`AporteCreado` ya se lanzaron; la 4.11 (monedas) debe decidir cómo deshacerlo.
+  evidence: `ServicioAportes.Valorar` da por buena la valoración al pasar la espera y no observa el fallo tardío; daño real solo cuando la 4.11 escuche esos eventos (sin verificar).

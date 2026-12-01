@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using PriceMap.Dominio;
 
@@ -26,6 +27,7 @@ namespace PriceMap.Aplicacion
         public event Action<Visita> PreguntaRespondida;
         public event Action<Visita> PreguntaAplazada;
         public event Action<Aporte> AporteCreado;
+        public event Action<Valoracion> Valorado;
 
         public ServicioAportes(ServicioCuentas cuentas, ServicioVisitas visitas, IAportes aportes,
             Func<string, Lugar> buscar, Func<DateTime> reloj = null, Func<int, Task> esperar = null,
@@ -47,11 +49,11 @@ namespace PriceMap.Aplicacion
         }
         void Seguir()
         {
-            if (cerrado || respondiendo || Enviando) return;
+            if (cerrado || respondiendo || Enviando || Flujo?.Paso == PasoPregunta.Valorar) return;
             var abierta = visitas.PreguntaAbierta;
             if (abierta == null)
             {
-                if (Flujo?.Paso == PasoPregunta.Gracias || Flujo?.Paso == PasoPregunta.GraciasNoFui) return;
+                if (Flujo?.Paso == PasoPregunta.Gracias || Flujo?.Paso == PasoPregunta.GraciasNoFui || Flujo?.Paso == PasoPregunta.Valorar) return;
                 visita = null; Flujo = null;
             }
             else if (visita?.Id != abierta.Id || propietario != cuentas.Usuario?.Uid)
@@ -105,6 +107,7 @@ namespace PriceMap.Aplicacion
         public void Atras()
         {
             if (cerrado || Enviando) return;
+            if (Flujo?.Paso == PasoPregunta.Valorar) { Saltar(); return; }
             if (Terminada()) { Limpiar(); return; }
             if (!Puede()) return;
             if (!Flujo.Atras()) MasTarde();
@@ -113,6 +116,7 @@ namespace PriceMap.Aplicacion
         public void MasTarde()
         {
             if (cerrado || Enviando) return;
+            if (Flujo?.Paso == PasoPregunta.Valorar) { Saltar(); return; }
             if (Terminada()) { Limpiar(); return; }
             if (visita == null) return;
             var aplazada = visita;
@@ -145,6 +149,39 @@ namespace PriceMap.Aplicacion
         {
             if (!Puede() || Flujo.Paso != PasoPregunta.Tramo) return;
             await EnviarPrecio(() => Aporte.DeTramo(visita.LugarId, Flujo.ElegirTramo(indice)), Flujo.Enviado);
+        }
+        public async Task Valorar(System.Collections.Generic.IReadOnlyDictionary<string, int> criterios)
+        {
+            if (cerrado || Enviando || Flujo?.Paso != PasoPregunta.Valorar || visita == null || propietario != cuentas.Usuario?.Uid || !cuentas.EsCliente || cuentas.Borrando) return;
+            if (criterios != null && criterios.Keys.Any(clave => !Flujo.Criterios.Contains(clave)))
+            { Error = ErroresServidor.NoValido; Cambiado?.Invoke(); return; }
+            Valoracion valoracion;
+            try { valoracion = new Valoracion(visita.LugarId, criterios); }
+            catch (ArgumentException) { Error = ErroresServidor.NoValido; Cambiado?.Invoke(); return; }
+            var uid = propietario; var v = visita; var turno = sesion;
+            Enviando = true; Error = null; Cambiado?.Invoke();
+            var envio = EnviarValoracion(uid, v, valoracion);
+            var primero = await Task.WhenAny(envio, esperar(ParametrosNegocio.AporteEsperaSegundos * 1000));
+            var resultado = primero == envio ? await envio : Resultado<bool>.Exito(true);
+            if (cerrado || turno != sesion || cuentas.Usuario?.Uid != uid || !cuentas.EsCliente) return;
+            Enviando = false;
+            if (resultado.Ok) { Flujo.Valorar(); Valorado?.Invoke(valoracion); }
+            else if (resultado.Error == ErroresServidor.SinPermiso) { Flujo.Saltar(); }
+            else Error = resultado.Error;
+            if (Flujo.Paso == PasoPregunta.Gracias && visitas.PreguntaAbierta != null && visitas.PreguntaAbierta.Id != v.Id) Seguir();
+            Cambiado?.Invoke();
+        }
+        public void Saltar()
+        {
+            if (cerrado || Enviando || Flujo?.Paso != PasoPregunta.Valorar) return;
+            Flujo.Saltar();
+            if (visitas.PreguntaAbierta != null && visitas.PreguntaAbierta.Id != visita.Id) Seguir();
+            Cambiado?.Invoke();
+        }
+        async Task<Resultado<bool>> EnviarValoracion(string uid, Visita v, Valoracion valoracion)
+        {
+            try { return await aportes.Valorar(uid, v, valoracion); }
+            catch { return Resultado<bool>.Fallo(ErroresServidor.Desconocido); }
         }
         async Task EnviarPrecio(Func<Aporte> crear, Action terminar)
         {

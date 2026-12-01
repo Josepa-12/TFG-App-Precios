@@ -156,6 +156,11 @@ service cloud.firestore {
       let d = request.resource.data;
       let cambios = d.diff(resource.data).affectedKeys();
       return estadoValido(d.estado) && (cambios.hasOnly(['estado'])
+        || (cambios.hasOnly(['valoracionId']) && resource.data.aporteHecho == true && !('valoracionId' in resource.data)
+          && d.valoracionId.matches('^[A-Za-z0-9]{20}$')
+          && !exists(/databases/$(database)/documents/usuarios/$(uid)/valoraciones/$(d.valoracionId))
+          && existsAfter(/databases/$(database)/documents/usuarios/$(uid)/valoraciones/$(d.valoracionId))
+          && getAfter(/databases/$(database)/documents/usuarios/$(uid)/valoraciones/$(d.valoracionId)).data.visitaId == visitaId)
         || (cambios.hasOnly(['estado', 'aporteHecho', 'aporteId'])
           && resource.data.aporteHecho == false && !('aporteId' in resource.data)
           && d.aporteHecho == true && d.aporteId is string
@@ -187,6 +192,42 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)/aportes/$(aporteId))
         && parejaIgual(request.resource.data,
           getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/aportes/$(aporteId)).data);
+    }
+    function valoracionValida(d, id, privada) {
+      return id.matches('^[A-Za-z0-9]{20}$')
+        && d.keys().hasAll(['lugarId', 'criterios', 'creado'])
+        && d.keys().hasOnly(privada ? ['lugarId', 'criterios', 'creado', 'visitaId'] : ['lugarId', 'criterios', 'creado'])
+        && identificadorValido(d.lugarId) && d.creado == request.time
+        && d.criterios is map && d.criterios.size() >= 1 && d.criterios.size() <= 3
+        && d.criterios.keys().hasOnly(['calidad', 'servicio', 'ambiente', 'instalaciones', 'atencion', 'calidad-precio'])
+        && puntuacionValida(d.criterios, 'calidad') && puntuacionValida(d.criterios, 'servicio')
+        && puntuacionValida(d.criterios, 'ambiente') && puntuacionValida(d.criterios, 'instalaciones')
+        && puntuacionValida(d.criterios, 'atencion') && puntuacionValida(d.criterios, 'calidad-precio')
+        && (!privada || (d.visitaId is string && d.visitaId.matches('^[a-z0-9-]{1,60}_[0-9]{8}$')));
+    }
+    function puntuacionValida(m, k) { return !(k in m) || (m[k] is int && m[k] >= 1 && m[k] <= 5); }
+    function valoracionPareja(a, b) { return a.diff(b).affectedKeys().hasOnly(['visitaId']); }
+    function visitaValorada(uid, d, id) {
+      let ruta = /databases/$(database)/documents/usuarios/$(uid)/visitas/$(d.visitaId);
+      let antes = get(ruta).data; let despues = getAfter(ruta).data;
+      return antes.lugarId == d.lugarId && antes.aporteHecho == true && !('valoracionId' in antes)
+        && antes.creado <= request.time && request.time - antes.creado < duration.value(7, 'd')
+        && despues.valoracionId == id;
+    }
+    match /usuarios/{uid}/valoraciones/{id} {
+      allow read: if esDueno(uid);
+      allow delete: if esDueno(uid) && !existsAfter(/databases/$(database)/documents/usuarios/$(uid));
+      allow create: if esDueno(uid) && esCliente() && valoracionValida(request.resource.data, id, true)
+        && !exists(/databases/$(database)/documents/lugares/$(request.resource.data.lugarId)/valoraciones/$(id))
+        && valoracionPareja(request.resource.data, getAfter(/databases/$(database)/documents/lugares/$(request.resource.data.lugarId)/valoraciones/$(id)).data)
+        && visitaValorada(uid, request.resource.data, id);
+    }
+    match /lugares/{lugarId}/valoraciones/{id} {
+      allow read: if true;
+      allow create: if esCliente() && valoracionValida(request.resource.data, id, false)
+        && request.resource.data.lugarId == lugarId
+        && !exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)/valoraciones/$(id))
+        && valoracionPareja(request.resource.data, getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/valoraciones/$(id)).data);
     }
   }
 }

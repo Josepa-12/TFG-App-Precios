@@ -100,6 +100,16 @@ namespace PriceMap.UI
             }
             var paso = flujo?.Paso ?? PasoPregunta.HasIdo;
             if (paso == PasoPregunta.Gracias || paso == PasoPregunta.GraciasNoFui) return;
+            if (paso == PasoPregunta.Valorar)
+            {
+                Titulo = Linea("¿Quieres valorar este lugar?", "t-title");
+                Explicacion = Linea("La valoración es opcional.");
+                if (!string.IsNullOrEmpty(error)) ErrorEnvio = Linea(T(ClavesTexto.PreguntaError), "pregunta-error");
+                MasTarde = Boton("Saltar", () => servicio?.Saltar(), "pregunta-principal");
+                foreach (var criterio in flujo.Criterios) Linea(criterio, "t-body");
+                foreach (var b in Botones) b.boton.SetEnabled(!enviando);
+                return;
+            }
             if (paso != PasoPregunta.HasIdo)
             {
                 var fila = new VisualElement(); fila.AddToClassList("pregunta-navegacion"); Contenido.Add(fila);

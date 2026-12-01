@@ -202,6 +202,152 @@ namespace PriceMap.Tests.EditMode
         // ── Historia 4.6: tramos de gasto en hostelería ──
         static Lugar Bar() => new Lugar("clinica-areas", "Bar Cachón", "Bar", Plantilla.Hosteleria, default,
             conceptos: new[] { PruebasFlujoPregunta.Concepto() });
+        static Lugar Ocio() => new Lugar("parque-ocio", "Parque", "Ocio", Plantilla.Ocio, default,
+            conceptos: new[] { PruebasFlujoPregunta.Concepto() });
+        static Lugar Local() => new Lugar("clinica-local", "Clínica", "Local", Plantilla.ServicioLocal, default,
+            conceptos: new[] { PruebasFlujoPregunta.Concepto() });
+        async Task LlegarAValorar(ServicioAportes s)
+        {
+            s.HasIdo(true); await s.ElegirTramo(1); Assert.AreEqual(PasoPregunta.Valorar, s.Flujo.Paso);
+        }
+        static Dictionary<string, int> Puntuacion(int valor) => new Dictionary<string, int> { ["calidad"] = valor };
+        [Test] public async Task ValoracionParcial_LoteExacto_GraciasYEvento()
+        {
+            var s = Abrir(Bar()); int valoradas = 0; Valoracion valoracion = null; s.Valorado += v => { valoradas++; valoracion = v; };
+            await LlegarAValorar(s); int desde = almacen.Escrituras.Count; await s.Valorar(Puntuacion(4));
+            Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.AreEqual(1, valoradas);
+            var valoracionEscrituras = almacen.Escrituras.Skip(desde).ToList();
+            Assert.AreEqual(3, valoracionEscrituras.Count);
+            var publico = valoracionEscrituras[0]; var privado = valoracionEscrituras[1]; var visita = valoracionEscrituras[2];
+            Assert.AreEqual("lugares/clinica-areas/valoraciones/" + valoracion.Id, publico.ruta);
+            Assert.AreEqual("usuarios/" + Uid + "/valoraciones/" + valoracion.Id, privado.ruta);
+            Assert.AreEqual(ServicioVisitas.Coleccion(Uid) + "/" + IdHoy, visita.ruta);
+            CollectionAssert.AreEquivalent(new[] { "lugarId", "criterios", "creado" }, publico.campos.Keys);
+            CollectionAssert.AreEquivalent(new[] { "lugarId", "criterios", "creado", "visitaId" }, privado.campos.Keys);
+            CollectionAssert.AreEquivalent(new[] { "calidad" }, ((IReadOnlyDictionary<string, object>)publico.campos["criterios"]).Keys);
+            Assert.AreEqual(4, ((IReadOnlyDictionary<string, object>)publico.campos["criterios"])["calidad"]);
+            Assert.AreEqual(IdHoy, privado.campos["visitaId"]); Assert.AreEqual(valoracion.Id, visita.campos["valoracionId"]);
+        }
+        [TestCase("saltar")][TestCase("atras")][TestCase("mas-tarde")]
+        public async Task Valoracion_SaltarAtrasMasTarde_NoEscribeNiValora(string accion)
+        {
+            var s = Abrir(Bar()); int valoradas = 0; s.Valorado += _ => valoradas++; await LlegarAValorar(s);
+            if (accion == "saltar") s.Saltar(); else if (accion == "atras") s.Atras(); else s.MasTarde();
+            Assert.AreEqual(PasoPregunta.Gracias, s.Flujo?.Paso); Assert.AreEqual(0, valoradas);
+            Assert.False(almacen.Escrituras.Any(e => e.ruta.Contains("/valoraciones/")));
+        }
+        [TestCase(0)][TestCase(6)]
+        public async Task Valoracion_ValorInvalido_NoValidoSinLote(int valor)
+        {
+            var s = Abrir(Bar()); await LlegarAValorar(s); await s.Valorar(Puntuacion(valor));
+            Assert.AreEqual(PasoPregunta.Valorar, s.Flujo.Paso); Assert.AreEqual(ErroresServidor.NoValido, s.Error);
+            Assert.False(almacen.Escrituras.Any(e => e.ruta.Contains("/valoraciones/")));
+        }
+        [Test] public async Task Valoracion_NingunaPuntuada_NoValidoSinLote()
+        {
+            var s = Abrir(Bar()); await LlegarAValorar(s); await s.Valorar(new Dictionary<string, int>());
+            Assert.AreEqual(PasoPregunta.Valorar, s.Flujo.Paso); Assert.AreEqual(ErroresServidor.NoValido, s.Error);
+            Assert.False(almacen.Escrituras.Any(e => e.ruta.Contains("/valoraciones/")));
+        }
+        [Test] public async Task Valoracion_FalloRed_SigueEnValorar_YLuegoSalta()
+        {
+            var s = Abrir(Bar()); await LlegarAValorar(s); almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.SinConexion));
+            await s.Valorar(Puntuacion(4)); Assert.AreEqual(PasoPregunta.Valorar, s.Flujo.Paso); Assert.AreEqual(ErroresServidor.SinConexion, s.Error);
+            s.Saltar(); Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso);
+        }
+        [Test] public async Task Valoracion_SinPermiso_GraciasSinGuardarNiEvento()
+        {
+            var s = Abrir(Bar()); int valoradas = 0; s.Valorado += _ => valoradas++; await LlegarAValorar(s); almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.SinPermiso));
+            await s.Valorar(Puntuacion(4)); Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.AreEqual(0, valoradas);
+            Assert.False(almacen.Escrituras.Any(e => e.ruta.Contains("/valoraciones/")));
+        }
+        [Test] public async Task Valoracion_SinRespuesta_GraciasALos8s_YEventoUnaVez()
+        {
+            var plazo = new TaskCompletionSource<bool>(); var respuesta = new TaskCompletionSource<Resultado<bool>>(); int msEspera = 0;
+            var s = Abrir(Bar(), ms => { msEspera = ms; return plazo.Task; });
+            await LlegarAValorar(s); int valoradas = 0; s.Valorado += _ => valoradas++;
+            almacen.ResponderLote = () => respuesta.Task;
+            var envio = s.Valorar(Puntuacion(4));
+            Assert.False(envio.IsCompleted); Assert.True(s.Enviando); Assert.AreEqual(8000, msEspera);
+            plazo.SetResult(true); await envio;
+            Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.AreEqual(1, valoradas); Assert.False(s.Enviando);
+            respuesta.SetResult(Resultado<bool>.Exito(true)); await Task.Yield(); await s.Valorar(Puntuacion(4));
+            Assert.AreEqual(1, valoradas); Assert.False(s.Enviando);
+        }
+        [TestCase(true)] [TestCase(false)]
+        public async Task Valoracion_Excepcion_LiberaEnvio(bool sincrona)
+        {
+            var s = Abrir(Bar()); await LlegarAValorar(s);
+            almacen.ResponderLote = () => sincrona ? throw new InvalidOperationException() : Task.FromException<Resultado<bool>>(new InvalidOperationException());
+            await s.Valorar(Puntuacion(4));
+            Assert.AreEqual(ErroresServidor.Desconocido, s.Error); Assert.False(s.Enviando);
+            Assert.AreEqual(PasoPregunta.Valorar, s.Flujo.Paso);
+        }
+        [TestCase("saltar")] [TestCase("exito")] [TestCase("sin-permiso")]
+        public async Task Valoracion_OtraPregunta_ConservaValoracionYLuegoSigue(string salida)
+        {
+            var s = Abrir(Bar()); var otra = "otro_" + ahora.ToString("yyyyMMdd");
+            Poner(otra, ahora.AddHours(-1), "pendiente");
+            s.AporteCreado += _ => Assert.True(servicio.AbrirPregunta(otra));
+            await LlegarAValorar(s);
+            Assert.AreEqual(otra, servicio.PreguntaAbierta.Id);
+            if (salida == "saltar") s.Saltar();
+            else
+            {
+                if (salida == "sin-permiso") almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.SinPermiso));
+                await s.Valorar(Puntuacion(4));
+            }
+            Assert.AreEqual(PasoPregunta.HasIdo, s.Flujo.Paso); Assert.AreEqual(otra, servicio.PreguntaAbierta.Id);
+        }
+        [Test] public async Task Valoracion_ClaveDeOtraPlantilla_NoValidoSinLote()
+        {
+            var s = Abrir(Bar()); await LlegarAValorar(s); int cambios = 0; s.Cambiado += () => cambios++;
+            await s.Valorar(new Dictionary<string, int> { ["instalaciones"] = 4 });
+            Assert.AreEqual(ErroresServidor.NoValido, s.Error); Assert.AreEqual(1, cambios);
+            Assert.AreEqual(PasoPregunta.Valorar, s.Flujo.Paso);
+            Assert.False(almacen.Escrituras.Any(e => e.ruta.Contains("/valoraciones/")));
+        }
+        [TestCase(true)] [TestCase(false)]
+        public async Task Valoracion_Borrando_NoEnvia_PeroAtrasOMasTardeCierran(bool atras)
+        {
+            var s = Abrir(Bar()); await LlegarAValorar(s);
+            var confirmacion = new TaskCompletionSource<Resultado<bool>>();
+            auth.ResponderConfirmar = (_, __) => confirmacion.Task;
+            var borrado = cuentas.BorrarCuenta("clave"); Assert.True(cuentas.Borrando);
+            await s.Valorar(Puntuacion(4)); Assert.False(s.Enviando);
+            if (atras) s.Atras(); else s.MasTarde();
+            Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso);
+            Assert.False(almacen.Escrituras.Any(e => e.ruta.Contains("/valoraciones/")));
+            confirmacion.SetResult(Resultado<bool>.Fallo(ErroresCuenta.Cancelado)); await borrado;
+        }
+        [Test] public async Task Valoracion_DejaDeSerClienteDuranteEnvio_NoEmiteEvento()
+        {
+            var s = Abrir(Bar()); await LlegarAValorar(s); int valoradas = 0; s.Valorado += _ => valoradas++;
+            var respuesta = new TaskCompletionSource<Resultado<bool>>(); almacen.ResponderLote = () => respuesta.Task;
+            var envio = s.Valorar(Puntuacion(4));
+            auth.Poner(null);
+            almacen.Poner("usuarios/" + Uid, new Dictionary<string, object> { ["tipo"] = "negocio" });
+            auth.Poner(CuentasFalsas.Ana);
+            Assert.False(cuentas.EsCliente);
+            respuesta.SetResult(Resultado<bool>.Exito(true)); await envio;
+            Assert.AreEqual(0, valoradas); Assert.False(s.Enviando);
+        }
+        [Test] public async Task Pionero_Ocio_EnviarSugerido_PideValoracion()
+        {
+            var s = Abrir(Sitio("Tipo inventado", Plantilla.Ocio), catalogo: Real());
+            s.HasIdo(true); s.ElegirSugerido("entrada"); await s.EnviarOtro(1400);
+            Assert.AreEqual(PasoPregunta.Valorar, s.Flujo.Paso);
+            CollectionAssert.AreEquivalent(new[] { "instalaciones", "atencion", "calidad-precio" }, s.Flujo.Criterios);
+        }
+        [Test] public async Task Ocio_ConConceptos_PideCriteriosDeOcio()
+        {
+            var s = Abrir(Ocio()); s.HasIdo(true); await s.Confirmar(); Assert.AreEqual(PasoPregunta.Valorar, s.Flujo.Paso);
+            CollectionAssert.AreEquivalent(new[] { "instalaciones", "atencion", "calidad-precio" }, s.Flujo.Criterios);
+        }
+        [Test] public async Task ServicioLocal_NoPideValoracion()
+        {
+            var s = Abrir(Local()); s.HasIdo(true); await s.Confirmar(); Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso);
+        }
         [TestCase(0, 0, 1000)] [TestCase(2, 2000, 3000)] [TestCase(4, 5000, null)]
         public async Task Tramo_LoteConFormaTramo_YVisitaRespondida(int indice, int min, int? max)
         {
@@ -209,7 +355,7 @@ namespace PriceMap.Tests.EditMode
             s.AporteCreado += a => aporte = a; s.PreguntaRespondida += _ => respondidas++;
             s.HasIdo(true); Assert.AreEqual(PasoPregunta.Tramo, s.Flujo.Paso);
             await s.ElegirTramo(indice); await s.ElegirTramo(indice);
-            Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.IsNull(servicio.PreguntaAbierta); Assert.AreEqual(1, respondidas);
+            Assert.AreEqual(PasoPregunta.Valorar, s.Flujo.Paso); s.Saltar(); Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.IsNull(servicio.PreguntaAbierta); Assert.AreEqual(1, respondidas);
             Assert.AreEqual("tramo", aporte.Tipo); Assert.AreEqual(3, almacen.Escrituras.Count);
             var publico = almacen.Escrituras[0]; var privado = almacen.Escrituras[1]; var visita = almacen.Escrituras[2];
             CollectionAssert.AreEquivalent(new[] { "lugarId", "conceptoId", "forma", "minCent", "maxCent", "creado" }, publico.campos.Keys);
@@ -229,7 +375,7 @@ namespace PriceMap.Tests.EditMode
             s.Atras(); s.MasTarde(); await s.ElegirTramo(3);
             Assert.AreEqual(PasoPregunta.Tramo, s.Flujo.Paso); Assert.AreSame(TramoGasto.Todos[1], s.Flujo.TramoElegido);
             respuesta.SetResult(Resultado<bool>.Exito(true)); await envio;
-            Assert.False(s.Enviando); Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso);
+            Assert.False(s.Enviando); Assert.AreEqual(PasoPregunta.Valorar, s.Flujo.Paso); s.Saltar(); Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso);
         }
         [TestCase(ErroresServidor.SinPermiso)] [TestCase(ErroresServidor.CuotaAgotada)]
         public async Task Tramo_Error_SigueEnTramo(string error)
@@ -243,7 +389,7 @@ namespace PriceMap.Tests.EditMode
             if (error != ErroresServidor.SinPermiso)
             {
                 almacen.ResponderLote = null; await s.ElegirTramo(2);
-                Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.IsNull(s.Error);
+                Assert.AreEqual(PasoPregunta.Valorar, s.Flujo.Paso); s.Saltar(); Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.IsNull(s.Error);
             }
         }
         [Test] public void Tramo_AtrasVuelveAHasIdo_YFueraDePasoNoEnvia()

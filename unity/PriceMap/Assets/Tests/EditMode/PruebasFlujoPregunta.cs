@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using PriceMap.Dominio;
@@ -109,14 +110,14 @@ namespace PriceMap.Tests.EditMode
             f.HasIdo(true); Assert.AreEqual(PasoPregunta.QueUsaste, f.Paso);
             Assert.Throws<InvalidOperationException>(() => f.ElegirTramo(0));
         }
-        [Test] public void Tramo_ElegirYEnviadoDaLasGracias()
+        [Test] public void Tramo_ElegirYEnviadoVaAValorar()
         {
             var f = new FlujoPregunta(Bar(), Ahora);
             Assert.Throws<InvalidOperationException>(() => f.ElegirTramo(0));
             f.HasIdo(true);
             Assert.Throws<ArgumentException>(() => f.ElegirTramo(5)); Assert.Throws<ArgumentException>(() => f.ElegirTramo(-1));
             Assert.AreSame(TramoGasto.Todos[4], f.ElegirTramo(4)); Assert.AreEqual(PasoPregunta.Tramo, f.Paso);
-            f.Enviado(); Assert.AreEqual(PasoPregunta.Gracias, f.Paso); Assert.False(f.Atras());
+            f.Enviado(); Assert.AreEqual(PasoPregunta.Valorar, f.Paso); f.Saltar(); Assert.AreEqual(PasoPregunta.Gracias, f.Paso); Assert.False(f.Atras());
         }
         [Test] public void Aporte_DeTramo()
         {
@@ -175,6 +176,22 @@ namespace PriceMap.Tests.EditMode
             var a = new Aporte("chemabarber", "corte-de-pelo", 1400, tipo: "pionero");
             Assert.AreEqual("pionero", a.Tipo); Assert.AreEqual(FormaPrecio.Fijo, a.Forma); Assert.False(a.EsTramo);
             Assert.Throws<ArgumentException>(() => new Aporte("chemabarber", "corte-de-pelo", 0, tipo: "pionero"));
+        }
+        [Test] public void Valoracion_CriteriosPorPlantilla_YOpcional()
+        {
+            var bar = new FlujoPregunta(Bar(), Ahora); CollectionAssert.AreEquivalent(new[] { "calidad", "servicio", "ambiente" }, bar.Criterios);
+            bar.HasIdo(true); bar.ElegirTramo(0); bar.Enviado(); Assert.AreEqual(PasoPregunta.Valorar, bar.Paso); bar.Saltar(); Assert.AreEqual(PasoPregunta.Gracias, bar.Paso);
+            var ocio = new FlujoPregunta(new Lugar("ocio", "Ocio", "Ocio", Plantilla.Ocio, default, conceptos: Array.Empty<Concepto>()), Ahora, new[] { new ConceptoSugerido("pionero", "Pionero", "unidad") });
+            CollectionAssert.AreEquivalent(new[] { "instalaciones", "atencion", "calidad-precio" }, ocio.Criterios);
+            var local = new FlujoPregunta(new Lugar("local", "Local", "Local", Plantilla.ServicioLocal, default, conceptos: new[] { Concepto() }), Ahora);
+            local.HasIdo(true); Assert.AreEqual(PasoPregunta.TeCosto, local.Paso); local.Confirmar(); Assert.AreEqual(PasoPregunta.Gracias, local.Paso);
+        }
+        [Test] public void Valoracion_ParcialYValoresInvalidos()
+        {
+            var v = new Valoracion("bar-cachon", new Dictionary<string, int> { ["calidad"] = 4 }); Assert.AreEqual(4, v.Criterios["calidad"]);
+            Assert.Throws<ArgumentException>(() => new Valoracion("bar-cachon", new Dictionary<string, int>()));
+            Assert.Throws<ArgumentException>(() => new Valoracion("bar-cachon", new Dictionary<string, int> { ["calidad"] = 0 }));
+            Assert.Throws<ArgumentException>(() => new Valoracion("bar-cachon", new Dictionary<string, int> { ["calidad"] = 6 }));
         }
     }
 }
