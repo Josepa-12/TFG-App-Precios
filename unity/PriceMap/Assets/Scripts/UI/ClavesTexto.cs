@@ -31,6 +31,18 @@ namespace PriceMap.UI
         public const string PreguntaHoy = "pregunta.hoy";
         public const string PreguntaAyer = "pregunta.ayer";
         public const string PreguntaVisita = "pregunta.visita";
+        public const string ValoracionTitulo = "pregunta.ValoracionTitulo";
+        public const string ValoracionTexto = "pregunta.ValoracionTexto";
+        public const string ValoracionEnviar = "pregunta.ValoracionEnviar";
+        public const string ValoracionSaltar = "pregunta.ValoracionSaltar";
+        public const string ValoracionSinPuntuar = "pregunta.ValoracionSinPuntuar";
+        public const string ValoracionEstrellas = "pregunta.ValoracionEstrellas";
+        public const string CriterioCalidad = "pregunta.Criterio.calidad";
+        public const string CriterioServicio = "pregunta.Criterio.servicio";
+        public const string CriterioAmbiente = "pregunta.Criterio.ambiente";
+        public const string CriterioInstalaciones = "pregunta.Criterio.instalaciones";
+        public const string CriterioAtencion = "pregunta.Criterio.atencion";
+        public const string CriterioCalidadprecio = "pregunta.Criterio.calidad-precio";
         public const string PreguntaPaso = "pregunta.Paso";
         public const string PreguntaHasIdo = "pregunta.HasIdo";
         public const string PreguntaSiFui = "pregunta.SiFui";
@@ -666,6 +678,8 @@ namespace PriceMap.UI
             PrecioEuro,
             PreguntaNotificacionTitulo, PreguntaNotificacionTexto,
             PreguntasTitulo, PreguntasSubtitulo, PreguntasCaducan, PreguntasAnuncio, PreguntasNinguna, PreguntasCerrar, PreguntasHoy, PreguntasAyer, PreguntaHoy, PreguntaAyer, PreguntaVisita, PreguntaMasTarde,
+            ValoracionTitulo, ValoracionTexto, ValoracionEnviar, ValoracionSaltar, ValoracionSinPuntuar, ValoracionEstrellas,
+            CriterioCalidad, CriterioServicio, CriterioAmbiente, CriterioInstalaciones, CriterioAtencion, CriterioCalidadprecio,
             LlegadaTitulo, LlegadaA, LlegadaCierre, LlegadaAnuncio,
             BienvenidaTituloPrecios, BienvenidaMira, BienvenidaNegocios, BienvenidaGuia, BienvenidaSiguiente,
             BienvenidaTituloPrivacidad, BienvenidaPrivacidadUbicacion, BienvenidaPrivacidadEnvios,

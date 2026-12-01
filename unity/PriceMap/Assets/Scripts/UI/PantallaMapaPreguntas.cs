@@ -145,6 +145,7 @@ namespace PriceMap.UI
                 exclusivoAntesPreguntas = accesibilidad.Exclusivo;
                 PreguntaVista = new HojaPregunta(visita, lugaresPreguntas?.Buscar(visita.LugarId), AplazarPregunta, aportesPreguntas);
                 var nueva = PreguntaVista;
+                nueva.ValoracionCambiada += fila => accesibilidad.RefrescarEtiqueta(fila);
                 nueva.PrecioCambiado += () =>
                 {
                     accesibilidad.RefrescarEtiqueta(nueva.Numero);
@@ -167,6 +168,7 @@ namespace PriceMap.UI
             vista.ConServicio(aportesPreguntas);
             vista.Pintar(flujo, aportesPreguntas?.Error, aportesPreguntas?.Enviando ?? false);
             if (vista.Regla != null) DeclararPrecio(vista);
+            else if (vista.Criterios.Count > 0) DeclararValorar(vista);
             else
             {
                 accesibilidad.Texto(vista.Titulo, () => vista.Titulo.text, enModal: true, grupo: vista,
@@ -180,6 +182,28 @@ namespace PriceMap.UI
             }
             accesibilidad.Exclusivo = vista; ModalNuevo(); accesibilidad.Reconstruir(); accesibilidad.PedirFoco(vista.ErrorEnvio ?? vista.Titulo);
             ColocarBotonPreguntas();
+        }
+        void DeclararValorar(HojaPregunta vista)
+        {
+            void Texto(Label texto)
+            {
+                if (texto != null) accesibilidad.Texto(texto, () => texto.text, enModal: true, grupo: vista,
+                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(texto); });
+            }
+            Texto(vista.Titulo); Texto(vista.Explicacion);
+            foreach (var criterio in vista.Criterios)
+            {
+                var c = criterio;
+                accesibilidad.Ajustable(c.fila, () => HojaPregunta.NombreCriterio(c.id), () => vista.ValorCriterio(c.id),
+                    () => vista.Puntuar(c.id, vista.Puntuacion(c.id) + 1),
+                    () => vista.Puntuar(c.id, vista.Puntuacion(c.id) - 1), enModal: true, grupo: vista,
+                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(c.fila); });
+            }
+            Texto(vista.ErrorEnvio);
+            foreach (var b in vista.Botones)
+                accesibilidad.Boton(b.boton, () => b.anuncio, () => { if (b.boton.enabledInHierarchy) b.accion(); },
+                    enModal: true, grupo: vista,
+                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(b.boton); });
         }
         void DeclararPrecio(HojaPregunta vista)
         {

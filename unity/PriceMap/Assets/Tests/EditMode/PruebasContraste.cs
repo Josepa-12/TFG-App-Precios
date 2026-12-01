@@ -57,6 +57,15 @@ namespace PriceMap.Tests.EditMode
             return claro;
         }
 
+        /// <summary>Historia 4.8b: las estrellas de la valoración (gráfico) ≥ 3:1 sobre surface.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EstrellaDeValoracionContrasta(bool oscuro)
+        {
+            var c = Tema(oscuro);
+            Assert.GreaterOrEqual(Contraste(c["estrella"], c["surface"]), 3f, "estrella sobre surface");
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void TextosYControlesCumplenElContraste(bool oscuro)

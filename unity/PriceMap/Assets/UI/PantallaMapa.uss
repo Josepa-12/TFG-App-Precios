@@ -3960,3 +3960,10 @@
 .regla-precio-indicador { position: absolute; left: 0; right: 0; top: 0; bottom: 0; color: var(--color-accent); }
 
 .regla-precio-bordes { position: absolute; left: 0; right: 0; top: 0; bottom: 0; color: var(--color-surface); }
+
+.pregunta-criterio { flex-shrink: 0; margin-bottom: 16px; }
+.pregunta-criterio > .preguntas-texto { margin-bottom: 0; }
+.pregunta-estrellas { flex-direction: row; flex-shrink: 0; }
+.pregunta-estrella { width: 48px; height: 48px; min-width: 48px; min-height: 48px; flex-shrink: 0; margin: 0; padding: 0; border-width: 0; background-color: transparent; color: var(--color-estrella); }
+.pregunta-estrella:hover, .pregunta-estrella:active, .pregunta-estrella:focus { background-color: transparent; }
+.pregunta-estrella:disabled { opacity: 0.5; }

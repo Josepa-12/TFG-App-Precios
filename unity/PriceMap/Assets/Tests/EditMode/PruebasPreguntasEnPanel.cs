@@ -197,14 +197,140 @@ namespace PriceMap.Tests.EditMode
             aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora);
             Poner(1); pantalla.AbrirPendientes(); Disponer(); return aportes;
         }
-        [Test] public void Tramos_PasoDosDeDos_TituloTextoYCincoTramos_TalkBack()
+        async Task<HojaPregunta> AbrirValoracion()
+        {
+            AbrirBar(); aportes.HasIdo(true); await aportes.ElegirTramo(1); Disponer();
+            return pantalla.PreguntaVista;
+        }
+        [Test] public async Task Valoracion_EntrarSinPuntuar()
+        {
+            var h = await AbrirValoracion();
+            Assert.AreEqual("PASO 3 DE 3", h.Cabecera.text);
+            Assert.AreEqual("¿Quieres valorar Sitio 1?", h.Titulo.text);
+            Assert.AreEqual("Opcional. Puntúa solo lo que quieras.", h.Explicacion.text);
+            CollectionAssert.AreEqual(new[] { "calidad", "servicio", "ambiente" }, h.Criterios.Select(c => c.id));
+            Assert.AreEqual(15, h.Estrellas.Count); Assert.IsFalse(h.Estrellas.Any(e => e.Llena));
+            Assert.IsFalse(h.Enviar.enabledSelf); Assert.AreEqual(2, h.Botones.Count);
+        }
+        [Test] public async Task Valoracion_ToquePuntua()
+        {
+            var h = await AbrirValoracion(); Tocar(h.Estrellas[3]);
+            Assert.AreEqual(4, h.Puntuacion("calidad")); Assert.IsTrue(h.Enviar.enabledSelf);
+            Assert.AreEqual(4, h.Estrellas.Count(e => e.Llena));
+        }
+        [Test] public async Task Valoracion_RepetirToqueQuita()
+        {
+            var h = await AbrirValoracion(); Tocar(h.Estrellas[3]); Tocar(h.Estrellas[3]);
+            Assert.AreEqual(0, h.Puntuacion("calidad")); Assert.IsFalse(h.Enviar.enabledSelf);
+        }
+        [Test] public async Task Valoracion_EnviarSoloPuntuados()
+        {
+            var h = await AbrirValoracion(); Tocar(h.Estrellas[3]); Tocar(h.Estrellas[9]);
+            Tocar(h.Enviar);
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+            var escritura = almacen.Escrituras.Single(e => e.ruta.StartsWith("lugares/") && e.ruta.Contains("/valoraciones/"));
+            var criterios = (IDictionary<string, object>)escritura.campos["criterios"];
+            CollectionAssert.AreEquivalent(new[] { "calidad", "servicio" }, criterios.Keys);
+            Assert.AreEqual(4, criterios["calidad"]); Assert.AreEqual(5, criterios["servicio"]);
+        }
+        [Test] public async Task Valoracion_EnviandoBloqueaTambienGestos()
+        {
+            AccesibilidadPantalla.LectorForzado = () => true;
+            var h = await AbrirValoracion(); h.Puntuar("calidad", 4);
+            var respuesta = new TaskCompletionSource<Resultado<bool>>(); almacen.ResponderLote = () => respuesta.Task;
+            var envio = aportes.Valorar(new Dictionary<string, int> { ["calidad"] = 4 });
+            Assert.IsTrue(h.Estrellas.All(e => !e.enabledSelf)); Assert.IsTrue(h.Botones.All(b => !b.boton.enabledSelf));
+            Assert.AreEqual("Enviando…", h.Enviar.text);
+            Gesto(h.Criterios[0].fila, "incremented"); Gesto(h.Criterios[0].fila, "decremented");
+            Assert.AreEqual(4, h.Puntuacion("calidad"));
+            respuesta.SetResult(Resultado<bool>.Exito(true)); await envio;
+        }
+        [Test] public async Task Valoracion_ErrorConservaYPermiteReintentar()
+        {
+            var h = await AbrirValoracion(); h.Puntuar("calidad", 4); h.Puntuar("servicio", 5);
+            almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.SinConexion));
+            Tocar(h.Enviar); Disponer();
+            Assert.NotNull(h.ErrorEnvio); Assert.AreEqual(4, h.Puntuacion("calidad")); Assert.AreEqual(5, h.Puntuacion("servicio"));
+            Assert.Less(h.Contenido.IndexOf(h.ErrorEnvio), h.Contenido.IndexOf(h.Criterios[0].fila));
+            Assert.IsTrue(h.Estrellas.All(e => e.enabledSelf)); Assert.IsTrue(h.Botones.All(b => b.boton.enabledSelf));
+            Assert.AreEqual(new[] { true, true, true, true, false }, h.Estrellas.Take(5).Select(e => e.Llena).ToArray());
+            Assert.IsTrue(h.Estrellas.Skip(5).Take(5).All(e => e.Llena)); Assert.IsFalse(h.Estrellas.Skip(10).Any(e => e.Llena));
+            Assert.IsTrue(h.Enviar.enabledSelf); Assert.AreEqual("Enviar valoración", h.Enviar.text);
+            almacen.ResponderLote = null; Tocar(h.Enviar); Assert.IsNull(pantalla.PreguntaVista);
+        }
+        [Test] public async Task Valoracion_ErrorTalkBackEntreCriteriosYEnviar()
+        {
+            AccesibilidadPantalla.LectorForzado = () => true;
+            var h = await AbrirValoracion(); h.Puntuar("calidad", 4);
+            almacen.ResponderLote = () => Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.SinConexion));
+            await aportes.Valorar(new Dictionary<string, int> { ["calidad"] = 4 }); Disponer();
+            h = pantalla.PreguntaVista;
+            CollectionAssert.AreEqual(new[] { h.Titulo.text, h.Explicacion.text, "Calidad", "Servicio", "Ambiente",
+                "No se ha podido enviar. Inténtalo de nuevo.", "Enviar valoración", "Saltar" }, pantalla.Accesibilidad.Recorrido());
+            Assert.AreSame(h.ErrorEnvio, pantalla.Accesibilidad.UltimoFoco);
+        }
+        [Test] public void Valoracion_OcioSinPrecioSinCabecera()
+        {
+            var lugar = new Lugar("lugar-1", "Parque", "Parque", Plantilla.Ocio, default);
+            LugarEnPanel(lugar);
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora);
+            Poner(1); pantalla.AbrirPendientes(); Disponer();
+            Assert.AreEqual(PasoPregunta.HasIdo, aportes.Flujo.Paso); Assert.IsNull(pantalla.PreguntaVista.Cabecera);
+        }
+        [TestCase(true)] [TestCase(false)] public async Task Valoracion_SaltarOAtrasNoEscribe(bool android)
+        {
+            var h = await AbrirValoracion(); h.Puntuar("calidad", 4); int antes = almacen.Escrituras.Count;
+            if (android) pantalla.Atras(); else Tocar(h.MasTarde);
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(antes, almacen.Escrituras.Count);
+            Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+        }
+        [TestCase(false)] [TestCase(true)] public async Task Valoracion_OcioConPrecioOPionero(bool pionero)
+        {
+            var lugar = new Lugar("lugar-1", "Parque", "Parque", Plantilla.Ocio, default,
+                conceptos: pionero ? null : new[] { PruebasFlujoPregunta.Concepto(valor: ValorPrecio.Fijo(4000)) });
+            LugarEnPanel(lugar);
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora,
+                catalogo: new PriceMap.Adaptadores.Datos.CatalogoConceptosJson());
+            Poner(1); pantalla.AbrirPendientes(); aportes.HasIdo(true);
+            if (pionero) { aportes.ElegirSugerido(aportes.Flujo.Sugeridos[0].Id); await aportes.EnviarOtro(1400); }
+            else await aportes.Confirmar();
+            var h = pantalla.PreguntaVista;
+            Assert.AreEqual(pionero ? "PASO 4 DE 4" : "PASO 3 DE 3", h.Cabecera.text);
+            CollectionAssert.AreEqual(new[] { "Instalaciones", "Atención", "Calidad-precio" }, h.Criterios.Select(c => HojaPregunta.NombreCriterio(c.id)));
+            aportes.Saltar(); Assert.AreEqual(pionero ? "¡Pionero! Eres el primero en dar el precio de Parque" : "¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+        }
+        [Test] public async Task Valoracion_TalkBackOrdenLimitesYFoco()
+        {
+            AccesibilidadPantalla.LectorForzado = () => true;
+            var h = await AbrirValoracion(); var a = pantalla.Accesibilidad; var fila = h.Criterios[0].fila;
+            CollectionAssert.AreEqual(new[] { h.Titulo.text, h.Explicacion.text, "Calidad", "Servicio", "Ambiente", "Enviar valoración", "Saltar" }, a.Recorrido());
+            a.PedirFoco(fila); var nodo = a.NodoDe(fila);
+            Assert.AreEqual(UnityEngine.Accessibility.AccessibilityRole.Slider, nodo.role); Assert.AreEqual("Sin puntuar", nodo.value);
+            Gesto(fila, "incremented"); Assert.AreEqual("1 de 5 estrellas", nodo.value);
+            Assert.AreSame(nodo, a.NodoDe(fila)); Assert.AreSame(fila, a.UltimoFoco);
+            for (int i = 0; i < 6; i++) Gesto(fila, "incremented"); Assert.AreEqual(5, h.Puntuacion("calidad"));
+            for (int i = 0; i < 6; i++) Gesto(fila, "decremented"); Assert.AreEqual("Sin puntuar", nodo.value);
+        }
+        [Test] public async Task Valoracion200_TodoAlcanzableYEstrellas48()
+        {
+            ajustes.scale = 3f; EscalaFuente.Forzada = () => 2f;
+            var h = await AbrirValoracion(); EscalaFuente.Aplicar(h, 2f); Disponer();
+            foreach (var e in h.Estrellas)
+            {
+                Assert.GreaterOrEqual(e.worldBound.width, 47.99f); Assert.GreaterOrEqual(e.worldBound.height, 47.99f);
+                Assert.LessOrEqual(e.worldBound.xMax, h.Contenido.contentViewport.worldBound.xMax + 1);
+            }
+            h.Contenido.ScrollTo(h.MasTarde); Disponer();
+            Assert.LessOrEqual(h.MasTarde.worldBound.yMax, h.Contenido.contentViewport.worldBound.yMax + 1);
+        }
+        [Test] public void Tramos_PasoDosDeTres_TituloTextoYCincoTramos_TalkBack()
         {
             AbrirBar();
-            Assert.AreEqual("PASO 1 DE 2", pantalla.PreguntaVista.Cabecera.text);
+            Assert.AreEqual("PASO 1 DE 3", pantalla.PreguntaVista.Cabecera.text);
             Pulsar("Sí, he ido");
             var vista = pantalla.PreguntaVista;
             Assert.AreEqual(PasoPregunta.Tramo, aportes.Flujo.Paso);
-            Assert.AreEqual("PASO 2 DE 2", vista.Cabecera.text);
+            Assert.AreEqual("PASO 2 DE 3", vista.Cabecera.text);
             Assert.AreEqual("¿Cuánto gastaste por persona en Sitio 1?", vista.Titulo.text);
             Assert.AreEqual("Aproximado, con bebida incluida.", vista.Explicacion.text);
             CollectionAssert.AreEqual(TextosTramo, vista.Tramos.Select(b => b.text));
@@ -334,7 +460,7 @@ namespace PriceMap.Tests.EditMode
         {
             AbrirBar(); Pulsar("Sí, he ido");
             if (android) pantalla.Atras(); else Pulsar("‹ Atrás");
-            Assert.AreEqual(PasoPregunta.HasIdo, aportes.Flujo.Paso); Assert.AreEqual("PASO 1 DE 2", pantalla.PreguntaVista.Cabecera.text);
+            Assert.AreEqual(PasoPregunta.HasIdo, aportes.Flujo.Paso); Assert.AreEqual("PASO 1 DE 3", pantalla.PreguntaVista.Cabecera.text);
         }
         [Test] public void Tramos200_UltimoAlcanzable()
         {

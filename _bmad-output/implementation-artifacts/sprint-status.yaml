@@ -75,7 +75,7 @@ development_status:
   4-5-decir-otro-precio-con-la-regla: review  # 4.5a (lógica), 4.5b (pantalla de la regla) y 4.5c (TalkBack) hechas y revisadas; falta probar teclado y TalkBack en el móvil
   4-6-tramos-de-gasto-en-hostelería: review  # hecha y revisada; forma tramo en las reglas (sin publicar)
   4-7-ser-el-primero-en-dar-un-precio: review  # 4.7a (lógica) y 4.7b (pantalla) hechas y revisadas
-  4-8-valorar-si-quiero: in-progress  # partida: 4.8a lógica y reglas (hecha), 4.8b pantalla
+  4-8-valorar-si-quiero: review  # partida: 4.8a lógica y reglas, 4.8b pantalla (las dos hechas)
   4-9-mi-aporte-llega-aunque-no-tenga-conexión-y-lo-ven-todos: ready-for-dev
   4-10-mandan-los-clientes: ready-for-dev
   4-11-ganar-monedas-xp-y-subir-de-nivel: ready-for-dev

@@ -46,5 +46,18 @@ namespace PriceMap.Tests.EditMode
             foreach (var clave in ClavesTexto.Todas)
                 Assert.IsTrue(PrepararInterfaz.TextosEs.ContainsKey(clave), $"PrepararInterfaz no define el texto de {clave}.");
         }
+
+        /// <summary>Historia 4.8b: cada criterio de valoración tiene nombre en español con la clave pregunta.Criterio.&lt;id&gt;.</summary>
+        [TestCase(PriceMap.Dominio.Plantilla.Hosteleria)]
+        [TestCase(PriceMap.Dominio.Plantilla.Ocio)]
+        public void CadaCriterioDeValoracionTieneTexto(PriceMap.Dominio.Plantilla plantilla)
+        {
+            foreach (var id in PriceMap.Dominio.CriteriosValoracion.De(plantilla))
+            {
+                string clave = "pregunta.Criterio." + id;
+                CollectionAssert.Contains(ClavesTexto.Todas, clave);
+                Assert.IsTrue(PrepararInterfaz.TextosEs.TryGetValue(clave, out var texto) && !string.IsNullOrWhiteSpace(texto), $"Sin texto para {clave}.");
+            }
+        }
     }
 }

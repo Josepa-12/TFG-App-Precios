@@ -1760,6 +1760,54 @@ MonoBehaviour:
     m_Localized: "\xA1Pionero! Eres el primero en dar el precio de {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 5086936669609984
+    m_Localized: "\xBFQuieres valorar {0}?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970112
+    m_Localized: "Opcional. Punt\xFAa solo lo que quieras."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970113
+    m_Localized: "Enviar valoraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970114
+    m_Localized: Saltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970115
+    m_Localized: Sin puntuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970116
+    m_Localized: '{0} de 5 estrellas'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970117
+    m_Localized: Calidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970118
+    m_Localized: Servicio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970119
+    m_Localized: Ambiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970120
+    m_Localized: Instalaciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970121
+    m_Localized: "Atenci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970122
+    m_Localized: Calidad-precio
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -4,6 +4,7 @@
    los tamaños de letra se multiplican por la escala de fuente del sistema (EscalaFuente) = sp. */
 
 .pm-raiz {
+    --color-estrella: #A56800;
     /* Paleta B (tema claro) */
     --color-bg: #F3F5FB;
     --color-surface: #FFFFFF;
@@ -268,6 +269,7 @@
 
 /* Paleta D (tema oscuro): cada token con su par -dark */
 .pm-raiz.tema-oscuro {
+    --color-estrella: #FFC93C;
     --color-bg: #0F1424;
     --color-surface: #1A2238;
     --color-surface-2: #232D49;

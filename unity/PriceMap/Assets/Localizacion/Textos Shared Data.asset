@@ -1731,6 +1731,54 @@ MonoBehaviour:
     m_Key: pregunta.GraciasPionero
     m_Metadata:
       m_Items: []
+  - m_Id: 5086936669609984
+    m_Key: pregunta.ValoracionTitulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970112
+    m_Key: pregunta.ValoracionTexto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970113
+    m_Key: pregunta.ValoracionEnviar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970114
+    m_Key: pregunta.ValoracionSaltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970115
+    m_Key: pregunta.ValoracionSinPuntuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970116
+    m_Key: pregunta.ValoracionEstrellas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970117
+    m_Key: pregunta.Criterio.calidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970118
+    m_Key: pregunta.Criterio.servicio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970119
+    m_Key: pregunta.Criterio.ambiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970120
+    m_Key: pregunta.Criterio.instalaciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970121
+    m_Key: pregunta.Criterio.atencion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5086936698970122
+    m_Key: pregunta.Criterio.calidad-precio
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -384,3 +384,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-8-valorar-si-quiero.md`
   summary: Si el lote de la valoración (o del aporte) falla después de los 8 s, `Valorado`/`AporteCreado` ya se lanzaron; la 4.11 (monedas) debe decidir cómo deshacerlo.
   evidence: `ServicioAportes.Valorar` da por buena la valoración al pasar la espera y no observa el fallo tardío; daño real solo cuando la 4.11 escuche esos eventos (sin verificar).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-8b-pantalla-de-la-valoracion.md`
+  summary: TalkBack no lee la cabecera «PASO 3 DE 3» en el paso de valorar (los demás pasos sí); decidir con el usuario si se añade antes del título.
+  evidence: `DeclararValorar` no declara `vista.Cabecera`, y el orden congelado del spec 4.8b no la incluye.

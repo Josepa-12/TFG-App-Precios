@@ -3207,6 +3207,20 @@ namespace PriceMap.Arranque
                     yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-tramos-enviando" + sufijo);
                     lote.SetResult(Resultado<bool>.Exito(true));
                     yield return new WaitUntil(() => envioTramo.IsCompleted);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-valorar" + sufijo);
+                    var valoracion = pantalla.PreguntaVista;
+                    valoracion.Puntuar("calidad", 4); valoracion.Puntuar("servicio", 5);
+                    if (!oscuro)
+                    {
+                        yield return new WaitForSeconds(.3f); yield return Capturar("pregunta-valorar-puntuada");
+                        EscalaFuente.Forzada = () => 2f; CambiarAnchoPanel(360f);
+                        EscalaFuente.Aplicar(pantalla.GetComponent<UIDocument>().rootVisualElement, 2f);
+                        yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-valorar-200");
+                        valoracion.Contenido.ScrollTo(valoracion.MasTarde); yield return new WaitForSeconds(.3f);
+                        if (valoracion.MasTarde.worldBound.yMax > valoracion.Contenido.contentViewport.worldBound.yMax + 1f)
+                            Debug.LogError("PriceMap: Saltar valoración inaccesible al 200 %.");
+                        yield return Capturar("pregunta-valorar-200-final"); RestaurarAnchoYFuente();
+                    }
                     almacenCaptura.ResponderLote = null; aportes.MasTarde();
                 }
             }

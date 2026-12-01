@@ -25,6 +25,28 @@ namespace PriceMap.UI
         /// <summary>Paso Tramo (hostelería): los cinco botones, en el orden de <see cref="TramoGasto.Todos"/>.</summary>
         public readonly List<Button> Tramos = new List<Button>();
         public readonly List<Button> Sugeridos = new List<Button>();
+        public readonly List<(string id, VisualElement fila)> Criterios = new List<(string, VisualElement)>();
+        public readonly List<EstrellaValoracion> Estrellas = new List<EstrellaValoracion>();
+        readonly Dictionary<string, int> puntuaciones = new Dictionary<string, int>();
+        internal event Action<VisualElement> ValoracionCambiada;
+        public int Puntuacion(string id) => puntuaciones.TryGetValue(id, out var valor) ? valor : 0;
+        public static string NombreCriterio(string id) => T("pregunta.Criterio." + id);
+        public string ValorCriterio(string id) => Puntuacion(id) == 0 ? T(ClavesTexto.ValoracionSinPuntuar)
+            : Textos.Formatear(T(ClavesTexto.ValoracionEstrellas), Puntuacion(id).ToString());
+        public void Puntuar(string id, int valor)
+        {
+            if (bloqueada || !Criterios.Exists(c => c.id == id)) return;
+            valor = Mathf.Clamp(valor, 0, 5);
+            if (valor == 0) puntuaciones.Remove(id); else puntuaciones[id] = valor;
+            ActualizarValoracion();
+            ValoracionCambiada?.Invoke(Criterios.Find(c => c.id == id).fila);
+        }
+        void ActualizarValoracion()
+        {
+            for (int i = 0; i < Criterios.Count; i++)
+                for (int k = 0; k < 5; k++) Estrellas[i * 5 + k].Llena = k < Puntuacion(Criterios[i].id);
+            Enviar.SetEnabled(!bloqueada && puntuaciones.Count > 0);
+        }
         public Label TextoEnviando { get; private set; }
         static readonly string[] ClavesTramo = { ClavesTexto.PreguntaTramo1, ClavesTexto.PreguntaTramo2,
             ClavesTexto.PreguntaTramo3, ClavesTexto.PreguntaTramo4, ClavesTexto.PreguntaTramo5 };
@@ -85,7 +107,8 @@ namespace PriceMap.UI
             if (flujo?.Paso != PasoPregunta.OtroPrecio) opcionPrecio = null;
             Numero = Enviar = null; Campo = null; Aviso = null; Regla = null;
             Contenido.Clear(); Contenido.scrollOffset = UnityEngine.Vector2.zero;
-            TextosPaso.Clear(); Botones.Clear(); Tramos.Clear(); Sugeridos.Clear();
+            TextosPaso.Clear(); Botones.Clear(); Tramos.Clear(); Sugeridos.Clear(); Criterios.Clear(); Estrellas.Clear();
+            if (flujo?.Paso != PasoPregunta.Valorar) puntuaciones.Clear();
             Fecha = Cabecera = Explicacion = ErrorEnvio = TextoEnviando = null; MasTarde = null;
             if (error == ServicioAportes.VisitaSinRespuestas)
             {
@@ -100,17 +123,7 @@ namespace PriceMap.UI
             }
             var paso = flujo?.Paso ?? PasoPregunta.HasIdo;
             if (paso == PasoPregunta.Gracias || paso == PasoPregunta.GraciasNoFui) return;
-            if (paso == PasoPregunta.Valorar)
-            {
-                Titulo = Linea("¿Quieres valorar este lugar?", "t-title");
-                Explicacion = Linea("La valoración es opcional.");
-                if (!string.IsNullOrEmpty(error)) ErrorEnvio = Linea(T(ClavesTexto.PreguntaError), "pregunta-error");
-                MasTarde = Boton("Saltar", () => servicio?.Saltar(), "pregunta-principal");
-                foreach (var criterio in flujo.Criterios) Linea(criterio, "t-body");
-                foreach (var b in Botones) b.boton.SetEnabled(!enviando);
-                return;
-            }
-            if (paso != PasoPregunta.HasIdo)
+            if (paso != PasoPregunta.HasIdo && paso != PasoPregunta.Valorar)
             {
                 var fila = new VisualElement(); fila.AddToClassList("pregunta-navegacion"); Contenido.Add(fila);
                 Boton(T(ClavesTexto.PreguntaAtras), () => servicio?.Atras(), "pregunta-textual", fila);
@@ -118,10 +131,34 @@ namespace PriceMap.UI
             }
             int m = flujo?.EsHosteleria == true ? 2 : flujo?.EsPionero == true ? 3
                 : 1 + (flujo?.Opciones.Count > 1 ? 1 : 0) + (flujo?.Opciones.Count > 0 ? 1 : 0);
-            int n = paso == PasoPregunta.HasIdo ? 1 : paso == PasoPregunta.QueUsaste || paso == PasoPregunta.Pionero ? 2 : m;
+            int pasosPrecio = m;
+            bool hayPrecio = flujo != null && (flujo.EsHosteleria || flujo.EsPionero || flujo.Opciones.Count > 0);
+            if (hayPrecio && flujo.Criterios.Count > 0) m++;
+            int n = paso == PasoPregunta.HasIdo ? 1 : paso == PasoPregunta.QueUsaste || paso == PasoPregunta.Pionero ? 2 : paso == PasoPregunta.Valorar ? m : pasosPrecio;
             if (m > 1) Cabecera = Linea(Textos.Formatear(T(ClavesTexto.PreguntaPaso), n.ToString(), m.ToString()), "t-meta");
             string nombre = lugar?.Nombre ?? visita.LugarId;
-            if (paso == PasoPregunta.HasIdo)
+            if (paso == PasoPregunta.Valorar)
+            {
+                Titulo = Linea(Textos.Formatear(T(ClavesTexto.ValoracionTitulo), nombre), "t-title");
+                Explicacion = Linea(T(ClavesTexto.ValoracionTexto));
+                if (!string.IsNullOrEmpty(error)) ErrorEnvio = Linea(T(ClavesTexto.PreguntaError), "pregunta-error");
+                foreach (string id in flujo.Criterios)
+                {
+                    var fila = new VisualElement(); fila.AddToClassList("pregunta-criterio"); Contenido.Add(fila);
+                    fila.Add(Texto(NombreCriterio(id), "t-label")); Criterios.Add((id, fila));
+                    var estrellas = new VisualElement(); estrellas.AddToClassList("pregunta-estrellas"); fila.Add(estrellas);
+                    for (int k = 1; k <= 5; k++)
+                    {
+                        int valor = k;
+                        var estrella = new EstrellaValoracion(() => Puntuar(id, Puntuacion(id) == valor ? 0 : valor));
+                        estrella.SetEnabled(!enviando); estrellas.Add(estrella); Estrellas.Add(estrella);
+                    }
+                }
+                Enviar = Boton(T(enviando ? ClavesTexto.PreguntaEnviando : ClavesTexto.ValoracionEnviar), () =>
+                { if (Enviar.enabledInHierarchy && servicio != null) _ = servicio.Valorar(new Dictionary<string, int>(puntuaciones)); }, "pregunta-principal");
+                MasTarde = Boton(T(ClavesTexto.ValoracionSaltar), () => { if (!bloqueada) servicio?.Saltar(); }, "pregunta-textual");
+            }
+            else if (paso == PasoPregunta.HasIdo)
             {
                 Titulo = Linea(Textos.Formatear(T(ClavesTexto.PreguntaHasIdo), nombre), "t-title");
                 Fecha = Linea(Textos.Formatear(T(ClavesTexto.PreguntaVisita), Hora(visita, true)), "t-meta");
@@ -197,7 +234,8 @@ namespace PriceMap.UI
                 PintarPrecio(flujo, error, enviando);
             }
             foreach (var b in Botones) b.boton.SetEnabled(!enviando);
-            if (Enviar != null) ActualizarPrecio();
+            if (Criterios.Count > 0) ActualizarValoracion();
+            else if (Enviar != null) ActualizarPrecio();
         }
         void PintarPrecio(FlujoPregunta flujo, string error, bool enviando)
         {
