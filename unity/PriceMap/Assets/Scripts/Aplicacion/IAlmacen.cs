@@ -17,6 +17,12 @@ namespace PriceMap.Aplicacion
         Task<Resultado<Documento>> Leer(string ruta);
         /// <summary>Avisa con los documentos de la colección y sus cambios hasta Dispose; tras un fallo deja de avisar.</summary>
         IDisposable EscucharColeccion(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar);
+        /// <summary>
+        /// 4.9b: como EscucharColeccion, pero también avisa cuando solo cambian los metadatos (un documento PorEnviar que el
+        /// servidor confirma). Por defecto, la escucha normal.
+        /// </summary>
+        IDisposable EscucharColeccionConPendientes(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar) =>
+            EscucharColeccion(ruta, alCambiar);
 
         /// <summary>
         /// Escribe solo esos campos y deja los demás como están (crea el documento si no existe). Los mapas también se juntan:
@@ -62,11 +68,12 @@ namespace PriceMap.Aplicacion
     {
         static readonly IReadOnlyDictionary<string, object> SinCampos = new Dictionary<string, object>();
 
-        public Documento(bool existe, IReadOnlyDictionary<string, object> campos, bool delMovil)
+        public Documento(bool existe, IReadOnlyDictionary<string, object> campos, bool delMovil, bool porEnviar = false)
         {
             Existe = existe;
             Campos = campos ?? SinCampos;
             DelMovil = delMovil;
+            PorEnviar = porEnviar;
         }
 
         /// <summary>Con DelMovil, que no exista solo quiere decir que no hay copia: en el servidor puede estar.</summary>
@@ -75,6 +82,11 @@ namespace PriceMap.Aplicacion
         public IReadOnlyDictionary<string, object> Campos { get; }
         /// <summary>Viene de la copia del móvil o tiene cambios del móvil sin confirmar con el servidor.</summary>
         public bool DelMovil { get; }
+        /// <summary>
+        /// 4.9b: tiene escrituras del móvil que el servidor aún no ha confirmado (HasPendingWrites). A diferencia de DelMovil,
+        /// leer sin conexión de la copia no basta para que sea verdad.
+        /// </summary>
+        public bool PorEnviar { get; }
     }
 
     /// <summary>Valor de un campo que pone el servidor: su hora al escribir («creado»).</summary>

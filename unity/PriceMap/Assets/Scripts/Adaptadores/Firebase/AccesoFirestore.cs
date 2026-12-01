@@ -56,11 +56,18 @@ namespace PriceMap.Adaptadores.Firebase
             catch (Exception e) { throw Traducido(e); }
         }
 
-        public IDisposable EscucharColeccion(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar)
+        public IDisposable EscucharColeccion(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar) =>
+            EscucharColeccion(ruta, MetadataChanges.Exclude, alCambiar, alFallar);
+
+        // 4.9b: así también avisa cuando el servidor confirma un documento que estaba por enviar
+        public IDisposable EscucharColeccionConPendientes(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar) =>
+            EscucharColeccion(ruta, MetadataChanges.Include, alCambiar, alFallar);
+
+        static IDisposable EscucharColeccion(string ruta, MetadataChanges metadatos, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar)
         {
             try
             {
-                var registro = FirebaseFirestore.DefaultInstance.Collection(ruta).Listen(MetadataChanges.Exclude, foto =>
+                var registro = FirebaseFirestore.DefaultInstance.Collection(ruta).Listen(metadatos, foto =>
                 {
                     IReadOnlyList<DocumentoConId> documentos;
                     try { documentos = foto.Documents.Select(d => new DocumentoConId(d.Id, Leido(d))).ToArray(); }
@@ -111,7 +118,8 @@ namespace PriceMap.Adaptadores.Firebase
         static Documento Leido(DocumentSnapshot foto) => new Documento(foto.Exists,
             // La hora del servidor que aún no ha llegado, estimada (AD-12)
             foto.Exists ? ValoresFirestore.Campos(foto.ToDictionary(ServerTimestampBehavior.Estimate)) : null,
-            foto.Metadata.IsFromCache || foto.Metadata.HasPendingWrites);
+            foto.Metadata.IsFromCache || foto.Metadata.HasPendingWrites,
+            porEnviar: foto.Metadata.HasPendingWrites);
 
         internal static Exception Traducido(Exception e)
         {

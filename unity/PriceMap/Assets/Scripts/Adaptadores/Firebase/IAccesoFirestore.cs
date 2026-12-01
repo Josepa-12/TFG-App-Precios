@@ -10,6 +10,9 @@ namespace PriceMap.Adaptadores.Firebase
     {
         Task<Documento> Leer(string ruta);
         IDisposable EscucharColeccion(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar);
+        /// <summary>4.9b: con los cambios de metadatos (MetadataChanges.Include).</summary>
+        IDisposable EscucharColeccionConPendientes(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar) =>
+            EscucharColeccion(ruta, alCambiar, alFallar);
         Task Escribir(string ruta, IReadOnlyDictionary<string, object> campos);
         /// <summary>Los avisos pueden llegar en otro hilo.</summary>
         IDisposable Escuchar(string ruta, Action<Documento> alCambiar, Action<Exception> alFallar);

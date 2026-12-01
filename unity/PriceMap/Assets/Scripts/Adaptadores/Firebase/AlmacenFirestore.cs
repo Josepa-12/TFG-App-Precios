@@ -103,7 +103,13 @@ namespace PriceMap.Adaptadores.Firebase
             return escucha;
         }
 
-        public IDisposable EscucharColeccion(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar)
+        public IDisposable EscucharColeccion(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar) =>
+            EscucharColeccion(ruta, alCambiar, conPendientes: false);
+
+        public IDisposable EscucharColeccionConPendientes(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar) =>
+            EscucharColeccion(ruta, alCambiar, conPendientes: true);
+
+        IDisposable EscucharColeccion(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar, bool conPendientes)
         {
             if (alCambiar == null) throw new ArgumentNullException(nameof(alCambiar));
             var escucha = new Escucha();
@@ -121,9 +127,11 @@ namespace PriceMap.Adaptadores.Firebase
             }
             try
             {
-                escucha.Registro = acceso.EscucharColeccion(ruta,
-                    documento => Avisar(Resultado<IReadOnlyList<DocumentoConId>>.Exito(documento)),
-                    e => Avisar(Resultado<IReadOnlyList<DocumentoConId>>.Fallo(Codigo(e, "escuchar"))));
+                Action<IReadOnlyList<DocumentoConId>> cambio = documento => Avisar(Resultado<IReadOnlyList<DocumentoConId>>.Exito(documento));
+                Action<Exception> fallo = e => Avisar(Resultado<IReadOnlyList<DocumentoConId>>.Fallo(Codigo(e, "escuchar")));
+                escucha.Registro = conPendientes
+                    ? acceso.EscucharColeccionConPendientes(ruta, cambio, fallo)
+                    : acceso.EscucharColeccion(ruta, cambio, fallo);
             }
             catch (Exception e) { Avisar(Resultado<IReadOnlyList<DocumentoConId>>.Fallo(Codigo(e, "escuchar"))); }
             return escucha;

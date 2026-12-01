@@ -29,6 +29,9 @@ namespace PriceMap.Adaptadores.Firebase
         IReadOnlyList<DocumentoConId> VerColeccion(string ruta) => documentos.Keys
             .Where(k => k.StartsWith(ruta + "/", StringComparison.Ordinal) && k.Split('/').Length == ruta.Split('/').Length + 1)
             .Select(k => new DocumentoConId(k.Substring(ruta.Length + 1), Ver(k))).ToArray();
+        // 4.9b: aquí cada cambio de PorEnviar ya avisa, así que es la misma escucha
+        public IDisposable EscucharColeccionConPendientes(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar) =>
+            EscucharColeccion(ruta, alCambiar);
         public IDisposable EscucharColeccion(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar)
         {
             if (alCambiar == null) throw new ArgumentNullException(nameof(alCambiar));
@@ -122,6 +125,7 @@ namespace PriceMap.Adaptadores.Firebase
             }
             Borrados.Add(ruta);
             documentos.Remove(ruta);
+            porEnviar.Remove(ruta);
             Avisar(ruta);
             return Resultado<bool>.Exito(true);
         }
@@ -132,9 +136,33 @@ namespace PriceMap.Adaptadores.Firebase
             return Task.FromResult(Resultado<bool>.Exito(true));
         }
 
+        // 4.9b: documentos escritos en el móvil que el servidor aún no ha confirmado
+        readonly HashSet<string> porEnviar = new HashSet<string>();
+
+        /// <summary>Todo se lee como copia del móvil (DelMovil), como al abrir sin conexión; no hace nada PorEnviar.</summary>
+        public bool SoloCopia { get; set; }
+
+        /// <summary>4.9b: pone el documento como escrito en el móvil y aún por enviar (PorEnviar y DelMovil), y avisa.</summary>
+        public void PonerPendiente(string ruta, IReadOnlyDictionary<string, object> campos)
+        {
+            if (campos == null) throw new ArgumentNullException(nameof(campos));
+            var nuevo = new Dictionary<string, object>();
+            Juntar(nuevo, campos);
+            documentos[ruta] = nuevo;
+            porEnviar.Add(ruta);
+            Avisar(ruta);
+        }
+
+        /// <summary>4.9b: el servidor confirma el documento por enviar (deja de estar PorEnviar), y avisa.</summary>
+        public void Confirmar(string ruta)
+        {
+            if (porEnviar.Remove(ruta)) Avisar(ruta);
+        }
+
         /// <summary>Pone el documento entero (null: lo borra), como si cambiara en el servidor desde otro sitio, y avisa.</summary>
         public void Poner(string ruta, IReadOnlyDictionary<string, object> campos)
         {
+            porEnviar.Remove(ruta);
             if (campos == null) documentos.Remove(ruta);
             else
             {
@@ -145,10 +173,13 @@ namespace PriceMap.Adaptadores.Firebase
             Avisar(ruta);
         }
 
-        Documento Ver(string ruta) =>
-            documentos.TryGetValue(ruta, out var campos)
-                ? new Documento(true, Copia(campos), delMovil: false)
-                : new Documento(false, null, delMovil: false);
+        Documento Ver(string ruta)
+        {
+            bool pendiente = porEnviar.Contains(ruta);
+            return documentos.TryGetValue(ruta, out var campos)
+                ? new Documento(true, Copia(campos), delMovil: SoloCopia || pendiente, porEnviar: pendiente)
+                : new Documento(false, null, delMovil: SoloCopia);
+        }
 
         void Avisar(string ruta)
         {

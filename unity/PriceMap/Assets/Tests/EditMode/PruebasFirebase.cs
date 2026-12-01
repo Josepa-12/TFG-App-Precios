@@ -197,6 +197,12 @@ namespace PriceMap.Tests.EditMode
                 this.alFallar = alFallar;
                 return new Soltar(() => sueltas++);
             }
+            public int conPendientes;
+            public IDisposable EscucharColeccionConPendientes(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar)
+            {
+                conPendientes++;
+                return EscucharColeccion(ruta, alCambiar, alFallar);
+            }
             public Task<Documento> Leer(string ruta) { llamadas++; return lectura; }
             public Task Escribir(string ruta, IReadOnlyDictionary<string, object> campos) { llamadas++; escrito = campos; return escritura; }
             public Task borrado = Task.CompletedTask, olvido = Task.CompletedTask;
@@ -266,6 +272,45 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("x", recibidos.Single().Valor.Single().Id);
             registro.Dispose(); acceso.coleccionCambiada(documentos);
             Assert.AreEqual(1, recibidos.Count); Assert.AreEqual(1, acceso.sueltas);
+        }
+
+        [Test]
+        public void Almacen_ColeccionConPendientes_PideMetadatosYPasaPorEnviar()
+        {
+            var acceso = new FirestoreFalso();
+            var almacen = new AlmacenFirestore(new ServidorFalso(), acceso);
+            using (almacen.EscucharColeccion("usuarios/a/favoritos", _ => { }))
+                Assert.AreEqual(0, acceso.conPendientes, "La escucha normal sigue sin metadatos.");
+            var recibidos = new List<Resultado<IReadOnlyList<DocumentoConId>>>();
+            using (almacen.EscucharColeccionConPendientes("usuarios/a/aportes", recibidos.Add))
+            {
+                Assert.AreEqual(1, acceso.conPendientes);
+                acceso.coleccionCambiada(new[]
+                {
+                    new DocumentoConId("p", new Documento(true, Campos, delMovil: true, porEnviar: true)),
+                    new DocumentoConId("c", new Documento(true, Campos, delMovil: true)),
+                });
+                var docs = recibidos.Single().Valor;
+                Assert.True(docs[0].Documento.PorEnviar); Assert.True(docs[0].Documento.DelMovil);
+                Assert.False(docs[1].Documento.PorEnviar, "Leer de la copia sin conexión no es estar por enviar.");
+                Assert.True(docs[1].Documento.DelMovil);
+            }
+            Assert.AreEqual(ErroresServidor.NoValido, Unico(almacen, "usuarios/a"));
+            var memoria = new AlmacenEnMemoria();
+            memoria.PonerPendiente("usuarios/a/aportes/x", Campos);
+            IReadOnlyList<DocumentoConId> visto = null;
+            using (((IAlmacen)memoria).EscucharColeccionConPendientes("usuarios/a/aportes", r => visto = r.Valor))
+            {
+                Assert.True(visto.Single().Documento.PorEnviar);
+                memoria.Confirmar("usuarios/a/aportes/x");
+                Assert.False(visto.Single().Documento.PorEnviar);
+            }
+        }
+
+        static string Unico(AlmacenFirestore almacen, string ruta)
+        {
+            var recibidos = new List<Resultado<IReadOnlyList<DocumentoConId>>>();
+            using (almacen.EscucharColeccionConPendientes(ruta, recibidos.Add)) return recibidos.Single().Error;
         }
 
         [Test]

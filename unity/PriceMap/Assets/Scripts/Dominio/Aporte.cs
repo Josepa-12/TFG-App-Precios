@@ -26,6 +26,20 @@ namespace PriceMap.Dominio
             Tipo = tipo; Id = id; LugarId = lugarId; ConceptoId = conceptoId; ImporteCent = importeCent;
         }
 
+        Aporte(string id, string lugarId, string conceptoId, int importeCent)
+        {
+            Id = Validar(id, lugarId, conceptoId);
+            if (importeCent <= 0 || importeCent > ParametrosNegocio.AporteMaximoCent) throw new ArgumentException("Aporte no válido.");
+            LugarId = lugarId; ConceptoId = conceptoId; ImporteCent = importeCent; Tipo = "";
+        }
+
+        /// <summary>4.9b: aporte fijo rehecho de su copia privada; el tipo no se guarda y queda vacío.</summary>
+        public static Aporte DeCopia(string id, string lugarId, string conceptoId, int importeCent)
+        {
+            if (id == null) throw new ArgumentException("Aporte no válido.");
+            return new Aporte(id, lugarId, conceptoId, importeCent);
+        }
+
         Aporte(string lugarId, TramoGasto tramo, string id)
         {
             if (tramo == null || !TramoGasto.Existe(tramo.MinCent, tramo.MaxCent)) throw new ArgumentException("Aporte no válido.");

@@ -39,6 +39,16 @@ namespace PriceMap.Aplicacion
         public event Action<Aporte> AportePublicado;
         /// <summary>Un aporte pendiente se rechazó; el error es el de <see cref="ErroresServidor"/>.</summary>
         public event Action<Aporte, string> AporteRechazado;
+        // 4.9b: copias privadas que siguen en la cola de Firestore (también de antes de reiniciar)
+        IDisposable escuchaCola;
+        string colaDe;
+        int turnoCola;
+        /// <summary>Por enviar que vigila la escucha (no los de Observar), por id; también están en <see cref="pendientes"/>.</summary>
+        readonly System.Collections.Generic.Dictionary<string, Aporte> vigilados = new System.Collections.Generic.Dictionary<string, Aporte>();
+        /// <summary>Envíos dentro de la espera: aún no son de nadie y la escucha no los toma.</summary>
+        readonly System.Collections.Generic.HashSet<string> enCurso = new System.Collections.Generic.HashSet<string>();
+        /// <summary>Ya resueltos en esta cuenta: un aviso por aporte, aunque llegue después otra foto con él por enviar.</summary>
+        readonly System.Collections.Generic.HashSet<string> resueltos = new System.Collections.Generic.HashSet<string>();
 
         public ServicioAportes(ServicioCuentas cuentas, ServicioVisitas visitas, IAportes aportes,
             Func<string, Lugar> buscar, Func<DateTime> reloj = null, Func<int, Task> esperar = null,
@@ -50,13 +60,87 @@ namespace PriceMap.Aplicacion
             visitas.PreguntaCambiada += Seguir;
             cuentas.SesionCambiada += Sesion;
             cuentas.TipoCambiado += Sesion;
+            Vigilar();
             Seguir();
         }
         void Sesion()
         {
             if (propietario != cuentas.Usuario?.Uid || !cuentas.EsCliente)
             { sesion++; visita = null; Flujo = null; propietario = null; Error = null; Enviando = false; EnvioPendiente = false; pendientes.Clear(); Cambiado?.Invoke(); }
+            Vigilar();
             Seguir();
+        }
+
+        /// <summary>
+        /// 4.9b: con sesión de cliente, escucha las copias privadas; las que están por enviar se vigilan (sin aviso al
+        /// empezar) y se avisa al resolverse. Otra cuenta, sin sesión o sin ser cliente: se para y se vacía, sin avisos.
+        /// </summary>
+        void Vigilar()
+        {
+            var uid = !cerrado && cuentas.EsCliente ? cuentas.Usuario?.Uid : null;
+            if (uid != null && uid == colaDe)
+            {
+                // Misma cuenta: si Sesion vació la lista, los vigilados siguen en ella
+                bool repuestos = false;
+                foreach (var a in vigilados.Values) if (!pendientes.Contains(a)) { pendientes.Add(a); repuestos = true; }
+                if (repuestos) Cambiado?.Invoke();
+                return;
+            }
+            PararCola();
+            resueltos.Clear();
+            if (uid == null) return;
+            colaDe = uid;
+            int turno = ++turnoCola;
+            IDisposable escucha = null;
+            try { escucha = aportes.EscucharPendientes(uid, r => Cola(turno, r)); }
+            catch { escucha = null; }
+            // Un fallo al momento ya paró la escucha (Cola cambió el turno)
+            if (turno == turnoCola) escuchaCola = escucha; else escucha?.Dispose();
+        }
+        void PararCola()
+        {
+            turnoCola++;
+            escuchaCola?.Dispose(); escuchaCola = null; colaDe = null;
+            foreach (var a in vigilados.Values) pendientes.Remove(a);
+            vigilados.Clear();
+        }
+        void Cola(int turno, Resultado<System.Collections.Generic.IReadOnlyList<CopiaAporte>> r)
+        {
+            if (cerrado || turno != turnoCola) return;
+            if (!r.Ok || r.Valor == null)
+            {
+                // Sin avisos: se deja de vigilar; el siguiente cambio de sesión o de tipo vuelve a escuchar
+                bool habia = vigilados.Count > 0;
+                PararCola();
+                if (habia) Cambiado?.Invoke();
+                return;
+            }
+            var vistas = new System.Collections.Generic.Dictionary<string, CopiaAporte>();
+            foreach (var c in r.Valor) if (c?.Id != null) vistas[c.Id] = c;
+            var publicados = new System.Collections.Generic.List<Aporte>();
+            var rechazados = new System.Collections.Generic.List<Aporte>();
+            foreach (var par in vigilados.ToArray())
+            {
+                if (vistas.TryGetValue(par.Key, out var c))
+                {
+                    if (c.PorEnviar) continue;
+                    publicados.Add(par.Value);
+                }
+                // Firestore deshizo el lote (la visita vuelve sola): no se toca
+                else rechazados.Add(par.Value);
+                vigilados.Remove(par.Key); pendientes.Remove(par.Value); resueltos.Add(par.Key);
+            }
+            bool borrando = cuentas.Borrando, nuevos = false;
+            if (!borrando)
+                foreach (var c in vistas.Values)
+                    // Solo los por enviar; ni los de Observar, ni los que están en la espera, ni los ya resueltos
+                    if (c.PorEnviar && c.Aporte != null && !vigilados.ContainsKey(c.Id) && !enCurso.Contains(c.Id) &&
+                        !resueltos.Contains(c.Id) && !pendientes.Any(p => p.Id == c.Id))
+                    { vigilados[c.Id] = c.Aporte; pendientes.Add(c.Aporte); nuevos = true; }
+            if (nuevos || publicados.Count > 0 || rechazados.Count > 0) Cambiado?.Invoke();
+            if (borrando) return;
+            foreach (var a in publicados) { if (cerrado || turno != turnoCola) return; AportePublicado?.Invoke(a); }
+            foreach (var a in rechazados) { if (cerrado || turno != turnoCola) return; AporteRechazado?.Invoke(a, ErroresServidor.Desconocido); }
         }
         void Seguir()
         {
@@ -201,13 +285,28 @@ namespace PriceMap.Aplicacion
             try { aporte = crear(); }
             catch (ArgumentException) { Error = ErroresServidor.NoValido; Cambiado?.Invoke(); return; }
             Enviando = true; Error = null; EnvioPendiente = false; Cambiado?.Invoke();
-            var envio = Enviar(uid, v, aporte);
-            var primero = await Task.WhenAny(envio, esperar(ParametrosNegocio.AporteEsperaSegundos * 1000));
+            // 4.9b: durante la espera la escucha de la cola no lo toma (lo vigila Observar si la espera vence)
+            enCurso.Add(aporte.Id);
+            Task<Resultado<bool>> envio;
+            Task primero;
+            try
+            {
+                envio = Enviar(uid, v, aporte);
+                primero = await Task.WhenAny(envio, esperar(ParametrosNegocio.AporteEsperaSegundos * 1000));
+            }
+            finally { enCurso.Remove(aporte.Id); }
+            // Resuelto dentro de la espera: una foto atrasada con la copia por enviar no debe tomarlo la cola
+            if (primero == envio) resueltos.Add(aporte.Id);
             var resultado = primero == envio ? await envio : Resultado<bool>.Exito(true);
             if (cerrado || turno != sesion || cuentas.Usuario?.Uid != uid || !cuentas.EsCliente) return;
             Enviando = false;
             // 4.9: vencida la espera, el lote sigue en la cola de Firestore; se avisa al resolverse
-            if (primero != envio) { pendientes.Add(aporte); EnvioPendiente = true; }
+            if (primero != envio)
+            {
+                // Si la escucha llegó a tomarlo, pasa a Observar: un solo aviso
+                if (vigilados.TryGetValue(aporte.Id, out var tomado)) { vigilados.Remove(aporte.Id); pendientes.Remove(tomado); }
+                pendientes.Add(aporte); EnvioPendiente = true;
+            }
             if (resultado.Ok)
             {
                 terminar();
@@ -241,6 +340,8 @@ namespace PriceMap.Aplicacion
             // La lista solo decide el aviso (uno por aporte, nunca repetido; ninguno mientras se borra la cuenta)
             bool salio = pendientes.Remove(aporte);
             bool avisar = salio && !cuentas.Borrando;
+            // 4.9b: la escucha de la cola ya no lo toma aunque llegue otra foto con él por enviar
+            if (salio) resueltos.Add(aporte.Id);
             // Resuelto durante la valoración: el «Gracias» posterior vuelve al texto normal
             if (salio && visita?.Id == v.Id) EnvioPendiente = false;
             if (r.Ok) { Cambiado?.Invoke(); if (avisar) AportePublicado?.Invoke(aporte); return; }
@@ -257,6 +358,7 @@ namespace PriceMap.Aplicacion
         public void Dispose()
         {
             cerrado = true;
+            PararCola();
             visitas.PreguntaCambiada -= Seguir;
             cuentas.SesionCambiada -= Sesion; cuentas.TipoCambiado -= Sesion;
             if (cuentas.Aportes == this) cuentas.Aportes = null;

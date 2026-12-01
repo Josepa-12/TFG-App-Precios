@@ -408,3 +408,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-9-mi-aporte-llega-aunque-no-tenga-conexion-y-lo-ven-todos.md`
   summary: Prueba de que la pantalla destruida no recibe avisos de aportes (`OnDestroy` por reflexión, como `PruebasCuentas.Destruir`).
   evidence: Hueco de verificación; `PantallaMapa` solo se destruye al cerrar la app.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-9b-aportes-en-cola-tras-reiniciar.md`
+  summary: La escucha de `usuarios/<uid>/aportes` (4.9b) lee toda la colección privada en cada arranque; limitarla a las copias de los últimos 7 días (nada más antiguo puede seguir en cola) o pararla cuando no quede nada por enviar.
+  evidence: Revisión de la 4.9b: la colección crece con cada aporte y cada arranque la lee entera.
