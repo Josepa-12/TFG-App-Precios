@@ -148,18 +148,21 @@ namespace PriceMap.UI
         /// <param name="cuentas">Cuenta del usuario (historia 3.3); sin él, el avatar no hace nada.</param>
         /// <param name="ajustes">Ajustes de la app (historia 3.5, parte 2); sin él, el perfil no tiene «Ajustes de la app».</param>
         /// <param name="notificaciones">Permiso de notificaciones para Ajustes; sin él, no sale su sección.</param>
+        /// <param name="aportesLugares">Aportes de los clientes en tiempo real (historia 4.10, parte 2); sin él, los precios empaquetados.</param>
         public void Inicializar(IMapa mapa, ServicioTema tema, ServicioLugares lugares, DateTime ahora, ServicioFiltro filtro,
             ServicioUbicacion ubicacion = null, IAccesibilidadSistema accesibilidadSistema = null, ServicioBusqueda busqueda = null,
             BuscadorDirecciones direcciones = null, ServicioCerca cerca = null, IGeocodificador geocodificador = null,
             IResolutorEnlaces resolutorEnlaces = null, ServicioRutas rutas = null, ServicioNavegacion navegacion = null,
             ServicioVoz voz = null, BuscadorCalles calles = null, ServicioInicio inicio = null, ServicioBienvenida bienvenida = null,
-            ServicioCuentas cuentas = null, ServicioAjustes ajustes = null, INotificaciones notificaciones = null)
+            ServicioCuentas cuentas = null, ServicioAjustes ajustes = null, INotificaciones notificaciones = null,
+            ServicioAportesLugares aportesLugares = null)
         {
             var documento = GetComponent<UIDocument>();
             var raizDocumento = documento != null ? documento.rootVisualElement : null;
             if (raizDocumento != null) raizDocumento.pickingMode = PickingMode.Ignore; // la raíz no tapa el mapa
             Inicializar(mapa, tema, lugares, ahora, raizDocumento, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca,
-                geocodificador, resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones);
+                geocodificador, resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones,
+                aportesLugares);
         }
 
         /// <summary>Igual, con el árbol de la interfaz dado (las pruebas lo construyen sin panel).</summary>
@@ -169,7 +172,7 @@ namespace PriceMap.UI
             IGeocodificador geocodificador = null, IResolutorEnlaces resolutorEnlaces = null, ServicioRutas rutas = null,
             ServicioNavegacion navegacion = null, ServicioVoz voz = null, BuscadorCalles calles = null, ServicioInicio inicio = null,
             ServicioBienvenida bienvenida = null, ServicioCuentas cuentas = null, ServicioAjustes ajustes = null,
-            INotificaciones notificaciones = null)
+            INotificaciones notificaciones = null, ServicioAportesLugares aportesLugares = null)
         {
             this.mapa = mapa;
             this.ajustes = ajustes;
@@ -333,6 +336,7 @@ namespace PriceMap.UI
             if (cuentas != null) CrearCuenta(cuentas);
             CrearFavoritos(cuentas?.Favoritos, lugares);
             CrearPreguntas(lugares);
+            CrearAportes(aportesLugares, lugares); // con los marcadores y la ficha ya creados
 
             // Posición del usuario, encima de lugares y puntos, y la explicación del permiso (modal)
             if (this.ubicacion != null) CrearUbicacion();
@@ -1828,6 +1832,7 @@ namespace PriceMap.UI
         {
             if (ficha == null || lugar == null || ModalUbicacionAbierta) return;
             bool yaAbierta = PrepararFicha();
+            EscucharAportesDe(lugar); // antes de pintarla: con lo que ya haya en memoria
             ficha.Abrir(lugar, ahora);
             ActualizarVistaRuta(); // con ruta, sus tarjetas se ocultan (la línea sigue)
             PedirTiempos();
@@ -3558,6 +3563,7 @@ namespace PriceMap.UI
         {
             if (tema != null) tema.Cambiado -= AlCambiarTema;
             OlvidarPreguntas();
+            OlvidarAportes();
             OlvidarFavoritos();
             OlvidarAjustes();
             if (filtro != null) filtro.Cambiado -= AlCambiarFiltro;
@@ -3873,6 +3879,7 @@ namespace PriceMap.UI
             // marcadores visibles y se ocultan si repiten un lugar visible (FR-4)
             if (escala > 0f) ZonasControles();
             if (capa != null && escala > 0f) capa.Actualizar(escala, zonasOcupadas);
+            ActualizarAportes(); // ficha abierta y marcadores visibles (como mucho una vez por segundo)
             if (capaPuntos != null && escala > 0f)
             {
                 if (capa != null)

@@ -59,7 +59,7 @@ namespace PriceMap.Adaptadores.Firebase
             return new CopiaAporte(d.Id, aporte, d.Documento.PorEnviar);
         }
 
-        static int? Entero(IReadOnlyDictionary<string, object> campos, string clave)
+        internal static int? Entero(IReadOnlyDictionary<string, object> campos, string clave)
         {
             if (!campos.TryGetValue(clave, out var valor)) return null;
             switch (valor)

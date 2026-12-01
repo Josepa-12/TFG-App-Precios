@@ -323,11 +323,16 @@ namespace PriceMap.Arranque
                     preferenciasVisitas, notificaciones: notificaciones,
                     titulo: lugar => Textos.T(ClavesTexto.PreguntaNotificacionTitulo, lugar),
                     texto: () => Textos.T(ClavesTexto.PreguntaNotificacionTexto), registrar: m => Debug.Log(m));
+            var catalogo = new CatalogoConceptosJson();
             if (cuentas?.Visitas != null && cuentas.Aportes == null)
                 _ = new ServicioAportes(cuentas, cuentas.Visitas, new AportesFirestore(cuentas.Almacen), lugares.Buscar,
-                    catalogo: new CatalogoConceptosJson());
+                    catalogo: catalogo);
+            // Aportes de los clientes en tiempo real (historia 4.10, parte 2): solo se leen, con o sin sesión
+            var aportesLugares = cuentas?.Almacen == null ? null
+                : new ServicioAportesLugares(new AportesPublicosAlmacen(cuentas.Almacen), lugares, catalogo,
+                    () => Textos.T(ClavesTexto.FichaGastoPersona), () => Textos.T(ClavesTexto.FichaGastoUnidad));
             pantallaMapa.Inicializar(mapa, tema, lugares, ahora, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca, geocodificador,
-                resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones);
+                resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones, aportesLugares);
             tema.Iniciar();
             filtro.Iniciar(); // filtro "Precios" guardado; Ninguno la primera vez (FR-2)
             ubicacion?.Iniciar(); // GPS y brújula, si ya hay permiso

@@ -333,6 +333,7 @@ namespace PriceMap.Arranque
                 (nameof(NavegacionVoz), NavegacionVoz), (nameof(Llegada), Llegada), (nameof(Bienvenida), Bienvenida),
                 (nameof(Cuenta), Cuenta), (nameof(CuentaCorreo), CuentaCorreo), (nameof(TipoDeCuenta), TipoDeCuenta),
                 (nameof(Perfil), Perfil), (nameof(Ajustes), Ajustes), (nameof(Favoritos), Favoritos), (nameof(Preguntas), Preguntas),
+                (nameof(Clientes), Clientes),
             };
             var solo = GruposPedidos();
             if (solo != null)
@@ -3230,6 +3231,77 @@ namespace PriceMap.Arranque
                 almacenCaptura.Poner(rutaBar, null); almacenCaptura.Poner(rutaPionero, null); indice.Remove(bar.Id); indice.Remove(pionero.Id);
                 PonerPendientes(0);
                 indice.Remove(lugar.Id); RestaurarAnchoYFuente(); cuentasCaptura.Poner(null);
+            }
+        }
+
+        /// <summary>
+        /// Historia 4.10, parte 2, capturas "ficha-clientes" (+"-oscuro") y "ficha-sugerido" (+"-oscuro"): aportes públicos
+        /// en el almacén de la captura. Un bar (Bar Cachón, con una carta de prueba: ningún bar de los datos tiene conceptos)
+        /// con 4 tramos («Gasto por persona», primera fila) y 3 aportes del menú; ChemaBarber con 3 aportes de «Corte de pelo».
+        /// </summary>
+        IEnumerator Clientes()
+        {
+            if (pantalla?.Capa == null || pantalla.Ficha == null || almacenCaptura == null || pantalla.AportesLugares == null)
+            { Debug.LogError("PriceMap: sin ficha o sin aportes en tiempo real que capturar."); yield break; }
+            var barReal = pantalla.Capa.Marcadores.Select(m => m.Lugar).FirstOrDefault(l => l.Id == "bar-cachon");
+            var barberia = pantalla.Capa.Marcadores.Select(m => m.Lugar).FirstOrDefault(l => l.Id == "chemabarber");
+            if (barReal == null || barberia == null) { Debug.LogError("PriceMap: faltan Bar Cachón o ChemaBarber."); yield break; }
+            var hoy = DateTime.UtcNow;
+            var bar = new Lugar(barReal.Id, barReal.Nombre, barReal.Tipo, barReal.Plantilla, barReal.Posicion, barReal.Direccion,
+                conceptos: new[] { new Concepto("menu-del-dia", "", "Menú del día", "persona",
+                    new FuentesPrecio(Plantilla.Hosteleria, new PrecioWeb(ValorPrecio.Fijo(1200), "https://ejemplo.es/carta", hoy.Date.AddDays(-30)))) });
+            var rutas = new List<string>();
+            void Aporte(string lugar, Dictionary<string, object> campos)
+            {
+                string ruta = AportesPublicosAlmacen.Coleccion(lugar) + "/captura" + rutas.Count;
+                campos["lugarId"] = lugar;
+                campos["creado"] = hoy.AddDays(-1 - rutas.Count % 5);
+                rutas.Add(ruta);
+                almacenCaptura.Poner(ruta, campos);
+            }
+            void Tramo(int min, int? max) => Aporte(bar.Id, new Dictionary<string, object>
+                { ["conceptoId"] = TramoGasto.ConceptoGasto, ["forma"] = "tramo", ["minCent"] = min, ["maxCent"] = max });
+            void Fijo(string lugar, string concepto, int cent) => Aporte(lugar, new Dictionary<string, object>
+                { ["conceptoId"] = concepto, ["forma"] = "fijo", ["importeCent"] = cent });
+            Tramo(1000, 2000); Tramo(1000, 2000); Tramo(2000, 3000); Tramo(3000, 5000);
+            Fijo(bar.Id, "menu-del-dia", 1300); Fijo(bar.Id, "menu-del-dia", 1350); Fijo(bar.Id, "menu-del-dia", 1400);
+            Fijo(barberia.Id, "corte-de-pelo", 1000); Fijo(barberia.Id, "corte-de-pelo", 1200); Fijo(barberia.Id, "corte-de-pelo", 1200);
+            var temaAntes = tema.Actual;
+            try
+            {
+                foreach (var (lugar, nombre) in new[] { (bar, "ficha-clientes"), (barberia, "ficha-sugerido") })
+                    foreach (var oscuro in new[] { false, true })
+                    {
+                        if ((tema.Actual == Tema.Oscuro) != oscuro) tema.Alternar();
+                        mapa.Centrar(lugar.Posicion);
+                        pantalla.AbrirFicha(lugar);
+                        yield return new WaitForSeconds(1f);
+                        yield return new WaitForEndOfFrame();
+                        var ficha = pantalla.Ficha;
+                        foreach (var f in ficha.Filas)
+                            Debug.Log($"PriceMap:   {nombre}: {f.Nombre.text} | {f.Precio.text} | {f.Origen.text}");
+                        if (lugar == bar)
+                        {
+                            var primera = ficha.Filas.FirstOrDefault();
+                            if (primera?.Nombre.text != Textos.T(ClavesTexto.FichaGastoPersona)
+                                || primera.Origen.text != Textos.T(ClavesTexto.FichaOrigenClientes, "4"))
+                                Debug.LogError("PriceMap: la primera fila del bar no es «Gasto por persona» según 4 clientes.");
+                            if (ficha.Fila("menu-del-dia")?.Origen.text != Textos.T(ClavesTexto.FichaOrigenClientes, "3"))
+                                Debug.LogError("PriceMap: el menú del bar no va según 3 clientes.");
+                        }
+                        else if (ficha.Fila("corte-de-pelo")?.Nombre.text != "Corte de pelo")
+                            Debug.LogError("PriceMap: ChemaBarber no tiene la fila «Corte de pelo».");
+                        SolapesFicha(nombre);
+                        yield return Capturar(nombre + (oscuro ? "-oscuro" : ""));
+                        pantalla.CerrarFicha();
+                        yield return new WaitForSeconds(0.5f);
+                    }
+            }
+            finally
+            {
+                pantalla.CerrarFicha();
+                foreach (var ruta in rutas) almacenCaptura.Poner(ruta, null);
+                if (tema.Actual != temaAntes) tema.Alternar();
             }
         }
 

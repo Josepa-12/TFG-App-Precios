@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using PriceMap.Adaptadores.Datos;
+using PriceMap.Adaptadores.Firebase;
 using PriceMap.Aplicacion;
 using PriceMap.Dominio;
 using PriceMap.EditorTools;
@@ -130,6 +131,7 @@ namespace PriceMap.Tests.EditMode
             Textos.Forzados = null;
             AccesibilidadPantalla.LectorForzado = null;
             AssistiveSupport.activeHierarchy = null;
+            lugares?.UsarAportes(null); // los aportes de una prueba (4.10b) no pasan a la siguiente
         }
 
         /// <summary>Pone el lugar con la punta en ese punto (dp) y recoloca los marcadores. Devuelve su marcador.</summary>
@@ -318,10 +320,10 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
-        public void ElRangoDeHosteleriaEsPorPersona()
+        public void ElRangoDeHosteleriaLlevaLaUnidadDebajo()
         {
-            Assert.AreEqual("10–20" + Nbsp + "€ por persona", FormatoPrecio.Precio(ValorPrecio.Rango(1000, 2000), T));
-            Assert.AreEqual("más de 50" + Nbsp + "€ por persona", FormatoPrecio.Precio(ValorPrecio.Rango(5000, null), T));
+            Assert.AreEqual("10–20" + Nbsp + "€", FormatoPrecio.Precio(ValorPrecio.Rango(1000, 2000), T));
+            Assert.AreEqual("más de 50" + Nbsp + "€", FormatoPrecio.Precio(ValorPrecio.Rango(5000, null), T));
 
             // Concepto sintético en un bar: la ficha muestra el rango, el origen y la frescura de hostelería
             var web = new PrecioWeb(ValorPrecio.Rango(1000, 2000), "https://ejemplo.es/carta", new DateTime(2026, 9, 1));
@@ -329,11 +331,12 @@ namespace PriceMap.Tests.EditMode
                 conceptos: new[] { new Concepto("comer/menu", "", "Comer", "persona", new FuentesPrecio(Plantilla.Hosteleria, web)) });
             pantalla.AbrirFicha(bar);
             var fila = pantalla.Ficha.Filas.Single();
-            Assert.AreEqual("10–20" + Nbsp + "€ por persona", fila.Precio.text);
+            Assert.AreEqual("10–20" + Nbsp + "€", fila.Precio.text);
             Assert.AreEqual("Publicado en su web · 01/09/2026", fila.Origen.text);
             Assert.AreEqual("Antiguo", fila.Frescura.text, "78 días en hostelería: antiguo.");
             Assert.IsTrue(fila.PuntoFrescura.ClassListContains("ficha__frescura-punto--antiguo"));
-            Assert.IsNull(fila.Unidad, "En un rango el texto ya dice \"por persona\": sin unidad repetida.");
+            Assert.AreEqual("/persona", fila.Unidad?.text, "La unidad debajo, como en los demás.");
+            StringAssert.StartsWith("Comer, 10–20" + Nbsp + "€ por persona", fila.Anuncio, "TalkBack sigue diciendo «por persona».");
             Assert.IsTrue(pantalla.Ficha.Muestra.ClassListContains("ficha__muestra--hosteleria"));
             Assert.AreEqual("Bar · Hostelería", pantalla.Ficha.Tipo.text);
             Assert.AreEqual(DisplayStyle.None, pantalla.Ficha.Direccion.style.display.value, "Sin dirección no se ve la línea.");
@@ -917,6 +920,193 @@ namespace PriceMap.Tests.EditMode
             Assert.IsFalse(Acc.Modal);
             Assert.AreSame(m.Cuerpo, Acc.Enfocado);
             Assert.IsNull(AssistiveSupport.activeHierarchy);
+        }
+
+        // ── Aportes de los clientes en tiempo real (historia 4.10, parte 2) ──
+
+        AlmacenEnMemoria almacenAportes;
+        int aporteSiguiente;
+        const string Sesion = "fisioterapia/sesion-de-fisioterapia";
+
+        /// <summary>La pantalla con los aportes leídos del almacén en memoria (o del puerto dado).</summary>
+        void CrearConAportes(IAportesPublicos puerto = null)
+        {
+            if (objeto != null) UnityEngine.Object.DestroyImmediate(objeto);
+            objeto = new GameObject("Pantalla de prueba");
+            pantalla = objeto.AddComponent<PantallaMapa>();
+            var arbol = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/PantallaMapa.uxml").Instantiate();
+            var prefs = new PreferenciasFalsas();
+            var tema = new ServicioTema(prefs, new SistemaClaro());
+            filtro = new ServicioFiltro(prefs);
+            mapa = new MapaFalso();
+            almacenAportes = new AlmacenEnMemoria();
+            var servicio = new ServicioAportesLugares(puerto ?? new AportesPublicosAlmacen(almacenAportes), Lugares(),
+                new CatalogoConceptosJson(), () => T(ClavesTexto.FichaGastoPersona), () => T(ClavesTexto.FichaGastoUnidad), () => Ahora);
+            pantalla.Inicializar(mapa, tema, Lugares(), Ahora, arbol, filtro, aportesLugares: servicio);
+            tema.Iniciar();
+            filtro.Iniciar();
+            filtro.Elegir(FiltroPrecios.Todos);
+        }
+
+        /// <summary>Aporte público como lo deja otro cliente en el servidor (sin autor).</summary>
+        void Aporte(string lugar, string concepto, int cent) =>
+            almacenAportes.Poner(AportesPublicosAlmacen.Coleccion(lugar) + "/a" + (aporteSiguiente++), new Dictionary<string, object>
+                { ["lugarId"] = lugar, ["conceptoId"] = concepto, ["forma"] = "fijo", ["importeCent"] = cent, ["creado"] = Ahora.AddDays(-1) });
+
+        void AporteTramo(string lugar, int min, int? max) =>
+            almacenAportes.Poner(AportesPublicosAlmacen.Coleccion(lugar) + "/a" + (aporteSiguiente++), new Dictionary<string, object>
+            {
+                ["lugarId"] = lugar, ["conceptoId"] = TramoGasto.ConceptoGasto, ["forma"] = "tramo", ["minCent"] = min, ["maxCent"] = max,
+                ["creado"] = Ahora.AddDays(-1),
+            });
+
+        [Test]
+        public void Aportes_ConTresAportesLaFilaPasaASegunTresClientesSinCerrarLaFicha()
+        {
+            CrearConAportes();
+            pantalla.AbrirFicha(LugarId("clinica-areas"));
+            var ficha = pantalla.Ficha;
+            var antes = ficha.Fila(Sesion);
+            int filas = ficha.Filas.Count;
+            Assert.AreEqual(TipoOrigen.Web, antes.PrecioMostrado.Origen.Tipo);
+            CollectionAssert.Contains(pantalla.AportesLugares.Escuchados, "clinica-areas", "Al abrir la ficha se escucha ya.");
+
+            for (int i = 0; i < 3; i++) Aporte("clinica-areas", Sesion, 3000);
+            Assert.IsTrue(pantalla.FichaAbierta, "No se cierra.");
+            Assert.AreSame(LugarId("clinica-areas"), ficha.Lugar, "Sigue siendo el lugar abierto.");
+            var despues = ficha.Fila(Sesion);
+            Assert.AreNotSame(antes, despues, "Repintada con los datos nuevos.");
+            Assert.AreEqual("Según lo que pagaron 3 clientes", despues.Origen.text);
+            Assert.AreEqual("desde 30" + Nbsp + "€", despues.Precio.text);
+            Assert.AreEqual(filas, ficha.Filas.Count, "Las mismas filas.");
+        }
+
+        [Test]
+        public void Aportes_LaFraseDeTalkBackDiceSegunTresClientes()
+        {
+            CrearConAportes();
+            ConLector();
+            pantalla.AbrirFicha(LugarId("clinica-areas"));
+            for (int i = 0; i < 3; i++) Aporte("clinica-areas", Sesion, 3000);
+            var fila = pantalla.Ficha.Fila(Sesion);
+            StringAssert.Contains("Según lo que pagaron 3 clientes", fila.Anuncio);
+            CollectionAssert.Contains(Etiquetas(), fila.Anuncio, "El recorrido ya tiene la fila nueva.");
+            CollectionAssert.AreEqual(RecorridoDeLaFicha(), Acc.Recorrido());
+            Assert.IsTrue(Acc.Modal, "La ficha sigue siendo modal.");
+        }
+
+        [Test]
+        public void Aportes_EnUnBarConCuatroTramosLaPrimeraFilaEsGastoPorPersona()
+        {
+            CrearConAportes();
+            pantalla.AbrirFicha(LugarId("bar-cachon"));
+            Assert.IsNotNull(pantalla.Ficha.SinPrecio, "Sin aportes, aún no tiene precio.");
+            AporteTramo("bar-cachon", 1000, 2000); AporteTramo("bar-cachon", 1000, 2000);
+            AporteTramo("bar-cachon", 2000, 3000); AporteTramo("bar-cachon", 3000, 5000);
+            var fila = pantalla.Ficha.Filas[0];
+            Assert.AreEqual("Gasto por persona", fila.Nombre.text);
+            Assert.AreEqual(FormaPrecio.Rango, fila.PrecioMostrado.Valor.Value.Forma);
+            Assert.IsFalse(fila.Precio.text.Contains("por persona"), "El precio sin «por persona».");
+            Assert.AreEqual("/persona", fila.Unidad?.text);
+            StringAssert.Contains("€ por persona", fila.Anuncio);
+            Assert.AreEqual("Según lo que pagaron 4 clientes", fila.Origen.text);
+            Assert.IsNull(pantalla.Ficha.SinPrecio);
+        }
+
+        [Test]
+        public void Aportes_UnSugeridoConTresAportesEsUnaFilaConSuNombre()
+        {
+            CrearConAportes();
+            pantalla.AbrirFicha(LugarId("chemabarber"));
+            for (int i = 0; i < 3; i++) Aporte("chemabarber", "corte-de-pelo", 1200);
+            var fila = pantalla.Ficha.Filas.Single();
+            Assert.AreEqual("Corte de pelo", fila.Nombre.text);
+            Assert.AreEqual("servicio", fila.Concepto.Unidad);
+            Assert.AreEqual("12" + Nbsp + "€", fila.Precio.text);
+        }
+
+        [Test]
+        public void Aportes_IdsDesconocidosNoCambianLaFicha()
+        {
+            CrearConAportes();
+            pantalla.AbrirFicha(LugarId("chemabarber"));
+            for (int i = 0; i < 3; i++) Aporte("chemabarber", "algo-inventado", 1200);
+            Assert.IsEmpty(pantalla.Ficha.Filas);
+            Assert.IsNotNull(pantalla.Ficha.SinPrecio);
+        }
+
+        [Test]
+        public void Aportes_TresAportesMasBaratosBajanElDesdeDelMarcador()
+        {
+            CrearConAportes();
+            var m = Colocar("clinica-areas", Punta);
+            int antes = m.Resumen.PrecioAnunciado.Value.MinCent;
+            CollectionAssert.Contains(pantalla.VisiblesPorCercania().ToList(), "clinica-areas");
+            pantalla.AportesLugares.Actualizar(null, pantalla.VisiblesPorCercania, 100);
+            for (int i = 0; i < 3; i++) Aporte("clinica-areas", Sesion, 500);
+            Assert.Less(500, antes, "La carta es más cara.");
+            Assert.AreEqual(500, m.Resumen.PrecioAnunciado.Value.MinCent, "El «desde» baja.");
+            StringAssert.Contains("desde 5" + Nbsp + "€", m.Anuncio);
+            Assert.IsFalse(pantalla.FichaAbierta, "Sin abrir nada.");
+        }
+
+        [Test]
+        public void Aportes_LosVisiblesVanDelMasCercanoAlCentro()
+        {
+            CrearConAportes();
+            Colocar("clinica-areas", new Vector2(10f, 10f));
+            Colocar("chemabarber", Punta);
+            var orden = pantalla.VisiblesPorCercania().ToList();
+            CollectionAssert.IsSubsetOf(new[] { "clinica-areas", "chemabarber" }, orden);
+            var marcadores = pantalla.Capa.Marcadores.Where(x => x.Visible).ToDictionary(x => x.Lugar.Id);
+            var centro = pantalla.CentroPantallaDp;
+            CollectionAssert.IsOrdered(orden.Select(id => (marcadores[id].Posicion - centro).sqrMagnitude).ToList());
+        }
+
+        [Test]
+        public void Aportes_SiLaEscuchaFallaSeVeLoEmpaquetado()
+        {
+            CrearConAportes(new PuertoRoto());
+            Assert.DoesNotThrow(() => pantalla.AbrirFicha(LugarId("clinica-areas")));
+            Assert.AreEqual(TipoOrigen.Web, pantalla.Ficha.Fila(Sesion).PrecioMostrado.Origen.Tipo);
+            Assert.IsTrue(pantalla.FichaAbierta);
+        }
+
+        sealed class PuertoRoto : IAportesPublicos
+        {
+            public IDisposable Escuchar(string lugarId, Action<Resultado<IReadOnlyList<AportePrecio>>> alCambiar)
+            {
+                alCambiar(Resultado<IReadOnlyList<AportePrecio>>.Fallo(ErroresServidor.SinConexion));
+                return null;
+            }
+        }
+
+        [Test]
+        public void Aportes_ConTalkBackElNodoDelMarcadorDiceElDesdeNuevo()
+        {
+            CrearConAportes();
+            var m = Colocar("clinica-areas", Punta);
+            ConLector();
+            string viejo = m.Anuncio;
+            CollectionAssert.Contains(Etiquetas(), viejo);
+            pantalla.AportesLugares.Actualizar(null, pantalla.VisiblesPorCercania, 100);
+            for (int i = 0; i < 3; i++) Aporte("clinica-areas", Sesion, 500);
+            StringAssert.Contains("desde 5" + Nbsp + "€", m.Anuncio);
+            CollectionAssert.Contains(Etiquetas(), m.Anuncio, "El nodo del marcador ya lee el «desde» nuevo.");
+            CollectionAssert.DoesNotContain(Etiquetas(), viejo);
+        }
+
+        [Test]
+        public void Aportes_LaPantallaNuncaEscribeNada()
+        {
+            CrearConAportes();
+            Colocar("clinica-areas", Punta);
+            pantalla.AbrirFicha(LugarId("clinica-areas"));
+            for (int i = 0; i < 3; i++) { Aporte("clinica-areas", Sesion, 500); AporteTramo("bar-cachon", 1000, 2000); }
+            pantalla.AbrirFicha(LugarId("bar-cachon"));
+            pantalla.CerrarFicha();
+            Assert.IsEmpty(almacenAportes.Escrituras, "Nada en lugares (ni en ningún otro sitio).");
+            Assert.IsEmpty(almacenAportes.Borrados);
         }
     }
 }

@@ -1795,6 +1795,14 @@ MonoBehaviour:
     m_Key: aporte.Fallido
     m_Metadata:
       m_Items: []
+  - m_Id: 5151031586447363
+    m_Key: ficha.gasto.persona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447364
+    m_Key: ficha.gasto.unidad
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -302,6 +302,52 @@ namespace PriceMap.Tests.EditMode
             }
         }
 
+        /// <summary>Historia 4.10, parte 2: Componer crea los aportes en tiempo real con el almacén, el catálogo y los textos.</summary>
+        [Test]
+        public void ComponerPasaLosAportesEnTiempoRealALaPantalla()
+        {
+            var conInterfaz = new GameObject("Pantalla con interfaz");
+            Textos.Forzados = c => PrepararInterfaz.TextosEs[c];
+            ServicioLugares lugares = null;
+            try
+            {
+                conInterfaz.SetActive(false);
+                var documento = conInterfaz.AddComponent<UIDocument>();
+                documento.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/PanelSettings.asset");
+                documento.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/PantallaMapa.uxml");
+                var conUi = conInterfaz.AddComponent<PantallaMapa>();
+                conInterfaz.SetActive(true);
+                var prefs = new PreferenciasFalsas();
+                var almacen = new Adaptadores.Firebase.AlmacenEnMemoria();
+                var cuentas = new ServicioCuentas(new Adaptadores.Firebase.CuentasFalsas(), null, prefs, System.Threading.Tasks.Task.Delay, almacen);
+                lugares = new ServicioLugares(new UnBar()); lugares.Cargar();
+                var ahora = System.DateTime.UtcNow;
+                Assert.IsTrue(Arranque.Arranque.Componer(new MapaFalso(), conUi, NuevoTema(), lugares, Filtro(), ahora, cuentas: cuentas));
+                Assert.IsNotNull(conUi.AportesLugares, "Sin sesión también: la lectura es pública.");
+
+                conUi.AbrirFicha(lugares.Buscar("bar"));
+                for (int i = 0; i < 3; i++)
+                    almacen.Poner("lugares/bar/aportes/a" + i, new Dictionary<string, object>
+                    {
+                        ["lugarId"] = "bar", ["conceptoId"] = TramoGasto.ConceptoGasto, ["forma"] = "tramo",
+                        ["minCent"] = 1000, ["maxCent"] = 2000, ["creado"] = ahora.AddDays(-1),
+                    });
+                Assert.AreEqual("Gasto por persona", conUi.Ficha.Filas[0].Nombre.text);
+            }
+            finally
+            {
+                Textos.Forzados = null;
+                lugares?.UsarAportes(null);
+                Object.DestroyImmediate(conInterfaz);
+            }
+        }
+
+        class UnBar : IRepositorioLugares
+        {
+            public Resultado<IReadOnlyList<Lugar>> Cargar() => Resultado<IReadOnlyList<Lugar>>.Exito(new[] {
+                new Lugar("bar", "Bar Cachón", "Bar", Plantilla.Hosteleria, new Coordenada(0.005, 0)) });
+        }
+
         class UnaBarberia : IRepositorioLugares
         {
             public Resultado<IReadOnlyList<Lugar>> Cargar() => Resultado<IReadOnlyList<Lugar>>.Exito(new[] {

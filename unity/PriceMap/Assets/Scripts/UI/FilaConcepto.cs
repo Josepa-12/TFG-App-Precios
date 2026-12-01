@@ -85,9 +85,8 @@ namespace PriceMap.UI
             Precio = Texto(TextoPrecio(precio, textos), "ficha__precio", precio.TienePrecio ? "t-price" : "t-label");
             if (!precio.TienePrecio) Precio.AddToClassList("ficha__precio--consultar");
             derecha.Add(Precio);
-            // En un rango el texto ya dice "por persona": sin la unidad repetida debajo
-            if (precio.TienePrecio && precio.Valor.Value.Forma != FormaPrecio.Rango
-                && !string.IsNullOrWhiteSpace(concepto.Unidad) && MuestraUnidad(concepto.Unidad))
+            // También en un rango («10–35 €» y «/persona» debajo, decisión del usuario del 01/12)
+            if (precio.TienePrecio && !string.IsNullOrWhiteSpace(concepto.Unidad) && MuestraUnidad(concepto.Unidad))
             {
                 Unidad = Texto(Textos.Formatear(textos(ClavesTexto.FichaUnidad), concepto.Unidad), "ficha__unidad", "t-caption");
                 derecha.Add(Unidad);
@@ -124,7 +123,7 @@ namespace PriceMap.UI
             return Textos.Formatear(textos(ClavesTexto.FichaAnuncioOrigenWeb), fecha);
         }
 
-        /// <summary>"desde 40 €", "90 €", "10–20 € por persona" o "Consultar".</summary>
+        /// <summary>"desde 40 €", "90 €", "10–20 €" o "Consultar".</summary>
         public static string TextoPrecio(PrecioMostrado precio, Func<string, string> textos) =>
             precio.TienePrecio ? FormatoPrecio.Precio(precio.Valor.Value, textos) : textos(ClavesTexto.FichaConsultar);
 

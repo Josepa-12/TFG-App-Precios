@@ -583,5 +583,43 @@ namespace PriceMap.Tests.EditMode
             acc.Boton(new VisualElement(), () => "zoom", () => { });
             CollectionAssert.AreEqual(new[] { "tema", "zoom", "arriba-izquierda", "arriba-derecha", "centro", "abajo" }, acc.Recorrido());
         }
+
+        // ── Historia 4.10, parte 2: el resumen cambia con los aportes ──
+
+        [Test]
+        public void Aportes_ElResumenDelMarcadorCambiaSinRehacerlo()
+        {
+            var lugar = Real("chemabarber");
+            var m = new MarcadorLugar(lugar, ReglaResumen.Resumir(lugar, Ahora), 0, TextosEs);
+            Assert.IsFalse(m.TienePrecio);
+            Assert.IsNull(m.Insignia);
+            Assert.IsTrue(m.ClassListContains("marcador--sin-precio"));
+
+            var conPrecio = ReglaResumen.Resumir(Real("clinica-areas"), Ahora);
+            m.CambiarResumen(conPrecio);
+            Assert.IsTrue(m.TienePrecio);
+            Assert.AreSame(conPrecio, m.Resumen);
+            Assert.IsNotNull(m.Insignia);
+            Assert.AreSame(m.Cuerpo, m.Insignia.parent);
+            Assert.IsFalse(m.ClassListContains("marcador--sin-precio"));
+            Assert.AreEqual(MarcadorLugar.TextoAnuncio(lugar, conPrecio, TextosEs), m.Anuncio);
+            Assert.AreEqual(42f, m.LadoDp);
+
+            m.CambiarResumen(ResumenLugar.SinPrecio);
+            Assert.IsFalse(m.TienePrecio);
+            Assert.IsNull(m.Insignia);
+            Assert.IsTrue(m.ClassListContains("marcador--sin-precio"));
+            Assert.AreEqual(MarcadorLugar.TextoAnuncio(lugar, ResumenLugar.SinPrecio, TextosEs), m.Anuncio);
+        }
+
+        [Test]
+        public void Aportes_UnLugarPublicoNuncaTienePrecioEnElMarcador()
+        {
+            var publico = new Lugar("centro", "Centro de salud", "Centro de salud", Plantilla.ServicioLocal, new Coordenada(36.77, -6.35), publico: true);
+            var m = new MarcadorLugar(publico, ResumenLugar.SinPrecio, 0, TextosEs);
+            m.CambiarResumen(ReglaResumen.Resumir(Real("clinica-areas"), Ahora));
+            Assert.IsFalse(m.TienePrecio);
+            Assert.IsNull(m.Insignia);
+        }
     }
 }

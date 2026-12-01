@@ -23,6 +23,13 @@ namespace PriceMap.Dominio
         public const int VentanaAportesDias = 183;
         /// <summary>Aportes en la ventana a partir de los cuales el precio de los clientes sustituye a la web o al declarado.</summary>
         public const int MinAportesClientes = 3;
+        // Leer los aportes en tiempo real (historia 4.10, parte 2)
+        /// <summary>Lugares cuyos aportes se escuchan a la vez: la ficha abierta y los visibles más cercanos al centro.</summary>
+        public const int AportesEscuchasMaximo = 30;
+        /// <summary>Cada cuánto (s) se recalcula como mucho la lista de lugares escuchados.</summary>
+        public const double AportesSegundosLista = 1;
+        /// <summary>Tras fallar una escucha, segundos hasta volver a intentarla si el lugar sigue en la lista.</summary>
+        public const double AportesSegundosReintento = 10;
         /// <summary>Percentil del precio «desde» con aportes fijos.</summary>
         public const int PercentilDesde = 15;
         /// <summary>Percentiles de un rango (bajo y alto).</summary>

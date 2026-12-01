@@ -77,7 +77,7 @@ development_status:
   4-7-ser-el-primero-en-dar-un-precio: review  # 4.7a (lógica) y 4.7b (pantalla) hechas y revisadas
   4-8-valorar-si-quiero: review  # partida: 4.8a lógica y reglas, 4.8b pantalla (las dos hechas)
   4-9-mi-aporte-llega-aunque-no-tenga-conexión-y-lo-ven-todos: review  # partida: 4.9a avisos con la app abierta, 4.9b reinicio (las dos hechas); «lo ven todos» → 4.10
-  4-10-mandan-los-clientes: in-progress  # partida: 4.10a cálculo (hecha), 4.10b leer en tiempo real, 4.10c pastillas
+  4-10-mandan-los-clientes: in-progress  # partida: 4.10a cálculo (hecha), 4.10b leer en tiempo real (hecha), 4.10c pastillas
   4-11-ganar-monedas-xp-y-subir-de-nivel: ready-for-dev
   epic-4-retrospective: optional
 

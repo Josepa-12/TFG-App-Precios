@@ -44,8 +44,8 @@ namespace PriceMap.UI
         }
 
         /// <summary>
-        /// Precio de la ficha (historia 1.8): fijo "90 €", "desde 40 €" y, en hostelería, rango
-        /// "10–20 € por persona" (abierto: "más de 50 € por persona"). Los textos van por Localization.
+        /// Precio de la ficha (historia 1.8): fijo "90 €", "desde 40 €" y rango "10–20 €" (abierto: "más de 50 €"); la
+        /// unidad ("/persona") va aparte, como en los demás (decisión del usuario, 01/12). Los textos van por Localization.
         /// </summary>
         /// <param name="textos">Textos de la UI (por defecto Localization); las pruebas pasan los de es-ES.</param>
         public static string Precio(ValorPrecio valor, Func<string, string> textos = null)

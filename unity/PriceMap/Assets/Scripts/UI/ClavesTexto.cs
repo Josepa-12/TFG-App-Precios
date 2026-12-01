@@ -379,9 +379,9 @@ namespace PriceMap.UI
         public const string FichaConsultar = "ficha.consultar";
         /// <summary>Precio "desde": {0} importe ("40 €").</summary>
         public const string FichaPrecioDesde = "ficha.precio.desde";
-        /// <summary>Rango por persona: {0} mínimo sin € ("10"), {1} máximo con € ("20 €").</summary>
+        /// <summary>Rango: {0} mínimo sin € ("10"), {1} máximo con € ("20 €"); la unidad va debajo.</summary>
         public const string FichaPrecioRango = "ficha.precio.rango";
-        /// <summary>Rango abierto por persona: {0} mínimo con € ("50 €").</summary>
+        /// <summary>Rango abierto: {0} mínimo con € ("50 €"); la unidad va debajo.</summary>
         public const string FichaPrecioRangoAbierto = "ficha.precio.rangoabierto";
         /// <summary>Unidad en la que se cobra: {0} unidad ("sesión").</summary>
         public const string FichaUnidad = "ficha.unidad";
@@ -389,6 +389,9 @@ namespace PriceMap.UI
         public const string FichaOrigenWeb = "ficha.origen.web";
         public const string FichaOrigenDeclarado = "ficha.origen.declarado";
         public const string FichaOrigenClientes = "ficha.origen.clientes";
+        /// <summary>Fila de los tramos de hostelería con aportes (historia 4.10, parte 2): nombre y unidad.</summary>
+        public const string FichaGastoPersona = "ficha.gasto.persona";
+        public const string FichaGastoUnidad = "ficha.gasto.unidad";
         /// <summary>Texto de cada punto de frescura.</summary>
         public const string FrescuraAlDia = "frescura.aldia";
         public const string FrescuraPodria = "frescura.podria";
@@ -749,7 +752,7 @@ namespace PriceMap.UI
             DiaLunes, DiaMartes, DiaMiercoles, DiaJueves, DiaViernes, DiaSabado, DiaDomingo,
             FichaCerrar, FichaTipo, PlantillaServicio, PlantillaHosteleria, PlantillaOcio, FichaSinPrecio, FichaConsultar,
             FichaPrecioDesde, FichaPrecioRango, FichaPrecioRangoAbierto, FichaUnidad,
-            FichaOrigenWeb, FichaOrigenDeclarado, FichaOrigenClientes, FrescuraAlDia, FrescuraPodria, FrescuraAntiguo,
+            FichaOrigenWeb, FichaOrigenDeclarado, FichaOrigenClientes, FichaGastoPersona, FichaGastoUnidad, FrescuraAlDia, FrescuraPodria, FrescuraAntiguo,
             UbicacionCentrar, UbicacionExplicacion, UbicacionPermitir, UbicacionAhoraNo,
             UbicacionNorte, UbicacionBuscando, UbicacionDesactivada,
             UbicacionAvisoDenegado, UbicacionAvisoApagada, UbicacionAbrirAjustes, UbicacionCerrar, UbicacionAvisoNotificaciones,

@@ -346,7 +346,11 @@ namespace PriceMap.UI
         /// </summary>
         internal void RefrescarEtiqueta(VisualElement elemento)
         {
-            if (elemento == null || !nodosControles.TryGetValue(elemento, out var nodo)) return;
+            if (elemento == null) return;
+            // Marcas (historia 4.10, parte 2: el «desde» de un marcador cambia con los aportes)
+            foreach (var (marca, nodoMarca) in nodosMarcas)
+                if (marca.elemento == elemento) nodoMarca.label = marca.etiqueta();
+            if (!nodosControles.TryGetValue(elemento, out var nodo)) return;
             var control = controles.Find(c => c.elemento == elemento);
             if (control == null) return;
             nodo.label = control.etiqueta();

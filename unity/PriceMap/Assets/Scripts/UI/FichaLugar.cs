@@ -185,6 +185,10 @@ namespace PriceMap.UI
                 verticalScrollerVisibility = ScrollerVisibility.Hidden,
             };
             Contenido.AddToClassList("ficha__contenido");
+            Contenido.contentContainer.RegisterCallback<GeometryChangedEvent>(RepetirDesplazamiento);
+            // Si el usuario desplaza, manda él
+            Contenido.RegisterCallback<PointerDownEvent>(_ => desplazamientoPendiente = null, TrickleDown.TrickleDown);
+            Contenido.RegisterCallback<WheelEvent>(_ => desplazamientoPendiente = null, TrickleDown.TrickleDown);
             Hoja.Add(Contenido);
 
             HuecoInferior = Nuevo("ficha-hueco-inferior", "ficha__hueco-inferior");
@@ -214,6 +218,48 @@ namespace PriceMap.UI
             Direccion.style.display = string.IsNullOrWhiteSpace(lugar.Direccion) ? DisplayStyle.None : DisplayStyle.Flex;
             Acciones.Reiniciar(Textos.Formatear(textos(ClavesTexto.FichaIrA), lugar.Nombre));
 
+            ahoraPrecios = ahora;
+            PintarConceptos(ConAportes?.Invoke(lugar) ?? lugar, ahora);
+            Contenido.scrollOffset = Vector2.zero;
+            desplazamientoPendiente = null;
+            Mostrar(true);
+        }
+
+        /// <summary>
+        /// Historia 4.10, parte 2: rehace el lugar con los aportes de sus clientes antes de pintar sus precios (null: tal
+        /// como se cargó). <see cref="Lugar"/> sigue siendo el lugar que se abrió.
+        /// </summary>
+        public Func<Lugar, Lugar> ConAportes { get; set; }
+
+        DateTime ahoraPrecios;
+        Vector2? desplazamientoPendiente;
+
+        /// <summary>
+        /// Vuelve a pintar los precios del lugar abierto (han cambiado sus aportes) sin cerrarse, sin tocar la cabecera ni
+        /// las acciones y sin perder el desplazamiento. Devuelve false si no hay ficha de lugar abierta.
+        /// </summary>
+        public bool RefrescarPrecios()
+        {
+            if (!Abierta || Lugar == null) return false;
+            var desplazamiento = Contenido.scrollOffset;
+            PintarConceptos(ConAportes?.Invoke(Lugar) ?? Lugar, ahoraPrecios);
+            Contenido.scrollOffset = desplazamiento;
+            // El contenido nuevo aún no está dispuesto (el desplazador puede quedarse corto): se repite al disponerse y, si
+            // ese aviso no llega (misma geometría), se olvida poco después para que no salte más tarde
+            desplazamientoPendiente = desplazamiento;
+            Contenido.schedule.Execute(() => RepetirDesplazamiento(null)).StartingIn(50);
+            return true;
+        }
+
+        void RepetirDesplazamiento(GeometryChangedEvent _)
+        {
+            if (desplazamientoPendiente == null) return;
+            Contenido.scrollOffset = desplazamientoPendiente.Value;
+            desplazamientoPendiente = null;
+        }
+
+        void PintarConceptos(Lugar lugar, DateTime ahora)
+        {
             // Los textos de la ficha anterior desaparecen: su tamaño base ya no hace falta (EscalaFuente)
             EscalaFuente.Olvidar(Contenido);
             Contenido.Clear();
@@ -261,9 +307,6 @@ namespace PriceMap.UI
                 SinPrecio.AddToClassList("t-body");
                 Contenido.Add(SinPrecio);
             }
-
-            Contenido.scrollOffset = Vector2.zero;
-            Mostrar(true);
         }
 
         /// <summary>Clase de la ficha con un punto libre (historia 2.5).</summary>

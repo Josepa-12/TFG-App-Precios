@@ -15,16 +15,18 @@ namespace PriceMap.UI
     public class MarcadorLugar : VisualElement
     {
         public Lugar Lugar { get; }
-        public bool TienePrecio { get; }
+        public bool TienePrecio { get; private set; }
         public string Glifo { get; }
         /// <summary>Lo que lee TalkBack ("Clínica Areas, clínica privada, desde 20 €").</summary>
-        public string Anuncio { get; }
+        public string Anuncio { get; private set; }
+        /// <summary>Resumen del precio que enseña ahora (historia 4.10, parte 2: cambia con los aportes).</summary>
+        public ResumenLugar Resumen { get; private set; }
 
         /// <summary>Cuerpo cuadrado (su marco es el que se da a TalkBack).</summary>
         public VisualElement Cuerpo { get; }
         public VisualElement Punta { get; }
         /// <summary>Insignia €; null si el lugar no tiene precio.</summary>
-        public VisualElement Insignia { get; }
+        public VisualElement Insignia { get; private set; }
 
         /// <summary>Si se ve ahora (delante de la cámara y dentro de la pantalla con margen).</summary>
         public bool Visible { get; private set; }
@@ -36,20 +38,19 @@ namespace PriceMap.UI
         internal int Indice { get; }
 
         readonly VisualElement logo;
+        readonly Func<string, string> textos;
         bool colocado;
 
         public MarcadorLugar(Lugar lugar, ResumenLugar resumen, int indice = 0, Func<string, string> textos = null)
         {
             Lugar = lugar ?? throw new ArgumentNullException(nameof(lugar));
-            TienePrecio = resumen != null && resumen.TienePrecio && !lugar.Publico;
+            this.textos = textos ?? Textos.T;
             Glifo = IconosLugar.GlifoDe(lugar.Tipo);
-            Anuncio = TextoAnuncio(lugar, TienePrecio ? resumen : ResumenLugar.SinPrecio, textos ?? Textos.T);
             Indice = indice;
             name = "marcador-" + lugar.Id;
 
             AddToClassList("marcador");
             AddToClassList(ClasePlantilla(lugar.Plantilla));
-            if (!TienePrecio) AddToClassList("marcador--sin-precio");
             pickingMode = PickingMode.Ignore;
             usageHints = UsageHints.DynamicTransform; // se mueve cada fotograma: solo cambia su transformación
             style.display = DisplayStyle.None;      // hasta la primera proyección
@@ -64,12 +65,30 @@ namespace PriceMap.UI
             Punta = Nuevo("marcador__punta");
             Punta.generateVisualContent += DibujarPunta;
             pin.Add(Punta);
-            if (TienePrecio)
+            CambiarResumen(resumen);
+        }
+
+        /// <summary>
+        /// Pone el resumen del precio (historia 4.10, parte 2: los aportes lo cambian sin rehacer el marcador): insignia €,
+        /// tamaño (con o sin precio) y anuncio de TalkBack. Un lugar público nunca tiene precio.
+        /// </summary>
+        public void CambiarResumen(ResumenLugar resumen)
+        {
+            TienePrecio = resumen != null && resumen.TienePrecio && !Lugar.Publico;
+            Resumen = TienePrecio ? resumen : ResumenLugar.SinPrecio;
+            Anuncio = TextoAnuncio(Lugar, Resumen, textos);
+            EnableInClassList("marcador--sin-precio", !TienePrecio);
+            if (TienePrecio && Insignia == null)
             {
                 // El € se dibuja con vectores: con la fuente al 200 % un texto se saldría de la insignia
                 Insignia = Nuevo("marcador__insignia");
                 Insignia.generateVisualContent += DibujarEuro;
                 Cuerpo.Add(Insignia);
+            }
+            else if (!TienePrecio && Insignia != null)
+            {
+                Insignia.RemoveFromHierarchy();
+                Insignia = null;
             }
         }
 

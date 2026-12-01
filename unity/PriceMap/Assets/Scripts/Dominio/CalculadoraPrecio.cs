@@ -128,6 +128,8 @@ namespace PriceMap.Dominio
                 maximos.Add(a.MaxCent ?? a.MinCent);
             }
             int bajo = Estadisticos.Percentil(minimos, ParametrosNegocio.PercentilRangoBajo);
+            // «Menos de 10 €» empieza en 0: se enseña desde 1 € (decisión del usuario, 01/12), siempre un importe válido
+            if (bajo <= 0) bajo = 100;
             if (abiertos * 2 > tramos.Count) return ValorPrecio.Rango(bajo, null);
             int alto = Estadisticos.Percentil(maximos, ParametrosNegocio.PercentilRangoAlto);
             return RangoOFijo(bajo, Math.Max(bajo, alto));

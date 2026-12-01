@@ -436,3 +436,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-10-oficial-mas-nuevo-gana.md`
   summary: Para «gana lo oficial más nuevo», la web usa su fecha de consulta: una web releída con el mismo precio taparía a los clientes; decidir si la web solo cuenta cuando su importe cambia (o guardar la fecha del cambio).
   evidence: Revisión del cambio (medium, producto); la pregunta sobre el precio oficial más nuevo ya la respondió el usuario el 01/12 (gana lo oficial).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-10-oficial-mas-nuevo-gana.md`
+  summary: DECIDIDO (usuario, 01/12): la web solo cuenta como «más nueva» que los aportes cuando cambia su importe; guardar en los datos de la web la fecha del último cambio de precio (`PrecioWeb` con fecha de cambio; si falta, la de consulta) y usarla en `CalculadoraPrecio.Calcular` para comparar con los aportes (la frescura sigue con la fecha de consulta). Hacerlo cuando se vuelvan a leer las webs (hoy los datos van fijos en la app).
+  evidence: Ejemplo: web 15 € en enero, tres clientes 18 € en febrero, la web releída en marzo sigue en 15 € → hoy ganaría la web; con la decisión siguen mandando los clientes.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-10b-leer-los-aportes-en-tiempo-real.md`
+  summary: Las escuchas de `lugares/<id>/aportes` (4.10b) bajan todo el historial (sin filtro de 183 días ni límite) y no tienen margen: al mover el mapa cerca del puesto 30 se paran y arrancan; añadir consultas a `IAlmacen` y un margen antes de parar.
+  evidence: Revisión de la 4.10b (coste de lecturas de Firestore y parpadeo del marcador).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-10b-leer-los-aportes-en-tiempo-real.md`
+  summary: Comprobar en el móvil si, al cerrar sesión o borrar la cuenta (`OlvidarCopia` → `TerminateAsync`), las escuchas de aportes públicos se quedan mudas con precios viejos; si es así, volver a escuchar al cambiar la sesión.
+  evidence: Sin verificar (maybe-false); riesgo señalado por el implementador.

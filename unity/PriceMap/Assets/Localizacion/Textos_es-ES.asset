@@ -291,11 +291,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 440245379129351
-    m_Localized: "{0}\u2013{1} por persona"
+    m_Localized: "{0}\u2013{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 440245379129352
-    m_Localized: "m\xE1s de {0} por persona"
+    m_Localized: "m\xE1s de {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 440245379129353
@@ -1822,6 +1822,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5151031586447362
     m_Localized: "No se pudo enviar tu precio. Puedes repetirlo desde \u20AC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447363
+    m_Localized: Gasto por persona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447364
+    m_Localized: persona
     m_Metadata:
       m_Items: []
   references:

@@ -41,13 +41,28 @@ namespace PriceMap.Aplicacion
             return Resultado<IReadOnlyList<Lugar>>.Exito(Lugares);
         }
 
-        /// <summary>El lugar con ese id, o null si no existe.</summary>
+        /// <summary>El lugar con ese id (tal como se cargó, sin aportes), o null si no existe.</summary>
         public Lugar Buscar(string id) => id != null && porId.TryGetValue(id, out var l) ? l : null;
+
+        Func<Lugar, Lugar> conAportes;
+
+        /// <summary>
+        /// Historia 4.10, parte 2: desde ahora el resumen se calcula con el lugar rehecho con los aportes de sus clientes
+        /// (<see cref="ServicioAportesLugares.ConAportes"/>). Null: con el lugar tal como se cargó.
+        /// </summary>
+        public void UsarAportes(Func<Lugar, Lugar> conAportes) => this.conAportes = conAportes;
+
+        /// <summary>El lugar con ese id y los aportes que haya ahora en memoria, o null si no existe.</summary>
+        public Lugar BuscarConAportes(string id)
+        {
+            var lugar = Buscar(id);
+            return lugar == null || conAportes == null ? lugar : conAportes(lugar) ?? lugar;
+        }
 
         /// <summary>Si el lugar tiene precio y el que se anuncia, calculado en este momento.</summary>
         public Resultado<ResumenLugar> Resumen(string id, DateTime ahora)
         {
-            var lugar = Buscar(id);
+            var lugar = BuscarConAportes(id);
             if (lugar == null) return Resultado<ResumenLugar>.Fallo($"No hay ningún lugar con id '{id}'.", ResumenLugar.SinPrecio);
             return Resultado<ResumenLugar>.Exito(ReglaResumen.Resumir(lugar, ahora));
         }

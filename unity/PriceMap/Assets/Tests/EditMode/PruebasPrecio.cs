@@ -342,6 +342,26 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
+        public void ElTramoMenosDeDiezEurosCuenta()
+        {
+            Assert.IsTrue(T(0, 1000).EsValido, "«Menos de 10 €» se guarda con mínimo 0.");
+            Assert.IsFalse(T(-1, 1000).EsValido);
+            Assert.IsFalse(F(0).EsValido, "Un fijo sigue exigiendo más de 0.");
+            var p = Con(Plantilla.Hosteleria, null, T(0, 1000), T(1000, 2000), T(1000, 2000));
+            Assert.AreEqual(TipoOrigen.Clientes, p.Origen.Tipo);
+            Assert.AreEqual(3, p.Origen.NClientes);
+        }
+
+        [Test]
+        public void ConElMinimoEnCeroElRangoEmpiezaEnUnEuro()
+        {
+            var p = Con(Plantilla.Hosteleria, null, T(0, 1000), T(0, 1000), T(0, 1000), T(1000, 2000));
+            Assert.AreEqual(ValorPrecio.Rango(100, 1250), p.Valor, "P25 de los mínimos = 0 → 1 €; P75 de los máximos = 12,50 €.");
+            Assert.IsTrue(p.Valor.Value.EsValido);
+            Assert.AreEqual(TipoOrigen.Clientes, p.Origen.Tipo);
+        }
+
+        [Test]
         public void TramosDanElP25DeLosMinimosYElP75DeLosMaximos()
         {
             var p = Con(Plantilla.Hosteleria, null, T(1000, 2000), T(1000, 2000), T(1000, 2000), T(2000, 3000));

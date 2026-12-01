@@ -40,10 +40,11 @@ namespace PriceMap.Dominio
 
         /// <summary>
         /// Con concepto, importes positivos y hasta el tope (<see cref="ParametrosNegocio.AporteMaximoCent"/>) y, en un
-        /// tramo cerrado, mínimo ≤ máximo (lo que no cumple, no cuenta).
+        /// tramo cerrado, mínimo ≤ máximo (lo que no cumple, no cuenta). El mínimo de un tramo puede ser 0 («Menos de 10 €»).
         /// </summary>
         public bool EsValido => !string.IsNullOrWhiteSpace(ConceptoId) && (EsTramo
-            ? EnTope(MinCent) && (MaxCent == null || (MaxCent >= MinCent && EnTope(MaxCent.Value)))
+            ? MinCent >= 0 && MinCent <= ParametrosNegocio.AporteMaximoCent
+              && (MaxCent == null || (MaxCent >= MinCent && EnTope(MaxCent.Value)))
             : EnTope(ImporteCent));
 
         static bool EnTope(int cent) => cent > 0 && cent <= ParametrosNegocio.AporteMaximoCent;
