@@ -305,5 +305,269 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(ValorPrecio.Fijo(1200), pSocios.Valor);
             Assert.AreEqual(EstadoFrescura.Antiguo, pSocios.Frescura.Value.Estado, "Cada variante tiene su propia frescura.");
         }
+
+        // ── Mandan los clientes (historia 4.10) ──
+
+        static AportePrecio F(int cent, int diasAtras = 1, string id = "corte") => AportePrecio.Fijo(id, cent, Ahora.AddDays(-diasAtras));
+        static AportePrecio T(int min, int? max, int diasAtras = 1) => AportePrecio.Tramo("gasto-persona", min, max, Ahora.AddDays(-diasAtras));
+        static PrecioWeb Web(ValorPrecio v, DateTime? fecha = null) => new PrecioWeb(v, UrlAreas, fecha ?? Consulta);
+        static PrecioMostrado Con(Plantilla plantilla, PrecioWeb web, params AportePrecio[] aportes) =>
+            CalculadoraPrecio.Calcular(new FuentesPrecio(plantilla, web, null, aportes), Ahora);
+
+        [Test]
+        public void ConDosAportesMandaLaWeb()
+        {
+            var p = Con(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000)), F(4500), F(5000));
+            Assert.AreEqual(ValorPrecio.Fijo(4000), p.Valor);
+            Assert.AreEqual(TipoOrigen.Web, p.Origen.Tipo);
+        }
+
+        [Test]
+        public void ConTresAportesFijosMandaLaMedianaDeLosClientes()
+        {
+            var p = Con(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000)), F(4500, 20), F(5000, 3), F(6000, 9));
+            Assert.AreEqual(ValorPrecio.Fijo(5000), p.Valor);
+            Assert.AreEqual(TipoOrigen.Clientes, p.Origen.Tipo);
+            Assert.AreEqual(3, p.Origen.NClientes);
+            Assert.AreEqual(Ahora.AddDays(-3), p.Origen.FechaClientes, "Fecha del aporte más reciente.");
+            Assert.IsFalse(p.EsConsultar);
+        }
+
+        [Test]
+        public void ConCuatroAportesFijosLaMedianaEsLaMediaDeLosCentrales()
+        {
+            var p = Con(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000)), F(4000), F(4500), F(5000), F(6000));
+            Assert.AreEqual(ValorPrecio.Fijo(4750), p.Valor);
+            Assert.AreEqual(4, p.Origen.NClientes);
+        }
+
+        [Test]
+        public void TramosDanElP25DeLosMinimosYElP75DeLosMaximos()
+        {
+            var p = Con(Plantilla.Hosteleria, null, T(1000, 2000), T(1000, 2000), T(1000, 2000), T(2000, 3000));
+            Assert.AreEqual(ValorPrecio.Rango(1000, 2250), p.Valor);
+            Assert.AreEqual(TipoOrigen.Clientes, p.Origen.Tipo);
+        }
+
+        [Test]
+        public void ConMasDeLaMitadDeTramosAbiertosElRangoQuedaAbierto()
+        {
+            var p = Con(Plantilla.Hosteleria, null, T(3000, 5000), T(5000, null), T(5000, null), T(5000, null));
+            Assert.AreEqual(ValorPrecio.Rango(4500, null), p.Valor);
+        }
+
+        [Test]
+        public void UnTramoAbiertoCuentaConSuMinimoParaElP75()
+        {
+            var p = Con(Plantilla.Hosteleria, null, T(2000, 3000), T(2000, 3000), T(2000, 3000), T(5000, null));
+            Assert.AreEqual(ValorPrecio.Rango(2000, 3500), p.Valor);
+        }
+
+        [Test]
+        public void ConWebDesdeLosClientesDanElP15()
+        {
+            var p = Con(Plantilla.ServicioLocal, Web(ValorPrecio.Desde(1800)), F(2000), F(2500), F(3000), F(4000));
+            Assert.AreEqual(ValorPrecio.Desde(2225), p.Valor);
+        }
+
+        [Test]
+        public void ConRangoDeclaradoLosClientesDanElP25YElP75()
+        {
+            var fuentes = new FuentesPrecio(Plantilla.Ocio, null,
+                new[] { new Declaracion(ValorPrecio.Rango(1000, 3000), Consulta) },
+                new[] { F(1200), F(1500), F(2000), F(2500) });
+            var p = CalculadoraPrecio.Calcular(fuentes, Ahora);
+            Assert.AreEqual(ValorPrecio.Rango(1425, 2125), p.Valor);
+            Assert.AreEqual(TipoOrigen.Clientes, p.Origen.Tipo, "Los clientes también sustituyen al declarado.");
+        }
+
+        [Test]
+        public void SinFuenteOficialElPrecioDeLosClientesEsFijo()
+        {
+            var p = Con(Plantilla.ServicioLocal, null, F(1000), F(1200), F(1400));
+            Assert.AreEqual(ValorPrecio.Fijo(1200), p.Valor);
+            Assert.AreEqual(TipoOrigen.Clientes, p.Origen.Tipo);
+            Assert.AreEqual(3, p.Origen.NClientes);
+        }
+
+        [Test]
+        public void ConLaWebAConsultarElPrecioDeLosClientesEsFijo()
+        {
+            var p = Con(Plantilla.ServicioLocal, new PrecioWeb(null, UrlAreas, Consulta), F(1000), F(1200), F(1400));
+            Assert.AreEqual(ValorPrecio.Fijo(1200), p.Valor);
+            Assert.IsFalse(p.EsConsultar);
+        }
+
+        [Test]
+        public void LosAportesAntiguosNoCuentan()
+        {
+            var hace7Meses = (int)(Ahora - Ahora.AddMonths(-7)).TotalDays;
+            var p = Con(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000)), F(4500, hace7Meses), F(5000, hace7Meses), F(6000, hace7Meses));
+            Assert.AreEqual(TipoOrigen.Web, p.Origen.Tipo);
+            Assert.AreEqual(ValorPrecio.Fijo(4000), p.Valor);
+        }
+
+        [Test]
+        public void LaVentanaIncluyeElDia183YNoEl184()
+        {
+            int dias = ParametrosNegocio.VentanaAportesDias;
+            var dentro = Con(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000)), F(4500, dias), F(5000, 1), F(6000, 1));
+            Assert.AreEqual(TipoOrigen.Clientes, dentro.Origen.Tipo);
+            var fuera = Con(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000)), F(4500, dias + 1), F(5000, 1), F(6000, 1));
+            Assert.AreEqual(TipoOrigen.Web, fuera.Origen.Tipo);
+        }
+
+        [Test]
+        public void SoloCuentanLosDeLaVentana()
+        {
+            var p = Con(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000)), F(9000, 400), F(4500), F(5000), F(6000));
+            Assert.AreEqual(3, p.Origen.NClientes);
+            Assert.AreEqual(ValorPrecio.Fijo(5000), p.Valor, "El antiguo no entra en la mediana.");
+        }
+
+        [Test]
+        public void LosAportesInvalidosNoCuentan()
+        {
+            var p = Con(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000)), F(0), F(-100), F(5000), F(6000), null);
+            Assert.AreEqual(TipoOrigen.Web, p.Origen.Tipo);
+            var t = Con(Plantilla.Hosteleria, null, T(3000, 2000), T(1000, 2000), T(1000, 2000));
+            Assert.AreEqual(TipoOrigen.SinPrecio, t.Origen.Tipo, "Un tramo con mínimo > máximo no cuenta.");
+        }
+
+        [Test]
+        public void CadaVarianteConSusPropiosAportes()
+        {
+            var todos = new[]
+            {
+                F(1200, 1, "superinductiva@con-bono"), F(1300, 2, "superinductiva@con-bono"), F(1400, 3, "superinductiva@con-bono"),
+                F(9000, 1, "superinductiva"), F(9100, 2, "superinductiva"),
+            };
+            var concepto = new FuentesPrecio(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(2000)), null,
+                AportePrecio.De(todos, "superinductiva"));
+            var bono = new FuentesPrecio(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(1500)), null,
+                AportePrecio.De(todos, "superinductiva@con-bono"));
+
+            var pConcepto = CalculadoraPrecio.Calcular(concepto, Ahora);
+            var pBono = CalculadoraPrecio.Calcular(bono, Ahora);
+            Assert.AreEqual(TipoOrigen.Web, pConcepto.Origen.Tipo, "Los de la variante no cuentan para el concepto.");
+            Assert.AreEqual(ValorPrecio.Fijo(2000), pConcepto.Valor);
+            Assert.AreEqual(TipoOrigen.Clientes, pBono.Origen.Tipo);
+            Assert.AreEqual(ValorPrecio.Fijo(1300), pBono.Valor);
+        }
+
+        [Test]
+        public void ElAporteMasRecienteEsLaUltimaConfirmacion()
+        {
+            var p = Con(Plantilla.Hosteleria, Web(ValorPrecio.Rango(1000, 2000), Ahora.AddYears(-1)),
+                T(1000, 2000, 40), T(1000, 2000, 10), T(1000, 2000, 25));
+            Assert.AreEqual(EstadoFrescura.AlDia, p.Frescura.Value.Estado);
+            Assert.AreEqual(Ahora.AddDays(-10), p.Frescura.Value.UltimaConfirmacion);
+        }
+
+        [Test]
+        public void ConUnoODosAportesRecientesQuedaLaFrescuraDeLaWeb()
+        {
+            var webAntigua = Web(ValorPrecio.Fijo(4000), Ahora.AddYears(-1));
+            var p = Con(Plantilla.ServicioLocal, webAntigua, F(4500), F(5000));
+            Assert.AreEqual(TipoOrigen.Web, p.Origen.Tipo);
+            Assert.AreEqual(EstadoFrescura.Antiguo, p.Frescura.Value.Estado);
+            Assert.AreEqual(Ahora.AddYears(-1), p.Frescura.Value.UltimaConfirmacion);
+        }
+
+        [Test]
+        public void SinAportesNadaCambia()
+        {
+            var sinLista = CalculadoraPrecio.Calcular(new FuentesPrecio(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000))), Ahora);
+            Assert.AreEqual(0, new FuentesPrecio(Plantilla.Ocio).Aportes.Count);
+            Assert.AreEqual(TipoOrigen.Web, sinLista.Origen.Tipo);
+        }
+
+        [Test]
+        public void UnRangoConLosExtremosIgualesEsFijo()
+        {
+            var fuentes = new FuentesPrecio(Plantilla.Ocio, null,
+                new[] { new Declaracion(ValorPrecio.Rango(1000, 3000), Consulta) }, new[] { F(2000), F(2000), F(2000) });
+            Assert.AreEqual(ValorPrecio.Fijo(2000), CalculadoraPrecio.Calcular(fuentes, Ahora).Valor, "Nunca «20–20 €».");
+            var tramos = Con(Plantilla.Hosteleria, null, T(2000, 2000), T(2000, 2000), T(2000, 2000));
+            Assert.AreEqual(ValorPrecio.Fijo(2000), tramos.Valor);
+        }
+
+        [Test]
+        public void UnAporteFuturoNoDejaLaConfirmacionEnElFuturo()
+        {
+            var p = Con(Plantilla.ServicioLocal, null, F(1000, 5), F(1200, -2), F(1400, 3));
+            Assert.AreEqual(TipoOrigen.Clientes, p.Origen.Tipo);
+            Assert.AreEqual(Ahora, p.Origen.FechaClientes);
+            Assert.AreEqual(Ahora, p.Frescura.Value.UltimaConfirmacion);
+            Assert.AreEqual(EstadoFrescura.AlDia, p.Frescura.Value.Estado);
+
+            var utc = DateTime.SpecifyKind(Ahora, DateTimeKind.Utc);
+            var local = utc.ToLocalTime();
+            var q = CalculadoraPrecio.Calcular(new FuentesPrecio(Plantilla.ServicioLocal, null, null, new[]
+            {
+                AportePrecio.Fijo("corte", 1000, utc.AddDays(-1)), AportePrecio.Fijo("corte", 1200, utc.AddDays(3)),
+                AportePrecio.Fijo("corte", 1400, utc.AddDays(-2)),
+            }), local);
+            Assert.AreEqual(utc, q.Frescura.Value.UltimaConfirmacion, "En UTC y limitada a «ahora».");
+            Assert.AreEqual(DateTimeKind.Utc, q.Frescura.Value.UltimaConfirmacion.Kind);
+        }
+
+        [Test]
+        public void SinConceptoOPorEncimaDelTopeNoCuentan()
+        {
+            int tope = ParametrosNegocio.AporteMaximoCent;
+            Assert.IsFalse(AportePrecio.Fijo("", 1000, Ahora).EsValido);
+            Assert.IsFalse(AportePrecio.Fijo(null, 1000, Ahora).EsValido);
+            Assert.IsFalse(AportePrecio.Fijo("corte", tope + 1, Ahora).EsValido);
+            Assert.IsTrue(AportePrecio.Fijo("corte", tope, Ahora).EsValido);
+            Assert.IsFalse(AportePrecio.Tramo("gasto-persona", 1000, tope + 1, Ahora).EsValido);
+            Assert.IsFalse(AportePrecio.Tramo(" ", 1000, 2000, Ahora).EsValido);
+
+            var p = Con(Plantilla.ServicioLocal, Web(ValorPrecio.Fijo(4000)), F(4500), F(5000), F(tope + 1), F(6000, 1, ""));
+            Assert.AreEqual(TipoOrigen.Web, p.Origen.Tipo);
+        }
+
+        [Test]
+        public void FijosYTramosMandaElGrupoMayor()
+        {
+            var web = Web(ValorPrecio.Fijo(4000));
+            var tresFijos = Con(Plantilla.ServicioLocal, web, F(4500), F(5000), F(6000), T(1000, 2000));
+            Assert.AreEqual(ValorPrecio.Fijo(5000), tresFijos.Valor);
+            Assert.AreEqual(3, tresFijos.Origen.NClientes, "El tramo suelto no cuenta.");
+
+            // El umbral se cuenta en el grupo elegido: ninguno llega a 3
+            var dosYDos = Con(Plantilla.ServicioLocal, web, F(4500), F(5000), T(1000, 2000), T(2000, 3000));
+            Assert.AreEqual(TipoOrigen.Web, dosYDos.Origen.Tipo);
+
+            var empate = Con(Plantilla.ServicioLocal, web, F(4500), F(5000), F(6000), T(1000, 2000), T(1000, 2000), T(2000, 3000));
+            Assert.AreEqual(ValorPrecio.Rango(1000, 2500), empate.Valor, "Con empate, los tramos.");
+            Assert.AreEqual(3, empate.Origen.NClientes);
+
+            var dosYUno = Con(Plantilla.ServicioLocal, web, F(4500), F(5000), T(1000, 2000));
+            Assert.AreEqual(TipoOrigen.Web, dosYUno.Origen.Tipo);
+        }
+
+        [Test]
+        public void LaMitadDeTramosAbiertosAunDaRangoCerrado()
+        {
+            var p = Con(Plantilla.Hosteleria, null, T(2000, 3000), T(2000, 3000), T(5000, null), T(5000, null));
+            Assert.AreEqual(ValorPrecio.Rango(2000, 5000), p.Valor, "Dos de cuatro no es más de la mitad.");
+        }
+
+        [Test]
+        public void TramosConWebFijaDanRango()
+        {
+            var p = Con(Plantilla.Hosteleria, Web(ValorPrecio.Fijo(1500)), T(1000, 2000), T(2000, 3000), T(3000, 5000));
+            Assert.AreEqual(ValorPrecio.Rango(1500, 4000), p.Valor);
+            var desde = Con(Plantilla.Hosteleria, Web(ValorPrecio.Desde(1500)), T(1000, 2000), T(2000, 3000), T(3000, 5000));
+            Assert.AreEqual(ValorPrecio.Rango(1500, 4000), desde.Valor);
+        }
+
+        [Test]
+        public void LosUmbralesDeLosClientesVienenDeParametrosNegocio()
+        {
+            Assert.AreEqual(183, ParametrosNegocio.VentanaAportesDias);
+            Assert.AreEqual(3, ParametrosNegocio.MinAportesClientes);
+        }
     }
 }

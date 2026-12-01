@@ -18,6 +18,16 @@ namespace PriceMap.Dominio
         public const int PreguntaMinutosEspera = 60;
         /// <summary>FR29: una visita sin contestar caduca a estas horas de crearse (igual que la regla del aporte, 7 días).</summary>
         public const int VisitaHorasCaducidad = 168;
+        // Mandan los clientes (historia 4.10; FR31, FR32)
+        /// <summary>Días hacia atrás (unos 6 meses) en los que un aporte cuenta para el precio de los clientes.</summary>
+        public const int VentanaAportesDias = 183;
+        /// <summary>Aportes en la ventana a partir de los cuales el precio de los clientes sustituye a la web o al declarado.</summary>
+        public const int MinAportesClientes = 3;
+        /// <summary>Percentil del precio «desde» con aportes fijos.</summary>
+        public const int PercentilDesde = 15;
+        /// <summary>Percentiles de un rango (bajo y alto).</summary>
+        public const int PercentilRangoBajo = 25;
+        public const int PercentilRangoAlto = 75;
         // Frescura (FR-33). Los límites exactos cuentan como "podría haber cambiado".
         /// <summary>Hostelería: al día por debajo de estos días.</summary>
         public const int FrescuraHosteleriaDiasAlDia = 30;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace PriceMap.Dominio
 {
@@ -15,13 +16,21 @@ namespace PriceMap.Dominio
         static DateTime Comparable(DateTime t) => t.Kind == DateTimeKind.Local ? t.ToUniversalTime() : t;
 
         /// <summary>
-        /// Manda la declaración válida más reciente del negocio; si no hay, la web oficial;
-        /// si tampoco, "sin precio". (El origen "según N clientes" llega en la historia 4.10.)
+        /// Con al menos <see cref="ParametrosNegocio.MinAportesClientes"/> aportes de los últimos
+        /// <see cref="ParametrosNegocio.VentanaAportesDias"/> días mandan los clientes («según N clientes»); si no,
+        /// la declaración válida más reciente del negocio; si no hay, la web oficial; si tampoco, "sin precio".
         /// </summary>
         public static PrecioMostrado Calcular(FuentesPrecio fuentes, DateTime ahora)
         {
             if (fuentes == null) throw new ArgumentNullException(nameof(fuentes));
 
+            var oficial = Oficial(fuentes, ahora);
+            var clientes = DeClientes(fuentes, oficial.Valor?.Forma, ahora);
+            return clientes ?? oficial;
+        }
+
+        static PrecioMostrado Oficial(FuentesPrecio fuentes, DateTime ahora)
+        {
             Declaracion ultima = null;
             // Con la misma fecha gana la que va después en la lista (la última que llegó)
             foreach (var d in fuentes.Declaraciones)
@@ -42,6 +51,81 @@ namespace PriceMap.Dominio
 
             return new PrecioMostrado(null, false, Origen.SinPrecio(), null);
         }
+
+        /// <summary>
+        /// Precio de los clientes (historia 4.10, FR31/FR32), o null si no llegan al umbral. La forma es la de la fuente
+        /// oficial (fija sin ella); con aportes en tramos, rango. El más reciente da la frescura (FR33).
+        /// </summary>
+        static PrecioMostrado DeClientes(FuentesPrecio fuentes, FormaPrecio? formaOficial, DateTime ahora)
+        {
+            if (fuentes.Aportes.Count < ParametrosNegocio.MinAportesClientes) return null;
+
+            var limite = Comparable(ahora).AddDays(-ParametrosNegocio.VentanaAportesDias);
+            var fijos = new List<AportePrecio>();
+            var tramos = new List<AportePrecio>();
+            foreach (var a in fuentes.Aportes)
+            {
+                // Un aporte con fecha posterior a "ahora" (reloj desfasado) cuenta
+                if (a == null || !a.EsValido || Comparable(a.Creado) < limite) continue;
+                (a.EsTramo ? tramos : fijos).Add(a);
+            }
+
+            // Fijos y tramos no se mezclan (cada plantilla usa una forma); si llegan los dos, manda el grupo mayor
+            // (con empate, los tramos)
+            var usados = tramos.Count >= fijos.Count ? tramos : fijos;
+            if (usados.Count < ParametrosNegocio.MinAportesClientes) return null;
+
+            // En UTC y nunca después de "ahora": un reloj desfasado no deja la confirmación en el futuro
+            var masReciente = Comparable(usados[0].Creado);
+            foreach (var a in usados)
+                if (Comparable(a.Creado) > masReciente) masReciente = Comparable(a.Creado);
+            var ahoraComparable = Comparable(ahora);
+            if (masReciente > ahoraComparable) masReciente = ahoraComparable;
+
+            var valor = usados == tramos ? DeTramos(tramos) : DeFijos(fijos, formaOficial ?? FormaPrecio.Fijo);
+            return new PrecioMostrado(valor, false, Origen.DeClientes(usados.Count, masReciente),
+                new Frescura(Estado(fuentes.Plantilla, masReciente, ahora), masReciente));
+        }
+
+        static ValorPrecio DeFijos(List<AportePrecio> fijos, FormaPrecio forma)
+        {
+            var importes = new List<int>(fijos.Count);
+            foreach (var a in fijos) importes.Add(a.ImporteCent);
+            switch (forma)
+            {
+                case FormaPrecio.Desde:
+                    return ValorPrecio.Desde(Estadisticos.Percentil(importes, ParametrosNegocio.PercentilDesde));
+                case FormaPrecio.Rango:
+                    return RangoOFijo(Estadisticos.Percentil(importes, ParametrosNegocio.PercentilRangoBajo),
+                        Estadisticos.Percentil(importes, ParametrosNegocio.PercentilRangoAlto));
+                default:
+                    return ValorPrecio.Fijo(Estadisticos.Mediana(importes));
+            }
+        }
+
+        /// <summary>
+        /// P25 de los mínimos y P75 de los máximos; con más de la mitad abiertos, rango abierto desde el P25 de los
+        /// mínimos; si no, los abiertos cuentan con su mínimo para el P75.
+        /// </summary>
+        static ValorPrecio DeTramos(List<AportePrecio> tramos)
+        {
+            var minimos = new List<int>(tramos.Count);
+            var maximos = new List<int>(tramos.Count);
+            int abiertos = 0;
+            foreach (var a in tramos)
+            {
+                minimos.Add(a.MinCent);
+                if (a.MaxCent == null) abiertos++;
+                maximos.Add(a.MaxCent ?? a.MinCent);
+            }
+            int bajo = Estadisticos.Percentil(minimos, ParametrosNegocio.PercentilRangoBajo);
+            if (abiertos * 2 > tramos.Count) return ValorPrecio.Rango(bajo, null);
+            int alto = Estadisticos.Percentil(maximos, ParametrosNegocio.PercentilRangoAlto);
+            return RangoOFijo(bajo, Math.Max(bajo, alto));
+        }
+
+        /// <summary>Un rango con los dos extremos iguales se muestra como precio fijo (nunca «20–20 €»).</summary>
+        static ValorPrecio RangoOFijo(int bajo, int alto) => bajo == alto ? ValorPrecio.Fijo(bajo) : ValorPrecio.Rango(bajo, alto);
 
         /// <summary>
         /// Frescura según la plantilla (FR-33). Hostelería: &lt; 30 días al día, &gt; 60 antiguo.

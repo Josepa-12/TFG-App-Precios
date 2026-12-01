@@ -412,3 +412,23 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-9b-aportes-en-cola-tras-reiniciar.md`
   summary: La escucha de `usuarios/<uid>/aportes` (4.9b) lee toda la colección privada en cada arranque; limitarla a las copias de los últimos 7 días (nada más antiguo puede seguir en cola) o pararla cuando no quede nada por enviar.
   evidence: Revisión de la 4.9b: la colección crece con cada aporte y cada arranque la lee entera.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-10-mandan-los-clientes.md`
+  summary: 4.10b, leer los aportes en tiempo real: escuchar `lugares/<id>/aportes` de la ficha abierta y de los lugares visibles (máx. 30, los más cercanos al centro; filtro de 6 meses en el cliente si `IAlmacen` no admite consultas), convertirlos a `AportePrecio`, rehacer el `Lugar` con sus `FuentesPrecio` al leer (nada se guarda), refrescar la ficha abierta (`FichaLugar.Abrir`) y el resumen de los marcadores (`MarcadorLugar` hoy inmutable); decidir dónde se ven los tramos de `gasto-persona` (ningún concepto de `lugares.json` se llama así). Incluye «lo ven todos» de la 4.9 y la prueba de que el precio calculado nunca se escribe.
+  evidence: Decisión del usuario del 01/12: la 4.10 se parte en cálculo (4.10a), leer en tiempo real (4.10b) y pastillas (4.10c).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-10-mandan-los-clientes.md`
+  summary: 4.10c, pastillas en «otro precio»: hasta 3 importes más repetidos de ese concepto en los aportes públicos de los últimos 6 meses; tocar una pone la regla ahí (FR25); maqueta antes.
+  evidence: Decisión del usuario del 01/12 (viene de la 4.5, 30/11).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-10-mandan-los-clientes.md`
+  summary: `PruebasFiltro.ConElMenuAbiertoLosBotonesDeTemaYZoomQuedanBajoElVelo` falla (espera 15 capas, hay 14): la 4.3b cambió `PantallaMapa.uxml` y la prueba no se actualizó.
+  evidence: Fallo anterior a la 4.10a (que solo toca el Dominio); la prueba no cambia desde la 3.5 y el uxml cambió en `f3d9d74`. Las pruebas por épica no la ejecutaban; arreglar al cerrar la épica 4 con la suite entera.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-10-mandan-los-clientes.md`
+  summary: Decidir con el usuario si un precio oficial (declarado o web) más nuevo que todos los aportes debe ganar a los clientes (hoy, con ≥ 3 aportes en 183 días, mandan siempre los clientes y la ficha puede mostrar «Antiguo» aunque el negocio declarara ayer).
+  evidence: Revisión de la 4.10a (medium): el spec aprobado dice que los clientes sustituyen siempre a lo oficial.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-10-mandan-los-clientes.md`
+  summary: Prueba de la ficha con un precio de clientes («Según N clientes» y su anuncio de TalkBack) cuando la 4.10b meta los aportes en `FuentesPrecio`.
+  evidence: Hueco de verificación de la 4.10a; hoy ningún camino real rellena `FuentesPrecio.Aportes`.
