@@ -218,8 +218,16 @@ namespace PriceMap.UI
             HuecoInferior = Nuevo("ficha-hueco-inferior", "ficha__hueco-inferior");
             Hoja.Add(HuecoInferior);
 
+            // Con la fuente grande (≥ 1,5) los botones redondos pasan a una fila propia bajo la dirección y el nombre usa
+            // todo el ancho; a escala normal no cambia nada (clase ficha--escala-grande)
+            RegisterCallback<GeometryChangedEvent>(_ => EnableInClassList(ClaseEscalaGrande, EscalaFuente.Sistema >= EscalaBotonesAparte));
+
             Mostrar(false);
         }
+
+        /// <summary>Desde esta escala de fuente los botones de la cabecera van en su propia fila.</summary>
+        public const float EscalaBotonesAparte = 1.5f;
+        public const string ClaseEscalaGrande = "ficha--escala-grande";
 
         /// <summary>
         /// Rellena la ficha con el lugar, calculando cada precio con "ahora" (AD-12, en UTC), y la muestra. La

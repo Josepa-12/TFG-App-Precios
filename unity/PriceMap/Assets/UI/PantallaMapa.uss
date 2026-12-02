@@ -851,6 +851,23 @@
     background-color: var(--color-surface-2);
 }
 
+/* Fuente ≥ 150 %: el nombre ocupa todo el ancho y los tres botones (48 dp) pasan a una fila propia debajo, a la derecha */
+.ficha--escala-grande .ficha__cabecera {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.ficha--escala-grande .ficha__cabecera-textos {
+    width: 100%;
+    flex-basis: 100%;
+    flex-shrink: 0;
+    margin-right: 0;
+}
+.ficha--escala-grande .ficha__avisar,
+.ficha--escala-grande .ficha__favorito,
+.ficha--escala-grande .ficha__cerrar {
+    margin-top: var(--espacio-2);
+}
+
 /* Fila de acciones (FR-10): bajo la cabecera, fuera del contenido, siempre a la vista. Sin rutas, vacía y sin alto */
 .ficha__acciones {
     flex-direction: row;

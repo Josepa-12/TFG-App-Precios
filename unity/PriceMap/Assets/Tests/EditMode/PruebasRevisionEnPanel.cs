@@ -211,6 +211,60 @@ namespace PriceMap.Tests.EditMode
             Assert.IsNotNull(ficha.Fila(Sesion).Frescura);
         }
 
+        FichaLugar AbrirConCierreA(float escala)
+        {
+            EscalaFuente.Forzada = () => escala;
+            raiz.style.width = 360f; Disponer(); // ancho de 360 dp (el panel de la prueba mide 392)
+            Aviso("*", 2, 2, "cerrado"); Aviso("*", 2, 1, "cerrado");
+            var ficha = Abrir();
+            ficha.MostrarAcciones(true);
+            // Peor caso: con sesión salen los tres botones redondos
+            ficha.BotonAvisar.style.display = DisplayStyle.Flex; ficha.BotonFavorito.style.display = DisplayStyle.Flex;
+            for (int i = 0; i < 6; i++) { EscalaFuente.Aplicar(raiz, escala); Disponer(); }
+            Assert.AreEqual(DisplayStyle.Flex, ficha.Cierre.style.display.value);
+            return ficha;
+        }
+
+        [Test]
+        public void Al200YEn360dp_ElAreaDePreciosTieneAlto_YNadaSeSolapa()
+        {
+            var ficha = AbrirConCierreA(2f);
+            Assert.IsTrue(ficha.ClassListContains(FichaLugar.ClaseEscalaGrande));
+            var hoja = ficha.Hoja.worldBound;
+            var titulo = ficha.Titulo.worldBound;
+            var botones = new VisualElement[] { ficha.BotonAvisar, ficha.BotonFavorito, ficha.BotonCerrar }
+                .Where(b => b.resolvedStyle.display != DisplayStyle.None).ToArray();
+            Assert.AreEqual(3, botones.Length);
+            foreach (var b in botones)
+            {
+                Assert.GreaterOrEqual(b.worldBound.width, 47.5f); Assert.GreaterOrEqual(b.worldBound.height, 47.5f);
+                Assert.GreaterOrEqual(b.worldBound.yMin, ficha.Direccion.worldBound.yMax - 0.5f, "Los botones van bajo el texto.");
+                Assert.LessOrEqual(b.worldBound.xMax, hoja.xMax + 0.5f);
+            }
+            Assert.Greater(titulo.width, hoja.width * 0.8f, "El nombre usa casi todo el ancho.");
+            for (int i = 1; i < botones.Length; i++)
+            {
+                Assert.AreEqual(botones[0].worldBound.yMin, botones[i].worldBound.yMin, 0.5f, "Todos en la misma fila.");
+                Assert.LessOrEqual(botones[i - 1].worldBound.xMax, botones[i].worldBound.xMin + 0.5f, "Sin solape.");
+            }
+            Assert.LessOrEqual(botones[0].worldBound.yMax, ficha.Cierre.worldBound.yMin + 0.5f);
+            Assert.LessOrEqual(ficha.Cierre.worldBound.yMax, ficha.FilaAcciones.worldBound.yMin + 0.5f);
+            Assert.LessOrEqual(ficha.FilaAcciones.worldBound.yMax, ficha.Contenido.worldBound.yMin + 0.5f);
+            Assert.GreaterOrEqual(ficha.Contenido.worldBound.height, 120f, "El área de precios (o su scroll) conserva alto.");
+            Assert.LessOrEqual(ficha.Contenido.worldBound.yMax, hoja.yMax + 0.5f);
+        }
+
+        [Test]
+        public void ALaEscalaNormal_LaCabeceraEsLaDeSiempre()
+        {
+            var ficha = AbrirConCierreA(1f);
+            Assert.IsFalse(ficha.ClassListContains(FichaLugar.ClaseEscalaGrande));
+            var hoja = ficha.Hoja.worldBound;
+            Assert.AreEqual(ficha.Titulo.worldBound.yMin, ficha.BotonCerrar.worldBound.yMin, 24f, "Botones a la derecha del nombre.");
+            Assert.Less(ficha.Titulo.worldBound.xMax, ficha.BotonFavorito.worldBound.xMin, "A la derecha, no debajo.");
+            Assert.Less(ficha.Titulo.worldBound.width, hoja.width * 0.8f);
+        }
+
         [Test]
         public void SinAvisos_LaFichaNoCambia()
         {
