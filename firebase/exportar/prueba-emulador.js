@@ -55,7 +55,7 @@ try {
   const global = resumen.find(fila => fila.ambito === 'global');
   for (const [columna, esperado] of Object.entries({ participantes: '2', eventos: '10',
     visita_verificada: '6', aporte_creado: '3', compra_tienda: '1',
-    'SM-2': '50.00 %', 'SM-3': '50.00 %', 'SM-4': '66.67 %',
+    'SM-2': '50.00 %', 'SM-3': '50.00 %', 'SM-4': '66.67 %', 'SM-3b': 'n/d', confirmaciones: '0',
     compradores: '1', compras: '1', con_frescura: '3', al_dia: '2', desde: fecha, hasta: fecha })) {
     assert.equal(global[columna], esperado, `Global: ${columna}`);
   }

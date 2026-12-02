@@ -77,9 +77,31 @@ prueba('SM-4 incluye aportes, excluye sin_precio y no deduplica confirmaciones',
   assert.equal(resultado.conFrescura, 3);
 });
 
+prueba('SM-3b: dos de cuatro confirmaciones son de un precio antiguo, 50 %, global y por participante', () => {
+  const resultado = calcularMetricas([
+    ...repetir(2, 'A', 'confirmacion', { frescura: 'antiguo' }),
+    ...repetir(1, 'A', 'confirmacion', { frescura: 'al_dia' }),
+    evento('B', 'confirmacion', { frescura: 'podria_haber_cambiado' }),
+    evento('B', 'aporte_creado', { frescura: 'antiguo' })]);
+  assert.equal(resultado.sm3b, 0.5);
+  assert.equal(resultado.confirmaciones, 4);
+  assert.equal(resultado.confirmacionesAntiguas, 2);
+  assert.deepEqual(resultado.participantes.map(fila => fila.sm3b), [2 / 3, 0]);
+});
+
+prueba('SM-3b: sin confirmaciones es n/d y respeta el filtro de fechas', () => {
+  assert.equal(calcularMetricas([evento('A', 'aporte_creado', { frescura: 'antiguo' })]).sm3b, 'n/d');
+  const resultado = calcularMetricas([
+    evento('A', 'confirmacion', { frescura: 'antiguo', fecha_iso: '2026-12-01T10:00:00.000Z' }),
+    evento('A', 'confirmacion', { frescura: 'al_dia', fecha_iso: '2026-12-02T10:00:00.000Z' })],
+  { desde: '2026-12-02' });
+  assert.equal(resultado.sm3b, 0);
+  assert.equal(resultado.confirmaciones, 1);
+});
+
 prueba('Sin eventos, tasas n/d y contadores cero', () => {
   const resultado = calcularMetricas([]);
-  assert.deepEqual([resultado.sm2, resultado.sm3, resultado.sm4], ['n/d', 'n/d', 'n/d']);
+  assert.deepEqual([resultado.sm2, resultado.sm3, resultado.sm3b, resultado.sm4], ['n/d', 'n/d', 'n/d', 'n/d']);
   assert.equal(resultado.numeroParticipantes, 0);
   assert.ok(Object.values(resultado.eventosPorTipo).every(cantidad => cantidad === 0));
 });

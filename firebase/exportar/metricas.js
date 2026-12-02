@@ -35,11 +35,15 @@ function resumir(eventos) {
     ['confirmacion', 'aporte_creado'].includes(evento.nombre) &&
     ['al_dia', 'podria_haber_cambiado', 'antiguo'].includes(evento.frescura));
   const alDia = conFrescura.filter(evento => evento.frescura === 'al_dia').length;
+  const confirmacionesAntiguas = eventos.filter(evento =>
+    evento.nombre === 'confirmacion' && evento.frescura === 'antiguo').length;
   return { eventos: eventos.length, eventosPorTipo,
     desde: eventos[0]?.fecha_iso ?? 'n/d', hasta: eventos.at(-1)?.fecha_iso ?? 'n/d',
     sm2: dividir(eventosPorTipo.aporte_creado, eventosPorTipo.visita_verificada),
     compras: eventosPorTipo.compra_tienda, conFrescura: conFrescura.length, alDia,
-    sm4: dividir(alDia, conFrescura.length) };
+    sm4: dividir(alDia, conFrescura.length),
+    confirmaciones: eventosPorTipo.confirmacion, confirmacionesAntiguas,
+    sm3b: dividir(confirmacionesAntiguas, eventosPorTipo.confirmacion) };
 }
 
 export function calcularMetricas(eventos, opciones = {}) {

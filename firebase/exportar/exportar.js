@@ -62,11 +62,12 @@ export async function exportar(entrada) {
         csv([columnas, ...filas.map(evento => columnas.map(columna => evento[columna]))]));
     }
     const cabecera = ['ambito', 'participantes', 'eventos', 'desde', 'hasta', 'SM-2', 'SM-3',
-      'compradores', 'compras', 'con_frescura', 'al_dia', 'SM-4', ...nombres];
+      'compradores', 'compras', 'con_frescura', 'al_dia', 'SM-4', 'confirmaciones',
+      'confirmaciones_antiguas', 'SM-3b', ...nombres];
     const filaResumen = (ambito, fila, cantidad, sm3, compradores) => [ambito, cantidad,
       fila.eventos, fila.desde, fila.hasta, porcentaje(fila.sm2), porcentaje(sm3), compradores,
-      fila.compras, fila.conFrescura, fila.alDia, porcentaje(fila.sm4),
-      ...nombres.map(nombre => fila.eventosPorTipo[nombre])];
+      fila.compras, fila.conFrescura, fila.alDia, porcentaje(fila.sm4), fila.confirmaciones,
+      fila.confirmacionesAntiguas, porcentaje(fila.sm3b), ...nombres.map(nombre => fila.eventosPorTipo[nombre])];
     const filas = [filaResumen('global', resumen, resumen.numeroParticipantes, resumen.sm3, resumen.compradores),
       ...resumen.participantes.map(fila => filaResumen(fila.participante.slice(0, 8), fila, 1,
         fila.compras > 0 ? 1 : 0, fila.compras > 0 ? 1 : 0))];
@@ -74,7 +75,7 @@ export async function exportar(entrada) {
     await writeFile(resolve(opciones.salida, 'resumen.md'),
       `# Evaluación de PriceMap\n\nFiltro UTC inclusivo: ${opciones.desde ?? 'sin inicio'} → ${opciones.hasta ?? 'sin fin'}.\n\n` +
       'Participantes: instalaciones con eventos en el periodo. Tasas sin denominador: n/d.\n\n' +
-      'SM-2: aportes / visitas. SM-3: compradores / participantes. SM-4: eventos al_dia / eventos con frescura; excluye sin_precio.\n\n' +
+      'SM-2: aportes / visitas. SM-3: compradores / participantes. SM-3b: confirmaciones de un precio antiguo / confirmaciones. SM-4: eventos al_dia / eventos con frescura; excluye sin_precio.\n\n' +
       `| ${cabecera.join(' | ')} |\n| ${cabecera.map(() => '---').join(' | ')} |\n` +
       filas.map(fila => `| ${fila.join(' | ')} |`).join('\n') + '\n');
     console.log(`Exportación completada: ${resumen.numeroParticipantes} participantes, ${resumen.eventos} eventos.`);

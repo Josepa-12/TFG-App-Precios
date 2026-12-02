@@ -58,6 +58,9 @@ en el periodo; no es una cuenta ni necesariamente una persona distinta.
   los totales, no promedia tasas individuales. Puede superar el 100 % si una visita produce varios aportes.
 - **SM-3:** participantes con alguna `compra_tienda` dividido por participantes del periodo.
   Se muestran también las compras de cada participante; su SM-3 individual es 100 % o 0 %.
+- **SM-3b:** eventos `confirmacion` con `frescura: antiguo` divididos por todos los eventos
+  `confirmacion` (global y por participante). Es la segunda mitad de SM-3: el uso de las
+  confirmaciones de precios antiguos. Sin confirmaciones, `n/d`.
 - **SM-4:** eventos `confirmacion` y `aporte_creado` con `frescura: al_dia` divididos por
   esos eventos con frescura `al_dia`, `podria_haber_cambiado` o `antiguo`. `sin_precio` no describe
   un precio con frescura y se excluye. Una confirmación y su aporte cuentan como dos eventos,
