@@ -68,6 +68,9 @@ context:
 
 ## Review Triage Log
 
+- Revisión de Claude, 02/12: `metricas.js`/`exportar.js` cumplen la matriz; `frescura` coincide con las reglas (`al_dia`, no `al-dia`); SM-4 excluye `sin_precio`; fechas inclusivas en UTC. `npm test` 11/11 fuera del sandbox de Codex (allí fallaba con `EPERM`); `npm run prueba:emulador` correcta (2 participantes, 10 eventos, `usuarios/` excluido).
+- Pendiente: probar con clave real; SM-3 solo mide la tienda (el contexto de la épica 6 pide también las confirmaciones de precios antiguos).
+
 ## Verification
 
 **Commands:**
