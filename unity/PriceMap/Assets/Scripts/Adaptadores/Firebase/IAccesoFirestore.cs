@@ -13,6 +13,7 @@ namespace PriceMap.Adaptadores.Firebase
         /// <summary>4.9b: con los cambios de metadatos (MetadataChanges.Include).</summary>
         IDisposable EscucharColeccionConPendientes(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar) =>
             EscucharColeccion(ruta, alCambiar, alFallar);
+        Task<IReadOnlyList<DocumentoConId>> LeerColeccionDelServidor(string ruta) => throw new NotSupportedException();
         Task Escribir(string ruta, IReadOnlyDictionary<string, object> campos);
         /// <summary>Crea un documento con identificador automático en una colección.</summary>
         Task Agregar(string coleccion, IReadOnlyDictionary<string, object> campos) => throw new NotSupportedException();

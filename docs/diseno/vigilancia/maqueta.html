@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta 7.3: Avísame si cambia</title>
+<style>
+:root{--azul:#2f5de8;--tx:#1b2150;--tx2:#5f6670;--bd:#e3e6ea;--ok:#188038;--rojo:#c5221f}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#e9ebee;color:var(--tx);padding:24px}
+h1{font-size:20px;margin:0 0 4px}p.s{color:var(--tx2);margin:0 0 20px;font-size:14px}
+.fila{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.op h2{font-size:15px;margin:0 0 8px}.op small{display:block;color:var(--tx2);font-size:12.5px;max-width:330px;margin-top:8px}
+.tel{width:340px;height:600px;background:#cfd8e3;border-radius:22px;position:relative;overflow:hidden;border:6px solid #222}
+.hoja{position:absolute;left:0;right:0;bottom:0;top:60px;background:#fff;border-radius:20px 20px 0 0;padding:16px;overflow:hidden}
+.cab{display:flex;justify-content:space-between;align-items:flex-start}.cab b{font-size:19px;display:block}.cab span{font-size:12.5px;color:var(--tx2)}
+.ic{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center;font-size:15px;margin-left:5px}.ic.r{color:var(--rojo)}.ic.on{background:#e8f0fe;border-color:var(--azul);color:var(--azul)}
+.acc{display:flex;gap:8px;margin:12px 0}.acc div{flex:1;height:48px;border:1px solid var(--bd);border-radius:12px;display:grid;place-items:center;font-size:13px}
+.acc .ir{flex:1.2;height:52px;background:var(--azul);color:#fff;border:0;font-weight:600}
+.cc{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--bd);font-size:14px}.cc em{font-style:normal;font-weight:700;color:var(--azul)}
+.av{display:flex;align-items:center;gap:8px;height:44px;border:1px solid var(--bd);border-radius:12px;padding:0 12px;font-size:14px;margin:0 0 6px;color:var(--azul);font-weight:600}
+.av.on{background:#e8f0fe;border-color:var(--azul)}
+.tabs{display:flex;border-bottom:1px solid var(--bd);margin:12px 0 8px}.tabs div{flex:1;text-align:center;padding:10px 2px;font-size:13px;color:var(--tx2)}.tabs .e{color:var(--azul);font-weight:700;border-bottom:3px solid var(--azul)}
+.it{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--bd);font-size:14px}.it small{display:block;color:var(--tx2);font-size:12px}
+.btn{border:1px solid var(--bd);border-radius:18px;padding:6px 12px;font-size:12.5px}
+.sub{font-size:12px;font-weight:700;color:var(--tx2);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.4px}
+.not{position:absolute;left:10px;right:10px;top:12px;background:#fff;border-radius:16px;padding:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:13px}
+.not b{display:block;margin-bottom:2px}.not span{color:var(--tx2)}
+</style></head><body>
+<h1>7.3 · Avísame si cambia</h1>
+<p class="s">Dónde va el botón en la ficha, dónde se listan los avisos activos, y la notificación.</p>
+<div class="fila">
+
+<div class="op"><h2>Ficha · Opción A: campana en la cabecera</h2>
+<div class="tel"><div class="hoja">
+<div class="cab"><div><b>Clínica Areas</b><span>Clínica privada</span></div><div style="display:flex"><div class="ic on">🔔</div><div class="ic">⚑</div><div class="ic r">♥</div><div class="ic">✕</div></div></div>
+<div class="acc"><div>🚗 6 min</div><div>🚶 14 min</div><div class="ir">Ir</div></div>
+<div class="cc"><span>Consulta de traumatología</span><em>90 €</em></div>
+<div class="cc"><span>Sesión de fisioterapia</span><em>desde 40 €</em></div>
+</div></div>
+<small>Cuatro iconos en la cabecera (campana, bandera, corazón, X): al 200 % ocuparían una fila entera. La campana rellena es «Te avisaremos». Sin texto, se entiende peor («Avísame si cambia» solo en TalkBack).</small></div>
+
+<div class="op"><h2>Ficha · Opción B: botón con texto bajo las acciones</h2>
+<div class="tel"><div class="hoja">
+<div class="cab"><div><b>Clínica Areas</b><span>Clínica privada</span></div><div style="display:flex"><div class="ic">⚑</div><div class="ic r">♥</div><div class="ic">✕</div></div></div>
+<div class="acc"><div>🚗 6 min</div><div>🚶 14 min</div><div class="ir">Ir</div></div>
+<div class="av">🔔 Avísame si cambia</div>
+<div class="cc"><span>Consulta de traumatología</span><em>90 €</em></div>
+<div class="cc"><span>Sesión de fisioterapia</span><em>desde 40 €</em></div>
+</div></div>
+<small>Texto claro y la cabecera queda como está. Cuesta 44 dp de alto antes de los precios. Activado: «🔔 Te avisaremos» con fondo azul claro. Sin precio: «Avísame cuando tenga precio».</small></div>
+
+<div class="op"><h2>Ficha activada (B)</h2>
+<div class="tel"><div class="hoja">
+<div class="cab"><div><b>ChemaBarber</b><span>Peluquería</span></div><div style="display:flex"><div class="ic">⚑</div><div class="ic r">♥</div><div class="ic">✕</div></div></div>
+<div class="acc"><div>🚗 4 min</div><div>🚶 9 min</div><div class="ir">Ir</div></div>
+<div class="av on">🔔 Te avisaremos</div>
+<div class="cc" style="color:var(--tx2)"><span>Aún sin precio</span><span></span></div>
+</div></div>
+<small>Otro toque lo desactiva (toast «Aviso desactivado»). Mismo botón para un lugar sin precio, con el texto «Avísame cuando tenga precio» antes de activarlo.</small></div>
+
+<div class="op"><h2>Tu actividad · Opción A: cuarta pestaña «Avisos»</h2>
+<div class="tel"><div class="hoja" style="top:30px">
+<div class="cab"><b>Tu actividad</b></div>
+<div class="tabs"><div>Pendientes</div><div>Aportes</div><div>Favoritos</div><div class="e">Avisos</div></div>
+<div class="it"><span>Clínica Areas<small>Te avisaremos si cambia el precio</small></span><span class="btn">Desactivar</span></div>
+<div class="it"><span>ChemaBarber<small>Te avisaremos cuando tenga precio</small></span><span class="btn">Desactivar</span></div>
+</div></div>
+<small>Una pestaña propia, fácil de encontrar. Cuatro pestañas en 360 dp: textos cortos; al 200 % se apretarían (habría que desplazar las pestañas).</small></div>
+
+<div class="op"><h2>Tu actividad · Opción B: dentro de «Favoritos»</h2>
+<div class="tel"><div class="hoja" style="top:30px">
+<div class="cab"><b>Tu actividad</b></div>
+<div class="tabs"><div>Pendientes</div><div>Aportes</div><div class="e">Favoritos</div></div>
+<div class="sub">Avisos activos</div>
+<div class="it"><span>Clínica Areas<small>Si cambia el precio</small></span><span class="btn">Desactivar</span></div>
+<div class="it"><span>ChemaBarber<small>Cuando tenga precio</small></span><span class="btn">Desactivar</span></div>
+<div class="sub">Favoritos</div>
+<div class="it"><span>Bar La Plaza<small>120 m</small></span><span>♥</span></div>
+</div></div>
+<small>Sin pestaña nueva: un bloque «Avisos activos» arriba de la lista de favoritos (ambos son «lugares que sigo»). Menos descubrible pero sin apretar las pestañas.</small></div>
+
+<div class="op"><h2>La notificación (las dos)</h2>
+<div class="tel" style="background:#2b2f3a"><div class="not"><b>Cambió el precio en Clínica Areas</b><span>PriceMap · Toca para ver la ficha</span></div></div>
+<small>Al volver a la app (o abrirla), como mucho una comprobación cada 15 min. «Clínica Areas ya tiene precio» si antes no tenía. Al tocarla se abre la ficha.</small></div>
+</div></body></html>

@@ -33,6 +33,13 @@ namespace PriceMap.Adaptadores.Firebase
             catch (Exception e) { return Resultado<Documento>.Fallo(Codigo(e, "leer")); }
         }
 
+        public async Task<Resultado<IReadOnlyList<DocumentoConId>>> LeerColeccionDelServidor(string ruta)
+        {
+            if (ImpedimentoColeccion(ruta) is string error) return Resultado<IReadOnlyList<DocumentoConId>>.Fallo(error);
+            try { return Resultado<IReadOnlyList<DocumentoConId>>.Exito(await acceso.LeerColeccionDelServidor(ruta)); }
+            catch (Exception e) { return Resultado<IReadOnlyList<DocumentoConId>>.Fallo(Codigo(e, "leer la colección del servidor")); }
+        }
+
         public async Task<Resultado<bool>> Escribir(string ruta, IReadOnlyDictionary<string, object> campos)
         {
             if (Impedimento(ruta) is string error) return Resultado<bool>.Fallo(error);

@@ -341,6 +341,7 @@ namespace PriceMap.UI
             CrearFavoritos(cuentas?.Favoritos, lugares);
             CrearPreguntas(lugares);
             CrearAvisos(); // historia 7.1: la bandera de la ficha y la hoja «¿Qué está mal?»
+            CrearVigilancia(); // historia 7.3: «Avísame si cambia» en la ficha y la notificación que abre el lugar
             CrearAportes(aportesLugares, lugares); // con los marcadores y la ficha ya creados
 
             // Posición del usuario, encima de lugares y puntos, y la explicación del permiso (modal)
@@ -2029,15 +2030,23 @@ namespace PriceMap.UI
         void DeclararFichaEnTalkBack()
         {
             accesibilidad.QuitarControles(ficha);
-            bool accionesDeclaradas = !ficha.AccionesVisibles;
+            bool accionesDeclaradas = !ficha.AccionesVisibles, avisameDeclarado = false;
             foreach (var (elemento, texto) in ficha.TextosTalkBack())
             {
                 var e = elemento;
-                // La fila de acciones va entre la cabecera y el contenido, como se ve
-                if (!accionesDeclaradas && ficha.Contenido.Contains(e))
+                // La fila de acciones va entre la cabecera y el contenido, como se ve; «Avísame si cambia» (7.3), justo debajo
+                if (ficha.Contenido.Contains(e))
                 {
-                    DeclararAccionesEnTalkBack();
-                    accionesDeclaradas = true;
+                    if (!accionesDeclaradas)
+                    {
+                        DeclararAccionesEnTalkBack();
+                        accionesDeclaradas = true;
+                    }
+                    if (!avisameDeclarado)
+                    {
+                        DeclararAvisameEnTalkBack();
+                        avisameDeclarado = true;
+                    }
                 }
                 // El título de un punto libre cambia al llegar su dirección: se lee cada vez (RefrescarEtiqueta)
                 Func<string> etiqueta = e == ficha.Titulo && ficha.Punto != null ? (Func<string>)ficha.AnuncioTituloPunto : () => texto;
@@ -2050,6 +2059,7 @@ namespace PriceMap.UI
                         alEnfocar: () => ficha.DesplazarHasta(e));
             }
             if (!accionesDeclaradas) DeclararAccionesEnTalkBack();
+            if (!avisameDeclarado) DeclararAvisameEnTalkBack();
             // Historia 7.1: la bandera, a la izquierda del corazón; solo con un lugar y si hay avisos para la sesión
             if (cuentas?.Avisos != null)
                 accesibilidad.Boton(ficha.BotonAvisar, () => Textos.T(ClavesTexto.AvisarBoton), ficha.BotonAvisar.Pulsar,
@@ -3596,6 +3606,7 @@ namespace PriceMap.UI
             if (tema != null) tema.Cambiado -= AlCambiarTema;
             OlvidarPreguntas();
             OlvidarAvisos();
+            OlvidarVigilancia();
             OlvidarAportes();
             OlvidarFavoritos();
             OlvidarAjustes();

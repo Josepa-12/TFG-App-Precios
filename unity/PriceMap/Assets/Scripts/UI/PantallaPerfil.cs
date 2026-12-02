@@ -35,9 +35,12 @@ namespace PriceMap.UI
         /// <param name="peligro">En rojo (borrar).</param>
         /// <param name="sinCuenta">Se ve también sin sesión; si no, solo con ella.</param>
         /// <param name="soloCliente">Solo con una cuenta de cliente (la tienda, historia 5.1b): ni sin sesión, ni sin tipo, ni con negocio.</param>
+        /// <param name="punto">Si se da y devuelve true, la fila lleva un punto de aviso (historia 7.3) y TalkBack añade <paramref name="clavePunto"/>.</param>
         public EntradaPerfil(string claveSeccion, int orden, GlifoBienvenida icono, string claveTexto, Action<PantallaPerfil> accion,
-            bool peligro = false, bool sinCuenta = false, bool soloCliente = false)
+            bool peligro = false, bool sinCuenta = false, bool soloCliente = false, Func<bool> punto = null, string clavePunto = null)
         {
+            Punto = punto;
+            ClavePunto = clavePunto;
             SoloCliente = soloCliente;
             ClaveSeccion = claveSeccion ?? throw new ArgumentNullException(nameof(claveSeccion));
             ClaveTexto = claveTexto ?? throw new ArgumentNullException(nameof(claveTexto));
@@ -56,6 +59,10 @@ namespace PriceMap.UI
         public bool Peligro { get; }
         public bool SinCuenta { get; }
         public bool SoloCliente { get; }
+        /// <summary>Si da true, la fila lleva un punto de aviso; null: nunca.</summary>
+        public Func<bool> Punto { get; }
+        /// <summary>Texto que TalkBack añade cuando hay punto.</summary>
+        public string ClavePunto { get; }
 
         /// <summary>La sección «Cuenta»: «Cerrar sesión» y «Borrar cuenta» (en rojo).</summary>
         public static IReadOnlyList<EntradaPerfil> DeLaCuenta { get; } = new[]
@@ -610,7 +617,10 @@ namespace PriceMap.UI
 
             bool cliente = conCuenta && servicio.EsCliente;
             foreach (var (entrada, fila) in filas)
+            {
                 fila.style.display = PantallaBienvenida.Ver(entrada.SoloCliente ? cliente : entrada.SinCuenta || conCuenta);
+                fila.PonerPunto(entrada.Punto?.Invoke() == true, entrada.ClavePunto == null ? null : textos(entrada.ClavePunto));
+            }
             foreach (var (titulo, lista, deLaSeccion) in secciones)
             {
                 var ultima = deLaSeccion.LastOrDefault(SeVe);
@@ -689,7 +699,7 @@ namespace PriceMap.UI
                 foreach (var f in deLaSeccion)
                 {
                     var fila = f;
-                    yield return Control(fila, () => fila.Texto.text, fila.Pulsar, () => EnPerfil() && SeVe(fila));
+                    yield return Control(fila, () => fila.Anuncio, fila.Pulsar, () => EnPerfil() && SeVe(fila));
                 }
             }
             yield return Control(BotonAtras, () => textos(ClavesTexto.BienvenidaAtras), () => Atras(), EnPerfil);
@@ -816,6 +826,20 @@ namespace PriceMap.UI
         public Label Texto { get; }
         readonly Action alPulsar;
 
+        /// <summary>Punto de aviso al final de la fila (historia 7.3); oculto salvo con <see cref="PonerPunto"/>.</summary>
+        public VisualElement Punto { get; }
+        string textoPunto;
+
+        /// <summary>Lo que lee TalkBack: el texto de la fila y, con punto, su aviso.</summary>
+        public string Anuncio => string.IsNullOrEmpty(textoPunto) || Punto.style.display == DisplayStyle.None ? Texto.text : Texto.text + ". " + textoPunto;
+
+        /// <summary>Enseña u oculta el punto de aviso; <paramref name="texto"/> es lo que TalkBack añade.</summary>
+        public void PonerPunto(bool visible, string texto)
+        {
+            textoPunto = texto;
+            Punto.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
         public FilaPerfil(string nombre, GlifoBienvenida glifo, string texto, Action alPulsar) : base(alPulsar)
         {
             this.alPulsar = alPulsar;
@@ -830,6 +854,10 @@ namespace PriceMap.UI
             Texto.AddToClassList("perfil__fila-texto");
             Texto.AddToClassList("t-body");
             Add(Texto);
+            Punto = new VisualElement { name = nombre + "-punto", pickingMode = PickingMode.Ignore };
+            Punto.AddToClassList("perfil__fila-punto");
+            Punto.style.display = DisplayStyle.None;
+            Add(Punto);
         }
 
         /// <summary>Lo que hace al tocarla.</summary>

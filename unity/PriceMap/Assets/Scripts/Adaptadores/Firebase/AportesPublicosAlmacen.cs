@@ -31,6 +31,15 @@ namespace PriceMap.Adaptadores.Firebase
                 : Resultado<IReadOnlyList<AportePrecio>>.Fallo(r.Error)));
         }
 
+        public async System.Threading.Tasks.Task<Resultado<IReadOnlyList<AportePrecio>>> LeerDelServidor(string lugarId)
+        {
+            if (string.IsNullOrWhiteSpace(lugarId) || lugarId.Contains("/"))
+                return Resultado<IReadOnlyList<AportePrecio>>.Fallo(ErroresServidor.NoValido);
+            var r = await almacen.LeerColeccionDelServidor(Coleccion(lugarId));
+            return r.Ok ? Resultado<IReadOnlyList<AportePrecio>>.Exito(Leer(lugarId, r.Valor))
+                : Resultado<IReadOnlyList<AportePrecio>>.Fallo(r.Error);
+        }
+
         static IReadOnlyList<AportePrecio> Leer(string lugarId, IReadOnlyList<DocumentoConId> documentos)
         {
             var lista = new List<AportePrecio>();

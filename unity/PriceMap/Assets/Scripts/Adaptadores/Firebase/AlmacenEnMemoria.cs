@@ -43,6 +43,21 @@ namespace PriceMap.Adaptadores.Firebase
             return escucha;
         }
 
+        /// <summary>Lo que contesta a LeerColeccionDelServidor (null: los documentos que hay; también cuenta las lecturas).</summary>
+        public Func<string, Resultado<IReadOnlyList<DocumentoConId>>> ResponderLecturaServidor { get; set; }
+
+        /// <summary>Lecturas de colección pedidas al servidor (rutas, en orden).</summary>
+        public List<string> LecturasServidor { get; } = new List<string>();
+
+        public Task<Resultado<IReadOnlyList<DocumentoConId>>> LeerColeccionDelServidor(string ruta)
+        {
+            LecturasServidor.Add(ruta);
+            if (ResponderLecturaServidor != null) return Task.FromResult(ResponderLecturaServidor(ruta));
+            if (!AlmacenFirestore.EsDeColeccion(ruta))
+                return Task.FromResult(Resultado<IReadOnlyList<DocumentoConId>>.Fallo(ErroresServidor.NoValido));
+            return Task.FromResult(Resultado<IReadOnlyList<DocumentoConId>>.Exito(VerColeccion(ruta)));
+        }
+
         public Task<Resultado<Documento>> Leer(string ruta)
         {
             if (!AlmacenFirestore.EsDeDocumento(ruta)) return Task.FromResult(Resultado<Documento>.Fallo(ErroresServidor.NoValido));

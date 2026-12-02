@@ -59,6 +59,8 @@ namespace PriceMap.Aplicacion
         public ServicioProgreso Progreso { get; internal set; }
         /// <summary>Avisos de que un precio está mal (historia 7.1); null hasta que lo cree Arranque.</summary>
         public ServicioAvisos Avisos { get; internal set; }
+        /// <summary>Lugares vigilados, «Avísame si cambia» (historia 7.3); null hasta que lo cree Arranque.</summary>
+        public ServicioVigilancia Vigilancia { get; internal set; }
         /// <summary>Los ajustes del móvil tal como van a la nube (ServicioAjustesNube, historia 3.6); null si no viajan.</summary>
         internal Func<IReadOnlyDictionary<string, object>> AjustesDelMovil { get; set; }
         /// <summary>Ya hay un ServicioAjustesNube sobre estas cuentas.</summary>
@@ -446,13 +448,15 @@ namespace PriceMap.Aplicacion
 
         /// <summary>
         /// Los documentos que se borran con la cuenta: «usuarios/&lt;uid&gt;» y los de sus subcolecciones conocidas
-        /// (favoritos y visitas, incluidos los documentos mal formados).
+        /// (favoritos, vigilados y visitas, incluidos los documentos mal formados). Los favoritos y los vigilados van antes que
+        /// el documento del usuario (los borra su dueño); las visitas, después (solo se borran sin él).
         /// </summary>
         public static IReadOnlyList<string> DocumentosDe(string uid, IReadOnlyList<string> favoritos = null,
-            IReadOnlyList<string> visitas = null)
+            IReadOnlyList<string> visitas = null, IReadOnlyList<string> vigilados = null)
         {
             var rutas = new List<string>();
             if (favoritos != null) foreach (var f in favoritos) rutas.Add(ServicioFavoritos.Coleccion(uid) + "/" + f);
+            if (vigilados != null) foreach (var v in vigilados) rutas.Add(ServicioVigilancia.Coleccion(uid) + "/" + v);
             rutas.Add(RutaUsuario(uid));
             if (visitas != null) foreach (var v in visitas) rutas.Add(ServicioVisitas.Coleccion(uid) + "/" + v);
             return rutas;
@@ -557,6 +561,13 @@ namespace PriceMap.Aplicacion
                 if (!lectura.Ok) return DeServidor(lectura.Error);
                 if (ct.IsCancellationRequested || Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
             }
+            // Solo un cliente tiene vigilados (un negocio no los lee)
+            if (Vigilancia != null && EsCliente)
+            {
+                var lectura = await ConPlazo(Vigilancia.EsperarLectura());
+                if (ct.IsCancellationRequested || Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
+                if (!lectura.Ok) return DeServidor(lectura.Error);
+            }
             if (Visitas != null)
             {
                 var lectura = await ConPlazo(Visitas.EsperarLectura());
@@ -570,7 +581,7 @@ namespace PriceMap.Aplicacion
             {
                 // 2. Sus documentos, antes que la cuenta: sin ella, las reglas ya no dejarían borrarlos
                 if (almacen != null)
-                    foreach (var ruta in DocumentosDe(usuario.Uid, Favoritos?.Documentos, Visitas?.Documentos))
+                    foreach (var ruta in DocumentosDe(usuario.Uid, Favoritos?.Documentos, Visitas?.Documentos, Vigilancia?.Documentos))
                     {
                         if (Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
                         var r = await ConPlazo(almacen.Borrar(ruta));

@@ -4826,3 +4826,92 @@
 }
 .evaluacion--interruptor.evaluacion--activa .unity-toggle__input { background-color: var(--color-accent); }
 .evaluacion--interruptor.evaluacion--activa .unity-toggle__checkmark { margin-left: 20px; margin-right: 4px; }
+
+/* «Avísame si cambia» (historia 7.3, maqueta B): botón de 44 dp bajo las acciones de la ficha; activado, fondo azul claro */
+.ficha__avisame {
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.avisame,
+.avisame:hover,
+.avisame:active {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 44px;
+    margin: var(--espacio-2) var(--espacio-4) 0 var(--espacio-4);
+    padding: var(--espacio-1) var(--espacio-3);
+    border-width: 1.5px;
+    border-radius: var(--radio-md);
+    border-color: var(--color-control-edge);
+    background-color: var(--color-surface);
+}
+
+.avisame.avisame--activo {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+}
+
+.avisame:focus {
+    border-width: 2px;
+    border-color: var(--color-focus);
+}
+
+.avisame__icono {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-right: var(--espacio-2);
+    color: var(--color-accent-text);
+}
+
+.avisame__texto {
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    color: var(--color-accent-text);
+    -unity-text-align: middle-left;
+}
+
+/* Punto de aviso al final de una fila del perfil (historia 7.3) */
+.perfil__fila-punto {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    margin-left: var(--espacio-2);
+    border-radius: 5px;
+    background-color: var(--color-peligro);
+}
+
+/* «Avisos activos» de Tu actividad (historia 7.3): subtítulo y una tarjeta por lugar con «Desactivar» */
+.actividad__subtitulo {
+    flex-shrink: 0;
+    margin: var(--espacio-2) 0 var(--espacio-1) 0;
+    color: var(--color-muted);
+    -unity-font-style: bold;
+}
+
+.actividad__desactivar,
+.actividad__desactivar:hover,
+.actividad__desactivar:active {
+    flex-shrink: 0;
+    min-height: var(--zona-tactil-min);
+    margin: 0 0 0 var(--espacio-2);
+    padding: 2px var(--espacio-3);
+    border-width: 1px;
+    border-radius: var(--radio-pill);
+    border-color: var(--color-border);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--color-accent-text);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.actividad__desactivar:focus {
+    border-width: 2px;
+    border-color: var(--color-focus);
+}

@@ -31,6 +31,13 @@ namespace PriceMap.Aplicacion
         /// ve al momento al leer y al escuchar; la tarea acaba cuando lo confirma el servidor, así que sin conexión no
         /// acaba hasta que vuelve: no hay que esperarla para seguir.
         /// </summary>
+        /// <summary>
+        /// Lee los documentos de una colección una sola vez, preguntando al servidor (nunca la copia del móvil): sin conexión,
+        /// <see cref="ErroresServidor.SinConexion"/> (historia 7.3). Por defecto no está disponible.
+        /// </summary>
+        Task<Resultado<IReadOnlyList<DocumentoConId>>> LeerColeccionDelServidor(string ruta) =>
+            Task.FromResult(Resultado<IReadOnlyList<DocumentoConId>>.Fallo(ErroresServidor.NoDisponible));
+
         Task<Resultado<bool>> Escribir(string ruta, IReadOnlyDictionary<string, object> campos);
 
         /// <summary>Escrituras merge atómicas; termina al confirmar el servidor.</summary>

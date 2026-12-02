@@ -143,7 +143,11 @@ namespace PriceMap.Arranque
         internal static void RevisarVisitas(ServicioCuentas cuentas, bool delante, bool activo)
         {
             if (!delante || !activo) return;
+            // La notificación tocada es de una sola lectura: «Avísame si cambia» la toma primero y pasa a las visitas lo que no es suyo
+            cuentas?.Vigilancia?.Revisar();
             cuentas?.Visitas?.Revisar();
+            // Volver delante (o abrir) es cuándo se miran los lugares vigilados; ServicioVigilancia limita a una vez cada 15 min
+            _ = cuentas?.Vigilancia?.Comprobar();
         }
 
         /// <summary>La voz del móvil (Android) o la que no suena (PC, editor y captura de pruebas).</summary>
@@ -354,6 +358,13 @@ namespace PriceMap.Arranque
             if (cuentas?.Almacen != null && cuentas.Progreso == null) _ = new ServicioProgreso(cuentas);
             // Avisos de que un precio está mal (historia 7.1): el peso sale de los aportes de ServicioProgreso
             if (cuentas?.Almacen != null && cuentas.Avisos == null) _ = new ServicioAvisos(cuentas, new AvisosFirestore(cuentas.Almacen));
+            // «Avísame si cambia» (historia 7.3): huellas de los lugares vigilados; la comprobación va al abrir y al volver; antes
+            // que «Tu actividad», que la lista
+            if (cuentas?.Almacen != null && cuentas.Vigilancia == null && aportesLugares != null)
+                _ = new ServicioVigilancia(cuentas, new VigiladosFirestore(cuentas.Almacen), lugares, aportesLugares, notificaciones,
+                    tituloCambio: nombre => Textos.T(ClavesTexto.VigilanciaNotificacionCambio, nombre),
+                    tituloNuevo: nombre => Textos.T(ClavesTexto.VigilanciaNotificacionNuevo, nombre),
+                    cuerpo: () => Textos.T(ClavesTexto.VigilanciaNotificacionTexto));
             // «Tu actividad» del perfil (historia 6.1): pendientes, aportes y favoritos, solo para leer
             if (cuentas?.Almacen != null && cuentas.Actividad == null)
                 _ = new ServicioActividad(cuentas, new AportesFirestore(cuentas.Almacen), lugares.Buscar, catalogo);

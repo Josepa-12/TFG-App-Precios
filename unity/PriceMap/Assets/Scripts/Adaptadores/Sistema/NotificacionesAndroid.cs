@@ -111,6 +111,31 @@ namespace PriceMap.Adaptadores.Sistema
 #endif
         }
 
+        /// <summary>Canal de los avisos de cambio de precio (historia 7.3).</summary>
+        internal const string CanalAvisosPrecio = "avisos_precio";
+
+        /// <summary>Muestra ya la notificación (historia 7.3) en el canal «Avisos de precio». En PC y el editor, nada.</summary>
+        public void Mostrar(string id, string titulo, string texto, string datos)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                AsegurarCanalAvisosPrecio();
+                var notificacion = new Unity.Notifications.Android.AndroidNotification(titulo, texto, DateTime.UtcNow)
+                {
+                    IntentData = datos,
+                    ShouldAutoCancel = true,
+                    SmallIcon = IconoPequeno,
+                };
+                Unity.Notifications.Android.AndroidNotificationCenter.SendNotificationWithExplicitID(notificacion, CanalAvisosPrecio, IdNumerico(id));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("PriceMap: no se pudo mostrar la notificación: " + e.Message);
+            }
+#endif
+        }
+
         /// <summary>Quita la notificación, programada o mostrada. En PC y el editor, nada.</summary>
         public void Cancelar(string id)
         {
@@ -153,7 +178,19 @@ namespace PriceMap.Adaptadores.Sistema
         }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
-        bool canal;
+        bool canal, canalAvisosPrecio;
+
+        void AsegurarCanalAvisosPrecio()
+        {
+            if (canalAvisosPrecio) return;
+            Unity.Notifications.Android.AndroidNotificationCenter.RegisterNotificationChannel(
+                new Unity.Notifications.Android.AndroidNotificationChannel(CanalAvisosPrecio, "Avisos de precio",
+                    "Te avisa cuando cambia el precio de un lugar que vigilas", Unity.Notifications.Android.Importance.Default)
+                {
+                    LockScreenVisibility = Unity.Notifications.Android.LockScreenVisibility.Private,
+                });
+            canalAvisosPrecio = true;
+        }
 
         void AsegurarCanal()
         {

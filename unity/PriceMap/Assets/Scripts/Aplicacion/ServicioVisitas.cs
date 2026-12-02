@@ -239,6 +239,7 @@ namespace PriceMap.Aplicacion
         /// </summary>
         public void Revisar()
         {
+            // (Los datos de otra notificación, como las de «Avísame si cambia», los reparte ServicioVigilancia.Revisar.)
             if (cerrado) return;
             string datos = notificaciones?.TomarAbierta();
             if (datos != null) tocada = datos;
@@ -250,6 +251,15 @@ namespace PriceMap.Aplicacion
         /// a pendiente las visitas que cumplen la hora y quitar las caducadas.
         /// </summary>
         public void Comprobar() => Actualizar();
+
+        /// <summary>
+        /// Una notificación ya tomada de <see cref="INotificaciones.TomarAbierta"/> por otro servicio (ServicioVigilancia, 7.3)
+        /// que resultó ser de una visita: se queda como tocada para el siguiente <see cref="Revisar"/>.
+        /// </summary>
+        public void Tocada(string datos)
+        {
+            if (!string.IsNullOrEmpty(datos)) tocada = datos;
+        }
 
         /// <summary>
         /// Abre la pregunta de una visita aún sin contestar (lista de pendientes, 4.3b). False si no se puede: otra pregunta

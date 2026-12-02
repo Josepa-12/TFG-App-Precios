@@ -391,6 +391,27 @@ service cloud.firestore {
           request.resource.data);
     }
 
+    // Lugares vigilados (historia 7.3, «Avísame si cambia»): «usuarios/<uid>/vigilados/<lugarId>» con la huella del precio
+    // que vio el cliente. Solo el dueño y solo siendo cliente; campos exactos; «creado» es la hora del servidor al crear.
+    // Después solo cambia la huella (la app la pone al día tras avisar); borrar, el dueño siempre (desactivar y borrar la cuenta).
+    function vigiladoValido(d, id) {
+      return d.keys().hasOnly(['lugarId', 'huella', 'nombre', 'creado'])
+        && d.keys().hasAll(['lugarId', 'huella', 'nombre', 'creado'])
+        && identificadorValido(id) && d.lugarId == id
+        && d.huella is string && d.huella.size() <= 2000
+        && d.nombre is string && d.nombre.size() <= 200
+        && d.creado is timestamp;
+    }
+    match /usuarios/{uid}/vigilados/{lugarId} {
+      allow read, delete: if esDueno(uid);
+      allow create: if esDueno(uid) && esCliente()
+        && vigiladoValido(request.resource.data, lugarId)
+        && request.resource.data.creado == request.time;
+      allow update: if esDueno(uid) && esCliente()
+        && vigiladoValido(request.resource.data, lugarId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['huella']);
+    }
+
     // Evaluación voluntaria: altas anónimas, sin lectura ni modificación desde la app.
     function eventoEvaluacionValido(d) {
       let comunes = ['nombre', 'creado', 'plantilla'];

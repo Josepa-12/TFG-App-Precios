@@ -51,6 +51,34 @@ namespace PriceMap.UI
         /// <summary>La bandera está a la vista: un lugar (no un punto libre) y avisos disponibles.</summary>
         public bool AvisarVisible => Lugar != null && AvisosDisponibles != null && AvisosDisponibles();
         public void RefrescarAviso() => BotonAvisar.style.display = AvisarVisible ? DisplayStyle.Flex : DisplayStyle.None;
+        // «Avísame si cambia» (historia 7.3, maqueta B): botón bajo las acciones, solo con un lugar con precios posibles y un
+        // servicio de vigilancia para la sesión (sin cuenta sí sale: pedirá cuenta; con cuenta de negocio no)
+        Aplicacion.ServicioVigilancia vigilancia;
+        /// <summary>Lo que dice si hay vigilancia para esta sesión (sin cuenta sí; con negocio no). null: no hay.</summary>
+        public Func<bool> VigilanciaDisponible { get; set; }
+        /// <summary>Se pulsó «Avísame si cambia».</summary>
+        public event Action PedirAvisame;
+        public VisualElement FilaAvisame { get; private set; }
+        public BotonAvisame Avisame { get; private set; }
+        /// <summary>El botón está a la vista: un lugar con precios y vigilancia disponible.</summary>
+        public bool AvisameVisible => Lugar != null && !Lugar.Publico && vigilancia != null && VigilanciaDisponible != null && VigilanciaDisponible();
+        public void VincularVigilancia(Aplicacion.ServicioVigilancia servicio)
+        {
+            if (vigilancia != null) vigilancia.Cambiado -= RefrescarAvisame;
+            vigilancia = servicio;
+            if (vigilancia != null) vigilancia.Cambiado += RefrescarAvisame;
+            RefrescarAvisame();
+        }
+        /// <summary>Pone el botón al día: si se ve, si ya vigila el lugar y si el lugar tiene precio (otro texto).</summary>
+        public void RefrescarAvisame()
+        {
+            if (FilaAvisame == null) return;
+            bool visible = AvisameVisible;
+            FilaAvisame.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!visible) return;
+            bool sinPrecio = HuellaPrecio.De(ConAportes?.Invoke(Lugar) ?? Lugar, ahoraPrecios).Length == 0;
+            Avisame.Poner(vigilancia.Esta(Lugar.Id), sinPrecio);
+        }
         Aplicacion.ServicioFavoritos favoritos;
         public void VincularFavoritos(Aplicacion.ServicioFavoritos servicio)
         {
@@ -201,6 +229,12 @@ namespace PriceMap.UI
             FilaAcciones.Add(Acciones);
             MostrarAcciones(false);
 
+            FilaAvisame = Nuevo("fila-avisame", "ficha__avisame");
+            Avisame = new BotonAvisame(() => PedirAvisame?.Invoke(), this.textos);
+            FilaAvisame.Add(Avisame);
+            FilaAvisame.style.display = DisplayStyle.None;
+            Hoja.Add(FilaAvisame);
+
             // Sin barras de desplazamiento (no hay tema por defecto de Unity que las dibuje): se arrastra con el dedo
             Contenido = new ScrollView(ScrollViewMode.Vertical)
             {
@@ -312,6 +346,7 @@ namespace PriceMap.UI
             if (!Abierta || Lugar == null) return false;
             var desplazamiento = Contenido.scrollOffset;
             PintarConceptos(ConAportes?.Invoke(Lugar) ?? Lugar, ahoraPrecios);
+            RefrescarAvisame(); // sin precio ↔ con precio cambia el texto
             Contenido.scrollOffset = desplazamiento;
             // El contenido nuevo aún no está dispuesto (el desplazador puede quedarse corto): se repite al disponerse y, si
             // ese aviso no llega (misma geometría), se olvida poco después para que no salte más tarde
@@ -573,6 +608,7 @@ namespace PriceMap.UI
             RefrescarFavorito();
             RefrescarAviso();
             Abierta = abierta;
+            RefrescarAvisame();
             style.display = abierta ? DisplayStyle.Flex : DisplayStyle.None;
         }
 

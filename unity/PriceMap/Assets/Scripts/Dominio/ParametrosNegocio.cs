@@ -256,5 +256,10 @@ namespace PriceMap.Dominio
         public const float InicioAcercarDesde = 1.22f;
         /// <summary>Segundos que tarda el mapa en acercarse, lo mismo que la pantalla en irse.</summary>
         public const float InicioAcercarSegundos = 0.8f;
+
+        /// <summary>«Avísame si cambia» (historia 7.3): lugares que puede vigilar un usuario a la vez.</summary>
+        public const int VigilanciaMaximo = 20;
+        /// <summary>«Avísame si cambia»: minutos mínimos entre dos comprobaciones de los lugares vigilados.</summary>
+        public const int VigilanciaMinutosEntreComprobaciones = 15;
     }
 }

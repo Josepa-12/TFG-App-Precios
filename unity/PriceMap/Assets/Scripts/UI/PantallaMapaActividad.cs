@@ -29,7 +29,7 @@ namespace PriceMap.UI
             // Sin servicio (sin almacén; lo crea Arranque antes de la pantalla) no hay actividad: tampoco su fila
             if (cuentas?.Actividad == null) return;
             entradasPerfil.Add(new EntradaPerfil(ClavesTexto.ActividadSeccion, 400, GlifoBienvenida.Hecho, ClavesTexto.ActividadFila,
-                _ => AbrirActividad(), soloCliente: true));
+                _ => AbrirActividad(), soloCliente: true, punto: () => PuntoVigilancia, clavePunto: ClavesTexto.VigilanciaPunto));
             cuentas.SesionCambiada += AlCambiarSesionActividad;
             cuentas.TipoCambiado += AlCambiarSesionActividad;
         }
@@ -64,6 +64,7 @@ namespace PriceMap.UI
             vistaActividad.Volver += CerrarActividadPulsado;
             vistaActividad.Responder += ResponderDesdeActividad;
             vistaActividad.FavoritoElegido += AbrirFavoritoDesdeActividad;
+            vistaActividad.DesactivarAviso += DesactivarAvisoDesdeActividad;
             vistaActividad.Repintada += DeclararActividad;
             vistaActividad.EtiquetaCambiada += accesibilidad.RefrescarEtiqueta;
             AjustarActividad();
@@ -71,6 +72,14 @@ namespace PriceMap.UI
             accesibilidad.Exclusivo = vistaActividad;
             ModalNuevo();
             accesibilidad.PedirFoco(vistaActividad.Titulo);
+            cuentas.Vigilancia?.VerCambios(); // ya se han visto los cambios sin avisar: fuera el punto
+        }
+
+        // «Desactivar» de un aviso activo (historia 7.3): se quita y sale el toast, como desde la ficha
+        void DesactivarAvisoDesdeActividad(string lugarId)
+        {
+            cuentas?.Vigilancia?.Desactivar(lugarId);
+            MostrarToast(Textos.T(ClavesTexto.VigilanciaDesactivado));
         }
 
         // Las filas cambian con la pestaña y con los datos: se vuelven a declarar y el foco se queda donde estaba
@@ -121,6 +130,7 @@ namespace PriceMap.UI
             vista.Volver -= CerrarActividadPulsado;
             vista.Responder -= ResponderDesdeActividad;
             vista.FavoritoElegido -= AbrirFavoritoDesdeActividad;
+            vista.DesactivarAviso -= DesactivarAvisoDesdeActividad;
             vista.Repintada -= DeclararActividad;
             vista.EtiquetaCambiada -= accesibilidad.RefrescarEtiqueta;
             vista.Olvidar();

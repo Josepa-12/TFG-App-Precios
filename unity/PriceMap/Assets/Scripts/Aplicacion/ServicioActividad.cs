@@ -52,6 +52,7 @@ namespace PriceMap.Aplicacion
         bool cerrado;
         ServicioVisitas visitasSeguidas;
         ServicioFavoritos favoritosSeguidos;
+        ServicioVigilancia vigilanciaSeguida;
         List<ActividadAporte> todos = new List<ActividadAporte>();
 
         /// <summary>Han cambiado los pendientes, los aportes o los favoritos.</summary>
@@ -78,6 +79,12 @@ namespace PriceMap.Aplicacion
 
         /// <summary>Favoritos guardados; vacío si no hay.</summary>
         public IReadOnlyList<Favorito> Favoritos => Disponible && cuentas.Favoritos != null ? cuentas.Favoritos.Favoritos : Array.Empty<Favorito>();
+
+        /// <summary>Lugares con «Avísame si cambia» activado (historia 7.3), los más recientes primero; vacío si no hay.</summary>
+        public IReadOnlyList<Vigilado> Vigilados => Disponible && cuentas.Vigilancia != null ? cuentas.Vigilancia.Vigilados : Array.Empty<Vigilado>();
+
+        /// <summary>Desactiva el aviso de ese lugar (historia 7.3).</summary>
+        public void DesactivarAviso(string lugarId) => cuentas.Vigilancia?.Desactivar(lugarId);
 
         /// <summary>Los aportes que se enseñan: los <see cref="Visibles"/> más recientes.</summary>
         public IReadOnlyList<ActividadAporte> Aportes => todos.Take(visibles).ToArray();
@@ -138,6 +145,12 @@ namespace PriceMap.Aplicacion
                 visitasSeguidas = cuentas.Visitas;
                 if (visitasSeguidas != null) visitasSeguidas.PendientesCambiadas += AlCambiarOtros;
             }
+            if (cuentas.Vigilancia != vigilanciaSeguida)
+            {
+                if (vigilanciaSeguida != null) vigilanciaSeguida.Cambiado -= AlCambiarOtros;
+                vigilanciaSeguida = cuentas.Vigilancia;
+                if (vigilanciaSeguida != null) vigilanciaSeguida.Cambiado += AlCambiarOtros;
+            }
             if (cuentas.Favoritos != favoritosSeguidos)
             {
                 if (favoritosSeguidos != null) favoritosSeguidos.Cambiados -= AlCambiarOtros;
@@ -195,7 +208,8 @@ namespace PriceMap.Aplicacion
             cuentas.TipoCambiado -= Sesion;
             if (visitasSeguidas != null) visitasSeguidas.PendientesCambiadas -= AlCambiarOtros;
             if (favoritosSeguidos != null) favoritosSeguidos.Cambiados -= AlCambiarOtros;
-            visitasSeguidas = null; favoritosSeguidos = null;
+            if (vigilanciaSeguida != null) vigilanciaSeguida.Cambiado -= AlCambiarOtros;
+            visitasSeguidas = null; favoritosSeguidos = null; vigilanciaSeguida = null;
             if (cuentas.Actividad == this) cuentas.Actividad = null;
         }
     }

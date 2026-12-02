@@ -49,6 +49,10 @@ namespace PriceMap.Aplicacion
         /// </summary>
         public ServicioRevision Revisiones { get; set; }
 
+        /// <summary>Lee los aportes del lugar una vez, del servidor (historia 7.3); sin conexión, un fallo.</summary>
+        public System.Threading.Tasks.Task<Resultado<IReadOnlyList<AportePrecio>>> LeerDelServidor(string lugarId) =>
+            aportes.LeerDelServidor(lugarId);
+
         /// <summary>Lugares escuchados ahora (también los que fallaron y esperan su reintento), en el orden de la lista.</summary>
         public IReadOnlyList<string> Escuchados => deseados;
 
@@ -57,11 +61,13 @@ namespace PriceMap.Aplicacion
             lugarId != null && escuchas.TryGetValue(lugarId, out var e) ? e.Aportes : Ninguno;
 
         /// <summary>El lugar rehecho con sus aportes (el mismo si no tiene ninguno). Nunca lanza con un lugar.</summary>
-        public Lugar ConAportes(Lugar lugar)
+        public Lugar ConAportes(Lugar lugar) => lugar == null ? null : ConAportes(lugar, De(lugar.Id));
+
+        /// <summary>Lo mismo con los aportes que se den (los que acaba de leer «Avísame si cambia», historia 7.3).</summary>
+        public Lugar ConAportes(Lugar lugar, IReadOnlyList<AportePrecio> suyos)
         {
             if (lugar == null) return null;
-            var suyos = De(lugar.Id);
-            if (suyos.Count == 0) return lugar;
+            if (suyos == null || suyos.Count == 0) return lugar;
             IReadOnlyList<ConceptoSugerido> sugeridos = null;
             try { sugeridos = catalogo?.Sugeridos(lugar.Tipo, lugar.Plantilla); }
             catch (Exception) { sugeridos = null; } // un catálogo roto no deja sin los demás precios

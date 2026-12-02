@@ -797,6 +797,24 @@ namespace PriceMap.UI
         public const string RevisionAnuncio = "revision.anuncio";
         public const string RevisionSigue = "revision.sigue";
         public const string RevisionOtro = "revision.otro";
+        public const string VigilanciaBoton = "vigilancia.boton";
+        public const string VigilanciaBotonSinPrecio = "vigilancia.botonSinPrecio";
+        public const string VigilanciaActivo = "vigilancia.activo";
+        public const string VigilanciaDesactivado = "vigilancia.desactivado";
+        public const string VigilanciaLimite = "vigilancia.limite";
+        public const string VigilanciaError = "vigilancia.error";
+        public const string VigilanciaNotificacionCambio = "vigilancia.notificacionCambio";
+        public const string VigilanciaNotificacionNuevo = "vigilancia.notificacionNuevo";
+        public const string VigilanciaNotificacionTexto = "vigilancia.notificacionTexto";
+        public const string VigilanciaSinPermiso = "vigilancia.sinPermiso";
+        public const string VigilanciaSinPermisoNuevo = "vigilancia.sinPermisoNuevo";
+        public const string VigilanciaSinPermisoVarios = "vigilancia.sinPermisoVarios";
+        public const string VigilanciaTitulo = "vigilancia.titulo";
+        public const string VigilanciaSiCambia = "vigilancia.siCambia";
+        public const string VigilanciaCuandoTenga = "vigilancia.cuandoTenga";
+        public const string VigilanciaDesactivar = "vigilancia.desactivar";
+        public const string VigilanciaAnuncioDesactivar = "vigilancia.anuncioDesactivar";
+        public const string VigilanciaPunto = "vigilancia.punto";
 
         public static readonly string[] Todas =
         {
@@ -898,6 +916,7 @@ namespace PriceMap.UI
             ActividadSeccion, ActividadFila, ActividadTitulo, ActividadPendientes, ActividadAportes, ActividadFavoritos, ActividadPendientesN, ActividadResponder, ActividadAnuncioPendiente, ActividadVacioPendientes, ActividadVacioAportes, ActividadVacioFavoritos, ActividadVerMas, ActividadTipoConfirmacion, ActividadTipoDistinto, ActividadTipoPionero, ActividadPorEnviar, ActividadValorPorUnidad, ActividadTramoHablado, ActividadTramoAbiertoHablado,
             AvisarBoton, AvisarTitulo, AvisarAnonimo, AvisarSobreQue, AvisarTodo, AvisarMotivo, AvisarPrecioCambiado, AvisarNoSeOfrece, AvisarCerrado, AvisarEnviar, AvisarCerrar, AvisarGracias, AvisarYaAvisado, AvisarError,
             RevisionEtiqueta, RevisionExplicacion, RevisionCierre, RevisionAnuncio, RevisionSigue, RevisionOtro,
+            VigilanciaBoton, VigilanciaBotonSinPrecio, VigilanciaActivo, VigilanciaDesactivado, VigilanciaLimite, VigilanciaError, VigilanciaNotificacionCambio, VigilanciaNotificacionNuevo, VigilanciaNotificacionTexto, VigilanciaSinPermiso, VigilanciaSinPermisoNuevo, VigilanciaSinPermisoVarios, VigilanciaTitulo, VigilanciaSiCambia, VigilanciaCuandoTenga, VigilanciaDesactivar, VigilanciaAnuncioDesactivar, VigilanciaPunto,
         };
     }
 }

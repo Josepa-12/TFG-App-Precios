@@ -42,6 +42,12 @@ namespace PriceMap.Aplicacion
         /// </summary>
         void Programar(string id, string titulo, string texto, DateTime cuando, string datos) { }
 
+        /// <summary>
+        /// Muestra ya una notificación local (historia 7.3, canal «Avisos de precio»); con el mismo id sustituye a la anterior.
+        /// Al tocarla se abre la app y <see cref="TomarAbierta"/> devuelve los datos. Fuera de Android, nada.
+        /// </summary>
+        void Mostrar(string id, string titulo, string texto, string datos) { }
+
         /// <summary>Quita la notificación con ese id, programada o ya en la barra. Sin ella, nada.</summary>
         void Cancelar(string id) { }
 

@@ -2231,6 +2231,78 @@ MonoBehaviour:
     m_Key: revision.otro
     m_Metadata:
       m_Items: []
+  - m_Id: 5585911478738944
+    m_Key: vigilancia.boton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099072
+    m_Key: vigilancia.botonSinPrecio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099073
+    m_Key: vigilancia.activo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099074
+    m_Key: vigilancia.desactivado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099075
+    m_Key: vigilancia.limite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099076
+    m_Key: vigilancia.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099077
+    m_Key: vigilancia.notificacionCambio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099078
+    m_Key: vigilancia.notificacionNuevo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099079
+    m_Key: vigilancia.notificacionTexto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099080
+    m_Key: vigilancia.sinPermiso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099081
+    m_Key: vigilancia.sinPermisoNuevo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099082
+    m_Key: vigilancia.sinPermisoVarios
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099083
+    m_Key: vigilancia.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099084
+    m_Key: vigilancia.siCambia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099085
+    m_Key: vigilancia.cuandoTenga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099086
+    m_Key: vigilancia.desactivar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099087
+    m_Key: vigilancia.anuncioDesactivar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099088
+    m_Key: vigilancia.punto
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

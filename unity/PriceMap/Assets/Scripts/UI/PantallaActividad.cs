@@ -50,8 +50,16 @@ namespace PriceMap.UI
         public readonly List<(VisualElement fila, string anuncio)> FilasAportes = new List<(VisualElement, string)>();
         public readonly List<(Button boton, ElementoFavorito favorito, string anuncio)> FilasFavoritos = new List<(Button, ElementoFavorito, string)>();
 
+        /// <summary>Avisos activos de «Avísame si cambia» (historia 7.3), en la pestaña Favoritos: título del bloque (null si no hay ninguno).</summary>
+        public Label TituloAvisos { get; private set; }
+        /// <summary>Un aviso activo: su tarjeta (nombre y «Si cambia el precio»), su botón «Desactivar» y lo que lee TalkBack.</summary>
+        public readonly List<(VisualElement tarjeta, string texto, Button boton, string lugarId, string anuncio)> FilasAvisos =
+            new List<(VisualElement, string, Button, string, string)>();
+
         /// <summary>Atrás (o «‹»): se vuelve al perfil.</summary>
         public event Action Volver;
+        /// <summary>«Desactivar» de un aviso activo (historia 7.3): el id de su lugar.</summary>
+        public event Action<string> DesactivarAviso;
         /// <summary>«Responder» de un pendiente: el id de su visita.</summary>
         public event Action<string> Responder;
         /// <summary>Se toca un favorito.</summary>
@@ -257,8 +265,8 @@ namespace PriceMap.UI
             foreach (var par in pestanas) par.Value.caja.EnableInClassList(ClaseSeleccionada, par.Key == Pestana);
             EscalaFuente.Olvidar(Contenido);
             Contenido.Clear();
-            FilasPendientes.Clear(); FilasAportes.Clear(); FilasFavoritos.Clear();
-            Vacio = null; VerMas = null;
+            FilasPendientes.Clear(); FilasAportes.Clear(); FilasFavoritos.Clear(); FilasAvisos.Clear();
+            Vacio = null; VerMas = null; TituloAvisos = null;
             switch (Pestana)
             {
                 case PestanaActividad.Pendientes: PintarPendientes(); break;
@@ -327,6 +335,28 @@ namespace PriceMap.UI
         void PintarFavoritos()
         {
             var lista = favoritos();
+            var avisos = servicio.Vigilados;
+            // «Avisos activos» (historia 7.3, maqueta B): solo si hay alguno, sobre la lista de favoritos
+            if (avisos.Count > 0)
+            {
+                TituloAvisos = Etiqueta(Contenido, "actividad-avisos-titulo", "actividad__subtitulo", "t-meta-fuerte", textos(ClavesTexto.VigilanciaTitulo));
+                foreach (var aviso in avisos)
+                {
+                    var v = aviso;
+                    string nombre = buscar(v.LugarId)?.Nombre ?? v.Nombre;
+                    string detalle = textos(v.Huella.Length == 0 ? ClavesTexto.VigilanciaCuandoTenga : ClavesTexto.VigilanciaSiCambia);
+                    var tarjeta = Nuevo(Contenido, "actividad-aviso-" + v.LugarId, "actividad__tarjeta");
+                    var texto = Nuevo(tarjeta, null, "actividad__texto");
+                    Etiqueta(texto, null, "actividad__titulo", "t-label", nombre);
+                    Etiqueta(texto, null, "actividad__detalle", "t-meta", detalle);
+                    var boton = new Button(() => DesactivarAviso?.Invoke(v.LugarId)) { name = "actividad-desactivar-" + v.LugarId, text = textos(ClavesTexto.VigilanciaDesactivar), focusable = true };
+                    boton.AddToClassList("actividad__desactivar");
+                    boton.AddToClassList("t-label");
+                    tarjeta.Add(boton);
+                    FilasAvisos.Add((tarjeta, nombre + ", " + detalle, boton, v.LugarId, F(ClavesTexto.VigilanciaAnuncioDesactivar, nombre)));
+                }
+                if (lista.Count > 0) Etiqueta(Contenido, "actividad-favoritos-titulo", "actividad__subtitulo", "t-meta-fuerte", textos(ClavesTexto.ActividadFavoritos));
+            }
             if (lista.Count == 0) { PonerVacio(ClavesTexto.ActividadVacioFavoritos); return; }
             var posicion = origen();
             foreach (var f in lista)
@@ -353,6 +383,13 @@ namespace PriceMap.UI
                 var p = par.Key;
                 yield return Control(par.Value.caja, () => EtiquetaPestana(p), () => Elegir(p), seleccionado: () => Pestana == p,
                     rol: AccessibilityRole.TabButton);
+            }
+            if (TituloAvisos != null) { var titulo = TituloAvisos; yield return Control(titulo, () => titulo.text, null, rol: AccessibilityRole.Header); }
+            foreach (var f in FilasAvisos)
+            {
+                var fila = f;
+                yield return Control(fila.tarjeta, () => fila.texto, null);
+                yield return Control(fila.boton, () => fila.anuncio, () => DesactivarAviso?.Invoke(fila.lugarId));
             }
             if (Vacio != null) { var vacio = Vacio; yield return Control(vacio, () => vacio.text, null); }
             foreach (var f in FilasPendientes) { var fila = f; yield return Control(fila.boton, () => fila.anuncio, () => PulsarResponder(fila.visitaId)); }

@@ -19,6 +19,16 @@ namespace PriceMap.Adaptadores.Firebase
             catch (Exception e) { throw Traducido(e); }
         }
 
+        public async Task<IReadOnlyList<DocumentoConId>> LeerColeccionDelServidor(string ruta)
+        {
+            try
+            {
+                var foto = await FirebaseFirestore.DefaultInstance.Collection(ruta).GetSnapshotAsync(Source.Server);
+                return foto.Documents.Select(d => new DocumentoConId(d.Id, Leido(d))).ToArray();
+            }
+            catch (Exception e) { throw Traducido(e); }
+        }
+
         public async Task EscribirLote(IReadOnlyList<(string ruta, IReadOnlyDictionary<string, object> campos)> escrituras)
         {
             try

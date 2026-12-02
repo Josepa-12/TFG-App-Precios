@@ -2267,6 +2267,80 @@ MonoBehaviour:
     m_Localized: Otro precio
     m_Metadata:
       m_Items: []
+  - m_Id: 5585911478738944
+    m_Localized: "Av\xEDsame si cambia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099072
+    m_Localized: "Av\xEDsame cuando tenga precio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099073
+    m_Localized: Te avisaremos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099074
+    m_Localized: Aviso desactivado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099075
+    m_Localized: Ya vigilas 20 lugares
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099076
+    m_Localized: "No se pudo guardar el aviso. Int\xE9ntalo de nuevo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099077
+    m_Localized: "Cambi\xF3 el precio en {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099078
+    m_Localized: '{0} ya tiene precio'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099079
+    m_Localized: Toca para ver el precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099080
+    m_Localized: "Cambi\xF3 el precio en {0}. Activa las notificaciones para que
+      te avisemos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099081
+    m_Localized: '{0} ya tiene precio. Activa las notificaciones para que te avisemos'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099082
+    m_Localized: Ha cambiado el precio en {0} lugares que vigilas. Activa las notificaciones
+      para que te avisemos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099083
+    m_Localized: Avisos activos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099084
+    m_Localized: Si cambia el precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099085
+    m_Localized: Cuando tenga precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099086
+    m_Localized: Desactivar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099087
+    m_Localized: Desactivar el aviso de {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099088
+    m_Localized: Hay cambios de precio sin avisar
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
