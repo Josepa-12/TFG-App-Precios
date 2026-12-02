@@ -340,6 +340,7 @@ namespace PriceMap.UI
 
             // Posición del usuario, encima de lugares y puntos, y la explicación del permiso (modal)
             if (this.ubicacion != null) CrearUbicacion();
+            AplicarCosmeticos(); // el marcador ya existe (historia 5.2); CrearCuenta empezó a escuchar el progreso
 
             if (this.filtro != null)
             {

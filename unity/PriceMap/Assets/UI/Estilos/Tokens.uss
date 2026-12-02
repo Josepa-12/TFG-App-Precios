@@ -270,6 +270,14 @@
     --color-cosmetico-dorado-borde: #A87A12;
     --color-cosmetico-neon: #22D3EE;
     --color-cosmetico-neon-brillo: rgba(34, 211, 238, 0.25);
+    /* En el mapa (historia 5.2; maqueta del 02/12/2026): cono del color del cosmético al 28 %, como el clásico; halo neón
+       de 40 dp bajo el punto y de 60 bajo el disco de la flecha */
+    --color-cosmetico-dorado-cono: rgba(227, 178, 60, 0.28);
+    --color-cosmetico-neon-cono: rgba(34, 211, 238, 0.28);
+    --posicion-halo: 40px;
+    --radio-posicion-halo: 20px;         /* 40 / 2 */
+    --posicion-halo-flecha: 60px;
+    --radio-posicion-halo-flecha: 30px;  /* 60 / 2 */
     --tienda-saldo-alto: 32px;
     --radio-tienda-saldo: 16px;          /* 32 / 2 */
     --tienda-moneda: 20px;

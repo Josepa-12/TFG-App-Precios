@@ -552,29 +552,40 @@ namespace PriceMap.UI
 
             if (cosmetico.Id == CatalogoCosmeticos.RutaDiscontinua)
             {
-                // Painter2D no hace trazos discontinuos: la curva se parte en trozos de 7 con huecos de 5 (de corte recto)
-                const int Pasos = 240;
-                const float Trazo = 7f, Hueco = 5f;
-                p2.lineWidth = 6f * s;
-                p2.lineCap = LineCap.Butt;
-                p2.lineJoin = LineJoin.Round;
-                p2.strokeColor = Leer(PropRuta);
-                float recorrido = 0f;
-                bool abierto = false;
-                var antes = Bezier(0f);
-                for (int i = 1; i <= Pasos; i++)
-                {
-                    var punto = Bezier(i / (float)Pasos);
-                    float medio = recorrido + Vector2.Distance(antes, punto) * .5f;
-                    bool dentro = medio % (Trazo + Hueco) < Trazo;
-                    if (dentro && !abierto) { p2.BeginPath(); p2.MoveTo(V(antes)); abierto = true; }
-                    if (dentro) p2.LineTo(V(punto));
-                    if (!dentro && abierto) { p2.Stroke(); abierto = false; }
-                    recorrido += Vector2.Distance(antes, punto);
-                    antes = punto;
-                }
-                if (abierto) p2.Stroke();
+                // Painter2D no hace trazos discontinuos: la curva se parte en trazos de corte recto, cada uno con el borde de
+                // la clásica (historia 5.2, opción B, como en el mapa): proporciones de MapaVectorial (trazo 1,17 y hueco
+                // 0,83 anchos; relleno al 78 %, recortado por los extremos lo que mide el borde)
+                const float AnchoLinea = 7f, Trazo = 1.17f * AnchoLinea, Hueco = 0.83f * AnchoLinea, Relleno = 0.78f;
+                float margen = AnchoLinea * (1f - Relleno) * .5f;
+                Trazos(AnchoLinea, Leer(PropRutaBorde), 0f, Trazo);
+                Trazos(AnchoLinea * Relleno, Leer(PropRuta), margen, Trazo - 2f * margen);
                 return;
+
+                // Cada periodo (trazo + hueco), lo que va de «desde» a «desde + largo» por la curva
+                void Trazos(float grosor, Color color, float desde, float largo)
+                {
+                    const int Pasos = 240;
+                    p2.lineWidth = grosor * s;
+                    p2.lineCap = LineCap.Butt;
+                    p2.lineJoin = LineJoin.Round;
+                    p2.strokeColor = color;
+                    float recorrido = 0f;
+                    bool abierto = false;
+                    var antes = Bezier(0f);
+                    for (int i = 1; i <= Pasos; i++)
+                    {
+                        var punto = Bezier(i / (float)Pasos);
+                        float medio = recorrido + Vector2.Distance(antes, punto) * .5f;
+                        float enPeriodo = Mathf.Repeat(medio - desde, Trazo + Hueco);
+                        bool dentro = enPeriodo < largo;
+                        if (dentro && !abierto) { p2.BeginPath(); p2.MoveTo(V(antes)); abierto = true; }
+                        if (dentro) p2.LineTo(V(punto));
+                        if (!dentro && abierto) { p2.Stroke(); abierto = false; }
+                        recorrido += Vector2.Distance(antes, punto);
+                        antes = punto;
+                    }
+                    if (abierto) p2.Stroke();
+                }
             }
 
             bool dorada = cosmetico.Id == CatalogoCosmeticos.RutaDorada;

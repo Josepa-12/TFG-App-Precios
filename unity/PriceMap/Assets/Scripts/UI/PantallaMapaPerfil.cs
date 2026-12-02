@@ -271,12 +271,14 @@ namespace PriceMap.UI
                 if (actual != null) actual.Cambiado += PintarNivelAvatar;
             }
             PintarNivelAvatar();
+            SeguirCosmeticos(); // lo equipado en la tienda, en el mapa (historia 5.2)
         }
 
         void SoltarProgresoAvatar()
         {
             if (progresoAvatar != null) progresoAvatar.Cambiado -= PintarNivelAvatar;
             progresoAvatar = null;
+            SoltarCosmeticos();
         }
 
         void PintarNivelAvatar()

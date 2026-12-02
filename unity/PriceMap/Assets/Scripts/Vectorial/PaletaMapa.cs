@@ -13,6 +13,9 @@ namespace PriceMap.Vectorial
         public Color rutaAproximada, rutaAproximadaBorde; // ruta aproximada sin conexión, más suave (parte 2b, 21/11/2026)
         public Color rutaAlternativa, rutaAlternativaBorde; // rutas no elegidas en «Cómo llegar», más claras (maqueta del 22/11/2026)
 
+        /// <summary>Ruta dorada (cosmético, historia 5.2): la misma en los dos temas, como --color-cosmetico-dorado(-borde).</summary>
+        public static readonly Color RutaDorada = new Color32(0xE3, 0xB2, 0x3C, 0xFF), RutaDoradaBorde = new Color32(0xA8, 0x7A, 0x12, 0xFF);
+
         static Color H(string hex) { ColorUtility.TryParseHtmlString(hex, out var c); return c; }
 
         public static PaletaMapa De(TemaMapa t) => t == TemaMapa.Oscuro

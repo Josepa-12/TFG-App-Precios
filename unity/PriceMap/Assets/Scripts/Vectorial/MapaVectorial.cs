@@ -349,6 +349,36 @@ namespace PriceMap.Vectorial
         internal Material MaterialBordeRuta => mRutaBorde;
         internal bool RutaAproximada => rutaAproximada;
 
+        // ── Cosmético de ruta (historia 5.2) ──
+
+        /// <summary>Discontinua: largo de cada trazo y del hueco, en anchos de la línea (maqueta: 14 y 10 con ancho 12).</summary>
+        public const float TrazoRuta = 1.17f, HuecoRuta = 0.83f;
+
+        string aspectoRuta = CatalogoCosmeticos.RutaClasica;
+
+        /// <summary>El cosmético de ruta que se aplica (la clásica si no se ha puesto otro conocido).</summary>
+        public string AspectoRuta => aspectoRuta;
+
+        /// <summary>La línea de la ruta va a trazos.</summary>
+        public bool RutaDiscontinua => aspectoRuta == CatalogoCosmeticos.RutaDiscontinua;
+
+        /// <summary>
+        /// Aspecto de la ruta elegida: dorada (colores) o discontinua (trazos); otro id o null, la clásica. Con la ruta ya
+        /// dibujada se aplica al momento sin quitarla: la forma se rehace con los mismos puntos y el color, en el material.
+        /// </summary>
+        public void PonerAspectoRuta(string id)
+        {
+            var nuevo = id == CatalogoCosmeticos.RutaDorada || id == CatalogoCosmeticos.RutaDiscontinua ? id : CatalogoCosmeticos.RutaClasica;
+            if (nuevo == aspectoRuta) return;
+            bool antes = RutaATrazos;
+            aspectoRuta = nuevo;
+            if (antes != RutaATrazos && puntosRuta != null) ConstruirRuta();
+            if (mRuta != null) ColorearRuta();
+        }
+
+        // La línea se dibuja a trazos: la discontinua, salvo la aproximada (sin conexión), que se ve continua como siempre
+        bool RutaATrazos => RutaDiscontinua && !rutaAproximada;
+
         /// <summary>
         /// Dibuja la ruta por esos puntos (sustituye a la anterior); con menos de dos puntos, la quita. La aproximada
         /// (parte 2b) es la misma línea con los colores suaves de su tema.
@@ -497,8 +527,28 @@ namespace PriceMap.Vectorial
             anchoRuta = AnchoRutaAhora();
             var borde = new Malla();
             var relleno = new Malla();
-            Linea(borde, puntosRuta, anchoRuta);
-            Linea(relleno, puntosRuta, anchoRuta * ProporcionRellenoRuta);
+            if (RutaATrazos)
+            {
+                // Cada trazo con su borde (maqueta del 02/12/2026, opción B): el borde, de corte recto y largo TrazoRuta; el
+                // relleno, el mismo trazo recortado por los dos extremos lo que mide el borde de cada lado. Los trazos se
+                // cuentan desde el final (el destino, fijo): navegando, la línea empieza en el usuario y se acorta, y así
+                // los trazos se quedan quietos en la calle; el último acaba justo en el destino, con su borde
+                float periodo = (TrazoRuta + HuecoRuta) * anchoRuta;
+                float largoTrazo = TrazoRuta * anchoRuta;
+                float margen = anchoRuta * (1f - ProporcionRellenoRuta) * 0.5f;
+                float total = 0f;
+                for (int i = 1; i < puntosRuta.Count; i++) total += Vector3.Distance(puntosRuta[i - 1], puntosRuta[i]);
+                float fase = Mathf.Repeat(total - largoTrazo, periodo);
+                foreach (var t in Trozos(puntosRuta, periodo, fase, largoTrazo))
+                    Linea(borde, t, anchoRuta, extremosRedondos: false);
+                foreach (var t in Trozos(puntosRuta, periodo, fase + margen, largoTrazo - 2f * margen))
+                    Linea(relleno, t, anchoRuta * ProporcionRellenoRuta, extremosRedondos: false);
+            }
+            else
+            {
+                Linea(borde, puntosRuta, anchoRuta);
+                Linea(relleno, puntosRuta, anchoRuta * ProporcionRellenoRuta);
+            }
             objetoRuta = new GameObject("Ruta");
             objetoRuta.transform.SetParent(transform, false);
             Pieza(objetoRuta.transform, "Borde de la ruta", borde, mRutaBorde, false);
@@ -551,8 +601,9 @@ namespace PriceMap.Vectorial
         {
             temaRuta = tema;
             var p = PaletaMapa.De(tema);
-            mRuta.color = rutaAproximada ? p.rutaAproximada : p.ruta;
-            mRutaBorde.color = rutaAproximada ? p.rutaAproximadaBorde : p.rutaBorde;
+            bool dorada = aspectoRuta == CatalogoCosmeticos.RutaDorada;
+            mRuta.color = rutaAproximada ? p.rutaAproximada : dorada ? PaletaMapa.RutaDorada : p.ruta;
+            mRutaBorde.color = rutaAproximada ? p.rutaAproximadaBorde : dorada ? PaletaMapa.RutaDoradaBorde : p.rutaBorde;
             mAlternativa.color = p.rutaAlternativa;
             mAlternativaBorde.color = p.rutaAlternativaBorde;
         }
@@ -819,25 +870,68 @@ namespace PriceMap.Vectorial
             }
         }
 
-        // La misma cinta por puntos del mundo (calles de una tesela o la ruta)
-        static void Linea(Malla m, IList<Vector3> puntos, float ancho)
+        // La misma cinta por puntos del mundo (calles de una tesela o la ruta); sin extremos redondos (trazos de la
+        // discontinua), de corte recto en el primer y el último punto, con las uniones de dentro redondas
+        static void Linea(Malla m, IList<Vector3> puntos, float ancho, bool extremosRedondos = true)
         {
             if (puntos == null || puntos.Count < 2) return;
             float r = ancho / 2f;
             Vector3 prev = puntos[0];
-            Disco(m, prev, r);
+            if (extremosRedondos) Disco(m, prev, r);
             for (int i = 1; i < puntos.Count; i++)
             {
                 Vector3 p = puntos[i];
                 Vector3 d = p - prev;
-                if (d.sqrMagnitude < 0.01f) continue;
+                bool ultimo = i == puntos.Count - 1;
+                // Un trozo diminuto al final de un trazo aún cierra la cinta (si no, se perdería el corte recto)
+                if (d.sqrMagnitude < (extremosRedondos || !ultimo ? 0.01f : 1e-8f)) continue;
                 Vector3 n = new Vector3(-d.z, 0, d.x).normalized * r;
                 int b = m.v.Count;
                 m.v.Add(prev + n); m.v.Add(prev - n); m.v.Add(p - n); m.v.Add(p + n);
                 m.t.Add(b); m.t.Add(b + 1); m.t.Add(b + 2); m.t.Add(b); m.t.Add(b + 2); m.t.Add(b + 3);
-                Disco(m, p, r);
+                if (extremosRedondos || !ultimo) Disco(m, p, r);
                 prev = p;
             }
+        }
+
+        /// <summary>
+        /// Trozos de la línea por metros recorridos (historia 5.2, ruta discontinua): en cada periodo, el que va de
+        /// «desde» a «desde + largo» (m desde el inicio del periodo), con los puntos de la línea que caen dentro.
+        /// </summary>
+        internal static List<List<Vector3>> Trozos(IList<Vector3> puntos, float periodo, float desde, float largo)
+        {
+            var r = new List<List<Vector3>>();
+            if (puntos == null || puntos.Count < 2 || periodo <= 0f || largo <= 0f) return r;
+            List<Vector3> actual = null;
+            float recorrido = 0f;
+            for (int i = 1; i < puntos.Count; i++)
+            {
+                Vector3 a = puntos[i - 1], b = puntos[i];
+                float largoTramo = Vector3.Distance(a, b);
+                if (largoTramo <= 0f) continue;
+                float ini = recorrido, fin = recorrido + largoTramo;
+                // Periodos que tocan este tramo (también el anterior al primero, que puede entrar recortado al principio)
+                int k = Mathf.FloorToInt((ini - desde - largo) / periodo);
+                for (; ; k++)
+                {
+                    float s = k * periodo + desde, e = s + largo;
+                    if (s >= fin) break;
+                    if (e <= ini) continue;
+                    float s0 = Mathf.Max(s, ini), e0 = Mathf.Min(e, fin);
+                    if (e0 <= s0) continue;
+                    var pe = Vector3.Lerp(a, b, (e0 - ini) / largoTramo);
+                    // Empieza antes de este tramo: sigue el trazo abierto (que dobla en el punto a)
+                    if (s < ini && actual != null) actual.Add(pe);
+                    else
+                    {
+                        actual = new List<Vector3> { Vector3.Lerp(a, b, (s0 - ini) / largoTramo), pe };
+                        r.Add(actual);
+                    }
+                    if (e <= fin) actual = null; // acaba en este tramo
+                }
+                recorrido = fin;
+            }
+            return r;
         }
 
         static void Disco(Malla m, Vector3 c, float r)

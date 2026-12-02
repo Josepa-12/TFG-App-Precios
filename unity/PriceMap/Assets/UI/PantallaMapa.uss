@@ -427,6 +427,56 @@
     color: var(--color-flecha-sin-senal);
 }
 
+/* Cosméticos de posición (historia 5.2; maqueta del 02/12/2026): dorada y neón, iguales en los dos temas, también sin
+   señal; el borde blanco del punto y el disco no cambian. El halo, solo con la neón */
+.marcador-posicion__halo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--posicion-halo);
+    height: var(--posicion-halo);
+    translate: -50% -50%;
+    border-radius: var(--radio-posicion-halo);
+    background-color: var(--color-cosmetico-neon-brillo);
+    display: none;
+}
+
+.marcador-posicion--neon .marcador-posicion__halo {
+    display: flex;
+}
+
+.marcador-posicion--con-flecha .marcador-posicion__halo {
+    width: var(--posicion-halo-flecha);
+    height: var(--posicion-halo-flecha);
+    border-radius: var(--radio-posicion-halo-flecha);
+}
+
+.marcador-posicion--dorada .marcador-posicion__punto {
+    background-color: var(--color-cosmetico-dorado);
+}
+
+.marcador-posicion--dorada .marcador-posicion__cono {
+    color: var(--color-cosmetico-dorado-cono);
+}
+
+.marcador-posicion--dorada .marcador-posicion__flecha,
+.marcador-posicion--dorada.marcador-posicion--sin-senal .marcador-posicion__flecha {
+    color: var(--color-cosmetico-dorado);
+}
+
+.marcador-posicion--neon .marcador-posicion__punto {
+    background-color: var(--color-cosmetico-neon);
+}
+
+.marcador-posicion--neon .marcador-posicion__cono {
+    color: var(--color-cosmetico-neon-cono);
+}
+
+.marcador-posicion--neon .marcador-posicion__flecha,
+.marcador-posicion--neon.marcador-posicion--sin-senal .marcador-posicion__flecha {
+    color: var(--color-cosmetico-neon);
+}
+
 /* Chincheta del punto libre (historia 2.5). .chincheta mide 0×0 y está justo en la coordenada (ChinchetaPunto la
    mueve con translate); la gota (dibujada con Painter2D) tiene la punta en ella y la sombra va centrada debajo.
    Su color es el del borde y el centro; el de la gota, el del cuerpo. --chincheta-borde: grosor del borde en

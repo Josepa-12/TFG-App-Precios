@@ -468,3 +468,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-5-1-comprar-y-equipar-cosmeticos-en-la-tienda.md`
   summary: 5.1b, pantalla de la tienda: entrada «Tienda» en el perfil y botón secundario «Ir a la tienda» en la recompensa; saldo arriba; tarjetas con vista previa dibujada, nombre, precio con moneda y estado (Equipado desactivado, «Equipar», «Comprar · 150», desactivado «Te faltan N monedas»); confirmación «¿Comprar Dorada por 150 monedas?»; toast si se rechaza; negocio o sin cuenta no la ven; TalkBack «Dorada, cosmético de posición, 150 monedas, te faltan 40 monedas, desactivado»; captura `tienda`; maqueta antes (UX-DR12, UX-DR16, `key-perfil-tienda.html`).
   evidence: Decisión del usuario del 02/12: la 5.1 (~2.600 tokens) se parte en lógica y reglas (5.1a) y pantalla (5.1b).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-5-2-ver-mis-cosmeticos-en-el-mapa.md`
+  summary: Añadir `PruebasCosmeticosMapa` (y `PruebasFlechaYSenal|PruebasRutas`) al filtro de pruebas de la épica 5 en CLAUDE.md.
+  evidence: Es una clase propia, no parcial de las del filtro; sin ella sus pruebas no corren durante la épica (revisión de la 5.2).

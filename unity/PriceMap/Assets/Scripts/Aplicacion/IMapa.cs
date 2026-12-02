@@ -96,6 +96,13 @@ namespace PriceMap.Aplicacion
         void MostrarAlternativas(IReadOnlyList<IReadOnlyList<Coordenada>> lineas) { }
 
         /// <summary>
+        /// Aspecto de la línea de la ruta elegida (historia 5.2): el id del cosmético de ruta equipado («ruta/clasica»,
+        /// «ruta/dorada», «ruta/discontinua»; otro o null, la clásica). Se aplica al momento, también a la ruta ya dibujada,
+        /// sin quitarla; la aproximada sigue con sus colores suaves y las alternativas no cambian.
+        /// </summary>
+        void PonerAspectoRuta(string id) { }
+
+        /// <summary>
         /// Mueve y acerca la vista al instante para que todos los puntos quepan en ese rectángulo de la pantalla (px,
         /// origen arriba a la izquierda), sin cambiar el giro ni la inclinación y sin pasar los límites de la cámara.
         /// </summary>

@@ -17,6 +17,10 @@ namespace PriceMap.UI
     ///
     /// Cursor más grande (maqueta B del 22/11/2026): punto de 24 dp con borde de 4 y cono de 100; la flecha (30 dp,
     /// sin borde) va sobre un disco blanco de 48 dp con sombra suave que no gira.
+    ///
+    /// Historia 5.2: el cosmético de posición equipado (<see cref="PonerAspecto"/>) cambia el color del punto, el cono y la
+    /// flecha (dorada o neón; la neón con un halo bajo el punto o el disco). El disco blanco, la sombra y el atenuado sin
+    /// señal siguen igual.
     /// </summary>
     public class MarcadorPosicion : VisualElement
     {
@@ -38,6 +42,16 @@ namespace PriceMap.UI
         public VisualElement Disco { get; }
         /// <summary>Flecha de la navegación en coche (dibujada hacia arriba; la gira style.rotate).</summary>
         public VisualElement Flecha { get; }
+        /// <summary>Halo del cosmético neón (historia 5.2), bajo el punto o bajo el disco de la flecha; sin neón no se ve.</summary>
+        public VisualElement Halo { get; }
+
+        /// <summary>Clases del cosmético de posición en la raíz (historia 5.2): colores del punto, el cono y la flecha.</summary>
+        public const string ClaseDorada = "marcador-posicion--dorada", ClaseNeon = "marcador-posicion--neon";
+        /// <summary>Clase con la flecha a la vista (el halo neón crece hasta rodear el disco).</summary>
+        public const string ClaseConFlecha = "marcador-posicion--con-flecha";
+
+        /// <summary>El cosmético de posición que lleva (la clásica si no se ha puesto otro conocido).</summary>
+        public string Aspecto { get; private set; } = CatalogoCosmeticos.PosicionClasica;
 
         /// <summary>Si el círculo se ve ahora (hay posición, delante de la cámara y dentro de la pantalla).</summary>
         public bool Visible { get; private set; }
@@ -70,6 +84,11 @@ namespace PriceMap.UI
             Cono.RegisterCallback<GeometryChangedEvent>(_ => Cono.MarkDirtyRepaint());
             Cono.style.display = DisplayStyle.None;
             Add(Cono);
+
+            // Solo con la neón (lo enseña la hoja de estilos): bajo el punto o el disco, que no se atenúa aparte
+            Halo = new VisualElement { name = "marcador-posicion-halo", pickingMode = PickingMode.Ignore };
+            Halo.AddToClassList("marcador-posicion__halo");
+            Add(Halo);
 
             Punto = new VisualElement { name = "marcador-posicion-punto", pickingMode = PickingMode.Ignore };
             Punto.AddToClassList("marcador-posicion__punto");
@@ -132,6 +151,7 @@ namespace PriceMap.UI
             Atenuado = atenuado;
             Atenuar(this, atenuado && !conFlecha, OpacidadSinSenal);
             Atenuar(Disco, atenuado && conFlecha, OpacidadDiscoSinSenal);
+            Atenuar(Halo, atenuado && conFlecha, OpacidadDiscoSinSenal); // el halo neón, como el disco que rodea
             if (ClassListContains(ClaseSinSenal) != (atenuado && conFlecha))
             {
                 EnableInClassList(ClaseSinSenal, atenuado && conFlecha);
@@ -153,6 +173,7 @@ namespace PriceMap.UI
                 Flecha.style.display = conFlecha ? DisplayStyle.Flex : DisplayStyle.None;
                 Disco.style.display = conFlecha ? DisplayStyle.Flex : DisplayStyle.None;
                 Punto.style.display = conFlecha ? DisplayStyle.None : DisplayStyle.Flex;
+                EnableInClassList(ClaseConFlecha, conFlecha);
             }
 
             bool cono = ver && !flecha && rumbo.HasValue;
@@ -177,6 +198,20 @@ namespace PriceMap.UI
         {
             if (atenuado == (e.style.opacity.keyword == StyleKeyword.Undefined)) return;
             e.style.opacity = atenuado ? new StyleFloat(opacidad) : new StyleFloat(StyleKeyword.Null);
+        }
+
+        /// <summary>
+        /// Cosmético de posición (historia 5.2): dorada o neón cambian el punto, el cono y la flecha (la neón con halo);
+        /// otro id o null, la clásica. Al momento, sin animar.
+        /// </summary>
+        public void PonerAspecto(string id)
+        {
+            var nuevo = id == CatalogoCosmeticos.PosicionDorada || id == CatalogoCosmeticos.PosicionNeon ? id : CatalogoCosmeticos.PosicionClasica;
+            if (nuevo == Aspecto) return;
+            Aspecto = nuevo;
+            EnableInClassList(ClaseDorada, nuevo == CatalogoCosmeticos.PosicionDorada);
+            EnableInClassList(ClaseNeon, nuevo == CatalogoCosmeticos.PosicionNeon);
+            Repintar(); // el cono y la flecha toman el color nuevo con el estilo (se dibujan ya resuelto)
         }
 
         /// <summary>Vuelve a dibujar el cono (su color llega con el estilo).</summary>
