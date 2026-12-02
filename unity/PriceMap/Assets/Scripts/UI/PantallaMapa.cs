@@ -122,6 +122,7 @@ namespace PriceMap.UI
         string saludoPendiente;                // «Hola, …» de quien acaba de entrar, que se da al elegir
         // Indicaciones por voz (historia 2.8)
         ServicioVoz voz;                       // null = sin botón de voz
+        ISonidos sonidos;
         BotonRedondo botonVoz;                 // en la columna, encima de "Volver a centrar"; solo se ve navegando
         FilaVoz filaVoz;                       // los tres modos, a la derecha del botón
         // Ajustes de la app (historia 3.5, parte 2)
@@ -155,14 +156,14 @@ namespace PriceMap.UI
             IResolutorEnlaces resolutorEnlaces = null, ServicioRutas rutas = null, ServicioNavegacion navegacion = null,
             ServicioVoz voz = null, BuscadorCalles calles = null, ServicioInicio inicio = null, ServicioBienvenida bienvenida = null,
             ServicioCuentas cuentas = null, ServicioAjustes ajustes = null, INotificaciones notificaciones = null,
-            ServicioAportesLugares aportesLugares = null)
+            ServicioAportesLugares aportesLugares = null, ISonidos sonidos = null)
         {
             var documento = GetComponent<UIDocument>();
             var raizDocumento = documento != null ? documento.rootVisualElement : null;
             if (raizDocumento != null) raizDocumento.pickingMode = PickingMode.Ignore; // la raíz no tapa el mapa
             Inicializar(mapa, tema, lugares, ahora, raizDocumento, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca,
                 geocodificador, resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones,
-                aportesLugares);
+                aportesLugares, sonidos);
         }
 
         /// <summary>Igual, con el árbol de la interfaz dado (las pruebas lo construyen sin panel).</summary>
@@ -172,9 +173,10 @@ namespace PriceMap.UI
             IGeocodificador geocodificador = null, IResolutorEnlaces resolutorEnlaces = null, ServicioRutas rutas = null,
             ServicioNavegacion navegacion = null, ServicioVoz voz = null, BuscadorCalles calles = null, ServicioInicio inicio = null,
             ServicioBienvenida bienvenida = null, ServicioCuentas cuentas = null, ServicioAjustes ajustes = null,
-            INotificaciones notificaciones = null, ServicioAportesLugares aportesLugares = null)
+            INotificaciones notificaciones = null, ServicioAportesLugares aportesLugares = null, ISonidos sonidos = null)
         {
             this.mapa = mapa;
+            this.sonidos = sonidos;
             this.ajustes = ajustes;
             this.notificaciones = notificaciones;
             this.vozAjustes = voz;
@@ -2719,6 +2721,7 @@ namespace PriceMap.UI
                 // En coche y en la ruta, del punto proyectado se pasa al real: ese salto no es un rumbo
                 if (vistoEnLinea) rumboMarcha.Reiniciar();
                 tarjetaLlegada.Poner(destino);
+                sonidos?.Llegada();
                 anuncioLlegada = Textos.T(ClavesTexto.LlegadaAnuncio, destino);
                 if (empezandoNavegacion) return; // ya estaba allí: la vista y el foco los ponen al acabar de empezar
                 ActualizarVistaRuta();

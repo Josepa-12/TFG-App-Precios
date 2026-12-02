@@ -198,6 +198,7 @@ namespace PriceMap.Tests.EditMode
             nav.RecalculoFallido += () => eventos.Add("fallo");
             eventos.Clear();
             anuncios.Clear();
+            sonidosFalsos.Sonados.Clear();
         }
 
         void Anotar(string texto) => anuncios.Add(texto);
@@ -595,6 +596,8 @@ namespace PriceMap.Tests.EditMode
         HojaLlegada Hoja => pantalla.HojaLlegada;
         static bool Visible(VisualElement e) => e.style.display.value == DisplayStyle.Flex;
 
+        readonly SonidosFalsos sonidosFalsos = new SonidosFalsos();
+
         void CrearPantalla()
         {
             objeto = new GameObject("Pantalla de prueba");
@@ -606,7 +609,7 @@ namespace PriceMap.Tests.EditMode
             accesibilidad = accesibilidad ?? new AccesibilidadFalsa();
             pantalla.RelojCamara = () => reloj;
             pantalla.Inicializar(mapa, tema, Lugares(), Ahora, arbol, filtro, ubicacion, accesibilidad, rutas: rutas,
-                navegacion: nav, voz: voz);
+                navegacion: nav, voz: voz, sonidos: sonidosFalsos);
             raiz = arbol.Q("raiz");
             tema.Iniciar();
             filtro.Iniciar();
@@ -679,6 +682,17 @@ namespace PriceMap.Tests.EditMode
             Fotograma(1);
             Assert.AreEqual(1, anuncios.Count(a => a == Anuncio), "Una sola vez.");
             Assert.IsNull(mapa.linea);
+        }
+
+        [Test]
+        public void Sonidos_Llegar_SuenaUnaVezYAlRepintarNoVuelve()
+        {
+            Llegar();
+            Assert.AreEqual("llegada", string.Join(",", sonidosFalsos.Sonados));
+            Ir(D(0, -10)); Fotograma(1);
+            Assert.AreEqual(1, sonidosFalsos.Sonados.Count, "Una sola vez por aparición.");
+            Assert.IsTrue(Visible(Arriba), "Con su cambio visible y su anuncio de TalkBack: el sonido nunca es la única señal.");
+            Assert.AreEqual(1, anuncios.Count(a => a == Anuncio));
         }
 
         [Test]

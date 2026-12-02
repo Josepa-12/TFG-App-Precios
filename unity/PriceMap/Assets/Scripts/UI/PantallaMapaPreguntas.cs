@@ -222,6 +222,7 @@ namespace PriceMap.UI
                 };
                 nueva.RegisterCallback<GeometryChangedEvent>(_ => EscalaFuente.Aplicar(nueva, EscalaFuente.Sistema));
                 raiz.Q("hueco-preguntas").Add(nueva);
+                sonidos?.Pregunta();
             }
             var vista = PreguntaVista;
             accesibilidad.QuitarControles(vista);
@@ -250,6 +251,7 @@ namespace PriceMap.UI
             toast?.Ocultar();
             var vista = RecompensaVista = new PantallaRecompensa(conTienda: TiendaDisponible);
             raiz.Q("hueco-preguntas").Add(vista);
+            sonidos?.Monedas();
             vista.Mostrar(recompensa, Nivel.De(xpAntes), Nivel.De(xpAntes + recompensa.Xp), lugar,
                 pendiente, AnimacionesQuitadasAhora(), !AccesibilidadPantalla.LectorActivo,
                 ReglaReputacion.Asciende(aportesAntes, aportesAntes + 1)); // cada recompensa es un aporte de precio (+1)

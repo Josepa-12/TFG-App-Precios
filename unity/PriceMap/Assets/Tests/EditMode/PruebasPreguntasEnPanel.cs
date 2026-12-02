@@ -108,7 +108,7 @@ namespace PriceMap.Tests.EditMode
         DateTime ahora;
         [SetUp] public void Crear()
         {
-            anterior = SynchronizationContext.Current; SynchronizationContext.SetSynchronizationContext(null);
+            anterior = SynchronizationContext.Current; SynchronizationContext.SetSynchronizationContext(null); sonidos.Sonados.Clear();
             Textos.Forzados = c => PrepararInterfaz.TextosEs[c];
             ahora = DateTime.UtcNow;
             textura = new RenderTexture(1080, 2400, 0);
@@ -129,7 +129,7 @@ namespace PriceMap.Tests.EditMode
             var lugares = new ServicioLugares(new Lugares()); lugares.Cargar();
             aportesLugares = new ServicioAportesLugares(new AportesPublicosAlmacen(almacen), lugares, reloj: () => ahora);
             pantalla.Inicializar(new MapaFalso(), tema, lugares, ahora, raiz, ubicacion: ubicacion, rutas: rutas, navegacion: nav, cuentas: cuentas,
-                aportesLugares: aportesLugares);
+                aportesLugares: aportesLugares, sonidos: sonidos);
             tema.Iniciar(); Disponer();
         }
         [TearDown] public void Limpiar()
@@ -160,6 +160,7 @@ namespace PriceMap.Tests.EditMode
             almacen.Poner("usuarios/falsa/visitas/" + v.Id, new Dictionary<string, object> { ["lugarId"] = v.LugarId, ["creado"] = v.Creado.Value, ["estado"] = "pendiente", ["aporteHecho"] = false });
             Disponer(); return v.Id;
         }
+        readonly SonidosFalsos sonidos = new SonidosFalsos();
         ServicioAportes aportes;
         ServicioAportes AbrirPasos(int cantidad = 3, Func<int, Task> esperar = null)
         {
@@ -220,6 +221,19 @@ namespace PriceMap.Tests.EditMode
             var h = await AbrirValoracion(); Tocar(h.Estrellas[3]);
             Assert.AreEqual(4, h.Puntuacion("calidad")); Assert.IsTrue(h.Enviar.enabledSelf);
             Assert.AreEqual(4, h.Estrellas.Count(e => e.Llena));
+        }
+        [Test] public void Sonidos_AbrirLaHoja_SuenaPreguntaUnaVez_YAlRepintarNo()
+        {
+            AbrirPasos(); Assert.AreEqual("pregunta", string.Join(",", sonidos.Sonados));
+            Tocar(pantalla.PreguntaVista.Botones.First().boton); // el paso cambia y la hoja se repinta
+            Assert.AreEqual(1, sonidos.Sonados.Count);
+        }
+        [Test] public async Task Sonidos_Recompensa_SuenaMonedasUnaVez_YSinSonidosNoFalla()
+        {
+            var h = await AbrirValoracion(); Tocar(h.Estrellas[3]); Tocar(h.Estrellas[9]); sonidos.Sonados.Clear();
+            Tocar(h.Enviar);
+            Assert.IsNotNull(pantalla.RecompensaVista); Assert.AreEqual("monedas", string.Join(",", sonidos.Sonados));
+            Assert.IsNotEmpty(pantalla.RecompensaVista.Titulo.text, "Tiene su cambio visible: el sonido no es la única señal.");
         }
         [Test] public async Task Valoracion_RepetirToqueQuita()
         {

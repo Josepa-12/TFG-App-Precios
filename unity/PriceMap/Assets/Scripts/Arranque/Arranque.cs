@@ -8,6 +8,7 @@ using PriceMap.Adaptadores.Gps;
 using PriceMap.Adaptadores.Rutas;
 using PriceMap.Adaptadores.Sistema;
 using PriceMap.Adaptadores.Voz;
+using PriceMap.Adaptadores.Sonidos;
 using PriceMap.Aplicacion;
 using PriceMap.UI;
 using PriceMap.Vectorial;
@@ -94,10 +95,11 @@ namespace PriceMap.Arranque
                 textoLlegada: destino => Textos.T(ClavesTexto.LlegadaA, destino));
             // Indicaciones por voz (historia 2.8): el TextToSpeech de Android; en el PC, el editor y la captura, callada
             voz = new ServicioVoz(navegacion, CrearVoz(), preferencias, textoLlegada: destino => Textos.T(ClavesTexto.LlegadaA, destino));
+            var sonidos = CrearSonidos();
             if (!Componer(mapa != null ? mapa : null, pantallaMapa, tema, lugares, filtro, DateTime.UtcNow, ubicacion,
                     accesibilidadSistema, direcciones: direcciones, geocodificador: photon, resolutorEnlaces: resolutor, rutas: rutas,
                     navegacion: navegacion, pantallaSistema: new PantallaSistemaUnity(), voz: voz, calles: calles, inicio: inicio,
-                    cuentas: cuentas, bienvenida: bienvenida, ajustes: ajustes, notificaciones: notificaciones, preferenciasVisitas: preferencias))
+                    cuentas: cuentas, bienvenida: bienvenida, ajustes: ajustes, notificaciones: notificaciones, preferenciasVisitas: preferencias, sonidos: sonidos))
             { inicio?.Irse(null); enabled = false; return; }
 
             mapa.EntradaBloqueada = pantallaMapa.TapaPunto;
@@ -151,6 +153,14 @@ namespace PriceMap.Arranque
             if (!CapturaPruebas.SePide()) return new VozAndroid();
 #endif
             return new VozNula();
+        }
+
+        static ISonidos CrearSonidos()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (!CapturaPruebas.SePide()) { var fuente = new GameObject("Sonidos").AddComponent<AudioSource>(); fuente.playOnAwake = false; return new SonidosUnity(fuente, new SilencioAndroid().EstaEnSilencio); }
+#endif
+            return new SonidosNulos();
         }
 
         /// <summary>Firebase (Android, sin empezar) o ninguno (PC, editor y captura de pruebas: no se toca).</summary>
@@ -295,7 +305,7 @@ namespace PriceMap.Arranque
             IGeocodificador geocodificador = null, IResolutorEnlaces resolutorEnlaces = null, ServicioRutas rutas = null,
             ServicioNavegacion navegacion = null, IPantallaSistema pantallaSistema = null, ServicioVoz voz = null,
             BuscadorCalles calles = null, ServicioInicio inicio = null, ServicioBienvenida bienvenida = null, ServicioCuentas cuentas = null,
-            ServicioAjustes ajustes = null, INotificaciones notificaciones = null, IPreferencias preferenciasVisitas = null)
+            ServicioAjustes ajustes = null, INotificaciones notificaciones = null, IPreferencias preferenciasVisitas = null, ISonidos sonidos = null)
         {
             if (mapa == null || pantallaMapa == null || tema == null || lugares == null || filtro == null)
             {
@@ -337,7 +347,7 @@ namespace PriceMap.Arranque
             // Monedas, XP y nivel de la sesión (historia 4.11)
             if (cuentas?.Almacen != null && cuentas.Progreso == null) _ = new ServicioProgreso(cuentas);
             pantallaMapa.Inicializar(mapa, tema, lugares, ahora, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca, geocodificador,
-                resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones, aportesLugares);
+                resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones, aportesLugares, sonidos);
             tema.Iniciar();
             filtro.Iniciar(); // filtro "Precios" guardado; Ninguno la primera vez (FR-2)
             ubicacion?.Iniciar(); // GPS y brújula, si ya hay permiso

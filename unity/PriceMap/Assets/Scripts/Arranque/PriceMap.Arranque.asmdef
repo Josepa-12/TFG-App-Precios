@@ -13,6 +13,7 @@
         "PriceMap.Adaptadores.Busqueda",
         "PriceMap.Adaptadores.Rutas",
         "PriceMap.Adaptadores.Voz",
+        "PriceMap.Adaptadores.Sonidos",
         "PriceMap.Adaptadores.Fotos"
     ],
     "includePlatforms": [],

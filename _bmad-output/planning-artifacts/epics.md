@@ -71,7 +71,7 @@ FR49: Cada 150 XP se sube de nivel; el avatar muestra el nivel con la XP como an
 FR50: El cliente compra con monedas y equipa cosméticos de posición (clásica, dorada, neón) y de ruta (clásica, discontinua, dorada), visibles al momento en el mapa.
 FR51: Descartado el 02/12/2026 por decisión del usuario: la app no tendrá insignias ni logros.
 FR52: La reputación sube con los aportes (Nueva, Fiable a 5, Experta a 20) y se muestra en el perfil.
-FR53: Llegada, pregunta y monedas tienen sonido, silenciable desde la burbuja del altavoz.
+FR53: Llegada, pregunta y monedas tienen sonido, con el modo silencio o vibración del móvil como único control.
 FR54: El cliente añade lugares al plan desde la ficha, los ordena, elige personas (1 por defecto) y qué usará en cada parada.
 FR55: El plan calcula el gasto total (hostelería rango × personas, entradas y servicios × personas, pistas y aparcamientos una vez) e indica paradas sin precio y "desde".
 FR56: "Empezar ruta" del plan guía parada a parada; al terminar una se abre la siguiente.
@@ -1034,7 +1034,7 @@ para que mis avisos cuenten más.
 
 Como cliente,
 quiero oír la llegada, la pregunta y las monedas,
-para que la app se sienta viva, y poder silenciarla.
+para que la app se sienta viva, y que respete el silencio del móvil.
 
 **Criterios de aceptación:**
 
@@ -1042,9 +1042,9 @@ para que la app se sienta viva, y poder silenciarla.
 **Cuando** ocurren
 **Entonces** suena un sonido corto y suave, acompañado siempre de un cambio visible y de un anuncio de TalkBack (FR53, UX-DR21)
 
-**Dado** la burbuja del altavoz encima del botón € o el modo silencio del móvil
-**Cuando** silencio
-**Entonces** no suena nada (FR53, UX-DR6)
+**Dado** el modo silencio o vibración del móvil
+**Cuando** ocurre cualquiera de las tres
+**Entonces** no suena nada (FR53)
 
 ## Épica 6: Tu actividad y la evaluación del TFG
 

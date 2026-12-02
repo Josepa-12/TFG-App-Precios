@@ -1,0 +1,8 @@
+{
+    "name": "PriceMap.Adaptadores.Sonidos",
+    "rootNamespace": "PriceMap.Adaptadores.Sonidos",
+    "references": ["PriceMap.Aplicacion"],
+    "includePlatforms": [], "excludePlatforms": [], "allowUnsafeCode": false,
+    "overrideReferences": true, "precompiledReferences": [], "autoReferenced": true,
+    "defineConstraints": [], "versionDefines": [], "noEngineReferences": false
+}

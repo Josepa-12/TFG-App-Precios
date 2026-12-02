@@ -190,6 +190,8 @@ Decisión a justificar: en hostelería se usan tramos en lugar de mostrar un pre
 
 **Avance (02/12/2026, historia 5.4):** la reputación del cliente (Nueva, Fiable con 5 aportes y Experta con 20; FR52) sale de un contador `aportes` en `usuarios/<uid>` que sube +1 en el mismo lote que cada aporte de precio (las valoraciones no cuentan); no se guarda un campo aparte, así no se descuadra con lotes en cola. Las reglas de Firestore solo dejan subir el contador +1 y solo si el lote crea la copia privada del aporte. El perfil la muestra bajo el nivel (escudo vacío en Nueva, relleno con marca en Fiable y Experta), con una hoja de detalle (peso de los avisos ×1, ×1,5 y ×2), y la recompensa avisa «¡Ahora eres Fiable!» al cruzar un umbral. Límite conocido: una app modificada puede inflar el contador creando visitas con lugares inventados (ya valía para monedas y XP; solo lo cerraría un servidor que verifique la visita), anotado para decidirlo antes de la épica 7. [Redactado]
 
+**Avance (02/12/2026, historia 5.5):** la llegada, la pregunta y las monedas tienen un sonido corto (FR53). La app los fabrica al arrancar con notas simples (ondas senoidales con parciales y una envolvente de subida rápida y bajada exponencial), sin ficheros de audio; el usuario eligió los tres tras escuchar varias versiones. Cada uno suena con su cambio visible (tarjeta «Has llegado», hoja de la pregunta, pantalla de recompensa), una vez por aparición, y nunca es la única señal porque TalkBack ya anuncia las tres. No hay ajuste ni burbuja del altavoz: manda el modo silencio o vibración del móvil, que se mira al sonar. En PC, editor y captura no suena nada. [Redactado]
+
 ### 4.6 Reglas de cálculo del precio **[Parcial]**
 | Forma | Precio mostrado |
 |---|---|
