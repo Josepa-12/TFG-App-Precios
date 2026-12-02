@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-17-2026 10:00
-last_updated: 12-02-2026 17:54
+last_updated: 12-02-2026 18:20
 project: TFG-App-Precios
 project_key: NOKEY
 tracking_system: file-system
@@ -85,7 +85,7 @@ development_status:
   5-1-comprar-y-equipar-cosméticos-en-la-tienda: review  # partida: 5.1a lógica y reglas, 5.1b pantalla (las dos hechas)
   5-2-ver-mis-cosméticos-en-el-mapa: review
   # 5.3 (insignias) descartada el 02/12/2026 por decisión del usuario
-  5-4-mi-reputación: review  # 5.4 hecha y revisada (02/12); reglas sin publicar
+  5-4-mi-reputación: review  # 5.4 hecha y revisada (02/12); reglas publicadas (confirmado por el usuario)
   5-5-sonidos-de-recompensa: review
   epic-5-retrospective: done
 
@@ -119,20 +119,20 @@ action_items:
     epic: 5
     action: "Pasar la revisión de código de BMAD a la 5.5 (a23f729)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-02.md"
   - id: "epic-5-retro-item-2-comprobar-que-las-reglas-de-firestore-de"
     epic: 5
     action: "Comprobar que las reglas de Firestore de la 5.1 y 5.4 están publicadas
       en la consola y corregir el comentario de sprint-status"
     owner: "usuario"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-02.md"
   - id: "epic-5-retro-item-3-cerrar-la-épica-5-suite-entera-captura-c"
     epic: 5
     action: "Cerrar la épica 5: suite entera, captura completa de PC y APK"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-02.md"
   - id: "epic-5-retro-item-4-probar-en-el-móvil-5-1-5-2-5-4-y-5-5-son"
     epic: 5
@@ -144,7 +144,7 @@ action_items:
     epic: 5
     action: "Arreglar la fila Nivel/XP de la recompensa al 200 % con 360 dp"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-02.md"
   - id: "epic-5-retro-item-6-limpiar-en-setup-los-falsos-con-estado-d"
     epic: 5
