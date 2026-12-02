@@ -480,3 +480,6 @@
 - source_spec: `spec-5-4-mi-reputacion.md`
   summary: Pantalla de recompensa al 200 % con 360 dp: «Nivel 4» necesita 38,4 dp de alto y tiene 28,0 (2 fallos de texto cortado en la fila Nivel/XP de la 4.11b); la tarjeta de reputación no falla.
   evidence: la captura `reputacion-recompensa-200` de la 5.4 comprueba 360 dp por primera vez; la fila viene de la 4.11b y no se tocó. Arreglo probable en el USS de esa fila.
+- source_spec: `spec-5-5-sonidos-de-recompensa.md`
+  summary: Probar en el móvil con y sin silencio los tres sonidos; decidir si la llegada debe sonar con el móvil bloqueado (`AlSegundoPlano`) y si el jingle choca con la voz «Has llegado».
+  evidence: Revisión de la 5.5 (02/12), capas edge-case y blind; `PuenteSilencio` (JNI) solo se ejecuta en Android.

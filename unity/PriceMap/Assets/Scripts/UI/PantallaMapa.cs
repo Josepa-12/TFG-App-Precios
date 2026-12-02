@@ -123,6 +123,8 @@ namespace PriceMap.UI
         // Indicaciones por voz (historia 2.8)
         ServicioVoz voz;                       // null = sin botón de voz
         ISonidos sonidos;
+        /// <summary>Los sonidos de la llegada, la pregunta y las monedas (null = en silencio).</summary>
+        public ISonidos Sonidos => sonidos;
         BotonRedondo botonVoz;                 // en la columna, encima de "Volver a centrar"; solo se ve navegando
         FilaVoz filaVoz;                       // los tres modos, a la derecha del botón
         // Ajustes de la app (historia 3.5, parte 2)

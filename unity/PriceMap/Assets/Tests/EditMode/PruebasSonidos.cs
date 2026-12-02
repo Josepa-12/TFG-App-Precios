@@ -50,21 +50,28 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(2.76f, SintesisSonidos.NotasMonedas[0].Parciales[0].Multiplo, 1e-4f);
         }
 
-        [Test] public void Unity_Silencio_NoSuena_YTrasVolverANormalSuena()
+        [Test] public void Unity_Silencio_NoReproduce_YTrasVolverANormalSi()
         {
-            var o = new GameObject("fuente"); var fuente = o.AddComponent<AudioSource>(); bool silencio = true; int mirado = 0;
-            try
-            {
-                var s = new SonidosUnity(fuente, () => { mirado++; return silencio; });
-                Assert.DoesNotThrow(() => { s.Llegada(); s.Pregunta(); s.Monedas(); });
-                Assert.AreEqual(3, mirado, "Se mira al sonar, cada vez.");
-                silencio = false;
-                Assert.DoesNotThrow(() => s.Llegada());
-                Assert.AreEqual(4, mirado);
-                s.Dispose();
-            }
+            var sonados = new List<string>(); bool silencio = true; int mirado = 0;
+            var s = new SonidosUnity(clip => sonados.Add(clip.name), () => { mirado++; return silencio; });
+            s.Llegada(); s.Pregunta(); s.Monedas();
+            Assert.IsEmpty(sonados, "En silencio o vibración no suena nada.");
+            Assert.AreEqual(3, mirado, "Se mira al sonar, cada vez.");
+            silencio = false;
+            s.Llegada(); s.Pregunta(); s.Monedas();
+            CollectionAssert.AreEqual(new[] { "sonido-llegada", "sonido-pregunta", "sonido-monedas" }, sonados);
+            s.Dispose();
+        }
+
+        [Test] public void Unity_ConAudioSource_NoFalla()
+        {
+            var o = new GameObject("fuente");
+            try { var s = new SonidosUnity(o.AddComponent<AudioSource>(), () => false); Assert.DoesNotThrow(() => s.Llegada()); s.Dispose(); }
             finally { UnityEngine.Object.DestroyImmediate(o); }
         }
+
+        [Test] public void Puerto_MiembrosPorDefectoVacios() => Assert.DoesNotThrow(() => { ISonidos s = new SoloLlegada(); s.Llegada(); s.Pregunta(); s.Monedas(); });
+        sealed class SoloLlegada : ISonidos { public void Llegada() { } }
 
         [Test] public void Nulos_NoFallan() => Assert.DoesNotThrow(() => { var s = new SonidosNulos(); s.Llegada(); s.Pregunta(); s.Monedas(); });
 

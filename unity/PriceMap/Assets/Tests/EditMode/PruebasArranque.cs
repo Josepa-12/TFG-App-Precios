@@ -96,6 +96,14 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
+        public void LaPantallaRecibeLosSonidos()
+        {
+            var sonidos = new SonidosFalsos();
+            Assert.IsTrue(Arranque.Arranque.Componer(new MapaFalso(), pantalla, NuevoTema(), Lugares(), Filtro(), Ahora, sonidos: sonidos));
+            Assert.AreSame(sonidos, pantalla.Sonidos, "Componer se los pasa a la pantalla: sin esto la app real quedaría muda.");
+        }
+
+        [Test]
         public void ElMapaRecibeElTemaInicialYCadaCambio()
         {
             var mapa = new MapaFalso();

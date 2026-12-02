@@ -75,6 +75,23 @@ context:
 
 ## Review Triage Log
 
+Revisión de `a23f729` con cuatro capas (Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor), 02/12.
+
+| # | Hallazgo (capa) | Veredicto | Evidencia / ruta |
+|---|----------------|-----------|------------------|
+| 1 | `ISonidos` sin miembros por defecto, como pide el Code Map (auditor) | patch, hecho | `ISonidos.cs`; prueba `Puerto_MiembrosPorDefectoVacios` |
+| 2 | La prueba del silencio solo contaba llamadas, no si suena (gap, auditor, blind) | patch, hecho | `SonidosUnity(Action<AudioClip>, …)`; `Unity_Silencio_NoReproduce_YTrasVolverANormalSi` |
+| 3 | Ninguna prueba comprueba que `Componer` pase los sonidos a la pantalla (gap) | patch, hecho | `PantallaMapa.Sonidos`; `PruebasArranque.LaPantallaRecibeLosSonidos` |
+| 4 | Nombre de prueba que prometía el caso sin sonidos (auditor) | patch, hecho | `Sonidos_Recompensa_SuenaMonedasUnaVez` |
+| 5 | Suena con el móvil bloqueado en `AlSegundoPlano` y a la vez que la voz «Has llegado» (edge, blind) | defer: se decide al oírlo | lista de pruebas en el móvil |
+| 6 | La llegada suena antes del `return` de `empezandoNavegacion` (edge, gap, auditor) | reject: la vista sale en el mismo fotograma | `PantallaMapa.AlLlegar` |
+| 7 | «No molestar» y volumen multimedia a 0 no se miran (edge, blind) | reject: el spec fija `getRingerMode`; Android ya atenúa lo que no se oye | spec, «Silencio» |
+| 8 | `Dispose` y `DontDestroyOnLoad` no se usan; `AudioListener` sin cámara (edge, blind) | reject: viven toda la sesión; la escena tiene su `AudioListener` y apagar la cámara no lo apaga | `Arranque.CrearSonidos` |
+| 9 | JNI solo se prueba leyendo texto (gap) | defer: solo se ejecuta en Android | prueba en el móvil |
+| 10 | Pruebas frágiles por tolerancias y valores del spec; asmdef sin `PriceMap.Dominio` (blind) | reject: valores del spec; `ISonidos` no usa el Dominio | — |
+
+Pruebas: 238/238 filtradas (`PruebasSonidos|PruebasCapas|PruebasArranque|PruebasLlegada|PruebasPreguntasEnPanel`).
+
 ## Verification
 
 **Commands:**

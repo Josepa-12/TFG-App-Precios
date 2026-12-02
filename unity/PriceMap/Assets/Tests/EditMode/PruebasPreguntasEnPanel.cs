@@ -228,7 +228,7 @@ namespace PriceMap.Tests.EditMode
             Tocar(pantalla.PreguntaVista.Botones.First().boton); // el paso cambia y la hoja se repinta
             Assert.AreEqual(1, sonidos.Sonados.Count);
         }
-        [Test] public async Task Sonidos_Recompensa_SuenaMonedasUnaVez_YSinSonidosNoFalla()
+        [Test] public async Task Sonidos_Recompensa_SuenaMonedasUnaVez()
         {
             var h = await AbrirValoracion(); Tocar(h.Estrellas[3]); Tocar(h.Estrellas[9]); sonidos.Sonados.Clear();
             Tocar(h.Enviar);
