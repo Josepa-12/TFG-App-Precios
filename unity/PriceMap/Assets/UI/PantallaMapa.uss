@@ -1271,6 +1271,81 @@
     bottom: -6px;
 }
 
+/* Anillo de nivel (historia 4.11, parte 3; maqueta A del 02/12/2026): un cliente con sesión. El avatar sigue midiendo
+   40 dp: el anillo de 3 dp va en su borde exterior y el disco de acento (o la foto) se encoge a 30 dp dentro, con 2 dp
+   de hueco. Las medidas son desde dentro del borde de 2 del avatar */
+.anillo-nivel {
+    --anillo-color: var(--color-accent);
+    --anillo-pista: var(--color-border);
+}
+
+.buscador__avatar.buscador__avatar--nivel {
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.buscador__avatar-anillo {
+    position: absolute;
+    left: -2px;
+    top: -2px;
+    right: -2px;
+    bottom: -2px;
+    --anillo-grosor: 3;
+}
+
+.buscador__avatar-disco {
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    right: 3px;
+    bottom: 3px;
+    border-radius: 15px;
+    background-color: var(--color-accent);
+    display: none;
+}
+
+.buscador__avatar--nivel .buscador__avatar-disco {
+    display: flex;
+}
+
+/* La letra (o el glifo) se encoge con el disco: 30 / 40 (la escala no la toca EscalaFuente, que pone el tamaño) */
+.buscador__avatar--nivel .buscador__avatar-inicial,
+.buscador__avatar--nivel .buscador__avatar-glifo {
+    scale: 0.75 0.75;
+}
+
+.buscador__avatar--nivel .buscador__avatar-foto {
+    left: 3px;
+    top: 3px;
+    right: 3px;
+    bottom: 3px;
+    border-radius: 15px;
+}
+
+/* Número de nivel: insignia redonda de acento con borde de superficie, abajo a la derecha. No crece con la fuente
+   (EscalaFuente.ClaseFija); en la cápsula no pasa del borde derecho del avatar, que es el de la cápsula y la recorta */
+.insignia-nivel {
+    position: absolute;
+    margin: 0;
+    padding: 0 3px;
+    border-width: 2px;
+    border-color: var(--color-surface);
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+    -unity-font: url("Fuentes/NunitoSans-ExtraBold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+.buscador__avatar-insignia {
+    right: -2px;
+    bottom: -4px;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    font-size: 10px;
+}
+
 /* Contenido de la hoja: categorías y "Encuentra cerca" (lo que se ve antes de escribir) */
 .buscador__panel {
     flex-grow: 1;
@@ -3326,6 +3401,66 @@
     bottom: 0;
     border-radius: var(--radio-perfil-avatar);
     background-size: cover;
+}
+
+/* Anillo de nivel en el perfil (historia 4.11, parte 3): 4 dp por fuera y el disco (o la foto) a 52 dp, con 2 dp de
+   hueco; sin recorte, para que la insignia (24 dp) sobresalga abajo a la derecha */
+.perfil__avatar.perfil__avatar--nivel {
+    overflow: visible;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.perfil__anillo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    --anillo-grosor: 4;
+}
+
+.perfil__disco {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    right: 6px;
+    bottom: 6px;
+    border-radius: 26px;
+    background-color: var(--color-accent);
+    display: none;
+}
+
+.perfil__avatar--nivel .perfil__disco {
+    display: flex;
+}
+
+.perfil__avatar--nivel .perfil__inicial {
+    scale: 0.8 0.8; /* 52 / 64 */
+}
+
+.perfil__avatar--nivel .perfil__foto {
+    left: 6px;
+    top: 6px;
+    right: 6px;
+    bottom: 6px;
+    border-radius: 26px;
+}
+
+.perfil__insignia {
+    right: -4px;
+    bottom: -4px;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.perfil__nivel {
+    flex-shrink: 0;
+    margin: var(--espacio-2) 0 0 0;
+    padding: 0;
+    white-space: normal;
+    color: var(--color-text);
 }
 
 .perfil__datos {

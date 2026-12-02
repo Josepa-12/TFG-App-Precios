@@ -105,7 +105,12 @@ namespace PriceMap.UI
         public Label Nombre { get; }
         public Label Correo { get; }
         public Label Tipo { get; }
-        /// <summary>Sitio reservado para el nivel y la reputación (épicas 4 y 5): no se dibuja nada.</summary>
+        /// <summary>Anillo de XP y número de nivel en el avatar, y la línea «Nivel N · p/150 XP» (historia 4.11, parte 3).</summary>
+        public AnilloNivel Anillo { get; }
+        public Label InsigniaNivel { get; }
+        public Label NivelTexto { get; }
+        /// <summary>Sitio reservado bajo la cabecera para lo que falta del progreso (reputación, épica 5): no se dibuja nada.
+        /// El nivel (historia 4.11, parte 3) va en el avatar y en <see cref="NivelTexto"/>.</summary>
         public VisualElement HuecoProgreso { get; }
 
         // ── ¿Cerrar sesión? ──
@@ -187,12 +192,23 @@ namespace PriceMap.UI
 
             Cabecera = Nuevo(Contenido, "perfil-cabecera", "perfil__tarjeta", "perfil__cabecera");
             Avatar = Nuevo(Cabecera, "perfil-avatar", "perfil__avatar");
+            InsigniaNivel = new Label { name = "perfil-insignia", pickingMode = PickingMode.Ignore };
+            InsigniaNivel.AddToClassList("perfil__insignia");
+            InsigniaNivel.AddToClassList("insignia-nivel");
+            InsigniaNivel.AddToClassList(EscalaFuente.ClaseFija);
+            Anillo = new AnilloNivel(InsigniaNivel) { name = "perfil-anillo" };
+            Anillo.AddToClassList("perfil__anillo");
+            Avatar.Add(Anillo);
+            Nuevo(Avatar, "perfil-disco", "perfil__disco");
             Inicial = Texto(Avatar, "perfil-inicial", "perfil__inicial", "t-display", null);
             FotoAvatar = Nuevo(Avatar, "perfil-foto", "perfil__foto");
+            Avatar.Add(InsigniaNivel);
             var datos = Nuevo(Cabecera, "perfil-datos", "perfil__datos");
             Nombre = Texto(datos, "perfil-nombre", "perfil__nombre", "t-title", null);
             Correo = Texto(datos, "perfil-correo", "perfil__correo", "t-body", null);
             Tipo = Texto(datos, "perfil-tipo", "perfil__tipo", "t-label", null);
+            NivelTexto = Texto(datos, "perfil-nivel", "perfil__nivel", "t-label", null);
+            NivelTexto.style.display = DisplayStyle.None;
             HuecoProgreso = Nuevo(Contenido, "perfil-progreso", "perfil__progreso");
 
             // Secciones de las filas: por el orden más bajo de cada una
@@ -441,6 +457,24 @@ namespace PriceMap.UI
         /// <summary>Se ve la foto en el avatar.</summary>
         public bool ConFoto => servicio.Usuario != null && foto != null;
 
+        public const string ClaseAvatarNivel = "perfil__avatar--nivel";
+
+        /// <summary>
+        /// El anillo de XP, el número y la línea de nivel (historia 4.11, parte 3); null: sin ellos (sin sesión, sin tipo o
+        /// negocio). Con <paramref name="sinAnimar"/> el anillo salta al valor final.
+        /// </summary>
+        public void PonerNivel(Nivel? nivel, bool sinAnimar)
+        {
+            Avatar.EnableInClassList(ClaseAvatarNivel, nivel != null);
+            Anillo.Poner(nivel, sinAnimar);
+            NivelTexto.text = nivel is Nivel n ? Textos.Formatear(textos(ClavesTexto.NivelPerfil), n.Numero, n.Progreso, n.Total) : "";
+            NivelTexto.style.display = PantallaBienvenida.Ver(nivel != null);
+        }
+
+        /// <summary>Lo que dice TalkBack del nivel; null sin él.</summary>
+        public string NivelLector => Anillo.Destino is Nivel n
+            ? Textos.Formatear(textos(ClavesTexto.NivelPerfilLector), n.Numero, n.Progreso, n.Total) : null;
+
         /// <summary>Enseña el estado del servicio (sesión, tipo, borrado) y la vista.</summary>
         public void Actualizar()
         {
@@ -517,9 +551,9 @@ namespace PriceMap.UI
         /// <summary>La fila de esa entrada; null si no está.</summary>
         public FilaPerfil FilaDe(string claveTexto) => filas.FirstOrDefault(f => f.entrada.ClaveTexto == claveTexto).fila;
 
-        /// <summary>Lo que dice TalkBack de la cabecera: nombre, correo y tipo.</summary>
+        /// <summary>Lo que dice TalkBack de la cabecera: nombre, correo, tipo y nivel.</summary>
         public string TextoCabecera =>
-            string.Join(". ", new[] { Nombre.text, Correo.text, Tipo.text }.Where(t => !string.IsNullOrEmpty(t))).Replace(Corte, "");
+            string.Join(". ", new[] { Nombre.text, Correo.text, Tipo.text, NivelLector }.Where(t => !string.IsNullOrEmpty(t))).Replace(Corte, "");
 
         /// <summary>Espacio de ancho cero: por donde puede partirse un correo largo (tras la @ y los puntos) con el texto grande.</summary>
         public static readonly string Corte = ((char)0x200B).ToString();

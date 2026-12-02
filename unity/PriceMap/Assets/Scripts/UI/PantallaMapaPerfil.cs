@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using PriceMap.Aplicacion;
+using PriceMap.Dominio;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -48,6 +49,7 @@ namespace PriceMap.UI
         void OlvidarPerfil()
         {
             cuentas.TipoCambiado -= AlCambiarSesionPerfil;
+            SoltarProgresoAvatar();
             cuentas.FotoCambiada -= AlCambiarFoto;
             cuentas.BorradoCambiado -= AlCambiarBorrado;
             cuentas.CuentaBorrada -= AlBorrarCuenta;
@@ -68,6 +70,7 @@ namespace PriceMap.UI
             toast?.Ocultar();
             vistaPerfil = new PantallaPerfil(cuentas, entradasPerfil);
             vistaPerfil.PonerFoto(fotoCuenta);
+            vistaPerfil.PonerNivel(NivelCuenta, sinAnimar: true); // al abrir ya está donde toca
             (raiz.Q("hueco-perfil") ?? raiz).Add(vistaPerfil);
             foreach (var c in vistaPerfil.Controles())
             {
@@ -192,6 +195,7 @@ namespace PriceMap.UI
         // enseña la suya. El borrado se cierra en AlBorrarCuenta
         void AlCambiarSesionPerfil()
         {
+            SeguirProgresoAvatar(); // con la sesión o el tipo llega (o se va) el nivel de un cliente; también TalkBack del avatar
             var vista = vistaPerfil;
             if (vista == null) return;
             if (cuentas.Usuario == null && cerrandoSesion)
@@ -243,6 +247,49 @@ namespace PriceMap.UI
             buscador?.PonerFoto(fotoCuenta);
             vistaPerfil?.PonerFoto(fotoCuenta);
             if (anterior != null) Destroy(anterior);
+        }
+
+        // ── Anillo de nivel en los avatares (historia 4.11, parte 3) ──
+
+        ServicioProgreso progresoAvatar; // el que se escucha (lo crea Arranque; en algunas pruebas no hay)
+
+        /// <summary>El nivel que enseñan los avatares: el de un cliente con sesión; null sin sesión, sin tipo o negocio.</summary>
+        public Nivel? NivelCuenta =>
+            cuentas?.Usuario != null && cuentas.EsCliente && cuentas.Progreso != null ? cuentas.Progreso.Nivel : (Nivel?)null;
+
+        // Se engancha al progreso de la cuenta (puede cambiar de instancia) y pinta los dos avatares
+        void SeguirProgresoAvatar()
+        {
+            var actual = cuentas?.Progreso;
+            if (actual != progresoAvatar)
+            {
+                SoltarProgresoAvatar();
+                progresoAvatar = actual;
+                if (actual != null) actual.Cambiado += PintarNivelAvatar;
+            }
+            PintarNivelAvatar();
+        }
+
+        void SoltarProgresoAvatar()
+        {
+            if (progresoAvatar != null) progresoAvatar.Cambiado -= PintarNivelAvatar;
+            progresoAvatar = null;
+        }
+
+        void PintarNivelAvatar()
+        {
+            var nivel = NivelCuenta;
+            bool sinAnimar = AnimacionesQuitadasAhora();
+            if (buscador != null)
+            {
+                buscador.PonerNivel(nivel, sinAnimar);
+                accesibilidad.RefrescarEtiqueta(buscador.ZonaAvatar);
+            }
+            if (vistaPerfil != null)
+            {
+                vistaPerfil.PonerNivel(nivel, sinAnimar);
+                accesibilidad.RefrescarEtiqueta(vistaPerfil.Cabecera);
+            }
         }
 
         void AjustarZonaPerfil()

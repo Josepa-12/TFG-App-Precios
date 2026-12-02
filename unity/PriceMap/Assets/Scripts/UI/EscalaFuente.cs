@@ -23,11 +23,19 @@ namespace PriceMap.UI
         /// <summary>Escala de fuente que se aplica: la forzada o la del sistema (AccessibilitySettings.fontScale).</summary>
         public static float Sistema => Forzada != null ? Forzada() : AccessibilitySettings.fontScale;
 
+        /// <summary>
+        /// Texto que no crece con la fuente del sistema: solo el número de la insignia de nivel del avatar (historia 4.11,
+        /// parte 3), que va en un círculo de tamaño fijo encima de la foto; el nivel también se lee, a tamaño de sistema, en
+        /// el perfil y en TalkBack.
+        /// </summary>
+        public const string ClaseFija = "escala-fija";
+
         public static void Aplicar(VisualElement raiz, float escala)
         {
             if (escala <= 0f) escala = 1f;
             raiz.Query<TextElement>().ForEach(t =>
             {
+                if (t.ClassListContains(ClaseFija)) return;
                 if (!tamanoBase.TryGetValue(t, out float baseDp))
                 {
                     baseDp = t.resolvedStyle.fontSize;

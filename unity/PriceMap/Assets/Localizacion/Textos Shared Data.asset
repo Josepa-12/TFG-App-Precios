@@ -1847,6 +1847,18 @@ MonoBehaviour:
     m_Key: recompensa.Anuncio
     m_Metadata:
       m_Items: []
+  - m_Id: 5151031586447376
+    m_Key: nivel.Avatar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447377
+    m_Key: nivel.Perfil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447378
+    m_Key: nivel.PerfilLector
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

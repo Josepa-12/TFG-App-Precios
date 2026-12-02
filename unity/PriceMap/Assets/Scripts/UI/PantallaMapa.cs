@@ -474,9 +474,18 @@ namespace PriceMap.UI
             var usuario = cuentas.Usuario;
             buscador.PonerSesion(usuario != null, usuario?.Inicial);
             // TalkBack: en la cápsula, detrás del campo; desplegada, también en la hoja
-            accesibilidad.Boton(buscador.ZonaAvatar, () => Textos.T(ClavesTexto.CuentaAvatar), TocarAvatar,
-                () => cuentas.Usuario != null ? cuentas.Usuario.Identidad : Textos.T(ClavesTexto.CuentaSinSesion),
+            accesibilidad.Boton(buscador.ZonaAvatar, () => Textos.T(ClavesTexto.CuentaAvatar), TocarAvatar, ValorAvatar,
                 visible: () => buscador.Visible && !ModalUbicacionAbierta && !FichaAbierta && !MenuAbierto, enModal: true);
+            SeguirProgresoAvatar();
+        }
+
+        // TalkBack del avatar: quién es y, de un cliente, su nivel (historia 4.11, parte 3)
+        internal string ValorAvatar()
+        {
+            if (cuentas?.Usuario == null) return Textos.T(ClavesTexto.CuentaSinSesion);
+            var nivel = buscador?.NivelAvatar;
+            return nivel is Nivel n ? Textos.Formatear(Textos.T(ClavesTexto.NivelAvatar), cuentas.Usuario.Identidad, n.Numero)
+                : cuentas.Usuario.Identidad;
         }
 
         /// <summary>El avatar de la cápsula: abre el perfil (historia 3.5), con la invitación a entrar si no hay sesión.</summary>
@@ -581,10 +590,8 @@ namespace PriceMap.UI
         {
             var usuario = cuentas.Usuario;
             if (usuario == null) saludoPendiente = null;
-            AlCambiarSesionPerfil();
-            if (buscador == null) return;
-            buscador.PonerSesion(usuario != null, usuario?.Inicial);
-            accesibilidad.RefrescarEtiqueta(buscador.ZonaAvatar);
+            if (buscador != null) buscador.PonerSesion(usuario != null, usuario?.Inicial);
+            AlCambiarSesionPerfil(); // también el nivel y lo que dice TalkBack del avatar
         }
 
         // El anuncio va con el foco que acaba de pedir CerrarCuenta: antes, TalkBack lo cortaría al moverlo

@@ -94,6 +94,10 @@ namespace PriceMap.UI
         public Label Inicial { get; }
         /// <summary>Con sesión y foto (historia 3.5), la foto en lugar de la letra.</summary>
         public VisualElement FotoAvatar { get; }
+        /// <summary>Anillo de XP del nivel (historia 4.11, parte 3) y la insignia con su número.</summary>
+        public AnilloNivel Anillo { get; }
+        public Label InsigniaNivel { get; }
+        readonly VisualElement discoAvatar;
         bool conSesionAvatar;
         string inicialAvatar;
         Texture2D fotoAvatar;
@@ -225,6 +229,18 @@ namespace PriceMap.UI
             // Avatar: la cuenta (historia 3.3). Captura el toque, que no despliega la hoja
             Avatar = new VisualElement { name = "buscador-avatar", pickingMode = PickingMode.Position };
             Avatar.AddToClassList("buscador__avatar");
+            // Anillo de nivel (historia 4.11, parte 3): detrás de todo, por encima del borde; el disco de acento se encoge
+            // dentro de él. La insignia con el número va encima de la foto
+            InsigniaNivel = new Label { name = "buscador-avatar-insignia", pickingMode = PickingMode.Ignore };
+            InsigniaNivel.AddToClassList("buscador__avatar-insignia");
+            InsigniaNivel.AddToClassList("insignia-nivel");
+            InsigniaNivel.AddToClassList(EscalaFuente.ClaseFija);
+            Anillo = new AnilloNivel(InsigniaNivel) { name = "buscador-avatar-anillo" };
+            Anillo.AddToClassList("buscador__avatar-anillo");
+            Avatar.Add(Anillo);
+            discoAvatar = new VisualElement { name = "buscador-avatar-disco", pickingMode = PickingMode.Ignore };
+            discoAvatar.AddToClassList("buscador__avatar-disco");
+            Avatar.Add(discoAvatar);
             glifoAvatar = Glifo(IconosLugar.Avatar, "buscador-avatar-glifo", "buscador__avatar-glifo");
             Avatar.Add(glifoAvatar);
             Inicial = new Label { name = "buscador-avatar-inicial", pickingMode = PickingMode.Ignore };
@@ -237,6 +253,7 @@ namespace PriceMap.UI
             FotoAvatar.AddToClassList("buscador__avatar-foto");
             FotoAvatar.style.display = DisplayStyle.None;
             Avatar.Add(FotoAvatar);
+            Avatar.Add(InsigniaNivel);
             // El círculo mide 40 dp: 4 más por cada lado recogen también el toque (48 dp) y dan el marco de TalkBack
             ZonaAvatar = new VisualElement { name = "buscador-avatar-zona", pickingMode = PickingMode.Position };
             ZonaAvatar.AddToClassList("buscador__avatar-zona");
@@ -703,6 +720,20 @@ namespace PriceMap.UI
         }
 
         public const string ClaseAvatarSesion = "buscador__avatar--sesion";
+        public const string ClaseAvatarNivel = "buscador__avatar--nivel";
+
+        /// <summary>
+        /// El anillo de XP y el número de nivel (historia 4.11, parte 3); null: el avatar de siempre. Con
+        /// <paramref name="sinAnimar"/> («reducir animaciones») salta al valor final.
+        /// </summary>
+        public void PonerNivel(Nivel? nivel, bool sinAnimar)
+        {
+            Avatar.EnableInClassList(ClaseAvatarNivel, nivel != null);
+            Anillo.Poner(nivel, sinAnimar);
+        }
+
+        /// <summary>El nivel que enseña el avatar; null sin anillo.</summary>
+        public Nivel? NivelAvatar => Anillo.Destino;
 
         void EnfocarCampo()
         {

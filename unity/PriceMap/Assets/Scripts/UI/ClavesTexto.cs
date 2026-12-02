@@ -91,6 +91,11 @@ namespace PriceMap.UI
         public const string RecompensaPendiente = "recompensa.Pendiente";
         public const string RecompensaVolver = "recompensa.Volver";
         public const string RecompensaAnuncio = "recompensa.Anuncio";
+        /// <summary>Anillo de nivel en el avatar (historia 4.11, parte 3): valor de TalkBack del avatar de la cápsula ({0} la identidad de la cuenta, {1} nivel),
+        /// línea del perfil y lo que dice TalkBack de ella ({0} nivel, {1} progreso, {2} total).</summary>
+        public const string NivelAvatar = "nivel.Avatar";
+        public const string NivelPerfil = "nivel.Perfil";
+        public const string NivelPerfilLector = "nivel.PerfilLector";
         public const string PreguntaGracias = "pregunta.Gracias";
         public const string PreguntaGraciasPionero = "pregunta.GraciasPionero";
         public const string PreguntaGraciasNoFui = "pregunta.GraciasNoFui";
@@ -701,6 +706,7 @@ namespace PriceMap.UI
             PreguntaNotificacionTitulo, PreguntaNotificacionTexto,
             PreguntasTitulo, PreguntasSubtitulo, PreguntasCaducan, PreguntasAnuncio, PreguntasNinguna, PreguntasCerrar, PreguntasHoy, PreguntasAyer, PreguntaHoy, PreguntaAyer, PreguntaVisita, PreguntaMasTarde,
             RecompensaGracias, RecompensaPionero, RecompensaPrimero, RecompensaMonedas, RecompensaNivel, RecompensaXp, RecompensaSubes, RecompensaPendiente, RecompensaVolver, RecompensaAnuncio,
+            NivelAvatar, NivelPerfil, NivelPerfilLector,
             AportePendiente, AportePublicado, AporteCaducado, AporteFallido,
             ValoracionTitulo, ValoracionTexto, ValoracionEnviar, ValoracionSaltar, ValoracionSinPuntuar, ValoracionEstrellas,
             CriterioCalidad, CriterioServicio, CriterioAmbiente, CriterioInstalaciones, CriterioAtencion, CriterioCalidadprecio,

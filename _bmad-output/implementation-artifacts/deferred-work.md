@@ -456,3 +456,11 @@
 - source_spec: none
   summary: 4.11c, anillo de nivel con insignia en el avatar de la cápsula y del perfil (anillo de XP sin animar con «reducir animaciones»; sin cuenta o con cuenta de negocio, sin anillo); maqueta antes (UX-DR12).
   evidence: Decisión del usuario del 02/12: la 4.11b se parte en pantalla de recompensa (4.11b) y anillo del avatar (4.11c).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-11c-anillo-de-nivel-en-el-avatar.md`
+  summary: En la captura de PC las filas del perfil salen vacías (sin textos) y la cápsula sin el texto «Buscar…»; ya pasa antes de la 4.11c (captura `-solo Perfil,Cuenta` de `d57e415`), así que es de la captura o de una historia anterior.
+  evidence: Comparación del 02/12: misma captura con los cambios de la 4.11c apartados; las filas siguen en blanco. Por averiguar si también pasa en el móvil o solo al dibujar a textura (cambio de `CapturaPruebas.Capturar` de la 3.6).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-3b-boton-euro-y-pendientes.md`
+  summary: `PruebasBienvenida.PrimerArranque_LaBienvenidaSaleAntesDelMapaYEnElPrimerPaso` falla (espera `hueco-bienvenida` como último hueco y es `hueco-preguntas`), igual que `PruebasFiltro…BajoElVelo`; decidir con el usuario qué va encima de todo (bienvenida y explicación de ubicación, o la pregunta) y ajustar el UXML o las dos pruebas.
+  evidence: Suite entera del cierre de la épica 4 (02/12): 2604/2606; `hueco-preguntas` se añadió el último en `f3d9d74` (4.3b); en el primer arranque aún no puede haber preguntas, así que hoy no se ve en la app.

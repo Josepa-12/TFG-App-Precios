@@ -1876,6 +1876,18 @@ MonoBehaviour:
     m_Localized: 'Has ganado {0} monedas y {1} puntos de experiencia'
     m_Metadata:
       m_Items: []
+  - m_Id: 5151031586447376
+    m_Localized: '{0}, nivel {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447377
+    m_Localized: 'Nivel {0} · {1}/{2} XP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447378
+    m_Localized: 'Nivel {0}, {1} de {2} puntos de experiencia'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

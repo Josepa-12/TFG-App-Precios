@@ -83,9 +83,12 @@ namespace PriceMap.Arranque
         /// El documento de la cuenta falsa con tipo (las capturas de la cuenta, como antes de la historia 3.4) o sin él (las del
         /// tipo de cuenta: al entrar sale la pantalla para elegirlo).
         /// </summary>
-        static void PonerTipoCaptura(bool conTipo) =>
+        /// <param name="xp">XP de la cuenta (historia 4.11, parte 3: 543 = nivel 4 con el anillo al 62 % en Cuenta y Perfil).</param>
+        static void PonerTipoCaptura(bool conTipo, long xp = 0) =>
             almacenCaptura?.Poner(ServicioCuentas.RutaUsuario(PriceMap.Adaptadores.Firebase.CuentasFalsas.Ana.Uid),
-                conTipo ? new Dictionary<string, object> { ["tipo"] = "cliente" } : null);
+                conTipo ? new Dictionary<string, object> { ["tipo"] = "cliente", ["xp"] = xp } : null);
+
+        const long XpCaptura = 543;
 
         /// <summary>
         /// Ubicación para la captura: Activa desde el principio, en la Plaza del Cabildo salvo cuando la captura
@@ -2584,7 +2587,7 @@ namespace PriceMap.Arranque
             if (cuentas == null || cuentasCaptura == null) { Debug.LogError("PriceMap: no hay cuentas que capturar."); yield break; }
             var temaGuardado = preferencias.Leer(ServicioTema.ClavePreferencia);
             var responder = cuentasCaptura.Responder;
-            PonerTipoCaptura(conTipo: true); // al entrar no se pregunta el tipo (sus capturas, en TipoDeCuenta)
+            PonerTipoCaptura(conTipo: true, XpCaptura); // al entrar no se pregunta el tipo (sus capturas, en TipoDeCuenta)
             void Abrir(bool completa)
             {
                 cuentas.AhoraNo();
@@ -2631,13 +2634,18 @@ namespace PriceMap.Arranque
                         if (raiz != null) EscalaFuente.Aplicar(raiz, 2f);
                         yield return new WaitForSeconds(0.5f);
                     }
+                    // Sin los ajustes que subió la vuelta anterior: si no, al entrar la cuenta vuelve a poner su tema (3.6c)
+                    PonerTipoCaptura(conTipo: true, XpCaptura);
                     Abrir(completa: false);
                     yield return new WaitForSeconds(0.5f);
                     pantalla.Cuenta?.PulsarEntrar();
                     yield return new WaitForSeconds(0.7f);
                     ComprobarSesion("sesión" + sufijo);
                     yield return Capturar("cuenta-sesion" + sufijo);
-                    yield return new WaitForSeconds(0.5f);
+                    // Historia 4.11, parte 3: el anillo de nivel en la cápsula, ya sin el toast
+                    yield return new WaitForSeconds(3.3f);
+                    ComprobarSesion("anillo" + sufijo, conToast: false);
+                    yield return Capturar("avatar-nivel" + sufijo);
                     cuentasCaptura.Poner(null);
                 }
 
@@ -2919,7 +2927,7 @@ namespace PriceMap.Arranque
             var anaConCorreo = new UsuarioCuenta(ana.Uid, ana.Nombre, ana.Correo); // la misma, con correo y contraseña
             void Entrar(UsuarioCuenta usuario)
             {
-                PonerTipoCaptura(conTipo: true);
+                PonerTipoCaptura(conTipo: true, XpCaptura);
                 if (cuentas.Usuario != usuario) cuentasCaptura.Poner(usuario);
             }
             void Cerrar()
@@ -3582,6 +3590,16 @@ namespace PriceMap.Arranque
             if (vista.Vista == VistaPerfil.CerrarSesion && vista.CancelarCerrar.worldBound.yMax > vista.worldBound.yMax + 0.5f) Mal("«Cancelar» de la hoja se sale");
             if (Mathf.Abs(vista.Avatar.worldBound.width - 64f) > 1f && vista.Cabecera.resolvedStyle.display == DisplayStyle.Flex && vista.Vista == VistaPerfil.Perfil)
                 Mal($"el avatar mide {vista.Avatar.worldBound.size}");
+            // Historia 4.11, parte 3: el cliente con progreso ve el anillo, la insignia dentro de la tarjeta y la línea de nivel
+            if (pantalla.NivelCuenta is Nivel n && vista.Vista == VistaPerfil.Perfil && vista.Cabecera.resolvedStyle.display == DisplayStyle.Flex)
+            {
+                if (vista.InsigniaNivel.text != n.Numero.ToString() || vista.NivelTexto.resolvedStyle.display != DisplayStyle.Flex)
+                    Mal($"no se ve el nivel {n} (insignia \"{vista.InsigniaNivel.text}\", línea \"{vista.NivelTexto.text}\")");
+                var tarjeta = vista.Cabecera.worldBound;
+                var insignia = vista.InsigniaNivel.worldBound;
+                if (insignia.xMax > tarjeta.xMax + 0.5f || insignia.yMax > tarjeta.yMax + 0.5f) Mal($"la insignia {insignia} se sale de {tarjeta}");
+                Debug.Log($"PriceMap: perfil ({caso}): {n}, anillo {vista.Anillo.Fraccion:P0}, «{vista.NivelTexto.text}», TalkBack «{vista.TextoCabecera}»");
+            }
             Debug.Log($"PriceMap: perfil ({caso}): {textos} textos; contenido {contenido:F0} en {visto:F0} dp; mal {malos} ({ejemplo}); " +
                       $"TalkBack: {string.Join(" | ", pantalla.Accesibilidad.Recorrido())}");
             if (textos == 0 || malos > 0) Debug.LogError($"PriceMap: el perfil ({caso}) tiene {malos} fallos: {ejemplo}");
@@ -3639,26 +3657,42 @@ namespace PriceMap.Arranque
         /// Recién entrado: se ve el toast, sin pisar ni la columna de controles ni la píldora; la letra cabe en el círculo del
         /// avatar (la mayúscula, 0,7 del tamaño de letra de alto) y su zona llega a 48 dp.
         /// </summary>
-        void ComprobarSesion(string caso)
+        void ComprobarSesion(string caso, bool conToast = true)
         {
             var toast = pantalla.Toast;
             var buscador = pantalla.Buscador;
             var letra = buscador.Inicial;
-            if (pantalla.CuentaAbierta || !toast.Visible || letra.text != "A")
+            if (pantalla.CuentaAbierta || toast.Visible != conToast || letra.text != "A")
                 Debug.LogError($"PriceMap: al entrar ({caso}), cuenta abierta {pantalla.CuentaAbierta}, toast visible {toast.Visible}, letra \"{letra.text}\".");
             var caja = toast.Texto.worldBound;
             var columna = pantalla.GetComponent<UIDocument>().rootVisualElement.Q("pila-derecha").worldBound;
             var pildora = pantalla.Pildora.worldBound;
-            if (caja.Overlaps(columna) || caja.Overlaps(pildora))
+            if (conToast && (caja.Overlaps(columna) || caja.Overlaps(pildora)))
                 Debug.LogError($"PriceMap: el toast ({caso}) {caja} pisa la columna {columna} o la píldora {pildora}.");
-            float ancho = letra.MeasureTextSize(letra.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
-            float alto = letra.resolvedStyle.fontSize * 0.7f;
+            // Con el anillo de nivel (historia 4.11, parte 3) la letra va encogida en el disco de 30 dp
+            float escala = letra.resolvedStyle.scale.value.x;
+            float ancho = letra.MeasureTextSize(letra.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x * escala;
+            float alto = letra.resolvedStyle.fontSize * 0.7f * escala;
             var circulo = buscador.Avatar.worldBound;
+            var nivel = buscador.NivelAvatar;
+            float radio = nivel != null ? 15f : circulo.width / 2f;
             float descentrada = (letra.worldBound.center - circulo.center).magnitude;
-            if (Mathf.Sqrt(ancho * ancho + alto * alto) / 2f + descentrada > circulo.width / 2f)
-                Debug.LogError($"PriceMap: la letra del avatar ({caso}) mide {ancho:F1} x {alto:F1} dp, a {descentrada:F1} del centro, y no cabe en {circulo}.");
+            if (Mathf.Sqrt(ancho * ancho + alto * alto) / 2f + descentrada > radio)
+                Debug.LogError($"PriceMap: la letra del avatar ({caso}) mide {ancho:F1} x {alto:F1} dp, a {descentrada:F1} del centro, y no cabe en {radio} dp de radio.");
             var zona = buscador.ZonaAvatar.worldBound;
             if (zona.width < 47.5f || zona.height < 47.5f) Debug.LogError($"PriceMap: la zona del avatar ({caso}) no llega a 48 dp: {zona}.");
+            if (Mathf.Abs(circulo.width - 40f) > 0.5f || Mathf.Abs(circulo.height - 40f) > 0.5f) Debug.LogError($"PriceMap: el avatar ({caso}) mide {circulo.size} y no 40 dp.");
+            if (pantalla.NivelCuenta != null)
+            {
+                // Cliente con progreso: anillo e insignia, sin que la cápsula los recorte
+                var insignia = buscador.InsigniaNivel;
+                var interior = buscador.Interior.worldBound;
+                if (nivel == null || insignia.resolvedStyle.display != DisplayStyle.Flex || insignia.text != nivel.Value.Numero.ToString())
+                    Debug.LogError($"PriceMap: el avatar ({caso}) no enseña el nivel: {nivel}, insignia \"{insignia.text}\".");
+                else if (insignia.worldBound.xMax > interior.xMax + 0.5f || insignia.worldBound.yMax > interior.yMax + 0.5f)
+                    Debug.LogError($"PriceMap: la insignia ({caso}) {insignia.worldBound} se sale de la cápsula {interior}.");
+                Debug.Log($"PriceMap: anillo ({caso}): {nivel}, {buscador.Anillo.Fraccion:P0}, insignia {insignia.worldBound}.");
+            }
             Debug.Log($"PriceMap: cuenta ({caso}): toast \"{toast.Texto.text}\" en {caja}; columna {columna}; píldora {pildora}; " +
                       $"letra {ancho:F1} x {alto:F1} dp en {circulo}; zona {zona}");
         }
