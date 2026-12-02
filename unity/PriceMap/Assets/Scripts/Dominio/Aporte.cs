@@ -26,18 +26,22 @@ namespace PriceMap.Dominio
             Tipo = tipo; Id = id; LugarId = lugarId; ConceptoId = conceptoId; ImporteCent = importeCent;
         }
 
-        Aporte(string id, string lugarId, string conceptoId, int importeCent)
+        Aporte(string id, string lugarId, string conceptoId, int importeCent, string tipo)
         {
             Id = Validar(id, lugarId, conceptoId);
             if (importeCent <= 0 || importeCent > ParametrosNegocio.AporteMaximoCent) throw new ArgumentException("Aporte no válido.");
-            LugarId = lugarId; ConceptoId = conceptoId; ImporteCent = importeCent; Tipo = "";
+            LugarId = lugarId; ConceptoId = conceptoId; ImporteCent = importeCent; Tipo = tipo;
         }
 
-        /// <summary>4.9b: aporte fijo rehecho de su copia privada; el tipo no se guarda y queda vacío.</summary>
-        public static Aporte DeCopia(string id, string lugarId, string conceptoId, int importeCent)
+        /// <summary>
+        /// 4.9b: aporte fijo rehecho de su copia privada. 6.1: con el tipo guardado («confirmacion», «distinto» o «pionero»);
+        /// los aportes antiguos no lo traen y queda vacío; cualquier otro texto se ignora.
+        /// </summary>
+        public static Aporte DeCopia(string id, string lugarId, string conceptoId, int importeCent, string tipo = null)
         {
             if (id == null) throw new ArgumentException("Aporte no válido.");
-            return new Aporte(id, lugarId, conceptoId, importeCent);
+            bool conocido = tipo == "confirmacion" || tipo == "distinto" || tipo == "pionero";
+            return new Aporte(id, lugarId, conceptoId, importeCent, conocido ? tipo : "");
         }
 
         Aporte(string lugarId, TramoGasto tramo, string id)

@@ -336,7 +336,7 @@ namespace PriceMap.Arranque
                 (nameof(NavegacionVoz), NavegacionVoz), (nameof(Llegada), Llegada), (nameof(Bienvenida), Bienvenida),
                 (nameof(Cuenta), Cuenta), (nameof(CuentaCorreo), CuentaCorreo), (nameof(TipoDeCuenta), TipoDeCuenta),
                 (nameof(Perfil), Perfil), (nameof(Ajustes), Ajustes), (nameof(Tienda), Tienda), (nameof(Reputacion), Reputacion), (nameof(Cosmeticos), Cosmeticos), (nameof(Favoritos), Favoritos), (nameof(Preguntas), Preguntas),
-                (nameof(Clientes), Clientes),
+                (nameof(Clientes), Clientes), (nameof(Actividad), Actividad),
             };
             var solo = GruposPedidos();
             if (solo != null)
@@ -3640,6 +3640,101 @@ namespace PriceMap.Arranque
             finally
             {
                 Cerrar();
+                if (cuentas.Usuario != null) cuentasCaptura.Poner(null);
+                PonerTipoCaptura(conTipo: false);
+                RestaurarAnchoYFuente();
+                if (tema.Actual != Tema.Claro) tema.Alternar();
+                if (temaGuardado == null) preferencias.Borrar(ServicioTema.ClavePreferencia);
+                else preferencias.Guardar(ServicioTema.ClavePreferencia, temaGuardado);
+            }
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        /// <summary>
+        /// Historia 6.1: «Tu actividad» (maqueta B del 02/12/2026), desde el perfil de un cliente: con cuatro aportes (confirmación,
+        /// otro precio, pionero y un tramo) en «Aportes» ("actividad", "-oscuro"), sin ninguno ("actividad-vacia") y con el texto
+        /// al 200 % ("actividad-200").
+        /// </summary>
+        IEnumerator Actividad()
+        {
+            var cuentas = pantalla != null ? pantalla.Cuentas : null;
+            if (cuentas == null || cuentasCaptura == null || almacenCaptura == null) { Debug.LogError("PriceMap: no hay cuentas para la actividad."); yield break; }
+            if (cuentas.Actividad == null) { Debug.LogError("PriceMap: no hay ServicioActividad en la captura."); yield break; }
+            var temaGuardado = preferencias.Leer(ServicioTema.ClavePreferencia);
+            var ana = PriceMap.Adaptadores.Firebase.CuentasFalsas.Ana;
+            string Ruta(int i) => ServicioCuentas.RutaUsuario(ana.Uid) + "/" + AportesFirestore.ColeccionAportes + "/a" + i.ToString("D19");
+            void Aporte(int i, string lugar, string concepto, int cent, string tipo, double minutos) =>
+                almacenCaptura.Poner(Ruta(i), new Dictionary<string, object>
+                {
+                    ["lugarId"] = lugar, ["conceptoId"] = concepto, ["forma"] = "fijo", ["importeCent"] = cent, ["tipo"] = tipo,
+                    ["creado"] = DateTime.UtcNow.AddMinutes(-minutos), ["visitaId"] = lugar + "_20261201",
+                });
+            void Datos(bool con)
+            {
+                for (int i = 1; i <= 4; i++) almacenCaptura.Poner(Ruta(i), null);
+                if (!con) return;
+                const string lugar = "bar-cachon";
+                Aporte(1, lugar, "cafe", 250, "confirmacion", 20);
+                almacenCaptura.Poner(Ruta(2), new Dictionary<string, object>
+                {
+                    ["lugarId"] = lugar, ["conceptoId"] = TramoGasto.ConceptoGasto, ["forma"] = "tramo", ["minCent"] = 1000, ["maxCent"] = 2000,
+                    ["creado"] = DateTime.UtcNow.AddHours(-26), ["visitaId"] = lugar + "_20261130",
+                });
+                Aporte(3, lugar, "menu-del-dia", 1200, "pionero", 60 * 24 * 4);
+                Aporte(4, lugar, "cafe", 275, "distinto", 60 * 24 * 12);
+            }
+            void Cerrar() { for (int i = 0; i < 4 && pantalla.PerfilAbierto; i++) pantalla.Atras(); }
+            bool Abrir(bool con)
+            {
+                almacenCaptura.Poner(ServicioCuentas.RutaUsuario(ana.Uid),
+                    new Dictionary<string, object> { ["tipo"] = "cliente", ["xp"] = XpCaptura });
+                Datos(con);
+                if (cuentas.Usuario != ana) cuentasCaptura.Poner(ana);
+                pantalla.TocarAvatar();
+                pantalla.Perfil?.FilaDe(ClavesTexto.ActividadFila)?.Pulsar();
+                if (pantalla.ActividadAbierta) return true;
+                Debug.LogError("PriceMap: la fila «Ver mi actividad» no abre la actividad.");
+                return false;
+            }
+            try
+            {
+                if (tema.Actual != Tema.Claro) tema.Alternar();
+                foreach (var sufijo in new[] { "", "-oscuro" })
+                {
+                    if (sufijo != "") { tema.Alternar(); yield return new WaitForSeconds(1f); }
+                    if (!Abrir(true)) yield break;
+                    yield return new WaitForSeconds(0.7f);
+                    if (pantalla.Actividad.FilasAportes.Count != 4) Debug.LogError($"PriceMap: la actividad enseña {pantalla.Actividad.FilasAportes.Count} aportes y no 4.");
+                    yield return Capturar("actividad" + sufijo);
+                    if (sufijo == "")
+                    {
+                        Cerrar();
+                        if (!Abrir(false)) yield break;
+                        yield return new WaitForSeconds(0.6f);
+                        if (pantalla.Actividad.Vacio == null) Debug.LogError("PriceMap: la actividad sin aportes no enseña su texto.");
+                        yield return Capturar("actividad-vacia");
+                    }
+                    pantalla.Atras();
+                    if (pantalla.ActividadAbierta || !pantalla.PerfilAbierto) Debug.LogError("PriceMap: atrás en la actividad no vuelve al perfil.");
+                    Cerrar();
+                }
+                tema.Alternar();
+                yield return new WaitForSeconds(1f);
+                EscalaFuente.Forzada = () => 2f;
+                foreach (float ancho in new[] { AnchoMovilDp, 360f })
+                {
+                    CambiarAnchoPanel(ancho);
+                    if (!Abrir(true)) yield break;
+                    yield return new WaitForSeconds(0.8f);
+                    if (ancho == AnchoMovilDp) yield return Capturar("actividad-200");
+                    Cerrar();
+                    yield return new WaitForSeconds(0.3f);
+                }
+            }
+            finally
+            {
+                Cerrar();
+                Datos(false);
                 if (cuentas.Usuario != null) cuentasCaptura.Poner(null);
                 PonerTipoCaptura(conTipo: false);
                 RestaurarAnchoYFuente();

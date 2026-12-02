@@ -553,7 +553,8 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(4, almacen.Escrituras.Count);
             Assert.AreEqual(cent, almacen.Escrituras[0].campos["importeCent"]); Assert.AreEqual("fijo", almacen.Escrituras[0].campos["forma"]);
             CollectionAssert.AreEquivalent(new[] { "lugarId", "conceptoId", "forma", "importeCent", "creado" }, almacen.Escrituras[0].campos.Keys);
-            Assert.False(almacen.Escrituras[1].campos.ContainsKey("tipo"));
+            Assert.AreEqual(tipo, almacen.Escrituras[1].campos["tipo"]); // 6.1: solo en la copia privada
+            Assert.False(almacen.Escrituras[0].campos.ContainsKey("tipo"));
             Assert.AreEqual("respondida", Estado(IdHoy)); Assert.IsNull(servicio.PreguntaAbierta);
         }
         [Test] public async Task Otro_RangoSinX_CreaAporteDistinto()

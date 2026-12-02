@@ -43,6 +43,8 @@ namespace PriceMap.UI
             public Func<bool> Visible;
             /// <summary>Estado seleccionado de una opción (las tarjetas del tipo de cuenta); null si no tiene.</summary>
             public Func<bool> Seleccionado;
+            /// <summary>Rol propio de TalkBack (pestaña, encabezado; historia 6.1); null: el que toque por su acción.</summary>
+            public UnityEngine.Accessibility.AccessibilityRole? Rol;
         }
 
         readonly ServicioBienvenida servicio;

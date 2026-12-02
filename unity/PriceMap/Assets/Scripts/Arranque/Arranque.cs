@@ -346,6 +346,9 @@ namespace PriceMap.Arranque
                     conAportes: lugares.BuscarConAportes);
             // Monedas, XP y nivel de la sesión (historia 4.11)
             if (cuentas?.Almacen != null && cuentas.Progreso == null) _ = new ServicioProgreso(cuentas);
+            // «Tu actividad» del perfil (historia 6.1): pendientes, aportes y favoritos, solo para leer
+            if (cuentas?.Almacen != null && cuentas.Actividad == null)
+                _ = new ServicioActividad(cuentas, new AportesFirestore(cuentas.Almacen), lugares.Buscar, catalogo);
             pantallaMapa.Inicializar(mapa, tema, lugares, ahora, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca, geocodificador,
                 resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones, aportesLugares, sonidos);
             tema.Iniciar();

@@ -378,7 +378,7 @@ namespace PriceMap.UI
             exclusivoAntesPreguntas = null;
             accesibilidad.Modal = ModalUbicacionAbierta || FichaAbierta || BuscadorAbierto || MenuAbierto;
             accesibilidad.Reconstruir(); ColocarBotonPreguntas();
-            if (BotonPreguntasVisible) accesibilidad.PedirFoco(BotonPreguntas);
+            if (BotonPreguntasVisible && vistaActividad == null) accesibilidad.PedirFoco(BotonPreguntas);
         }
         void OlvidarPreguntas()
         {

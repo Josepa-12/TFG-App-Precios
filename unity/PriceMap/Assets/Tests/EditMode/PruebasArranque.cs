@@ -392,6 +392,7 @@ namespace PriceMap.Tests.EditMode
 
                 // 4.11: Componer crea el progreso y pasa a los aportes los públicos y el lugar con ellos
                 Assert.IsNotNull(cuentas.Progreso);
+                Assert.IsNotNull(cuentas.Actividad, "Sin ServicioActividad no hay fila «Ver mi actividad».");
                 var sugerido = cuentas.Aportes.Flujo.Sugeridos[0].Id;
                 almacen.Poner("lugares/chemabarber/aportes/Abc12345678901234567", new Dictionary<string, object>
                 {

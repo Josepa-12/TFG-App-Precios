@@ -2084,6 +2084,86 @@ MonoBehaviour:
     m_Localized: "Tu reputaci\xF3n"
     m_Metadata:
       m_Items: []
+  - m_Id: 5515959379943441
+    m_Localized: Tu actividad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943442
+    m_Localized: Ver mi actividad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943443
+    m_Localized: Tu actividad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943444
+    m_Localized: Pendientes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943445
+    m_Localized: Aportes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943446
+    m_Localized: Favoritos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943447
+    m_Localized: "Pendientes, {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943448
+    m_Localized: Responder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943449
+    m_Localized: "{0}, {1}, pendiente de responder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943450
+    m_Localized: No tienes nada pendiente de responder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943451
+    m_Localized: "A\xFAn no has aportado precios. Navega a un sitio con la app y te preguntaremos al llegar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943452
+    m_Localized: "A\xFAn no tienes favoritos. Toca el coraz\xF3n de una ficha para guardarla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943453
+    m_Localized: "Ver m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943454
+    m_Localized: "Confirmaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943455
+    m_Localized: Otro precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943456
+    m_Localized: Pionero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943457
+    m_Localized: Por enviar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943458
+    m_Localized: "{0} por {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943459
+    m_Localized: "de {0} a {1} por {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943460
+    m_Localized: "m\xE1s de {0} por {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

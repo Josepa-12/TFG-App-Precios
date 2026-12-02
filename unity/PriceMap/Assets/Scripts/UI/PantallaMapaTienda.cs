@@ -80,6 +80,7 @@ namespace PriceMap.UI
         {
             if (vistaTienda != null || vistaPerfil == null || !TiendaDisponible) return;
             CerrarAjustes(enfocar: false);
+            CerrarActividad(enfocar: false);
             vistaTienda = new PantallaTienda(cuentas.Progreso);
             (vistaPerfil.parent ?? raiz).Add(vistaTienda); // encima del perfil
             foreach (var c in vistaTienda.Controles())

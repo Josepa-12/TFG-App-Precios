@@ -313,3 +313,30 @@ for (const conceptoId of ['consulta', 'consulta@con-bono']) {
     });
   }
 }
+
+// Historia 6.1: el tipo del aporte (confirmación, otro precio, pionero) va solo en la copia privada de un aporte fijo.
+for (const tipo of ['confirmacion', 'distinto', 'pionero']) test(`copia privada con tipo ${tipo}: permitida y el público sin tipo`, async () => {
+  await preparar();
+  await assertSucceeds(lote({ cambioPrivado: { tipo } }).commit());
+  assert.equal((await de().doc(privada()).get()).data().tipo, tipo);
+  assert.equal('tipo' in (await de(null).doc(publica()).get()).data(), false);
+});
+test('copia privada con tipo desconocido: denegada', async () => {
+  await preparar();
+  await assertFails(lote({ cambioPrivado: { tipo: 'otro' } }).commit());
+});
+test('copia privada con tipo que no es texto: denegada', async () => {
+  await preparar();
+  await assertFails(lote({ cambioPrivado: { tipo: 3 } }).commit());
+});
+test('aporte público con tipo: denegado', async () => {
+  await preparar();
+  await assertFails(lote({ datos: aporte({ tipo: 'pionero' }), cambioPrivado: { tipo: 'pionero' } }).commit());
+});
+test('copia privada de un tramo con tipo: denegada', async () => {
+  await preparar();
+  const datos = aporte({ conceptoId: 'gasto-persona', forma: 'tramo', minCent: 1000, maxCent: 2000 });
+  delete datos.importeCent;
+  await assertFails(lote({ datos, cambioPrivado: { tipo: 'distinto' } }).commit());
+  await assertSucceeds(lote({ datos }).commit());
+});

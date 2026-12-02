@@ -752,6 +752,28 @@ namespace PriceMap.UI
         /// <summary>Aviso de TalkBack al elegir una ruta: {0} su anuncio ("…, seleccionada").</summary>
         public const string ComoLlegarElegida = "comollegar.elegida";
 
+        /// <summary>«Tu actividad» (historia 6.1): fila del perfil, pantalla con tres pestañas, vacíos, tipos y lectores.</summary>
+        public const string ActividadSeccion = "actividad.seccion";
+        public const string ActividadFila = "actividad.fila";
+        public const string ActividadTitulo = "actividad.titulo";
+        public const string ActividadPendientes = "actividad.pendientes";
+        public const string ActividadAportes = "actividad.aportes";
+        public const string ActividadFavoritos = "actividad.favoritos";
+        public const string ActividadPendientesN = "actividad.pendientesN";
+        public const string ActividadResponder = "actividad.responder";
+        public const string ActividadAnuncioPendiente = "actividad.anuncioPendiente";
+        public const string ActividadVacioPendientes = "actividad.vacioPendientes";
+        public const string ActividadVacioAportes = "actividad.vacioAportes";
+        public const string ActividadVacioFavoritos = "actividad.vacioFavoritos";
+        public const string ActividadVerMas = "actividad.verMas";
+        public const string ActividadTipoConfirmacion = "actividad.tipoConfirmacion";
+        public const string ActividadTipoDistinto = "actividad.tipoDistinto";
+        public const string ActividadTipoPionero = "actividad.tipoPionero";
+        public const string ActividadPorEnviar = "actividad.porEnviar";
+        public const string ActividadValorPorUnidad = "actividad.valorPorUnidad";
+        public const string ActividadTramoHablado = "actividad.tramoHablado";
+        public const string ActividadTramoAbiertoHablado = "actividad.tramoAbiertoHablado";
+
         public static readonly string[] Todas =
         {
             PrecioVacio,
@@ -848,6 +870,7 @@ namespace PriceMap.UI
             PoiComer, PoiRapida, PoiCafe, PoiBares, PoiSuper, PoiTiendas, PoiGasolina, PoiCarga,
             PoiParking, PoiHoteles, PoiFarmacia, PoiSalud, PoiDeporte, PoiParques, PoiCultura, PoiBancos,
             PoiBelleza, PoiTalleres, PoiTransporte, PoiEducacion, PoiPublico, PoiCulto,
+            ActividadSeccion, ActividadFila, ActividadTitulo, ActividadPendientes, ActividadAportes, ActividadFavoritos, ActividadPendientesN, ActividadResponder, ActividadAnuncioPendiente, ActividadVacioPendientes, ActividadVacioAportes, ActividadVacioFavoritos, ActividadVerMas, ActividadTipoConfirmacion, ActividadTipoDistinto, ActividadTipoPionero, ActividadPorEnviar, ActividadValorPorUnidad, ActividadTramoHablado, ActividadTramoAbiertoHablado,
         };
     }
 }

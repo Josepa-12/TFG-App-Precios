@@ -30,6 +30,9 @@ namespace PriceMap.Aplicacion
         public Aporte Aporte { get; }
         /// <summary>El servidor aún no la ha confirmado (sigue en la cola de Firestore).</summary>
         public bool PorEnviar { get; }
-        public CopiaAporte(string id, Aporte aporte, bool porEnviar) { Id = id; Aporte = aporte; PorEnviar = porEnviar; }
+        /// <summary>6.1: cuándo se creó (UTC, hora del servidor); null si aún no la ha puesto el servidor (en cola) o falta.</summary>
+        public DateTime? Creado { get; }
+        public CopiaAporte(string id, Aporte aporte, bool porEnviar, DateTime? creado = null)
+        { Id = id; Aporte = aporte; PorEnviar = porEnviar; Creado = creado?.ToUniversalTime(); }
     }
 }

@@ -27,6 +27,7 @@ namespace PriceMap.UI
             public Action accion, subir, bajar;
             public bool enModal;
             public bool esTexto; // texto sin acción (rol StaticText), p. ej. el de una ventana modal
+            public AccessibilityRole? rol; // rol propio (pestaña, encabezado); null: el que toque por su acción
             public object grupo; // controles dinámicos que se dan de baja juntos (QuitarControles), p. ej. los de la ficha
             public Action alEnfocar; // cuando TalkBack pone el foco en su nodo (p. ej. desplazar la ficha hasta él)
         }
@@ -116,11 +117,12 @@ namespace PriceMap.UI
         /// <param name="grupo">Si no es null, QuitarControles(grupo) lo da de baja junto con los demás de su grupo.</param>
         /// <param name="alEnfocar">Lo que se hace cuando TalkBack pone el foco en su nodo.</param>
         public void Boton(VisualElement elemento, Func<string> etiqueta, Action accion, Func<string> valor = null, Func<bool> visible = null,
-            Func<bool> seleccionado = null, bool enModal = false, object grupo = null, Action alEnfocar = null) =>
+            Func<bool> seleccionado = null, bool enModal = false, object grupo = null, Action alEnfocar = null,
+            AccessibilityRole? rol = null) =>
             controles.Add(new Control
             {
                 elemento = elemento, etiqueta = etiqueta, valor = valor, accion = accion, visible = visible,
-                seleccionado = seleccionado, enModal = enModal, grupo = grupo, alEnfocar = alEnfocar,
+                seleccionado = seleccionado, enModal = enModal, grupo = grupo, alEnfocar = alEnfocar, rol = rol,
             });
 
         /// <summary>Declara un control ajustable con gestos de subir y bajar.</summary>
@@ -139,11 +141,11 @@ namespace PriceMap.UI
         /// <param name="grupo">Si no es null, QuitarControles(grupo) lo da de baja junto con los demás de su grupo.</param>
         /// <param name="alEnfocar">Lo que se hace cuando TalkBack pone el foco en su nodo (p. ej. desplazar hasta él).</param>
         public void Texto(VisualElement elemento, Func<string> etiqueta, Func<bool> visible = null, bool enModal = false,
-            object grupo = null, Action alEnfocar = null) =>
+            object grupo = null, Action alEnfocar = null, AccessibilityRole? rol = null) =>
             controles.Add(new Control
             {
                 elemento = elemento, etiqueta = etiqueta, visible = visible, enModal = enModal, esTexto = true,
-                grupo = grupo, alEnfocar = alEnfocar,
+                grupo = grupo, alEnfocar = alEnfocar, rol = rol,
             });
 
         /// <summary>
@@ -370,7 +372,7 @@ namespace PriceMap.UI
             foreach (var c in ControlesEnRecorrido())
             {
                 var nodo = jerarquia.AddNode(c.etiqueta());
-                nodo.role = c.subir != null || c.bajar != null ? AccessibilityRole.Slider : c.esTexto ? AccessibilityRole.StaticText : AccessibilityRole.Button;
+                nodo.role = c.rol ?? (c.subir != null || c.bajar != null ? AccessibilityRole.Slider : c.esTexto ? AccessibilityRole.StaticText : AccessibilityRole.Button);
                 if (c.valor != null) nodo.value = c.valor();
                 if (Seleccionado(c)) nodo.state = AccessibilityState.Selected;
                 nodosControles[c.elemento] = nodo;

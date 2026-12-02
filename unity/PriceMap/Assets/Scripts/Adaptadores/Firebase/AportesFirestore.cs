@@ -20,6 +20,9 @@ namespace PriceMap.Adaptadores.Firebase
             if (aporte.EsTramo) { publico["minCent"] = aporte.MinCent.Value; publico["maxCent"] = aporte.MaxCent; }
             else publico["importeCent"] = aporte.ImporteCent;
             var privado = new Dictionary<string, object>(publico) { ["visitaId"] = visita.Id };
+            // 6.1: el tipo (confirmación, otro precio, pionero) solo en la copia privada y en un aporte fijo
+            if (!aporte.EsTramo && (aporte.Tipo == "confirmacion" || aporte.Tipo == "distinto" || aporte.Tipo == "pionero"))
+                privado["tipo"] = aporte.Tipo;
             var lote = new List<(string ruta, IReadOnlyDictionary<string, object> campos)> {
                 ("lugares/" + aporte.LugarId + "/aportes/" + aporte.Id, publico),
                 (ServicioCuentas.RutaUsuario(uid) + "/aportes/" + aporte.Id, privado),
@@ -77,10 +80,11 @@ namespace PriceMap.Adaptadores.Firebase
                     if (tramo != null) aporte = Aporte.DeTramo(lugar, tramo, d.Id);
                 }
                 else if (forma == "fijo" && Entero(c, "importeCent") is int importe)
-                    aporte = Aporte.DeCopia(d.Id, lugar, c.TryGetValue("conceptoId", out var k) ? k as string : null, importe);
+                    aporte = Aporte.DeCopia(d.Id, lugar, c.TryGetValue("conceptoId", out var k) ? k as string : null, importe,
+                        c.TryGetValue("tipo", out var t) ? t as string : null);
             }
             catch (System.ArgumentException) { aporte = null; }
-            return new CopiaAporte(d.Id, aporte, d.Documento.PorEnviar);
+            return new CopiaAporte(d.Id, aporte, d.Documento.PorEnviar, c.TryGetValue("creado", out var creado) && creado is System.DateTime fecha ? fecha : (System.DateTime?)null);
         }
 
         internal static int? Entero(IReadOnlyDictionary<string, object> campos, string clave)

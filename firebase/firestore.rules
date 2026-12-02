@@ -227,20 +227,26 @@ service cloud.firestore {
         || (min == 2000 && max == 3000) || (min == 3000 && max == 5000)
         || (min == 5000 && max == null);
     }
+    // 6.1: el tipo del aporte solo va en la copia privada (la lista de «claves permitidas» de arriba lo impide en la pública)
+    // y solo en un aporte fijo; un tramo no lleva tipo.
+    function tipoValido(d) {
+      return !('tipo' in d) || (d.forma == 'fijo' && d.tipo in ['confirmacion', 'distinto', 'pionero']);
+    }
     function aporteValido(d, id, privado) {
       return id.matches('^[A-Za-z0-9]{20}$')
         && d.keys().hasAll(['lugarId', 'conceptoId', 'forma', 'creado'])
         && d.keys().hasOnly(privado
-          ? ['lugarId', 'conceptoId', 'forma', 'creado', 'importeCent', 'minCent', 'maxCent', 'visitaId']
+          ? ['lugarId', 'conceptoId', 'forma', 'creado', 'importeCent', 'minCent', 'maxCent', 'visitaId', 'tipo']
           : ['lugarId', 'conceptoId', 'forma', 'creado', 'importeCent', 'minCent', 'maxCent'])
         && (!privado || (d.visitaId is string && d.visitaId.matches('^[a-z0-9-]{1,60}_[0-9]{8}$')))
+        && tipoValido(d)
         && identificadorValido(d.lugarId) && (d.conceptoId is string && d.conceptoId.matches('^[a-z0-9-]{1,60}(@[a-z0-9-]{1,60})?$'))
         && d.creado == request.time && valoresValidos(d);
     }
     // Cada lado exige !exists del otro (sin reutilizarlo) y lo compara con getAfter
     // (ambos se crean en el mismo lote); solo la copia privada añade visitaId.
     function parejaIgual(a, b) {
-      return a.diff(b).affectedKeys().hasOnly(['visitaId']);
+      return a.diff(b).affectedKeys().hasOnly(['visitaId', 'tipo']);
     }
     // La copia exige una visita propia reciente y sin gastar antes del lote;
     // después la visita debe apuntar a esta copia: un aporte por visita.

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta 6.1: Tu actividad</title>
+<style>
+:root{--azul:#1a73e8;--tx:#1f2328;--tx2:#5f6670;--bd:#e3e6ea;--bg:#f5f6f8;--ok:#188038}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#e9ebee;color:var(--tx);padding:24px}
+h1{font-size:20px;margin:0 0 4px}p.s{color:var(--tx2);margin:0 0 20px;font-size:14px}
+.fila{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:36px}
+.op h2{font-size:15px;margin:0 0 8px}
+.tel{width:320px;height:640px;background:#fff;border-radius:22px;border:1px solid #cfd3d8;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 14px #0002}
+.cab{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;font-weight:600;font-size:17px}
+.cab i{font-style:normal;font-size:20px;color:var(--tx2)}
+.cu{flex:1;overflow:auto;padding:0 14px 16px}
+.sec{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--tx2);margin:14px 0 6px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.card .t{flex:1;min-width:0}.card b{display:block;font-size:14px}.card span{font-size:12px;color:var(--tx2)}
+.val{font-weight:700;font-size:14px;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:8px;background:#e8f0fe;color:var(--azul);margin-left:4px}
+.btn{background:var(--azul);color:#fff;border:0;border-radius:16px;padding:6px 12px;font-size:12px;font-weight:600}
+.mas{display:block;margin:6px auto;background:none;border:1px solid var(--bd);border-radius:16px;padding:7px 16px;font-size:13px;color:var(--azul);font-weight:600}
+.pestanas{display:flex;border-bottom:1px solid var(--bd);margin:0 14px 10px}
+.pestanas div{flex:1;text-align:center;padding:9px 0;font-size:13px;color:var(--tx2)}
+.pestanas .on{color:var(--azul);font-weight:700;border-bottom:2px solid var(--azul)}
+.pestanas em{font-style:normal;background:var(--azul);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:3px}
+.vacio{text-align:center;color:var(--tx2);font-size:14px;padding:26px 14px;line-height:1.4}
+.vacio .e{font-size:34px}
+.cor{color:#d93025}
+.fila .nota{max-width:320px;font-size:13px;color:var(--tx2);align-self:flex-start}
+</style></head><body>
+<h1>6.1 · Tu actividad</h1>
+<p class="s">Entrada «Tu actividad» en el perfil (solo clientes). Dos propuestas; abajo, el estado vacío y el 200 % de texto no cambia la estructura.</p>
+
+<div class="fila">
+<div class="op"><h2>Opción A · Una lista con tres bloques</h2>
+<div class="tel"><div class="cab"><i>←</i>Tu actividad</div><div class="cu">
+<div class="sec">Pendientes de responder</div>
+<div class="card"><div class="t"><b>Bar La Parra</b><span>Hoy 17:30</span></div><button class="btn">Responder</button></div>
+<div class="sec">Mis aportes</div>
+<div class="card"><div class="t"><b>Café con tostada<span class="tag">Confirmación</span></b><span>Bar La Parra · Hoy 13:05</span></div><div class="val">2,50 €</div></div>
+<div class="card"><div class="t"><b>Gasto por persona<span class="tag">Otro precio</span></b><span>Casa Balbino · Ayer</span></div><div class="val">10–20 €</div></div>
+<div class="card"><div class="t"><b>Menú del día<span class="tag">Pionero</span></b><span>Bodega Sanluqueña · 28 nov</span></div><div class="val">12 €</div></div>
+<button class="mas">Ver más</button>
+<div class="sec">Favoritos</div>
+<div class="card"><div class="t"><b><span class="cor">♥</span> Bar La Parra</b><span>A 350 m</span></div><span>›</span></div>
+<div class="card"><div class="t"><b><span class="cor">♥</span> Casa Balbino</b><span>A 1,2 km</span></div><span>›</span></div>
+</div></div></div>
+
+<div class="op"><h2>Opción B · Tres pestañas</h2>
+<div class="tel"><div class="cab"><i>←</i>Tu actividad</div>
+<div class="pestanas"><div>Pendientes<em>1</em></div><div class="on">Aportes</div><div>Favoritos</div></div>
+<div class="cu">
+<div class="card"><div class="t"><b>Café con tostada<span class="tag">Confirmación</span></b><span>Bar La Parra · Hoy 13:05</span></div><div class="val">2,50 €</div></div>
+<div class="card"><div class="t"><b>Gasto por persona<span class="tag">Otro precio</span></b><span>Casa Balbino · Ayer</span></div><div class="val">10–20 €</div></div>
+<div class="card"><div class="t"><b>Menú del día<span class="tag">Pionero</span></b><span>Bodega Sanluqueña · 28 nov</span></div><div class="val">12 €</div></div>
+<button class="mas">Ver más</button>
+</div></div></div>
+
+<div class="op"><h2>Vacío (cuenta nueva, vale para A)</h2>
+<div class="tel"><div class="cab"><i>←</i>Tu actividad</div><div class="cu">
+<div class="sec">Pendientes de responder</div><div class="vacio" style="padding:8px">Nada pendiente.</div>
+<div class="sec">Mis aportes</div><div class="vacio"><div class="e">🏷️</div>Aún no has aportado precios. Navega a un sitio con la app y te preguntaremos al llegar.</div>
+<div class="sec">Favoritos</div><div class="vacio" style="padding:8px">Aún no tienes favoritos. Toca el corazón de una ficha.</div>
+</div></div></div>
+</div>
+<div class="nota">Recomendación: <b>A</b>. Todo en una pantalla, igual que la tienda; con TalkBack cada bloque es un encabezado. B esconde los pendientes tras una pestaña.</div>
+</body></html>

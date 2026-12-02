@@ -2055,6 +2055,86 @@ MonoBehaviour:
     m_Key: reputacion.Actual
     m_Metadata:
       m_Items: []
+  - m_Id: 5515959379943441
+    m_Key: actividad.seccion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943442
+    m_Key: actividad.fila
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943443
+    m_Key: actividad.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943444
+    m_Key: actividad.pendientes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943445
+    m_Key: actividad.aportes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943446
+    m_Key: actividad.favoritos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943447
+    m_Key: actividad.pendientesN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943448
+    m_Key: actividad.responder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943449
+    m_Key: actividad.anuncioPendiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943450
+    m_Key: actividad.vacioPendientes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943451
+    m_Key: actividad.vacioAportes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943452
+    m_Key: actividad.vacioFavoritos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943453
+    m_Key: actividad.verMas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943454
+    m_Key: actividad.tipoConfirmacion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943455
+    m_Key: actividad.tipoDistinto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943456
+    m_Key: actividad.tipoPionero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943457
+    m_Key: actividad.porEnviar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943458
+    m_Key: actividad.valorPorUnidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943459
+    m_Key: actividad.tramoHablado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943460
+    m_Key: actividad.tramoAbiertoHablado
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

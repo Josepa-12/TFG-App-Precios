@@ -475,3 +475,13 @@
 - source_spec: `spec-5-5-sonidos-de-recompensa.md`
   summary: Probar en el móvil con y sin silencio los tres sonidos; decidir si la llegada debe sonar con el móvil bloqueado (`AlSegundoPlano`) y si el jingle choca con la voz «Has llegado».
   evidence: Revisión de la 5.5 (02/12), capas edge-case y blind; `PuenteSilencio` (JNI) solo se ejecuta en Android.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-6-1-ver-mi-actividad.md`
+  summary: Distinguir un fallo de lectura de «Aún no has aportado precios» en «Tu actividad» (hoy `Leido` pasa a true y se ve el vacío).
+  evidence: `ServicioActividad.Llegan` marca `Leido` en el error sin guardar el fallo; sin conexión responde la caché, así que solo pasa con un error real de Firestore (raro).
+- source_spec: `_bmad-output/implementation-artifacts/spec-6-1-ver-mi-actividad.md`
+  summary: Devolver el foco de TalkBack al botón de pendientes al cerrar la hoja de pregunta abierta desde «Tu actividad».
+  evidence: `PantallaMapaPreguntas.cs:381` no pide foco si `vistaActividad != null` y nada lo devuelve al cerrar la actividad.
+- source_spec: `_bmad-output/implementation-artifacts/spec-6-1-ver-mi-actividad.md`
+  summary: Pruebas de reglas para `tipo` nulo o de mapa y para copias privadas antiguas sin `tipo` al actualizarlas; hacer las pruebas de fecha de la actividad independientes de la hora local.
+  evidence: `aportes.test.js` solo cubre texto válido, desconocido, numérico, público y tramo; las pruebas de pantalla usan `DateTime.UtcNow` contra el día local.
