@@ -200,7 +200,8 @@ namespace PriceMap.Tests.EditMode
             Assert.IsTrue(pantalla.TapaPunto(new Vector2(10f, 10f)), "El mapa no se mueve.");
             Assert.AreEqual(PickingMode.Position, b.pickingMode);
             var raiz = arbol.Q("raiz");
-            Assert.AreSame(raiz.Children().Last(), b.parent, "En el último hueco: encima de todo.");
+            Assert.AreSame(raiz.Q("hueco-preguntas"), raiz.Children().Last(), "Las preguntas (4.3b) van por encima de todo.");
+            Assert.AreSame(raiz.Children().ElementAt(raiz.childCount - 2), b.parent, "La bienvenida, justo debajo de las preguntas.");
             Assert.AreEqual("hueco-bienvenida", b.parent.name);
             Assert.AreEqual(0, gps.Permisos + notificaciones.Permisos, "No se pide nada hasta «Permitir».");
             Assert.IsEmpty(prefs.orden.Where(c => c.StartsWith("bienvenida.")), "Nada guardado aún.");
