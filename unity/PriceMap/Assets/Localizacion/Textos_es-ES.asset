@@ -1836,6 +1836,46 @@ MonoBehaviour:
     m_Localized: Lo que pagaron otros clientes
     m_Metadata:
       m_Items: []
+  - m_Id: 5151031586447366
+    m_Localized: '¡Gracias!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447367
+    m_Localized: '¡Pionero!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447368
+    m_Localized: 'Eres el primero en dar el precio de {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447369
+    m_Localized: '+{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447370
+    m_Localized: 'Nivel {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447371
+    m_Localized: '+{0} XP · {1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447372
+    m_Localized: '¡Subes a nivel {0}!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447373
+    m_Localized: 'Se sumará al enviarse'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447374
+    m_Localized: 'Volver al mapa'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447375
+    m_Localized: 'Has ganado {0} monedas y {1} puntos de experiencia'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

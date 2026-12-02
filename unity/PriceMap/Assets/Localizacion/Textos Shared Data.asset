@@ -1807,6 +1807,46 @@ MonoBehaviour:
     m_Key: pregunta.OtrosClientes
     m_Metadata:
       m_Items: []
+  - m_Id: 5151031586447366
+    m_Key: recompensa.Gracias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447367
+    m_Key: recompensa.Pionero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447368
+    m_Key: recompensa.Primero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447369
+    m_Key: recompensa.Monedas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447370
+    m_Key: recompensa.Nivel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447371
+    m_Key: recompensa.Xp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447372
+    m_Key: recompensa.Subes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447373
+    m_Key: recompensa.Pendiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447374
+    m_Key: recompensa.Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5151031586447375
+    m_Key: recompensa.Anuncio
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

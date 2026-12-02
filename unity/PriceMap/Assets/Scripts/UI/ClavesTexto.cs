@@ -81,6 +81,16 @@ namespace PriceMap.UI
         public const string PrecioEtiqueta = "precio.PrecioEtiqueta";
         public const string PrecioVacio = "precio.PrecioVacio";
         public const string PreguntaEscribir = "pregunta.Escribir";
+        public const string RecompensaGracias = "recompensa.Gracias";
+        public const string RecompensaPionero = "recompensa.Pionero";
+        public const string RecompensaPrimero = "recompensa.Primero";
+        public const string RecompensaMonedas = "recompensa.Monedas";
+        public const string RecompensaNivel = "recompensa.Nivel";
+        public const string RecompensaXp = "recompensa.Xp";
+        public const string RecompensaSubes = "recompensa.Subes";
+        public const string RecompensaPendiente = "recompensa.Pendiente";
+        public const string RecompensaVolver = "recompensa.Volver";
+        public const string RecompensaAnuncio = "recompensa.Anuncio";
         public const string PreguntaGracias = "pregunta.Gracias";
         public const string PreguntaGraciasPionero = "pregunta.GraciasPionero";
         public const string PreguntaGraciasNoFui = "pregunta.GraciasNoFui";
@@ -690,6 +700,7 @@ namespace PriceMap.UI
             PrecioEuro,
             PreguntaNotificacionTitulo, PreguntaNotificacionTexto,
             PreguntasTitulo, PreguntasSubtitulo, PreguntasCaducan, PreguntasAnuncio, PreguntasNinguna, PreguntasCerrar, PreguntasHoy, PreguntasAyer, PreguntaHoy, PreguntaAyer, PreguntaVisita, PreguntaMasTarde,
+            RecompensaGracias, RecompensaPionero, RecompensaPrimero, RecompensaMonedas, RecompensaNivel, RecompensaXp, RecompensaSubes, RecompensaPendiente, RecompensaVolver, RecompensaAnuncio,
             AportePendiente, AportePublicado, AporteCaducado, AporteFallido,
             ValoracionTitulo, ValoracionTexto, ValoracionEnviar, ValoracionSaltar, ValoracionSinPuntuar, ValoracionEstrellas,
             CriterioCalidad, CriterioServicio, CriterioAmbiente, CriterioInstalaciones, CriterioAtencion, CriterioCalidadprecio,

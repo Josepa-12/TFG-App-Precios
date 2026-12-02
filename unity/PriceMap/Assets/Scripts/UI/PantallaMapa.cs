@@ -3515,6 +3515,7 @@ namespace PriceMap.UI
         /// </summary>
         public bool Atras()
         {
+            if (RecompensaVista != null) { RecompensaVista.Cerrar(); return true; }
             if (PreguntaVista != null)
             {
                 var aportes = cuentas?.Aportes;

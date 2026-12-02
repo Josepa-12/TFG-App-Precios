@@ -3186,7 +3186,24 @@ namespace PriceMap.Arranque
                     yield return Capturar("pregunta-otro-precio-200-final" + sufijo);
                     RestaurarAnchoYFuente(); aportes.Atras();
                     var envio = aportes.Confirmar(); yield return new WaitUntil(() => envio.IsCompleted);
-                    yield return Capturar("pregunta-gracias" + sufijo);
+                    yield return new WaitForSeconds(.8f); yield return Capturar("pregunta-gracias" + sufijo);
+                    pantalla.RecompensaVista?.Cerrar();
+                    // XP previa al envío: la cuenta se actualiza al confirmar el lote.
+                    almacenCaptura.Poner("usuarios/" + pantalla.Cuentas.Usuario.Uid, new Dictionary<string, object> { ["tipo"] = "cliente", ["xp"] = 140L });
+                    Abrir(); aportes.HasIdo(true); aportes.Elegir("sesion");
+                    envio = aportes.Confirmar(); yield return new WaitUntil(() => envio.IsCompleted);
+                    yield return new WaitForSeconds(.8f); yield return Capturar("recompensa-nivel" + sufijo);
+                    pantalla.RecompensaVista?.Cerrar();
+                    // Se deja el lote sin respuesta hasta después de la captura sin conexión.
+                    var pendienteRecompensa = new System.Threading.Tasks.TaskCompletionSource<Resultado<bool>>();
+                    almacenCaptura.ResponderLote = () => pendienteRecompensa.Task;
+                    Abrir(); aportes.HasIdo(true); aportes.Elegir("sesion");
+                    envio = aportes.Confirmar(); yield return new WaitUntil(() => envio.IsCompleted);
+                    yield return new WaitForSeconds(.8f); yield return Capturar("recompensa-sin-conexion" + sufijo);
+                    pantalla.RecompensaVista?.Cerrar(); pendienteRecompensa.SetResult(Resultado<bool>.Exito(true));
+                    almacenCaptura.ResponderLote = null;
+                    foreach (var escritura in almacenCaptura.Escrituras.Where(e => e.ruta.StartsWith(AportesPublicosAlmacen.Coleccion(pionero.Id) + "/")).ToArray())
+                        almacenCaptura.Poner(escritura.ruta, null);
                     AbrirPionero(); aportes.HasIdo(true);
                     yield return new WaitForSeconds(.5f); yield return Capturar("pregunta-pionero" + sufijo);
                     var pioneroVista = pantalla.PreguntaVista;
@@ -3215,9 +3232,22 @@ namespace PriceMap.Arranque
                         Debug.LogError("PriceMap: Enviar precio pionero inaccesible al 200 %.");
                     yield return Capturar("pregunta-pionero-200-final" + sufijo); RestaurarAnchoYFuente();
                     var envioPionero = aportes.EnviarOtro(1400); yield return new WaitUntil(() => envioPionero.IsCompleted);
-                    if (pantalla.Toast?.Texto?.text?.Contains("ChemaBarber") != true)
-                        Debug.LogError("PriceMap: el toast de pionero no contiene ChemaBarber.");
-                    yield return Capturar("pregunta-pionero-gracias" + sufijo);
+                    if (pantalla.RecompensaVista == null)
+                        Debug.LogError("PriceMap: falta la recompensa del pionero.");
+                    yield return new WaitForSeconds(.8f); yield return Capturar("pregunta-pionero-gracias" + sufijo);
+                    EscalaFuente.Forzada = () => 2f; CambiarAnchoPanel(360f);
+                    EscalaFuente.Aplicar(pantalla.GetComponent<UIDocument>().rootVisualElement, 2f);
+                    yield return new WaitForSeconds(.5f); yield return Capturar("recompensa-200" + sufijo);
+                    var premio = pantalla.RecompensaVista;
+                    if (premio != null)
+                    {
+                        premio.Contenido.ScrollTo(premio.Xp); yield return new WaitForSeconds(.3f);
+                        if (premio.Contenido.worldBound.yMax > premio.Volver.worldBound.yMin + 1f)
+                            Debug.LogError("PriceMap: la recompensa se solapa con Volver al mapa al 200 %.");
+                        yield return Capturar("recompensa-200-final" + sufijo);
+                        premio.Cerrar();
+                    }
+                    RestaurarAnchoYFuente();
                     }
                     Abrir(); aportes.HasIdo(true); aportes.Elegir("sesion");
                     almacenCaptura.ResponderLote = () => System.Threading.Tasks.Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.SinPermiso));
@@ -3256,12 +3286,13 @@ namespace PriceMap.Arranque
                             Debug.LogError("PriceMap: Saltar valoración inaccesible al 200 %.");
                         yield return Capturar("pregunta-valorar-200-final"); RestaurarAnchoYFuente();
                     }
-                    almacenCaptura.ResponderLote = null; aportes.MasTarde();
+                    almacenCaptura.ResponderLote = null; aportes.MasTarde(); pantalla.RecompensaVista?.Cerrar();
                 }
             }
             finally
             {
                 PonerAportesPastillas(false);
+                pantalla.RecompensaVista?.Cerrar();
                 aportes.MasTarde(); almacenCaptura.ResponderLote = null; almacenCaptura.Poner(ruta, null);
                 almacenCaptura.Poner(rutaBar, null); almacenCaptura.Poner(rutaPionero, null); indice.Remove(bar.Id); indice.Remove(pionero.Id);
                 PonerPendientes(0);

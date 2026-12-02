@@ -13,7 +13,10 @@ namespace PriceMap.UI
         public BotonPendientes BotonPreguntas { get; private set; }
         public ListaPendientes PendientesVista { get; private set; }
         public HojaPregunta PreguntaVista { get; private set; }
-        public bool PreguntasAbiertas => PendientesVista != null || PreguntaVista != null;
+        long xpAntesPregunta;
+        ServicioProgreso progresoPreguntas;
+        public PantallaRecompensa RecompensaVista { get; private set; }
+        public bool PreguntasAbiertas => RecompensaVista != null || PendientesVista != null || PreguntaVista != null;
         public bool BotonPreguntasVisible => cuentas?.EsCliente == true && cuentas.Usuario != null
             && buscador?.Visible == true && !buscador.Abierta && !FichaAbierta && !rutaActiva && navegacion?.Activa != true && !EligiendoRuta && !ModalUbicacionAbierta;
 
@@ -128,8 +131,30 @@ namespace PriceMap.UI
         }
         // 4.9: avisos del aporte que pasó la espera; salen con la hoja cerrada o con otra pregunta abierta
         void AvisarPublicado(Aporte aporte) => MostrarToast(Textos.T(ClavesTexto.AportePublicado));
-        void AvisarRechazado(Aporte aporte, string error) =>
+        void AvisarRechazado(Aporte aporte, string error)
+        {
+            RecompensaVista?.Cerrar(); // no se queda a la vista lo ganado con un aporte rechazado
             MostrarToast(Textos.T(error == ErroresServidor.SinPermiso ? ClavesTexto.AporteCaducado : ClavesTexto.AporteFallido));
+        }
+        // 4.11b: la XP de antes se sigue mientras la pregunta está abierta y no se ha enviado nada (abrir en frío
+        // desde la notificación, antes de que el progreso lea el documento); tras enviar, ya incluiría lo ganado.
+        void SeguirProgresoPregunta()
+        {
+            SoltarProgresoPregunta();
+            progresoPreguntas = cuentas?.Progreso;
+            if (progresoPreguntas != null) progresoPreguntas.Cambiado += ActualizarXpAntes;
+        }
+        void SoltarProgresoPregunta()
+        {
+            if (progresoPreguntas != null) progresoPreguntas.Cambiado -= ActualizarXpAntes;
+            progresoPreguntas = null;
+        }
+        void ActualizarXpAntes()
+        {
+            if (PreguntaVista == null || progresoPreguntas == null) return;
+            if (aportesPreguntas != null && (aportesPreguntas.Enviando || aportesPreguntas.Recompensa != null)) return;
+            xpAntesPregunta = progresoPreguntas.Xp;
+        }
         void AplazarPregunta() { if (aportesPreguntas != null) aportesPreguntas.MasTarde(); else visitasPreguntas.MasTarde(); }
         void PintarPregunta()
         {
@@ -138,6 +163,16 @@ namespace PriceMap.UI
             if (flujo?.Paso == PasoPregunta.Gracias || flujo?.Paso == PasoPregunta.GraciasNoFui)
             {
                 string lugarNombre = PreguntaVista?.Lugar?.Nombre;
+                var recompensa = aportesPreguntas.Recompensa;
+                if (flujo.Paso == PasoPregunta.Gracias && recompensa != null && !recompensa.EsNada)
+                {
+                    bool pendiente = aportesPreguntas.EnvioPendiente;
+                    long xpAntes = xpAntesPregunta;
+                    SoltarProgresoPregunta();
+                    aportesPreguntas.MasTarde();
+                    MostrarRecompensa(recompensa, xpAntes, lugarNombre, pendiente);
+                    return;
+                }
                 // 4.9: si el envío pasó la espera, el toast dice que se enviará (también en pionero)
                 string texto = flujo.Paso == PasoPregunta.Gracias && aportesPreguntas.EnvioPendiente
                     ? Textos.T(ClavesTexto.AportePendiente)
@@ -152,11 +187,14 @@ namespace PriceMap.UI
                 (visita != null && PreguntaVista != null && PreguntaVista.VisitaId != visita.Id))
             {
                 var anterior = PreguntaVista; PreguntaVista = null; QuitarHojaPreguntas(anterior);
+                SoltarProgresoPregunta();
                 if (visita == null) return;
             }
             if (PreguntaVista == null)
             {
                 if (visita == null) return;
+                RecompensaVista?.Cerrar();
+                xpAntesPregunta = cuentas?.Progreso?.Xp ?? 0; SeguirProgresoPregunta();
                 toast?.Ocultar();
                 CerrarPendientes(); PlegarBuscadorPorOtraVentana();
                 exclusivoAntesPreguntas = accesibilidad.Exclusivo;
@@ -202,6 +240,29 @@ namespace PriceMap.UI
                         alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(b.boton); });
             }
             accesibilidad.Exclusivo = vista; ModalNuevo(); accesibilidad.Reconstruir(); accesibilidad.PedirFoco(vista.ErrorEnvio ?? vista.Titulo);
+            ColocarBotonPreguntas();
+        }
+        void MostrarRecompensa(Recompensa recompensa, long xpAntes, string lugar, bool pendiente)
+        {
+            exclusivoAntesPreguntas = accesibilidad.Exclusivo;
+            toast?.Ocultar();
+            var vista = RecompensaVista = new PantallaRecompensa();
+            raiz.Q("hueco-preguntas").Add(vista);
+            vista.Mostrar(recompensa, Nivel.De(xpAntes), Nivel.De(xpAntes + recompensa.Xp), lugar,
+                pendiente, AnimacionesQuitadasAhora(), !AccesibilidadPantalla.LectorActivo);
+            zonaSeguraToast?.BringToFront();
+            vista.Cerrada += () =>
+            {
+                zonaSeguraToast?.PlaceBehind(raiz.Q("hueco-explicacion"));
+                RecompensaVista = null; QuitarHojaPreguntas(vista);
+            };
+            foreach (var t in vista.Etiquetas)
+                accesibilidad.Texto(t, () => t.text, enModal: true, grupo: vista,
+                    alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(t); });
+            accesibilidad.Boton(vista.Volver, () => vista.Volver.text, vista.Cerrar, enModal: true, grupo: vista);
+            accesibilidad.Exclusivo = vista; ModalNuevo(); accesibilidad.Reconstruir();
+            accesibilidad.PedirFoco(vista.Titulo);
+            AccesibilidadPantalla.Anunciar(vista.Anuncio);
             ColocarBotonPreguntas();
         }
         void DeclararValorar(HojaPregunta vista)
@@ -310,7 +371,8 @@ namespace PriceMap.UI
         }
         void OlvidarPreguntas()
         {
-            SoltarAportes();
+            RecompensaVista?.Cancelar();
+            SoltarProgresoPregunta(); SoltarAportes();
             if (visitasPreguntas != null)
             {
                 visitasPreguntas.PendientesCambiadas -= PintarPendientes;

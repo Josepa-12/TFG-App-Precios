@@ -3976,3 +3976,20 @@
 .pregunta-estrella { width: 48px; height: 48px; min-width: 48px; min-height: 48px; flex-shrink: 0; margin: 0; padding: 0; border-width: 0; background-color: transparent; color: var(--color-estrella); }
 .pregunta-estrella:hover, .pregunta-estrella:active, .pregunta-estrella:focus { background-color: transparent; }
 .pregunta-estrella:disabled { opacity: 0.5; }
+
+/* 4.11b: recompensa a pantalla completa, con contenido desplazable al ampliar la fuente. */
+.recompensa { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--color-bg); }
+.recompensa__contenido { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.recompensa__contenido .unity-scroll-view__content-container { flex-grow: 1; justify-content: center; padding: var(--espacio-6) var(--espacio-5); }
+.recompensa Label { white-space: normal; flex-shrink: 0; -unity-text-align: middle-center; }
+.recompensa__moneda { width: 140px; height: 140px; border-radius: 70px; align-self: center; background-color: var(--color-reward); color: var(--color-reward-ink); border-width: 3px; border-color: var(--color-reward-edge); margin-bottom: var(--espacio-6); }
+.recompensa__titulo { margin-top: var(--espacio-5); margin-bottom: var(--espacio-3); }
+.recompensa__primero { color: var(--color-muted); margin-bottom: var(--espacio-5); }
+.recompensa__fila { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: var(--espacio-5); }
+.recompensa__fila Label { margin-bottom: var(--espacio-2); }
+.recompensa__pista { height: 12px; flex-shrink: 0; background-color: var(--color-border); border-radius: var(--radio-xs); }
+.recompensa__barra { height: 100%; background-color: var(--color-accent); border-radius: var(--radio-xs); }
+.recompensa__subes { margin-top: var(--espacio-5); align-self: center; color: var(--color-text); background-color: var(--color-surface-2); border-width: 1px; border-color: var(--color-border); border-radius: 999px; padding: var(--espacio-1) var(--espacio-3); }
+.recompensa__pendiente { margin-top: var(--espacio-4); color: var(--color-muted); }
+.recompensa__pie { flex-shrink: 0; padding: var(--espacio-4) var(--espacio-5) var(--espacio-5) var(--espacio-5); }
+.recompensa__volver { white-space: normal; }

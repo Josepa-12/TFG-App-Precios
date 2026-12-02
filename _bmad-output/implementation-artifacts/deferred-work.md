@@ -452,3 +452,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-11-ganar-monedas-xp-y-subir-de-nivel.md`
   summary: 4.11b, pantalla: el agradecimiento pasa a pantalla de recompensa (moneda «+N» que sube y se desvanece, sin animación con «reducir animaciones»; «+N XP», barra del nivel, «¡Pionero!», «¡Subes a nivel N!», «Se sumará al enviarse» sin conexión, «Volver al mapa», TalkBack «Has ganado N monedas y N puntos de experiencia») y anillo de nivel con insignia en el avatar de la cápsula y del perfil (sin cuenta o negocio, sin anillo); maqueta antes (UX-DR11, UX-DR12, UX-DR19).
   evidence: Decisión del usuario del 01/12: la 4.11 se parte en lógica (4.11a) y pantalla (4.11b).
+
+- source_spec: none
+  summary: 4.11c, anillo de nivel con insignia en el avatar de la cápsula y del perfil (anillo de XP sin animar con «reducir animaciones»; sin cuenta o con cuenta de negocio, sin anillo); maqueta antes (UX-DR12).
+  evidence: Decisión del usuario del 02/12: la 4.11b se parte en pantalla de recompensa (4.11b) y anillo del avatar (4.11c).

@@ -230,7 +230,10 @@ namespace PriceMap.Tests.EditMode
         {
             var h = await AbrirValoracion(); Tocar(h.Estrellas[3]); Tocar(h.Estrellas[9]);
             Tocar(h.Enviar);
-            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias!", pantalla.RecompensaVista.Titulo.text);
+            // Tramo sin fila de gasto (distinto, +15/+20) y valoración (+5/+10): la pantalla enseña la suma
+            Assert.AreEqual("+20", pantalla.RecompensaVista.Moneda.text);
+            StringAssert.StartsWith("+30 XP", pantalla.RecompensaVista.Xp.text);
             var escritura = almacen.Escrituras.Single(e => e.ruta.StartsWith("lugares/") && e.ruta.Contains("/valoraciones/"));
             var criterios = (IDictionary<string, object>)escritura.campos["criterios"];
             CollectionAssert.AreEquivalent(new[] { "calidad", "servicio" }, criterios.Keys);
@@ -285,7 +288,7 @@ namespace PriceMap.Tests.EditMode
             var h = await AbrirValoracion(); h.Puntuar("calidad", 4); int antes = almacen.Escrituras.Count;
             if (android) pantalla.Atras(); else Tocar(h.MasTarde);
             Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(antes, almacen.Escrituras.Count);
-            Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+            Assert.AreEqual("¡Gracias!", pantalla.RecompensaVista.Titulo.text);
         }
         [TestCase(false)] [TestCase(true)] public async Task Valoracion_OcioConPrecioOPionero(bool pionero)
         {
@@ -300,7 +303,7 @@ namespace PriceMap.Tests.EditMode
             var h = pantalla.PreguntaVista;
             Assert.AreEqual(pionero ? "PASO 4 DE 4" : "PASO 3 DE 3", h.Cabecera.text);
             CollectionAssert.AreEqual(new[] { "Instalaciones", "Atención", "Calidad-precio" }, h.Criterios.Select(c => HojaPregunta.NombreCriterio(c.id)));
-            aportes.Saltar(); Assert.AreEqual(pionero ? "¡Pionero! Eres el primero en dar el precio de Parque" : "¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+            aportes.Saltar(); Assert.AreEqual(pionero ? "¡Pionero!" : "¡Gracias!", pantalla.RecompensaVista.Titulo.text);
         }
         [Test] public async Task Valoracion_TalkBackOrdenLimitesYFoco()
         {
@@ -377,7 +380,7 @@ namespace PriceMap.Tests.EditMode
             Pulsar("‹ Atrás"); Assert.AreEqual(PasoPregunta.Pionero, aportes.Flujo.Paso);
             Pulsar("‹ Atrás"); Assert.AreEqual(PasoPregunta.HasIdo, aportes.Flujo.Paso);
         }
-        [Test] public async Task Pionero_EnviarMuestraToastConLugar()
+        [Test] public async Task Pionero_EnviarMuestraRecompensaConLugar()
         {
             var lugar = new Lugar("lugar-1", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default);
             LugarEnPanel(lugar);
@@ -386,10 +389,11 @@ namespace PriceMap.Tests.EditMode
             Poner(1); pantalla.AbrirPendientes(); aportes.HasIdo(true); aportes.ElegirSugerido("corte-de-pelo");
             await aportes.EnviarOtro(1400); Disponer();
             Assert.IsNull(pantalla.PreguntaVista);
-            Assert.AreEqual("¡Pionero! Eres el primero en dar el precio de ChemaBarber", pantalla.Toast.Texto.text);
+            Assert.AreEqual("¡Pionero!", pantalla.RecompensaVista.Titulo.text);
+            Assert.AreEqual("Eres el primero en dar el precio de ChemaBarber", pantalla.RecompensaVista.Primero.text);
         }
-        // 4.11: si otro cliente ya dio ese precio, no es pionero de verdad: el toast es el de «Gracias»
-        [Test] public async Task Pionero_Tardio_ToastDeGracias()
+        // 4.11: si otro cliente ya dio ese precio, no es pionero de verdad: la recompensa sale sin «¡Pionero!»
+        [Test] public async Task Pionero_Tardio_RecompensaSinPionero()
         {
             var lugar = new Lugar("lugar-1", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default);
             LugarEnPanel(lugar);
@@ -399,7 +403,7 @@ namespace PriceMap.Tests.EditMode
             Poner(1); pantalla.AbrirPendientes(); aportes.HasIdo(true); aportes.ElegirSugerido("corte-de-pelo");
             await aportes.EnviarOtro(1400); Disponer();
             Assert.IsNull(pantalla.PreguntaVista);
-            Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+            Assert.AreEqual("¡Gracias!", pantalla.RecompensaVista.Titulo.text);
         }
         [Test] public void Pionero_HasIdo_MuestraPasoUnoDeTres()
         {
@@ -450,7 +454,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(PasoPregunta.QueUsaste, aportes.Flujo.Paso); Assert.AreEqual(0, pantalla.PreguntaVista.Tramos.Count);
         }
         [TestCase(2, 2000, 3000)] [TestCase(4, 5000, null)] [TestCase(0, 0, 1000)]
-        public void Tramos_ToqueEnvia_CierraConToast(int indice, int min, int? max)
+        public void Tramos_ToqueEnvia_CierraConRecompensa(int indice, int min, int? max)
         {
             AbrirBar(); Pulsar("Sí, he ido");
             var respuesta = new TaskCompletionSource<Resultado<bool>>(); almacen.ResponderLote = () => respuesta.Task;
@@ -464,7 +468,7 @@ namespace PriceMap.Tests.EditMode
             respuesta.SetResult(Resultado<bool>.Exito(true));
             Assert.AreEqual(PasoPregunta.Valorar, aportes.Flujo.Paso); Assert.IsNotNull(pantalla.PreguntaVista);
             Pulsar("Saltar");
-            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias!", pantalla.RecompensaVista.Titulo.text);
             var publico = almacen.Escrituras.First(e => e.ruta.StartsWith("lugares/"));
             Assert.AreEqual("tramo", publico.campos["forma"]); Assert.AreEqual("gasto-persona", publico.campos["conceptoId"]);
             Assert.AreEqual(min, publico.campos["minCent"]); Assert.AreEqual(max, publico.campos["maxCent"]);
@@ -511,8 +515,9 @@ namespace PriceMap.Tests.EditMode
             Assert.IsNull(pantalla.PreguntaVista); Assert.IsNull(aportes.Flujo);
             Assert.AreEqual(si ? "¡Gracias por tu respuesta!" : "Gracias por avisar", pantalla.Toast.Texto.text);
             Assert.IsTrue(pantalla.Toast.Visible); Assert.AreEqual(3000, Toast.DuracionMs);
+            Assert.IsNull(pantalla.RecompensaVista);
         }
-        [Test] public async Task Confirmar_DesactivaHastaCerrarConToast()
+        [Test] public async Task Confirmar_DesactivaHastaCerrarConRecompensa()
         {
             AbrirPasos(1); Pulsar("Sí, he ido");
             var respuesta = new TaskCompletionSource<Resultado<bool>>(); almacen.ResponderLote = () => respuesta.Task;
@@ -520,10 +525,59 @@ namespace PriceMap.Tests.EditMode
             Assert.IsTrue(pantalla.PreguntaVista.Botones.All(b => !b.boton.enabledSelf));
             Assert.IsTrue(pantalla.PreguntaVista.Botones.Any(b => b.anuncio == "Enviando…"));
             respuesta.SetResult(Resultado<bool>.Exito(true)); await envio;
-            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias!", pantalla.RecompensaVista.Titulo.text);
+        }
+        [Test] public async Task Recompensa_XpInicialAntesDelLote_YAtrasRestauraMapa()
+        {
+            using var progreso = new ServicioProgreso(cuentas, almacen);
+            almacen.Poner("usuarios/falsa", new Dictionary<string, object> { ["tipo"] = "cliente", ["xp"] = 140L });
+            AbrirPasos(1); aportes.HasIdo(true); await aportes.Confirmar(); Disponer();
+            Assert.AreEqual(155, progreso.Xp);
+            var r = pantalla.RecompensaVista;
+            Assert.AreEqual("¡Subes a nivel 2!", r.Subes.text);
+            Assert.AreEqual("+15 XP · 5/150", r.Xp.text);
+            Assert.IsTrue(pantalla.Atras()); Assert.IsNull(pantalla.RecompensaVista);
+            Assert.IsFalse(pantalla.PreguntasAbiertas); Assert.IsFalse(pantalla.ModalUbicacionAbierta);
+        }
+        [Test] public async Task Recompensa_XpQueLlegaConLaPreguntaAbierta_CuentaComoAntes()
+        {
+            using var progreso = new ServicioProgreso(cuentas, almacen);
+            AbrirPasos(1); Assert.AreEqual(0, progreso.Xp); // abierta en frío: el progreso aún no tiene la XP
+            almacen.Poner("usuarios/falsa", new Dictionary<string, object> { ["tipo"] = "cliente", ["xp"] = 140L });
+            Assert.AreEqual(140, progreso.Xp);
+            aportes.HasIdo(true); await aportes.Confirmar(); Disponer();
+            Assert.AreEqual("¡Subes a nivel 2!", pantalla.RecompensaVista.Subes.text);
+            Assert.AreEqual(DisplayStyle.Flex, pantalla.RecompensaVista.Subes.style.display.value);
+        }
+        class SinAnimaciones : IAccesibilidadSistema { public bool AnimacionesQuitadas => true; }
+        [Test] public async Task Recompensa_ReducirAnimaciones_QuietaEnSuValorFinal()
+        {
+            typeof(PantallaMapa).GetField("accesibilidadSistema", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(pantalla, new SinAnimaciones());
+            AbrirPasos(1); aportes.HasIdo(true); await aportes.Confirmar(); Disponer();
+            var r = pantalla.RecompensaVista;
+            Assert.AreEqual(1, r.Moneda.style.opacity.value); Assert.AreEqual(0, r.Moneda.style.translate.value.y.value);
+            Assert.That(r.Barra.style.width.value.value, Is.EqualTo(100f * 15 / 150).Within(.01));
+        }
+        [Test] public async Task Recompensa_TalkBackExclusiva_AnuncioFocoYBoton()
+        {
+            AccesibilidadPantalla.LectorForzado = () => true;
+            string anuncio = null;
+            void Anunciar(string texto) => anuncio = texto;
+            AccesibilidadPantalla.Anunciado += Anunciar;
+            try
+            {
+                AbrirPasos(1); aportes.HasIdo(true); await aportes.Confirmar(); Disponer();
+                var r = pantalla.RecompensaVista;
+                Assert.AreEqual("Has ganado 10 monedas y 15 puntos de experiencia", anuncio);
+                Assert.AreSame(r, pantalla.Accesibilidad.Exclusivo);
+                Assert.AreSame(r.Titulo, pantalla.Accesibilidad.UltimoFoco);
+                CollectionAssert.AreEqual(r.Etiquetas.Select(t => t.text).Concat(new[] { "Volver al mapa" }), pantalla.Accesibilidad.Recorrido());
+                Tocar(r.Volver); Assert.IsNull(pantalla.RecompensaVista);
+                Assert.IsFalse(pantalla.ModalUbicacionAbierta);
+            }
+            finally { AccesibilidadPantalla.Anunciado -= Anunciar; }
         }
         // ── Historia 4.9, parte 1: avisos del aporte sin conexión ──
-        const string ToastPendiente = "¡Gracias! Se enviará cuando tengas conexión";
         async Task<TaskCompletionSource<Resultado<bool>>> EnviarSinConexion()
         {
             AbrirPasos(1, _ => Task.CompletedTask); Pulsar("Sí, he ido");
@@ -531,13 +585,14 @@ namespace PriceMap.Tests.EditMode
             await aportes.Confirmar(); Disponer();
             return respuesta;
         }
-        [Test] public async Task SinConexion_ToastPendiente_YHojaCerrada()
+        [Test] public async Task SinConexion_RecompensaPendiente_YHojaCerrada()
         {
             await EnviarSinConexion();
-            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(ToastPendiente, pantalla.Toast.Texto.text);
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("Se sumará al enviarse", pantalla.RecompensaVista.NotaPendiente.text);
+            Assert.AreEqual(DisplayStyle.Flex, pantalla.RecompensaVista.NotaPendiente.style.display.value);
             Assert.AreEqual(1, aportes.Pendientes.Count);
         }
-        [Test] public async Task SinConexion_PioneroMuestraElToastPendiente()
+        [Test] public async Task SinConexion_PioneroMuestraRecompensaPendiente()
         {
             var lugar = new Lugar("lugar-1", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default);
             LugarEnPanel(lugar);
@@ -546,7 +601,8 @@ namespace PriceMap.Tests.EditMode
             var respuesta = new TaskCompletionSource<Resultado<bool>>(); almacen.ResponderLote = () => respuesta.Task;
             Poner(1); pantalla.AbrirPendientes(); aportes.HasIdo(true); aportes.ElegirSugerido("corte-de-pelo");
             await aportes.EnviarOtro(1400); Disponer();
-            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(ToastPendiente, pantalla.Toast.Texto.text);
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("Se sumará al enviarse", pantalla.RecompensaVista.NotaPendiente.text);
+            Assert.AreEqual(DisplayStyle.Flex, pantalla.RecompensaVista.NotaPendiente.style.display.value);
         }
         [TestCase("ok", "Tu precio ya está publicado")]
         [TestCase(ErroresServidor.SinPermiso, "No se pudo publicar tu precio: la visita ha caducado")]
@@ -554,6 +610,7 @@ namespace PriceMap.Tests.EditMode
         public async Task SinConexion_AlResolverse_AvisoConLaHojaCerrada(string salida, string texto)
         {
             var respuesta = await EnviarSinConexion();
+            pantalla.RecompensaVista.Cerrar();
             respuesta.SetResult(salida == "ok" ? Resultado<bool>.Exito(true) : Resultado<bool>.Fallo(salida)); Disponer();
             Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(texto, pantalla.Toast.Texto.text);
             Assert.IsTrue(pantalla.Toast.Visible); Assert.AreEqual(0, aportes.Pendientes.Count);
@@ -568,10 +625,11 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(PasoPregunta.Valorar, aportes.Flujo.Paso);
             return respuesta;
         }
-        [Test] public async Task SinConexion_BarSaltarValoracion_ToastPendiente()
+        [Test] public async Task SinConexion_BarSaltarValoracion_RecompensaPendiente()
         {
             await TramoSinConexion(); Pulsar("Saltar");
-            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual(ToastPendiente, pantalla.Toast.Texto.text);
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("Se sumará al enviarse", pantalla.RecompensaVista.NotaPendiente.text);
+            Assert.AreEqual(DisplayStyle.Flex, pantalla.RecompensaVista.NotaPendiente.style.display.value);
         }
         [Test] public async Task SinConexion_BarPublicadoAlValorar_LuegoGraciasNormal()
         {
@@ -580,21 +638,42 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("Tu precio ya está publicado", pantalla.Toast.Texto.text);
             Assert.IsNotNull(pantalla.PreguntaVista); Assert.AreEqual(PasoPregunta.Valorar, aportes.Flujo.Paso);
             Pulsar("Saltar");
-            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+            Assert.IsNull(pantalla.PreguntaVista); Assert.AreEqual("¡Gracias!", pantalla.RecompensaVista.Titulo.text);
         }
         [Test] public async Task SinConexion_AvisoConOtraPreguntaAbierta()
         {
             var respuesta = await EnviarSinConexion();
+            Assert.IsNotNull(pantalla.RecompensaVista);
             var otra = Poner(2); Assert.IsTrue(visitas.AbrirPregunta(otra)); Disponer();
             Assert.IsNotNull(pantalla.PreguntaVista);
+            Assert.IsNull(pantalla.RecompensaVista); Assert.AreSame(pantalla.PreguntaVista, pantalla.Accesibilidad.Exclusivo);
             respuesta.SetResult(Resultado<bool>.Exito(true)); Disponer();
             Assert.AreEqual("Tu precio ya está publicado", pantalla.Toast.Texto.text); Assert.IsTrue(pantalla.Toast.Visible);
             Assert.IsNotNull(pantalla.PreguntaVista); Assert.AreEqual(otra, pantalla.PreguntaVista.VisitaId);
         }
+        [Test] public async Task SinConexion_RechazoConLaRecompensaAbierta_LaCierraYAvisa()
+        {
+            var respuesta = await EnviarSinConexion();
+            Assert.IsNotNull(pantalla.RecompensaVista);
+            respuesta.SetResult(Resultado<bool>.Fallo(ErroresServidor.SinPermiso)); Disponer();
+            Assert.IsNull(pantalla.RecompensaVista);
+            Assert.AreEqual("No se pudo publicar tu precio: la visita ha caducado", pantalla.Toast.Texto.text); Assert.IsTrue(pantalla.Toast.Visible);
+        }
+        [Test] public async Task SinConexion_PublicadoConLaRecompensaAbierta_ToastEncima()
+        {
+            var respuesta = await EnviarSinConexion();
+            var r = pantalla.RecompensaVista; Assert.IsNotNull(r);
+            respuesta.SetResult(Resultado<bool>.Exito(true)); Disponer();
+            Assert.AreEqual("Tu precio ya está publicado", pantalla.Toast.Texto.text); Assert.IsTrue(pantalla.Toast.Visible);
+            var zona = raiz.Q("zona-segura-toast"); var padre = zona.parent;
+            Assert.Greater(padre.IndexOf(zona), padre.IndexOf(raiz.Q("hueco-preguntas")));
+            r.Cerrar();
+            Assert.AreEqual(padre.IndexOf(raiz.Q("hueco-explicacion")) - 1, padre.IndexOf(zona));
+        }
         [Test] public async Task SinConexion_CambioDeCuenta_SinAviso()
         {
             var respuesta = await EnviarSinConexion();
-            auth.Poner(null); pantalla.Toast.Ocultar(); auth.Poner(CuentasFalsas.Ana);
+            pantalla.RecompensaVista.Cerrar(); auth.Poner(null); pantalla.Toast.Ocultar(); auth.Poner(CuentasFalsas.Ana);
             respuesta.SetResult(Resultado<bool>.Exito(true)); Disponer();
             Assert.IsFalse(pantalla.Toast.Visible);
             Assert.AreEqual(0, aportes.Pendientes.Count);
@@ -1048,7 +1127,7 @@ namespace PriceMap.Tests.EditMode
             Assert.IsTrue(h.Botones.All(b => !b.boton.enabledSelf)); Assert.AreEqual("Enviando\u2026", h.Enviar.text);
             respuesta.SetResult(Resultado<bool>.Exito(true));
             for (int i = 0; i < 100 && pantalla.PreguntaVista != null; i++) await Task.Delay(10);
-            Assert.IsNull(pantalla.PreguntaVista); Assert.IsTrue(pantalla.Toast.Visible);
+            Assert.IsNull(pantalla.PreguntaVista); Assert.IsNotNull(pantalla.RecompensaVista);
             Assert.AreEqual(3700, almacen.Escrituras.Single(e => e.ruta.StartsWith("lugares/lugar-1/aportes/")).campos["importeCent"]);
         }
         [Test] public async Task Otro_ErrorConservaYPermiteReintentar()

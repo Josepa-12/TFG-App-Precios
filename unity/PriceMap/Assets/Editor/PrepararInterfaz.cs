@@ -28,6 +28,16 @@ namespace PriceMap.EditorTools
         /// <summary>Textos en castellano (tuteo, frases cortas: EXPERIENCE.md · Voice and Tone).</summary>
         public static readonly Dictionary<string, string> TextosEs = new Dictionary<string, string>
         {
+            [ClavesTexto.RecompensaGracias] = "¡Gracias!",
+            [ClavesTexto.RecompensaPionero] = "¡Pionero!",
+            [ClavesTexto.RecompensaPrimero] = "Eres el primero en dar el precio de {0}",
+            [ClavesTexto.RecompensaMonedas] = "+{0}",
+            [ClavesTexto.RecompensaNivel] = "Nivel {0}",
+            [ClavesTexto.RecompensaXp] = "+{0} XP · {1}/{2}",
+            [ClavesTexto.RecompensaSubes] = "¡Subes a nivel {0}!",
+            [ClavesTexto.RecompensaPendiente] = "Se sumará al enviarse",
+            [ClavesTexto.RecompensaVolver] = "Volver al mapa",
+            [ClavesTexto.RecompensaAnuncio] = "Has ganado {0} monedas y {1} puntos de experiencia",
             [ClavesTexto.TemaCambiar] = "Cambiar tema",
             [ClavesTexto.TemaClaro] = "Tema claro",
             [ClavesTexto.TemaOscuro] = "Tema oscuro",
