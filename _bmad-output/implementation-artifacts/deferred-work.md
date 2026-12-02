@@ -472,3 +472,11 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-5-2-ver-mis-cosmeticos-en-el-mapa.md`
   summary: Añadir `PruebasCosmeticosMapa` (y `PruebasFlechaYSenal|PruebasRutas`) al filtro de pruebas de la épica 5 en CLAUDE.md.
   evidence: Es una clase propia, no parcial de las del filtro; sin ella sus pruebas no corren durante la épica (revisión de la 5.2).
+
+- source_spec: `spec-5-4-mi-reputacion.md`
+  summary: Reputación e inflado del contador `aportes`: un cliente con la app modificada puede crear visitas con `lugarId` inventado y aportar a cada una (hasta 20 aportes → «Experta») sin haber ido; ya valía para monedas y XP (4.11). Decidir antes de la 7.x (que pesará avisos con la reputación): aceptarlo como límite del TFG (sin servidor que verifique la visita) o exigir un tiempo mínimo entre visita y aporte.
+  evidence: revisión de reglas con Opus (02/12): `visitaValida` solo exige forma y `esCliente()`; los lugares no están en Firestore, así que `exists(/lugares/…)` no sirve; `visitaConsumida` solo pide `creado <= request.time`. Un mínimo de tiempo lo frena poco (se crean todas a la vez y se consumen tras esperar).
+
+- source_spec: `spec-5-4-mi-reputacion.md`
+  summary: Pantalla de recompensa al 200 % con 360 dp: «Nivel 4» necesita 38,4 dp de alto y tiene 28,0 (2 fallos de texto cortado en la fila Nivel/XP de la 4.11b); la tarjeta de reputación no falla.
+  evidence: la captura `reputacion-recompensa-200` de la 5.4 comprueba 360 dp por primera vez; la fila viene de la 4.11b y no se tocó. Arreglo probable en el USS de esa fila.

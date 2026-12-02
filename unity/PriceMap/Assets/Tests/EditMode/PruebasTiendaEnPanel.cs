@@ -559,7 +559,7 @@ namespace PriceMap.Tests.EditMode
 
         void MostrarRecompensaDePrueba() =>
             typeof(PantallaMapa).GetMethod("MostrarRecompensa", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(pantalla, new object[] { new Recompensa(10, 15, false), 40L, "Bar Pepe", false });
+                .Invoke(pantalla, new object[] { new Recompensa(10, 15, false), 40L, "Bar Pepe", false, 0L });
 
         [Test]
         public void Tienda_DesdeLaRecompensa_IrALaTienda_CierraYAbrePerfilYTienda()

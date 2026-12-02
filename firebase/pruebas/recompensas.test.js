@@ -138,3 +138,80 @@ test('ajustes sin tocar monedas: sigue permitido', async () => {
   await assertSucceeds(loteAporte().commit());
   await assertSucceeds(de().doc('usuarios/A').set({ ajustes: { tema: 'oscuro' } }, { merge: true }));
 });
+
+// Historia 5.4: el contador «aportes» (la reputación sale de él) solo sube +1 con un aporte nuevo en el lote.
+const conContador = (premio, n = 1) => ({ ...premio, aportes: sumar(n) });
+const contador = async (uid = 'A') => (await de(uid).doc(`usuarios/${uid}`).get()).data().aportes ?? 0;
+
+test('aporte con recompensa y +1 aportes: permitido y contado', async () => {
+  await assertSucceeds(loteAporte({ premio: conContador(recompensa(10, 15)) }).commit());
+  assert.equal(await contador(), 1);
+  assert.deepEqual(await saldo(), [10, 15]);
+});
+test('aporte sin recompensa y +1 aportes (solo el contador nombrando la copia): permitido', async () => {
+  const premio = { aportes: sumar(1), recompensaColeccion: 'aportes', recompensaId: ID };
+  await assertSucceeds(loteAporte({ premio }).commit());
+  assert.equal(await contador(), 1);
+  assert.deepEqual(await saldo(), [0, 0]);
+});
+test('sin aportes guardados, cuenta como 0; cinco aportes seguidos: 5', async () => {
+  const ids = ['Aaa12345678901234567', 'Bbb12345678901234567', 'Ccc12345678901234567', 'Ddd12345678901234567', 'Eee12345678901234567'];
+  for (const id of ids) {
+    await entorno.withSecurityRulesDisabled(c => c.firestore().doc(`usuarios/C/visitas/${visitaId}`)
+      .set({ lugarId: LUGAR, creado: new Date(ahora.getTime() - 60000), aporteHecho: false, estado: 'nueva' }));
+    await assertSucceeds(loteAporte({ uid: 'C', id, premio: conContador(recompensa(10, 15, 'aportes', id)) }).commit());
+  }
+  assert.equal(await contador('C'), 5);
+});
+for (const [caso, premio] of Object.entries({
+  '+5 aportes': conContador(recompensa(10, 15), 5),
+  '+2 aportes': conContador(recompensa(10, 15), 2),
+  'bajar aportes': conContador(recompensa(10, 15), -1),
+  '+0 aportes': conContador(recompensa(10, 15), 0),
+  'aportes decimal': conContador(recompensa(10, 15), 1.5),
+  'aportes sin nombrar la copia': { monedas: sumar(10), xp: sumar(15), aportes: sumar(1) },
+  'aportes nombrando una valoración': conContador(recompensa(10, 15, 'valoraciones', ID)),
+  'aportes nombrando un id mal formado': conContador(recompensa(10, 15, 'aportes', 'corto')),
+  'aportes nombrando una copia que no está en el lote': conContador(recompensa(10, 15, 'aportes', OTRO)),
+})) test(`trampa del contador (${caso}): denegado y nada escrito`, async () => {
+  await assertFails(loteAporte({ premio }).commit());
+  assert.equal(await contador(), 0);
+  assert.equal((await de().doc(`usuarios/A/aportes/${ID}`).get()).exists, false);
+});
+test('subir aportes a mano, sin aporte en el lote: denegado', async () => {
+  await assertFails(de().doc('usuarios/A').update({ aportes: 1 }));
+  await assertFails(de().doc('usuarios/A').update({ aportes: sumar(1) }));
+  await assertFails(de().doc('usuarios/A').set({ aportes: 1, recompensaColeccion: 'aportes', recompensaId: ID }, { merge: true }));
+  assert.equal(await contador(), 0);
+});
+test('un lote de valoración no toca el contador: +1 denegado, sin él permitido', async () => {
+  await assertSucceeds(loteAporte({ premio: conContador(recompensa(10, 15)) }).commit());
+  await assertFails(loteValoracion({ premio: conContador(recompensa(5, 10, 'valoraciones', VAL)) }).commit());
+  await assertSucceeds(loteValoracion().commit());
+  assert.equal(await contador(), 1);
+});
+test('reutilizar un aporte ya contado: denegado', async () => {
+  await assertSucceeds(loteAporte({ premio: conContador(recompensa(10, 15)) }).commit());
+  await assertFails(de().doc('usuarios/A').set({ aportes: sumar(1), recompensaColeccion: 'aportes', recompensaId: ID }, { merge: true }));
+  assert.equal(await contador(), 1);
+});
+test('bajar o borrar el contador una vez subido: denegado', async () => {
+  await assertSucceeds(loteAporte({ premio: conContador(recompensa(10, 15)) }).commit());
+  await assertFails(de().doc('usuarios/A').update({ aportes: 0 }));
+  await assertFails(de().doc('usuarios/A').update({ aportes: sumar(-1) }));
+  assert.equal(await contador(), 1);
+});
+test('negocio: nunca cuenta aportes', async () => {
+  await assertFails(loteAporte({ uid: 'B', premio: conContador(recompensa(10, 15)) }).commit());
+  await assertFails(loteAporte({ uid: 'B', premio: { aportes: sumar(1), recompensaColeccion: 'aportes', recompensaId: ID } }).commit());
+});
+test('otro cliente sube los aportes de A: denegado', async () => {
+  await assertFails(de('C').doc('usuarios/A').set({ aportes: sumar(1), recompensaColeccion: 'aportes', recompensaId: ID }, { merge: true }));
+});
+test('crear el documento con aportes ya puestos: denegado; con 0 o sin ellos, permitido', async () => {
+  await entorno.withSecurityRulesDisabled(c => c.firestore().doc('usuarios/D').delete());
+  const db = entorno.authenticatedContext('D').firestore();
+  await assertFails(db.doc('usuarios/D').set({ tipo: 'cliente', creado: horaServidor(), monedas: 0, xp: 0, aportes: 5 }));
+  await assertFails(db.doc('usuarios/D').set({ tipo: 'negocio', creado: horaServidor(), aportes: 0 }));
+  await assertSucceeds(db.doc('usuarios/D').set({ tipo: 'cliente', creado: horaServidor(), monedas: 0, xp: 0, aportes: 0 }));
+});

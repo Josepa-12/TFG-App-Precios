@@ -85,7 +85,7 @@ development_status:
   5-1-comprar-y-equipar-cosméticos-en-la-tienda: review  # partida: 5.1a lógica y reglas, 5.1b pantalla (las dos hechas)
   5-2-ver-mis-cosméticos-en-el-mapa: review
   # 5.3 (insignias) descartada el 02/12/2026 por decisión del usuario
-  5-4-mi-reputación: ready-for-dev
+  5-4-mi-reputación: review  # 5.4 hecha y revisada (02/12); reglas sin publicar
   5-5-sonidos-de-recompensa: ready-for-dev
   epic-5-retrospective: optional
 

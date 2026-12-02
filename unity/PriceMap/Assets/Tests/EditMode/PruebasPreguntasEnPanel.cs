@@ -549,6 +549,26 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("¡Subes a nivel 2!", pantalla.RecompensaVista.Subes.text);
             Assert.AreEqual(DisplayStyle.Flex, pantalla.RecompensaVista.Subes.style.display.value);
         }
+        // 5.4, de extremo a extremo: el flujo real de la pregunta decide si la recompensa sube la reputación
+        [TestCase(4L, true)] [TestCase(3L, false)]
+        public async Task Recompensa_Reputacion_FlujoReal_AscenderSoloAlCruzarElUmbral(long aportesAntes, bool asciende)
+        {
+            using var progreso = new ServicioProgreso(cuentas, almacen);
+            almacen.Poner("usuarios/falsa", new Dictionary<string, object> { ["tipo"] = "cliente", ["xp"] = 40L, ["aportes"] = aportesAntes });
+            AbrirPasos(1); aportes.HasIdo(true); await aportes.Confirmar(); Disponer();
+            var r = pantalla.RecompensaVista;
+            Assert.IsNotNull(r);
+            if (asciende)
+            {
+                Assert.AreEqual(Reputacion.Fiable, r.Asciende);
+                Assert.AreNotEqual(DisplayStyle.None, r.TarjetaReputacion.style.display.value);
+            }
+            else
+            {
+                Assert.IsNull(r.Asciende);
+                Assert.AreEqual(DisplayStyle.None, r.TarjetaReputacion.style.display.value);
+            }
+        }
         class SinAnimaciones : IAccesibilidadSistema { public bool AnimacionesQuitadas => true; }
         [Test] public async Task Recompensa_ReducirAnimaciones_QuietaEnSuValorFinal()
         {

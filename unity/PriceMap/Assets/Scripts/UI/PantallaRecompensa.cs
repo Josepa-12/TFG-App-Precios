@@ -19,6 +19,13 @@ namespace PriceMap.UI
         public VisualElement Barra { get; }
         public Label Subes { get; }
         public Label NotaPendiente { get; }
+        /// <summary>Tarjeta «¡Ahora eres Fiable!» y «Tus avisos cuentan ×1,5» (historia 5.4); solo si el aporte sube la reputación.</summary>
+        public VisualElement TarjetaReputacion { get; }
+        public IconoReputacion IconoReputacion { get; }
+        public Label Ahora { get; }
+        public Label Avisos { get; }
+        /// <summary>La reputación a la que se sube con este aporte; null: no se sube.</summary>
+        public Reputacion? Asciende { get; private set; }
         public Button Volver { get; }
         /// <summary>«Ir a la tienda» (historia 5.1, parte 2): secundario, debajo de «Volver al mapa»; null sin tienda.</summary>
         public Button IrATienda { get; }
@@ -32,8 +39,9 @@ namespace PriceMap.UI
         {
             get
             {
-                foreach (var t in new[] { Titulo, Primero, Moneda, NivelTexto, Xp, Subes, NotaPendiente })
-                    if (t.style.display != DisplayStyle.None) yield return t;
+                bool conReputacion = TarjetaReputacion.style.display != DisplayStyle.None;
+                foreach (var t in new[] { Titulo, Primero, Moneda, NivelTexto, Xp, Subes, conReputacion ? Ahora : null, conReputacion ? Avisos : null, NotaPendiente })
+                    if (t != null && t.style.display != DisplayStyle.None) yield return t;
             }
         }
         /// <param name="conTienda">Con «Ir a la tienda» (un cliente con sesión y progreso).</param>
@@ -60,7 +68,21 @@ namespace PriceMap.UI
             var fondo = new VisualElement(); fondo.AddToClassList("recompensa__pista");
             Barra = new VisualElement { name = "recompensa-barra" }; Barra.AddToClassList("recompensa__barra");
             fondo.Add(Barra); Contenido.Add(fondo);
-            Subes = Texto("subes", "t-heading"); NotaPendiente = Texto("pendiente", "t-body");
+            Subes = Texto("subes", "t-heading");
+            TarjetaReputacion = new VisualElement { name = "recompensa-reputacion" };
+            TarjetaReputacion.AddToClassList("recompensa__reputacion"); TarjetaReputacion.style.display = DisplayStyle.None;
+            IconoReputacion = new IconoReputacion(Reputacion.Fiable); IconoReputacion.AddToClassList("recompensa__reputacion-icono");
+            TarjetaReputacion.Add(IconoReputacion);
+            var textosReputacion = new VisualElement { pickingMode = PickingMode.Ignore }; textosReputacion.AddToClassList("recompensa__reputacion-textos");
+            TarjetaReputacion.Add(textosReputacion);
+            Label TextoRep(string nombre, string tipo)
+            {
+                var t = new Label { name = "recompensa-" + nombre, pickingMode = PickingMode.Ignore };
+                t.AddToClassList("recompensa__" + nombre); t.AddToClassList(tipo); textosReputacion.Add(t); return t;
+            }
+            Ahora = TextoRep("ahora", "t-heading"); Avisos = TextoRep("avisos", "t-body");
+            Contenido.Add(TarjetaReputacion);
+            NotaPendiente = Texto("pendiente", "t-body");
             Volver = PantallaBienvenida.NuevoBoton("recompensa-volver", Textos.T(ClavesTexto.RecompensaVolver), Cerrar, principal: true);
             HojaCuenta.Boton(Volver); Volver.AddToClassList("recompensa__volver");
             var pie = new VisualElement(); pie.AddToClassList("recompensa__pie"); pie.Add(Volver); Add(pie);
@@ -85,7 +107,7 @@ namespace PriceMap.UI
             RegisterCallback<DetachFromPanelEvent>(ev => { if (ev.target == this) EscalaFuente.Olvidar(this); });
         }
         public void Mostrar(Recompensa recompensa, Nivel nivelAntes, Nivel nivelDespues, string lugar,
-            bool pendiente, bool sinAnimar, bool cierreSolo)
+            bool pendiente, bool sinAnimar, bool cierreSolo, Reputacion? asciende = null)
         {
             Cancelar(); Abierta = true;
             string T(string clave, params object[] args) => Textos.Formatear(Textos.T(clave), args);
@@ -98,13 +120,23 @@ namespace PriceMap.UI
             bool sube = nivelDespues.Numero > nivelAntes.Numero;
             Subes.text = T(ClavesTexto.RecompensaSubes, nivelDespues.Numero);
             Subes.style.display = sube ? DisplayStyle.Flex : DisplayStyle.None;
+            Asciende = asciende;
+            TarjetaReputacion.style.display = asciende != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (asciende != null)
+            {
+                Func<string, string> leer = Textos.T;
+                Ahora.text = TextosReputacion.Ahora(leer, asciende.Value); Avisos.text = TextosReputacion.Avisos(leer, asciende.Value);
+                IconoReputacion.Poner(asciende.Value);
+            }
             NotaPendiente.text = T(ClavesTexto.RecompensaPendiente);
             NotaPendiente.style.display = pendiente ? DisplayStyle.Flex : DisplayStyle.None;
             Anuncio = T(ClavesTexto.RecompensaAnuncio, recompensa.Monedas, recompensa.Xp)
-                + (recompensa.Pionero ? ". " + Titulo.text : "") + (sube ? ". " + Subes.text : "");
+                + (recompensa.Pionero ? ". " + Titulo.text : "") + (sube ? ". " + Subes.text : "")
+                + (asciende != null ? ". " + Ahora.text + ". " + Avisos.text : "");
             void Pintar(float t)
             {
                 Moneda.style.opacity = t;
+                TarjetaReputacion.style.opacity = t; // aparece con la moneda; sin animar, de golpe
                 Moneda.style.translate = new Translate(0, 24 * (1 - t));
                 // Al subir se termina el nivel anterior y se empieza el nuevo, sin hacer retroceder la barra.
                 float progreso = Mathf.Lerp(nivelAntes.Progreso, nivelAntes.Progreso + recompensa.Xp, t);

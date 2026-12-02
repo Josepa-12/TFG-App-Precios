@@ -66,6 +66,16 @@ namespace PriceMap.Dominio
         /// <summary>Línea de la ruta dorada, en monedas.</summary>
         public const int PrecioRutaDorada = 250;
 
+        // Reputación del cliente (historia 5.4; FR52): sale del contador «aportes» de «usuarios/<uid>»
+        /// <summary>Aportes de precio a partir de los cuales un cliente es Fiable (iguales que en firestore.rules de la 7.x).</summary>
+        public const int ReputacionFiableAportes = 5;
+        /// <summary>Aportes de precio a partir de los cuales un cliente es Experta.</summary>
+        public const int ReputacionExpertaAportes = 20;
+        /// <summary>Peso de los avisos de un cliente Nueva, Fiable y Experta (los usa la épica 7).</summary>
+        public const double ReputacionPesoNueva = 1.0;
+        public const double ReputacionPesoFiable = 1.5;
+        public const double ReputacionPesoExperta = 2.0;
+
         /// <summary>Percentil del precio «desde» con aportes fijos.</summary>
         public const int PercentilDesde = 15;
         /// <summary>Percentiles de un rango (bajo y alto).</summary>

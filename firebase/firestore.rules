@@ -26,13 +26,13 @@ service cloud.firestore {
     }
 
     // El documento del usuario al crearlo: con su tipo, la hora del servidor y, si es cliente,
-    // monedas y XP a cero; un negocio no lleva ni monedas ni XP.
+    // monedas, XP y aportes a cero; un negocio no lleva ni monedas ni XP ni aportes.
     function creacionValida(datos) {
       return datos.get('tipo', null) in ['cliente', 'negocio']
         && datos.get('creado', null) == request.time
         && (datos.tipo == 'cliente'
-              ? datos.get('monedas', 0) == 0 && datos.get('xp', 0) == 0
-              : !('monedas' in datos) && !('xp' in datos))
+              ? datos.get('monedas', 0) == 0 && datos.get('xp', 0) == 0 && datos.get('aportes', 0) == 0
+              : !('monedas' in datos) && !('xp' in datos) && !('aportes' in datos))
         && !('compras' in datos) && !('equipados' in datos)
         && ajustesValidos(datos);
     }
@@ -52,6 +52,7 @@ service cloud.firestore {
     // Documento de cada usuario (historia 3.4): solo su dueño. El tipo y «creado» no cambian nunca.
     // «monedas» y «xp» solo suben con una recompensa (historia 4.11) y las monedas solo bajan con
     // una compra de la tienda (historia 5.1), que es también la única forma de tocar «compras».
+    // «aportes» (historia 5.4, la reputación sale de él) solo sube de uno en uno con un aporte nuevo.
     // «equipados» solo con lo que es suyo. Borrarlo sigue permitido (RGPD, historia 3.5): ver el
     // resquicio en LEEME.md.
     match /usuarios/{uid} {
@@ -62,8 +63,8 @@ service cloud.firestore {
         && ajustesValidos(request.resource.data)
         && (compraValida()
             || ((!request.resource.data.diff(resource.data).affectedKeys()
-                   .hasAny(['monedas', 'xp', 'recompensaColeccion', 'recompensaId'])
-                 || recompensaValida(uid))
+                   .hasAny(['monedas', 'xp', 'aportes', 'recompensaColeccion', 'recompensaId'])
+                 || premioValido(uid))
                 && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['compras'])))
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['equipados'])
             || equipadosValidos());
@@ -111,6 +112,30 @@ service cloud.firestore {
             || (e.posicion in ['posicion/dorada', 'posicion/neon'] && e.posicion in compras))
         && (!('ruta' in e) || e.ruta == 'ruta/clasica'
             || (e.ruta in ['ruta/discontinua', 'ruta/dorada'] && e.ruta in compras));
+    }
+
+    // Lo que cambia en un lote de aporte o valoración (historias 4.11 y 5.4): monedas y XP solo con una
+    // recompensa válida, «aportes» solo con su contador válido, y «recompensaColeccion»/«recompensaId»
+    // nunca solos (tienen que acompañar a una subida).
+    function premioValido(uid) {
+      let cambios = request.resource.data.diff(resource.data).affectedKeys();
+      return (!cambios.hasAny(['monedas', 'xp']) || recompensaValida(uid))
+        && (!cambios.hasAny(['aportes']) || contadorValido(uid))
+        && (!cambios.hasAny(['recompensaColeccion', 'recompensaId']) || cambios.hasAny(['monedas', 'xp', 'aportes']));
+    }
+
+    // Contador de aportes (historia 5.4): solo un cliente, solo +1 por lote (un campo ausente vale 0, nunca
+    // baja) y solo si en el mismo lote nace la copia privada del aporte (no de una valoración) que nombra.
+    function contadorValido(uid) {
+      let antes = resource.data;
+      let d = request.resource.data;
+      return antes.get('tipo', null) == 'cliente'
+        && d.get('aportes', 0) is int && antes.get('aportes', 0) is int
+        && d.get('aportes', 0) - antes.get('aportes', 0) == 1
+        && d.get('recompensaColeccion', null) == 'aportes'
+        && d.get('recompensaId', null) is string
+        && d.recompensaId.matches('^[A-Za-z0-9]{20}$')
+        && copiaNueva(uid, 'aportes', d.recompensaId);
     }
 
     // Recompensa (historia 4.11): un cliente sube monedas y XP entre +1 y el tope por lote

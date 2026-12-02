@@ -1983,6 +1983,78 @@ MonoBehaviour:
     m_Key: tienda.rechazada
     m_Metadata:
       m_Items: []
+  - m_Id: 5515959321223168
+    m_Key: reputacion.Nueva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943424
+    m_Key: reputacion.Fiable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943425
+    m_Key: reputacion.Experta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943426
+    m_Key: reputacion.Aportes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943427
+    m_Key: reputacion.Aporte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943428
+    m_Key: reputacion.Faltan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943429
+    m_Key: reputacion.Falta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943430
+    m_Key: reputacion.Lector
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943431
+    m_Key: reputacion.Avisos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943432
+    m_Key: reputacion.Ahora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943433
+    m_Key: reputacion.Eres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943434
+    m_Key: reputacion.Nota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943435
+    m_Key: reputacion.Barra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943436
+    m_Key: reputacion.BarraExperta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943437
+    m_Key: reputacion.Desde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943438
+    m_Key: reputacion.DesdeInicio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943439
+    m_Key: reputacion.Cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943440
+    m_Key: reputacion.Actual
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

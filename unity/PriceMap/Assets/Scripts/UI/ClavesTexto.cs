@@ -136,6 +136,25 @@ namespace PriceMap.UI
         public const string NivelAvatar = "nivel.Avatar";
         public const string NivelPerfil = "nivel.Perfil";
         public const string NivelPerfilLector = "nivel.PerfilLector";
+        /// <summary>Reputación del cliente (historia 5.4): etiqueta del perfil, hoja de detalle y aviso en la recompensa.</summary>
+        public const string ReputacionNueva = "reputacion.Nueva";
+        public const string ReputacionFiable = "reputacion.Fiable";
+        public const string ReputacionExperta = "reputacion.Experta";
+        public const string ReputacionAportes = "reputacion.Aportes";
+        public const string ReputacionAporte = "reputacion.Aporte";
+        public const string ReputacionFaltan = "reputacion.Faltan";
+        public const string ReputacionFalta = "reputacion.Falta";
+        public const string ReputacionLector = "reputacion.Lector";
+        public const string ReputacionAvisos = "reputacion.Avisos";
+        public const string ReputacionAhora = "reputacion.Ahora";
+        public const string ReputacionEres = "reputacion.Eres";
+        public const string ReputacionNota = "reputacion.Nota";
+        public const string ReputacionBarra = "reputacion.Barra";
+        public const string ReputacionBarraExperta = "reputacion.BarraExperta";
+        public const string ReputacionDesde = "reputacion.Desde";
+        public const string ReputacionDesdeInicio = "reputacion.DesdeInicio";
+        public const string ReputacionCerrar = "reputacion.Cerrar";
+        public const string ReputacionActual = "reputacion.Actual";
         public const string PreguntaGracias = "pregunta.Gracias";
         public const string PreguntaGraciasPionero = "pregunta.GraciasPionero";
         public const string PreguntaGraciasNoFui = "pregunta.GraciasNoFui";
@@ -752,6 +771,7 @@ namespace PriceMap.UI
             TiendaLectorComprar, TiendaLectorFaltan, TiendaLectorFalta, TiendaLectorDesactivado, TiendaConfirmarTitulo,
             TiendaQuedaran, TiendaQuedara, TiendaConfirmarComprar, TiendaCancelar, TiendaRechazada,
             NivelAvatar, NivelPerfil, NivelPerfilLector,
+            ReputacionNueva, ReputacionFiable, ReputacionExperta, ReputacionAportes, ReputacionAporte, ReputacionFaltan, ReputacionFalta, ReputacionLector, ReputacionAvisos, ReputacionAhora, ReputacionEres, ReputacionNota, ReputacionBarra, ReputacionBarraExperta, ReputacionDesde, ReputacionDesdeInicio, ReputacionCerrar, ReputacionActual,
             AportePendiente, AportePublicado, AporteCaducado, AporteFallido,
             ValoracionTitulo, ValoracionTexto, ValoracionEnviar, ValoracionSaltar, ValoracionSinPuntuar, ValoracionEstrellas,
             CriterioCalidad, CriterioServicio, CriterioAmbiente, CriterioInstalaciones, CriterioAtencion, CriterioCalidadprecio,

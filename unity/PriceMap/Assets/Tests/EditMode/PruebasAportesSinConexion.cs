@@ -89,7 +89,9 @@ namespace PriceMap.Tests.EditMode
             var escriben = Directory.GetFiles(raiz, "*.cs", SearchOption.AllDirectories)
                 .Where(f => { var t = File.ReadAllText(f); return t.Contains("/aportes/") || t.Contains("\"aportes\""); })
                 .Select(Path.GetFileName).ToArray();
-            CollectionAssert.AreEqual(new[] { "AportesFirestore.cs" }, escriben);
+            // 5.4: ServicioProgreso solo lee el contador «aportes» de usuarios/<uid> (la reputación); no escribe aportes
+            CollectionAssert.AreEquivalent(new[] { "AportesFirestore.cs", "ServicioProgreso.cs" }, escriben);
+            Assert.False(File.ReadAllText(Path.Combine(raiz, "Aplicacion", "ServicioProgreso.cs")).Contains("/aportes/"));
         }
     }
 }

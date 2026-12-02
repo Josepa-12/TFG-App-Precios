@@ -71,6 +71,7 @@ namespace PriceMap.UI
             vistaPerfil = new PantallaPerfil(cuentas, entradasPerfil);
             vistaPerfil.PonerFoto(fotoCuenta);
             vistaPerfil.PonerNivel(NivelCuenta, sinAnimar: true); // al abrir ya está donde toca
+            vistaPerfil.PonerReputacion(AportesCuenta);
             (raiz.Q("hueco-perfil") ?? raiz).Add(vistaPerfil);
             foreach (var c in vistaPerfil.Controles())
             {
@@ -111,11 +112,22 @@ namespace PriceMap.UI
             switch (vista.Vista)
             {
                 case VistaPerfil.Perfil:
+                    if (desdeReputacion && vista.Reputacion.style.display.value != DisplayStyle.None)
+                    {
+                        desdeReputacion = false;
+                        accesibilidad.PedirFoco(vista.Reputacion);
+                        break;
+                    }
+                    desdeReputacion = false;
                     var desde = vista.FilaDe(filaOrigenPerfil);
                     accesibilidad.PedirFoco(desde != null && desde.style.display.value != DisplayStyle.None ? (VisualElement)desde : vista.Titulo);
                     break;
                 case VistaPerfil.CerrarSesion:
                     filaOrigenPerfil = ClavesTexto.PerfilCerrarSesion;
+                    accesibilidad.PedirFoco(vista.TituloVisto);
+                    break;
+                case VistaPerfil.Reputacion:
+                    desdeReputacion = true; // al volver, el foco va a la etiqueta
                     accesibilidad.PedirFoco(vista.TituloVisto);
                     break;
                 default:
@@ -125,6 +137,7 @@ namespace PriceMap.UI
             }
         }
 
+        bool desdeReputacion; // se salió del perfil por la etiqueta de la reputación (historia 5.4)
         string filaOrigenPerfil; // la fila desde la que se salió del perfil (al volver, el foco va a ella)
 
         // Empieza a borrar: cambia el botón y TalkBack lo dice. Acaba con un error: el foco al botón con el error. La sesión
@@ -171,6 +184,7 @@ namespace PriceMap.UI
             if (RecompensaVista == null && raiz != null) zonaSeguraToast?.PlaceBehind(raiz.Q("hueco-explicacion"));
             origenPerfil = null;
             filaOrigenPerfil = null;
+            desdeReputacion = false; // si se cerró con la hoja de la reputación abierta, la próxima apertura no enfoca la etiqueta
             vista.EntrarPulsado -= EntrarDesdePerfil;
             vista.CerrarSesionPulsado -= CerrarSesionDesdePerfil;
             vista.Volver -= VolverDelPerfil;
@@ -260,6 +274,10 @@ namespace PriceMap.UI
         public Nivel? NivelCuenta =>
             cuentas?.Usuario != null && cuentas.EsCliente && cuentas.Progreso != null ? cuentas.Progreso.Nivel : (Nivel?)null;
 
+        /// <summary>Aportes de precio que cuentan para la reputación (historia 5.4): solo un cliente con sesión; null en otro caso.</summary>
+        public long? AportesCuenta =>
+            cuentas?.Usuario != null && cuentas.EsCliente && cuentas.Progreso != null ? cuentas.Progreso.Aportes : (long?)null;
+
         // Se engancha al progreso de la cuenta (puede cambiar de instancia) y pinta los dos avatares
         void SeguirProgresoAvatar()
         {
@@ -294,6 +312,8 @@ namespace PriceMap.UI
             {
                 vistaPerfil.PonerNivel(nivel, sinAnimar);
                 accesibilidad.RefrescarEtiqueta(vistaPerfil.Cabecera);
+                vistaPerfil.PonerReputacion(AportesCuenta);
+                accesibilidad.RefrescarEtiqueta(vistaPerfil.Reputacion);
             }
         }
 

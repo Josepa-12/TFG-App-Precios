@@ -13,7 +13,7 @@ namespace PriceMap.UI
         public BotonPendientes BotonPreguntas { get; private set; }
         public ListaPendientes PendientesVista { get; private set; }
         public HojaPregunta PreguntaVista { get; private set; }
-        long xpAntesPregunta;
+        long xpAntesPregunta, aportesAntesPregunta; // lo de antes de la pregunta (4.11b y 5.4: el ascenso de reputación)
         ServicioProgreso progresoPreguntas;
         public PantallaRecompensa RecompensaVista { get; private set; }
         public bool PreguntasAbiertas => RecompensaVista != null || PendientesVista != null || PreguntaVista != null;
@@ -154,6 +154,7 @@ namespace PriceMap.UI
             if (PreguntaVista == null || progresoPreguntas == null) return;
             if (aportesPreguntas != null && (aportesPreguntas.Enviando || aportesPreguntas.Recompensa != null)) return;
             xpAntesPregunta = progresoPreguntas.Xp;
+            aportesAntesPregunta = progresoPreguntas.Aportes;
         }
         void AplazarPregunta() { if (aportesPreguntas != null) aportesPreguntas.MasTarde(); else visitasPreguntas.MasTarde(); }
         void PintarPregunta()
@@ -167,10 +168,10 @@ namespace PriceMap.UI
                 if (flujo.Paso == PasoPregunta.Gracias && recompensa != null && !recompensa.EsNada)
                 {
                     bool pendiente = aportesPreguntas.EnvioPendiente;
-                    long xpAntes = xpAntesPregunta;
+                    long xpAntes = xpAntesPregunta, aportesAntes = aportesAntesPregunta;
                     SoltarProgresoPregunta();
                     aportesPreguntas.MasTarde();
-                    MostrarRecompensa(recompensa, xpAntes, lugarNombre, pendiente);
+                    MostrarRecompensa(recompensa, xpAntes, lugarNombre, pendiente, aportesAntes);
                     return;
                 }
                 // 4.9: si el envío pasó la espera, el toast dice que se enviará (también en pionero)
@@ -194,7 +195,8 @@ namespace PriceMap.UI
             {
                 if (visita == null) return;
                 RecompensaVista?.Cerrar();
-                xpAntesPregunta = cuentas?.Progreso?.Xp ?? 0; SeguirProgresoPregunta();
+                xpAntesPregunta = cuentas?.Progreso?.Xp ?? 0; aportesAntesPregunta = cuentas?.Progreso?.Aportes ?? 0;
+                SeguirProgresoPregunta();
                 toast?.Ocultar();
                 CerrarPendientes(); PlegarBuscadorPorOtraVentana();
                 exclusivoAntesPreguntas = accesibilidad.Exclusivo;
@@ -242,14 +244,15 @@ namespace PriceMap.UI
             accesibilidad.Exclusivo = vista; ModalNuevo(); accesibilidad.Reconstruir(); accesibilidad.PedirFoco(vista.ErrorEnvio ?? vista.Titulo);
             ColocarBotonPreguntas();
         }
-        void MostrarRecompensa(Recompensa recompensa, long xpAntes, string lugar, bool pendiente)
+        void MostrarRecompensa(Recompensa recompensa, long xpAntes, string lugar, bool pendiente, long aportesAntes)
         {
             exclusivoAntesPreguntas = accesibilidad.Exclusivo;
             toast?.Ocultar();
             var vista = RecompensaVista = new PantallaRecompensa(conTienda: TiendaDisponible);
             raiz.Q("hueco-preguntas").Add(vista);
             vista.Mostrar(recompensa, Nivel.De(xpAntes), Nivel.De(xpAntes + recompensa.Xp), lugar,
-                pendiente, AnimacionesQuitadasAhora(), !AccesibilidadPantalla.LectorActivo);
+                pendiente, AnimacionesQuitadasAhora(), !AccesibilidadPantalla.LectorActivo,
+                ReglaReputacion.Asciende(aportesAntes, aportesAntes + 1)); // cada recompensa es un aporte de precio (+1)
             zonaSeguraToast?.BringToFront();
             vista.Cerrada += () =>
             {

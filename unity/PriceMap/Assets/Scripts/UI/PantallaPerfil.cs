@@ -18,6 +18,8 @@ namespace PriceMap.UI
         Borrar,
         /// <summary>Paso 2 de borrar: «¿Seguro que quieres borrarla?» y confirmar con la cuenta.</summary>
         Confirmar,
+        /// <summary>Hoja de la reputación (historia 5.4) encima del perfil: qué pesa y cuánto falta.</summary>
+        Reputacion,
     }
 
     /// <summary>
@@ -115,6 +117,24 @@ namespace PriceMap.UI
         /// <summary>Sitio reservado bajo la cabecera para lo que falta del progreso (reputación, épica 5): no se dibuja nada.
         /// El nivel (historia 4.11, parte 3) va en el avatar y en <see cref="NivelTexto"/>.</summary>
         public VisualElement HuecoProgreso { get; }
+        /// <summary>Etiqueta de la reputación (historia 5.4), en <see cref="HuecoProgreso"/>, solo con cuenta de cliente.</summary>
+        public EtiquetaReputacion Reputacion { get; }
+
+        // ── Hoja de la reputación (historia 5.4) ──
+        public VisualElement HojaReputacion { get; }
+        public VisualElement TarjetaReputacion { get; }
+        public Label TituloReputacion { get; }
+        public Label PesoReputacion { get; }
+        public Label NotaReputacion { get; }
+        public VisualElement BarraReputacion { get; }
+        public Label BarraTextoReputacion { get; }
+        public Button CerrarReputacion { get; }
+        /// <summary>Los tres escalones: Nueva, Fiable y Experta.</summary>
+        public VisualElement[] EscalonesReputacion { get; } = new VisualElement[3];
+        public Label[] EscalonTextos { get; } = new Label[3];
+        public IconoReputacion[] EscalonIconos { get; } = new IconoReputacion[3];
+        /// <summary>Aportes de la cuenta de cliente que se enseñan; null: sin reputación.</summary>
+        public long? AportesVistos { get; private set; }
 
         // ── ¿Cerrar sesión? ──
         public VisualElement HojaCerrar { get; }
@@ -213,6 +233,9 @@ namespace PriceMap.UI
             NivelTexto = Texto(datos, "perfil-nivel", "perfil__nivel", "t-label", null);
             NivelTexto.style.display = DisplayStyle.None;
             HuecoProgreso = Nuevo(Contenido, "perfil-progreso", "perfil__progreso");
+            Reputacion = new EtiquetaReputacion(this.textos, () => Ir(VistaPerfil.Reputacion));
+            Reputacion.style.display = DisplayStyle.None;
+            HuecoProgreso.Add(Reputacion);
 
             // Secciones de las filas: por el orden más bajo de cada una
             var lista = (entradas ?? Enumerable.Empty<EntradaPerfil>()).Where(e => e != null).ToList();
@@ -256,6 +279,43 @@ namespace PriceMap.UI
             HojaCuenta.Boton(ConfirmarCerrar);
             pieCerrar.Add(ConfirmarCerrar);
             CancelarCerrar = Enlace(pieCerrar, "perfil-cerrar-cancelar", () => Ir(VistaPerfil.Perfil));
+
+            // ── Reputación: hoja con qué pesa y cuánto falta ──
+            HojaReputacion = Nuevo(this, "perfil-hoja-reputacion", "perfil-hoja");
+            HojaReputacion.pickingMode = PickingMode.Position;
+            TarjetaReputacion = Nuevo(HojaReputacion, "perfil-hoja-reputacion-tarjeta", "perfil-hoja__tarjeta");
+            TarjetaReputacion.pickingMode = PickingMode.Position;
+            Nuevo(TarjetaReputacion, "perfil-hoja-reputacion-asa", "cuenta__asa");
+            var textoReputacion = new ScrollView(ScrollViewMode.Vertical)
+            {
+                name = "perfil-hoja-reputacion-texto",
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+                verticalScrollerVisibility = ScrollerVisibility.Hidden,
+            };
+            textoReputacion.AddToClassList("perfil-hoja__texto");
+            TarjetaReputacion.Add(textoReputacion);
+            TituloReputacion = Texto(textoReputacion, "perfil-reputacion-titulo", "perfil-hoja__titulo", "t-title", null);
+            PesoReputacion = Texto(textoReputacion, "perfil-reputacion-peso", "perfil-hoja__para", "t-body", null);
+            NotaReputacion = Texto(textoReputacion, "perfil-reputacion-nota", "perfil-hoja__para", "t-body", ClavesTexto.ReputacionNota);
+            var pistaReputacion = Nuevo(textoReputacion, "perfil-reputacion-pista", "reputacion-hoja__pista");
+            BarraReputacion = Nuevo(pistaReputacion, "perfil-reputacion-barra", "reputacion-hoja__barra");
+            BarraTextoReputacion = Texto(textoReputacion, "perfil-reputacion-barra-texto", "reputacion-hoja__barra-texto", "t-label", null);
+            var escalones = Nuevo(textoReputacion, "perfil-reputacion-escalones", "reputacion-hoja__escalones");
+            for (int i = 0; i < 3; i++)
+            {
+                var escalon = Nuevo(escalones, "perfil-reputacion-escalon-" + i, "reputacion-hoja__escalon");
+                var icono = new IconoReputacion((Dominio.Reputacion)i);
+                icono.AddToClassList("reputacion-hoja__icono");
+                escalon.Add(icono);
+                var textoEscalon = Texto(escalon, "perfil-reputacion-escalon-texto-" + i, "reputacion-hoja__escalon-texto", "t-body", null);
+                EscalonesReputacion[i] = escalon; EscalonTextos[i] = textoEscalon; EscalonIconos[i] = icono;
+            }
+            var pieReputacion = Nuevo(TarjetaReputacion, "perfil-hoja-reputacion-pie", "perfil__pie");
+            CerrarReputacion = PantallaBienvenida.NuevoBoton("perfil-reputacion-cerrar", this.textos(ClavesTexto.ReputacionCerrar),
+                () => Ir(VistaPerfil.Perfil), principal: true);
+            HojaCuenta.Boton(CerrarReputacion);
+            pieReputacion.Add(CerrarReputacion);
+            PintarReputacion();
 
             // ── Borrar, paso 1 ──
             PaginaBorrar = Pagina("perfil-borrar", out _, out var atrasBorrar, out var contenidoBorrar);
@@ -383,6 +443,7 @@ namespace PriceMap.UI
             if (servicio.BorradoSinVuelta) return; // ya está borrando: se espera al final
             if (vista == VistaPerfil.CerrarSesion || vista == VistaPerfil.Borrar || vista == VistaPerfil.Confirmar)
                 if (servicio.Usuario == null) return; // sin sesión no hay nada que cerrar ni borrar
+            if (vista == VistaPerfil.Reputacion && AportesVistos == null) return; // sin reputación (negocio o sin cuenta), sin hoja
             if (Vista == VistaPerfil.Confirmar)
             {
                 servicio.CancelarBorrado();
@@ -474,6 +535,46 @@ namespace PriceMap.UI
             NivelTexto.style.display = PantallaBienvenida.Ver(nivel != null);
         }
 
+        /// <summary>
+        /// La reputación del cliente (historia 5.4) por sus aportes; null: sin ella (sin sesión, sin tipo o negocio). Si la hoja
+        /// estaba abierta y la reputación se va, vuelve al perfil.
+        /// </summary>
+        public void PonerReputacion(long? aportes)
+        {
+            AportesVistos = aportes;
+            PintarReputacion();
+            if (aportes == null && Vista == VistaPerfil.Reputacion)
+            {
+                Vista = VistaPerfil.Perfil;
+                Actualizar();
+                VistaCambiada?.Invoke();
+            }
+        }
+
+        void PintarReputacion()
+        {
+            Reputacion.style.display = PantallaBienvenida.Ver(AportesVistos != null);
+            if (AportesVistos == null) return;
+            long n = AportesVistos.Value;
+            Reputacion.Poner(n);
+            var r = Reputacion.Reputacion;
+            TituloReputacion.text = Textos.Formatear(textos(ClavesTexto.ReputacionEres), TextosReputacion.Nombre(textos, r));
+            PesoReputacion.text = TextosReputacion.Avisos(textos, r);
+            long tope = ParametrosNegocio.ReputacionExpertaAportes;
+            BarraReputacion.style.width = Length.Percent(Mathf.Clamp01(n / (float)tope) * 100f);
+            BarraTextoReputacion.text = r == Dominio.Reputacion.Experta
+                ? Textos.Formatear(textos(ClavesTexto.ReputacionBarraExperta), n)
+                : Textos.Formatear(textos(ClavesTexto.ReputacionBarra), n, tope);
+            for (int i = 0; i < 3; i++)
+            {
+                var e = (Dominio.Reputacion)i;
+                int umbral = ReglaReputacion.Umbral(e);
+                EscalonTextos[i].text = TextosReputacion.Nombre(textos, e) + " · ×" + TextosReputacion.Peso(e) + " · "
+                    + (umbral == 0 ? textos(ClavesTexto.ReputacionDesdeInicio) : Textos.Formatear(textos(ClavesTexto.ReputacionDesde), umbral));
+                EscalonesReputacion[i].EnableInClassList("reputacion-hoja__escalon--actual", e == r);
+            }
+        }
+
         /// <summary>Lo que dice TalkBack del nivel; null sin él.</summary>
         public string NivelLector => Anillo.Destino is Nivel n
             ? Textos.Formatear(textos(ClavesTexto.NivelPerfilLector), n.Numero, n.Progreso, n.Total) : null;
@@ -517,7 +618,9 @@ namespace PriceMap.UI
                 foreach (var f in deLaSeccion) f.EnableInClassList(FilaPerfil.ClaseUltima, f == ultima); // sin raya debajo
             }
 
-            PaginaPerfil.style.display = PantallaBienvenida.Ver(Vista == VistaPerfil.Perfil || Vista == VistaPerfil.CerrarSesion);
+            PaginaPerfil.style.display = PantallaBienvenida.Ver(Vista == VistaPerfil.Perfil || Vista == VistaPerfil.CerrarSesion
+                || Vista == VistaPerfil.Reputacion);
+            HojaReputacion.style.display = PantallaBienvenida.Ver(Vista == VistaPerfil.Reputacion);
             HojaCerrar.style.display = PantallaBienvenida.Ver(Vista == VistaPerfil.CerrarSesion);
             PaginaBorrar.style.display = PantallaBienvenida.Ver(Vista == VistaPerfil.Borrar);
             PaginaConfirmar.style.display = PantallaBienvenida.Ver(Vista == VistaPerfil.Confirmar);
@@ -549,6 +652,7 @@ namespace PriceMap.UI
 
         /// <summary>El título de lo que se ve (el foco va a él al cambiar de vista).</summary>
         public Label TituloVisto => Vista == VistaPerfil.CerrarSesion ? TituloCerrar
+            : Vista == VistaPerfil.Reputacion ? TituloReputacion
             : Vista == VistaPerfil.Borrar ? TituloBorrar
             : Vista == VistaPerfil.Confirmar ? TituloConfirmar
             : Titulo;
@@ -576,6 +680,7 @@ namespace PriceMap.UI
             yield return Control(ParaInvitacion, () => ParaInvitacion.text, visible: SinCuenta);
             yield return Control(Entrar, () => Entrar.text, PulsarEntrar, SinCuenta);
             yield return Control(Cabecera, () => TextoCabecera, visible: ConCuenta);
+            yield return Control(Reputacion, () => Reputacion.Lector, () => Ir(VistaPerfil.Reputacion), () => ConCuenta() && SeVe(Reputacion));
             foreach (var (titulo, lista, deLaSeccion) in secciones)
             {
                 var t = (Label)titulo;
@@ -594,6 +699,17 @@ namespace PriceMap.UI
             yield return Control(ParaCerrar, () => ParaCerrar.text, visible: EnCerrar);
             yield return Control(ConfirmarCerrar, () => ConfirmarCerrar.text, PulsarCerrarSesion, EnCerrar);
             yield return Control(CancelarCerrar, () => CancelarCerrar.text, () => Ir(VistaPerfil.Perfil), EnCerrar);
+
+            bool EnReputacion() => Vista == VistaPerfil.Reputacion;
+            yield return Control(TituloReputacion, () => TituloReputacion.text, visible: EnReputacion);
+            yield return Control(PesoReputacion, () => PesoReputacion.text + ". " + NotaReputacion.text, visible: EnReputacion);
+            yield return Control(BarraTextoReputacion, () => BarraTextoReputacion.text, visible: EnReputacion);
+            for (int i = 0; i < 3; i++)
+            {
+                var texto = EscalonTextos[i];
+                yield return Control(EscalonesReputacion[i], () => texto.text, visible: EnReputacion);
+            }
+            yield return Control(CerrarReputacion, () => CerrarReputacion.text, () => Ir(VistaPerfil.Perfil), EnReputacion);
 
             bool EnBorrar() => Vista == VistaPerfil.Borrar;
             yield return Control(TituloBorrar, () => TituloBorrar.text, visible: EnBorrar);
@@ -680,6 +796,10 @@ namespace PriceMap.UI
                 pagina.style.paddingRight = Mathf.Max(0f, derecha);
                 pagina.style.paddingBottom = Mathf.Max(0f, abajo);
             }
+            HojaReputacion.style.paddingTop = Mathf.Max(0f, arriba);
+            TarjetaReputacion.style.paddingLeft = Mathf.Max(0f, izquierda);
+            TarjetaReputacion.style.paddingRight = Mathf.Max(0f, derecha);
+            TarjetaReputacion.style.paddingBottom = Mathf.Max(0f, abajo);
             HojaCerrar.style.paddingTop = Mathf.Max(0f, arriba);
             TarjetaCerrar.style.paddingLeft = Mathf.Max(0f, izquierda);
             TarjetaCerrar.style.paddingRight = Mathf.Max(0f, derecha);

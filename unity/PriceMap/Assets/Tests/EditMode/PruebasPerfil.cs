@@ -81,7 +81,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("A", Perfil.Inicial.text);
             Assert.IsFalse(Perfil.ConFoto);
             Assert.IsNotNull(Perfil.HuecoProgreso, "El sitio del nivel y la reputación.");
-            Assert.AreEqual(0, Perfil.HuecoProgreso.childCount, "Sin dibujar.");
+            Assert.AreEqual(DisplayStyle.None, Perfil.Reputacion.style.display.value, "Sin progreso de cliente, la etiqueta de la reputación no se dibuja.");
             var cerrar = Perfil.FilaDe(ClavesTexto.PerfilCerrarSesion);
             var borrar = Perfil.FilaDe(ClavesTexto.PerfilBorrarCuenta);
             Assert.IsTrue(SeVe(cerrar) && SeVe(borrar));

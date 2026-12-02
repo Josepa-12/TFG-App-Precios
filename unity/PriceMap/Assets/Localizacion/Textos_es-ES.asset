@@ -2012,6 +2012,78 @@ MonoBehaviour:
     m_Localized: No se ha podido comprar. Se te han devuelto las monedas.
     m_Metadata:
       m_Items: []
+  - m_Id: 5515959321223168
+    m_Localized: Nueva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943424
+    m_Localized: Fiable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943425
+    m_Localized: Experta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943426
+    m_Localized: '{0} aportes'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943427
+    m_Localized: '{0} aporte'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943428
+    m_Localized: faltan {0} para la siguiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943429
+    m_Localized: falta {0} para la siguiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943430
+    m_Localized: "Reputaci\xF3n {0}. {1}. Toca para ver c\xF3mo funciona."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943431
+    m_Localized: "Tus avisos cuentan \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943432
+    m_Localized: "\xA1Ahora eres {0}!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943433
+    m_Localized: Eres {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943434
+    m_Localized: "Cuanta m\xE1s reputaci\xF3n, m\xE1s pesan tus avisos de precio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943435
+    m_Localized: '{0} de {1} aportes'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943436
+    m_Localized: "{0} aportes: has llegado a lo m\xE1s alto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943437
+    m_Localized: Desde {0} aportes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943438
+    m_Localized: Al empezar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943439
+    m_Localized: Entendido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943440
+    m_Localized: "Tu reputaci\xF3n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

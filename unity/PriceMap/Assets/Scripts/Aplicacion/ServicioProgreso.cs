@@ -7,7 +7,7 @@ using PriceMap.Dominio;
 namespace PriceMap.Aplicacion
 {
     /// <summary>
-    /// Monedas, XP y nivel del cliente con sesión (historia 4.11; FR48, FR49), leídos de «usuarios/&lt;uid&gt;». Es el saldo
+    /// Monedas, XP, nivel y aportes (reputación, historia 5.4) del cliente con sesión (historia 4.11; FR48, FR49), leídos de «usuarios/&lt;uid&gt;». Es el saldo
     /// del servidor: una foto con escrituras del móvil aún por enviar (un lote en la cola) no cuenta hasta que se confirma.
     /// Sin sesión o con una cuenta de negocio, todo a 0 y sin escucha.
     /// Historia 5.1: también lo comprado («compras», mapa id → hora del servidor) y lo equipado («equipados», tipo → id);
@@ -24,7 +24,7 @@ namespace PriceMap.Aplicacion
         bool cerrado, vistoServidor;
 
         // Lo último del servidor
-        long monedasServidor, xpServidor;
+        long monedasServidor, xpServidor, aportesServidor;
         readonly HashSet<string> comprasServidor = new HashSet<string>();
         readonly Dictionary<TipoCosmetico, string> equipadosServidor = new Dictionary<TipoCosmetico, string>();
         // Lo del móvil que el servidor aún no ha visto (confirmado: ya respondió bien; se quita con la siguiente foto)
@@ -36,6 +36,13 @@ namespace PriceMap.Aplicacion
         public long Monedas { get; private set; }
         public long Xp { get; private set; }
         public Nivel Nivel => Nivel.De(Xp);
+        /// <summary>
+        /// Aportes de precio del cliente (historia 5.4): el contador «aportes» de «usuarios/&lt;uid&gt;», que sube de uno en
+        /// uno en el lote de cada aporte (las valoraciones no cuentan). Como el saldo, es lo que dice el servidor.
+        /// </summary>
+        public long Aportes { get; private set; }
+        /// <summary>Nueva, Fiable o Experta según los aportes; nunca baja.</summary>
+        public Reputacion Reputacion => ReglaReputacion.De(Aportes);
         /// <summary>XP dentro del nivel (de <see cref="ParametrosNegocio.XpPorNivel"/>).</summary>
         public int Progreso => Nivel.Progreso;
         /// <summary>Ids de lo comprado (sin las clásicas, que son de todos), con lo que está por confirmar.</summary>
@@ -174,7 +181,7 @@ namespace PriceMap.Aplicacion
         {
             sesion++;
             uidSesion = null;
-            monedasServidor = 0; xpServidor = 0;
+            monedasServidor = 0; xpServidor = 0; aportesServidor = 0;
             comprasServidor.Clear(); equipadosServidor.Clear();
             comprasPendientes.Clear(); equiposPendientes.Clear();
             Publicar();
@@ -197,12 +204,13 @@ namespace PriceMap.Aplicacion
             if (!doc.Existe)
             {
                 if (doc.DelMovil) return;
-                monedasServidor = 0; xpServidor = 0; comprasServidor.Clear(); equipadosServidor.Clear();
+                monedasServidor = 0; xpServidor = 0; aportesServidor = 0; comprasServidor.Clear(); equipadosServidor.Clear();
             }
             else
             {
                 monedasServidor = Numero(doc.Campos, "monedas");
                 xpServidor = Numero(doc.Campos, "xp");
+                aportesServidor = Numero(doc.Campos, "aportes");
                 LeerCompras(doc.Campos);
                 LeerEquipados(doc.Campos);
             }
@@ -256,9 +264,9 @@ namespace PriceMap.Aplicacion
 
             long monedas = Math.Max(0, monedasServidor - gastado);
             var ordenadas = compras.OrderBy(c => c, StringComparer.Ordinal).ToArray();
-            var firma = monedas + "|" + xpServidor + "|" + string.Join(",", ordenadas) + "|"
+            var firma = monedas + "|" + xpServidor + "|" + aportesServidor + "|" + string.Join(",", ordenadas) + "|"
                 + string.Join(",", equipados.OrderBy(e => e.Key).Select(e => e.Value));
-            Monedas = monedas; Xp = xpServidor;
+            Monedas = monedas; Xp = xpServidor; Aportes = aportesServidor;
             Compras = ordenadas; Equipados = equipados;
             if (firma == publicado) return;
             publicado = firma;

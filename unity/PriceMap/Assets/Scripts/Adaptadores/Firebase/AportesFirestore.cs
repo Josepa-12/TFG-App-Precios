@@ -26,7 +26,7 @@ namespace PriceMap.Adaptadores.Firebase
                 (ServicioVisitas.Coleccion(uid) + "/" + visita.Id, new Dictionary<string, object> {
                     ["aporteHecho"] = true, ["aporteId"] = aporte.Id, ["estado"] = "respondida" })
             };
-            AnadirRecompensa(lote, uid, ColeccionAportes, aporte.Id, recompensa);
+            AnadirRecompensa(lote, uid, ColeccionAportes, aporte.Id, recompensa, contarAporte: true);
             return almacen.EscribirLote(lote);
         }
 
@@ -34,14 +34,20 @@ namespace PriceMap.Adaptadores.Firebase
         public const string CampoRecompensaColeccion = "recompensaColeccion", CampoRecompensaId = "recompensaId";
         public const string ColeccionAportes = "aportes", ColeccionValoraciones = "valoraciones";
 
-        // Monedas y XP con incremento atómico, en el mismo lote: solo cuentan si el servidor lo acepta (también en cola)
+        /// <summary>5.4: contador de aportes de precio de «usuarios/&lt;uid&gt;» (la reputación sale de él).</summary>
+        public const string CampoAportes = "aportes";
+
+        // Monedas y XP con incremento atómico, en el mismo lote: solo cuentan si el servidor lo acepta (también en cola).
+        // 5.4: el lote de un aporte de precio sube además «aportes» en 1 (con o sin recompensa; nombra la copia privada nueva).
         static void AnadirRecompensa(List<(string ruta, IReadOnlyDictionary<string, object> campos)> lote, string uid,
-            string coleccion, string id, Recompensa recompensa)
+            string coleccion, string id, Recompensa recompensa, bool contarAporte)
         {
-            if (recompensa == null || recompensa.Monedas <= 0 || recompensa.Xp <= 0) return;
-            lote.Add((ServicioCuentas.RutaUsuario(uid), new Dictionary<string, object> {
-                ["monedas"] = new Incremento(recompensa.Monedas), ["xp"] = new Incremento(recompensa.Xp),
-                [CampoRecompensaColeccion] = coleccion, [CampoRecompensaId] = id }));
+            bool premio = recompensa != null && recompensa.Monedas > 0 && recompensa.Xp > 0;
+            if (!premio && !contarAporte) return;
+            var campos = new Dictionary<string, object> { [CampoRecompensaColeccion] = coleccion, [CampoRecompensaId] = id };
+            if (premio) { campos["monedas"] = new Incremento(recompensa.Monedas); campos["xp"] = new Incremento(recompensa.Xp); }
+            if (contarAporte) campos[CampoAportes] = new Incremento(1);
+            lote.Add((ServicioCuentas.RutaUsuario(uid), campos));
         }
         public System.IDisposable EscucharPendientes(string uid, System.Action<Resultado<IReadOnlyList<CopiaAporte>>> alCambiar)
         {
@@ -101,7 +107,7 @@ namespace PriceMap.Adaptadores.Firebase
                 (ServicioCuentas.RutaUsuario(uid) + "/valoraciones/" + valoracion.Id, privado),
                 (ServicioVisitas.Coleccion(uid) + "/" + visita.Id, new Dictionary<string, object> { ["valoracionId"] = valoracion.Id })
             };
-            AnadirRecompensa(lote, uid, ColeccionValoraciones, valoracion.Id, recompensa);
+            AnadirRecompensa(lote, uid, ColeccionValoraciones, valoracion.Id, recompensa, contarAporte: false);
             return almacen.EscribirLote(lote);
         }
     }

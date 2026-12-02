@@ -3542,10 +3542,116 @@
     color: var(--color-accent-text);
 }
 
-/* Sitio para el nivel y la reputación (épicas 4 y 5): sin dibujar */
+/* Sitio para la reputación (historia 5.4): la etiqueta, solo con cuenta de cliente */
 .perfil__progreso {
     flex-shrink: 0;
-    height: 0;
+}
+
+/* Reputación (historia 5.4, maqueta A): escudo, nombre y detalle; toda ella es el botón */
+.icono-reputacion {
+    --rep-color: var(--color-accent);
+    --rep-marca: var(--color-surface);
+    flex-shrink: 0;
+}
+
+.reputacion-etiqueta {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 48px;
+    margin: 0 0 var(--espacio-4) 0;
+    padding: var(--espacio-2) var(--espacio-4);
+    border-radius: 24px;
+    border-width: 1px;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+}
+
+.reputacion-etiqueta__icono {
+    width: 28px;
+    height: 28px;
+    margin-right: var(--espacio-3);
+}
+
+.reputacion-etiqueta__cuerpo {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.reputacion-etiqueta__nombre,
+.reputacion-etiqueta__detalle {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+.reputacion-etiqueta__nombre {
+    color: var(--color-text);
+}
+
+.reputacion-etiqueta__detalle {
+    color: var(--color-muted);
+}
+
+/* Hoja de la reputación */
+.reputacion-hoja__pista {
+    flex-shrink: 0;
+    height: 12px;
+    margin: var(--espacio-2) 0 var(--espacio-2) 0;
+    border-radius: var(--radio-xs);
+    background-color: var(--color-border);
+}
+
+.reputacion-hoja__barra {
+    height: 100%;
+    border-radius: var(--radio-xs);
+    background-color: var(--color-accent);
+}
+
+.reputacion-hoja__barra-texto {
+    flex-shrink: 0;
+    margin: 0 0 var(--espacio-4) 0;
+    padding: 0;
+    white-space: normal;
+    color: var(--color-muted);
+}
+
+.reputacion-hoja__escalones {
+    flex-shrink: 0;
+}
+
+.reputacion-hoja__escalon {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 48px;
+    margin: 0 0 var(--espacio-2) 0;
+    padding: var(--espacio-2) var(--espacio-3);
+    border-radius: var(--radio-perfil-tarjeta);
+    border-width: 1px;
+    border-color: transparent;
+}
+
+.reputacion-hoja__escalon--actual {
+    border-color: var(--color-accent);
+    background-color: var(--color-surface-2);
+}
+
+.reputacion-hoja__icono {
+    width: 24px;
+    height: 24px;
+    margin-right: var(--espacio-3);
+}
+
+.reputacion-hoja__escalon-texto {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    color: var(--color-text);
 }
 
 .perfil__seccion {
@@ -4175,6 +4281,12 @@
 .recompensa__pista { height: 12px; flex-shrink: 0; background-color: var(--color-border); border-radius: var(--radio-xs); }
 .recompensa__barra { height: 100%; background-color: var(--color-accent); border-radius: var(--radio-xs); }
 .recompensa__subes { margin-top: var(--espacio-5); align-self: center; color: var(--color-text); background-color: var(--color-surface-2); border-width: 1px; border-color: var(--color-border); border-radius: 999px; padding: var(--espacio-1) var(--espacio-3); }
+.recompensa__reputacion { flex-direction: row; align-items: center; flex-shrink: 0; align-self: center; margin-top: var(--espacio-5); padding: var(--espacio-3) var(--espacio-4); background-color: var(--color-surface-2); border-width: 1px; border-color: var(--color-border); border-radius: var(--radio-perfil-tarjeta); }
+.recompensa__reputacion-icono { --rep-color: var(--color-accent); --rep-marca: var(--color-surface-2); width: 32px; height: 32px; margin-right: var(--espacio-3); flex-shrink: 0; }
+.recompensa__reputacion-textos { flex-shrink: 1; }
+.recompensa__reputacion-textos Label { -unity-text-align: middle-left; margin: 0; }
+.recompensa__ahora { color: var(--color-text); }
+.recompensa__avisos { color: var(--color-muted); }
 .recompensa__pendiente { margin-top: var(--espacio-4); color: var(--color-muted); }
 .recompensa__pie { flex-shrink: 0; padding: var(--espacio-4) var(--espacio-5) var(--espacio-5) var(--espacio-5); }
 .recompensa__volver { white-space: normal; }
