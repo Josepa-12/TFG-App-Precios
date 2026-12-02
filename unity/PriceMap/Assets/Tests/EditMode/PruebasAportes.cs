@@ -121,7 +121,7 @@ namespace PriceMap.Tests.EditMode
             s.HasIdo(true); s.Elegir("sesion@con-bono"); await s.Confirmar(); await s.Confirmar();
             Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.IsNull(servicio.PreguntaAbierta);
             Assert.AreEqual(1, respondidas); Assert.AreEqual(1, creados); Assert.AreEqual("confirmacion", aporte.Tipo);
-            Assert.AreEqual(3, almacen.Escrituras.Count);
+            Assert.AreEqual(4, almacen.Escrituras.Count);
             var publico = almacen.Escrituras[0]; var privado = almacen.Escrituras[1]; var visita = almacen.Escrituras[2];
             CollectionAssert.AreEquivalent(new[] { "lugarId", "conceptoId", "forma", "importeCent", "creado" }, publico.campos.Keys);
             Assert.AreEqual("sesion@con-bono", publico.campos["conceptoId"]); Assert.AreEqual(4000, publico.campos["importeCent"]);
@@ -169,7 +169,7 @@ namespace PriceMap.Tests.EditMode
             Assert.False(confirmar.IsCompleted); Assert.AreEqual(8000, msEspera); plazo.SetResult(true); await confirmar;
             Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.False(respuesta.Task.IsCompleted);
             respuesta.SetResult(Resultado<bool>.Exito(true)); await Task.Yield();
-            Assert.AreEqual("respondida", Estado(IdHoy)); Assert.AreEqual(3, almacen.Escrituras.Count);
+            Assert.AreEqual("respondida", Estado(IdHoy)); Assert.AreEqual(4, almacen.Escrituras.Count);
         }
         [Test] public async Task LoteAtomico_NingunaEscuchaVeMedioLote()
         {
@@ -217,7 +217,7 @@ namespace PriceMap.Tests.EditMode
             await LlegarAValorar(s); int desde = almacen.Escrituras.Count; await s.Valorar(Puntuacion(4));
             Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.AreEqual(1, valoradas);
             var valoracionEscrituras = almacen.Escrituras.Skip(desde).ToList();
-            Assert.AreEqual(3, valoracionEscrituras.Count);
+            Assert.AreEqual(4, valoracionEscrituras.Count);
             var publico = valoracionEscrituras[0]; var privado = valoracionEscrituras[1]; var visita = valoracionEscrituras[2];
             Assert.AreEqual("lugares/clinica-areas/valoraciones/" + valoracion.Id, publico.ruta);
             Assert.AreEqual("usuarios/" + Uid + "/valoraciones/" + valoracion.Id, privado.ruta);
@@ -356,7 +356,7 @@ namespace PriceMap.Tests.EditMode
             s.HasIdo(true); Assert.AreEqual(PasoPregunta.Tramo, s.Flujo.Paso);
             await s.ElegirTramo(indice); await s.ElegirTramo(indice);
             Assert.AreEqual(PasoPregunta.Valorar, s.Flujo.Paso); s.Saltar(); Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.IsNull(servicio.PreguntaAbierta); Assert.AreEqual(1, respondidas);
-            Assert.AreEqual("tramo", aporte.Tipo); Assert.AreEqual(3, almacen.Escrituras.Count);
+            Assert.AreEqual("tramo", aporte.Tipo); Assert.AreEqual(4, almacen.Escrituras.Count);
             var publico = almacen.Escrituras[0]; var privado = almacen.Escrituras[1]; var visita = almacen.Escrituras[2];
             CollectionAssert.AreEquivalent(new[] { "lugarId", "conceptoId", "forma", "minCent", "maxCent", "creado" }, publico.campos.Keys);
             Assert.AreEqual("tramo", publico.campos["forma"]); Assert.AreEqual("gasto-persona", publico.campos["conceptoId"]);
@@ -494,7 +494,7 @@ namespace PriceMap.Tests.EditMode
             Assert.False(confirmar.IsCompleted); Assert.AreEqual(8000, msEspera); plazo.SetResult(true); await confirmar;
             Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.False(respuesta.Task.IsCompleted);
             respuesta.SetResult(Resultado<bool>.Exito(true)); await Task.Yield();
-            Assert.AreEqual("respondida", Estado(IdHoy)); Assert.AreEqual(3, almacen.Escrituras.Count);
+            Assert.AreEqual("respondida", Estado(IdHoy)); Assert.AreEqual(4, almacen.Escrituras.Count);
         }
         [Test] public async Task Otro_RechazoTrasPlazo_DescartaLaVisita()
         {
@@ -550,7 +550,7 @@ namespace PriceMap.Tests.EditMode
             s.HasIdo(true); s.OtroPrecio(); await s.EnviarOtro(cent); await s.EnviarOtro(cent);
             Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso);
             Assert.AreEqual(1, respondidas); Assert.AreEqual(1, creados); Assert.AreEqual(tipo, aporte.Tipo);
-            Assert.AreEqual(3, almacen.Escrituras.Count);
+            Assert.AreEqual(4, almacen.Escrituras.Count);
             Assert.AreEqual(cent, almacen.Escrituras[0].campos["importeCent"]); Assert.AreEqual("fijo", almacen.Escrituras[0].campos["forma"]);
             CollectionAssert.AreEquivalent(new[] { "lugarId", "conceptoId", "forma", "importeCent", "creado" }, almacen.Escrituras[0].campos.Keys);
             Assert.False(almacen.Escrituras[1].campos.ContainsKey("tipo"));
@@ -636,7 +636,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("Corte de pelo", s.Flujo.SugeridoElegido.Nombre); Assert.AreEqual("servicio", s.Flujo.SugeridoElegido.Unidad);
             await s.EnviarOtro(1400); await s.EnviarOtro(1400);
             Assert.AreEqual(PasoPregunta.Gracias, s.Flujo.Paso); Assert.AreEqual(1, respondidas); Assert.AreEqual(1, creados);
-            Assert.AreEqual("pionero", aporte.Tipo); Assert.AreEqual(3, almacen.Escrituras.Count);
+            Assert.AreEqual("pionero", aporte.Tipo); Assert.AreEqual(4, almacen.Escrituras.Count);
             var publico = almacen.Escrituras[0];
             CollectionAssert.AreEquivalent(new[] { "lugarId", "conceptoId", "forma", "importeCent", "creado" }, publico.campos.Keys);
             Assert.AreEqual("fijo", publico.campos["forma"]); Assert.AreEqual("corte-de-pelo", publico.campos["conceptoId"]);

@@ -10,7 +10,7 @@ namespace PriceMap.Adaptadores.Firebase
     /// Almacén de mentira (PC, editor y captura de pruebas; historia 3.4): los documentos viven en memoria mientras dura la
     /// app y nunca tocan Firebase. Responde al momento y como si fuera el servidor (DelMovil falso): Escuchar avisa ya con el
     /// documento de ahora y Escribir avisa a quien escucha antes de acabar. HoraServidor se guarda como la hora UTC de ahora
-    /// y los números enteros como long, igual que al leer de Firestore.
+    /// y los números enteros como long, igual que al leer de Firestore. Un Incremento suma al número guardado (historia 4.11).
     /// </summary>
     public sealed class AlmacenEnMemoria : IAlmacen
     {
@@ -70,7 +70,7 @@ namespace PriceMap.Adaptadores.Firebase
             var ahora = DateTime.UtcNow;
             var preparados = escrituras.Select(e => {
                 var campos = new Dictionary<string, object>();
-                Juntar(campos, e.campos, ahora);
+                Juntar(campos, e.campos, ahora, sumar: false);
                 return (e.ruta, campos);
             }).ToArray();
             if (ResponderLote != null)
@@ -191,7 +191,9 @@ namespace PriceMap.Adaptadores.Firebase
                 if (r == ruta && !escucha.Parada) alCambiar(Resultado<Documento>.Exito(Ver(ruta)));
         }
 
-        static void Juntar(Dictionary<string, object> destino, IReadOnlyDictionary<string, object> campos, DateTime? ahora = null)
+        // sumar = false (al preparar un lote): el incremento se queda tal cual hasta juntarlo con el documento guardado
+        static void Juntar(Dictionary<string, object> destino, IReadOnlyDictionary<string, object> campos, DateTime? ahora = null,
+            bool sumar = true)
         {
             foreach (var par in campos)
             {
@@ -199,11 +201,25 @@ namespace PriceMap.Adaptadores.Firebase
                 {
                     if (!(destino.TryGetValue(par.Key, out var antes) && antes is Dictionary<string, object> dentro))
                         destino[par.Key] = dentro = new Dictionary<string, object>();
-                    Juntar(dentro, mapa, ahora);
+                    Juntar(dentro, mapa, ahora, sumar);
+                }
+                else if (par.Value is Incremento inc)
+                {
+                    if (!sumar) destino[par.Key] = inc;
+                    else destino[par.Key] = Sumar(destino.TryGetValue(par.Key, out var antes) ? antes : null, inc);
                 }
                 else destino[par.Key] = Valor(par.Value, ahora);
             }
         }
+
+        // Como Firestore: sobre un número suma; ausente o no numérico, vale el incremento
+        static object Sumar(object antes, Incremento inc) => antes switch
+        {
+            long n => n + inc.Cantidad,
+            double d => d + inc.Cantidad,
+            Incremento previo => new Incremento(previo.Cantidad + inc.Cantidad),
+            _ => inc.Cantidad,
+        };
 
         static object Valor(object valor, DateTime? ahora = null)
         {

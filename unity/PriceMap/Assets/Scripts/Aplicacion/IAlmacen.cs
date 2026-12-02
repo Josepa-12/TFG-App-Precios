@@ -8,8 +8,9 @@ namespace PriceMap.Aplicacion
     /// Puerto de los datos en la nube (historia 3.2), con su copia en el móvil para cuando no hay conexión (AD-8). Las rutas
     /// son de documento («usuarios/abc»). Los fallos llegan con un código de ErroresServidor, nunca como excepción, y todo
     /// responde en el hilo principal. Si el servidor no está Listo, falla con NoDisponible.
-    /// Valores de los campos: texto, número (int, long, float, double), bool, DateTime (UTC), HoraServidor, null, listas y
-    /// mapas de lo anterior (en las listas, ni HoraServidor ni otra lista); al leer, los números llegan como long o double.
+    /// Valores de los campos: texto, número (int, long, float, double), bool, DateTime (UTC), HoraServidor, Incremento, null,
+    /// listas y mapas de lo anterior (en las listas, ni HoraServidor, ni Incremento, ni otra lista); al leer, los números
+    /// llegan como long o double.
     /// </summary>
     public interface IAlmacen
     {
@@ -94,6 +95,17 @@ namespace PriceMap.Aplicacion
     {
         public static readonly HoraServidor Ahora = new HoraServidor();
         HoraServidor() { }
+    }
+
+    /// <summary>
+    /// Valor de un campo que suma el servidor al que ya tiene (historia 4.11: monedas y XP), de forma atómica; un campo
+    /// ausente o que no es un número cuenta como 0. No vale dentro de una lista.
+    /// </summary>
+    public sealed class Incremento
+    {
+        public long Cantidad { get; }
+        public Incremento(long cantidad) { Cantidad = cantidad; }
+        public override string ToString() => "+" + Cantidad;
     }
 
     /// <summary>Códigos de error del servidor (Resultado.Error); la UI los traduce a texto.</summary>

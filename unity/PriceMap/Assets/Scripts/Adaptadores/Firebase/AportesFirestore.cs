@@ -9,7 +9,9 @@ namespace PriceMap.Adaptadores.Firebase
     {
         readonly IAlmacen almacen;
         public AportesFirestore(IAlmacen almacen) { this.almacen = almacen; }
-        public Task<Resultado<bool>> Crear(string uid, Visita visita, Aporte aporte)
+        public Task<Resultado<bool>> Crear(string uid, Visita visita, Aporte aporte) => Crear(uid, visita, aporte, null);
+
+        public Task<Resultado<bool>> Crear(string uid, Visita visita, Aporte aporte, Recompensa recompensa)
         {
             if (string.IsNullOrWhiteSpace(uid) || uid.Contains("/") || visita == null || aporte == null || visita.LugarId != aporte.LugarId)
                 return Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.NoValido));
@@ -18,12 +20,28 @@ namespace PriceMap.Adaptadores.Firebase
             if (aporte.EsTramo) { publico["minCent"] = aporte.MinCent.Value; publico["maxCent"] = aporte.MaxCent; }
             else publico["importeCent"] = aporte.ImporteCent;
             var privado = new Dictionary<string, object>(publico) { ["visitaId"] = visita.Id };
-            return almacen.EscribirLote(new (string ruta, IReadOnlyDictionary<string, object> campos)[] {
+            var lote = new List<(string ruta, IReadOnlyDictionary<string, object> campos)> {
                 ("lugares/" + aporte.LugarId + "/aportes/" + aporte.Id, publico),
                 (ServicioCuentas.RutaUsuario(uid) + "/aportes/" + aporte.Id, privado),
                 (ServicioVisitas.Coleccion(uid) + "/" + visita.Id, new Dictionary<string, object> {
                     ["aporteHecho"] = true, ["aporteId"] = aporte.Id, ["estado"] = "respondida" })
-            });
+            };
+            AnadirRecompensa(lote, uid, ColeccionAportes, aporte.Id, recompensa);
+            return almacen.EscribirLote(lote);
+        }
+
+        /// <summary>4.11: campos de «usuarios/&lt;uid&gt;» que nombran la copia privada nueva del lote con la recompensa.</summary>
+        public const string CampoRecompensaColeccion = "recompensaColeccion", CampoRecompensaId = "recompensaId";
+        public const string ColeccionAportes = "aportes", ColeccionValoraciones = "valoraciones";
+
+        // Monedas y XP con incremento atómico, en el mismo lote: solo cuentan si el servidor lo acepta (también en cola)
+        static void AnadirRecompensa(List<(string ruta, IReadOnlyDictionary<string, object> campos)> lote, string uid,
+            string coleccion, string id, Recompensa recompensa)
+        {
+            if (recompensa == null || recompensa.Monedas <= 0 || recompensa.Xp <= 0) return;
+            lote.Add((ServicioCuentas.RutaUsuario(uid), new Dictionary<string, object> {
+                ["monedas"] = new Incremento(recompensa.Monedas), ["xp"] = new Incremento(recompensa.Xp),
+                [CampoRecompensaColeccion] = coleccion, [CampoRecompensaId] = id }));
         }
         public System.IDisposable EscucharPendientes(string uid, System.Action<Resultado<IReadOnlyList<CopiaAporte>>> alCambiar)
         {
@@ -71,12 +89,20 @@ namespace PriceMap.Adaptadores.Firebase
             }
         }
 
-        public Task<Resultado<bool>> Valorar(string uid, Visita visita, Valoracion valoracion)
+        public Task<Resultado<bool>> Valorar(string uid, Visita visita, Valoracion valoracion) => Valorar(uid, visita, valoracion, null);
+
+        public Task<Resultado<bool>> Valorar(string uid, Visita visita, Valoracion valoracion, Recompensa recompensa)
         {
-            if (string.IsNullOrWhiteSpace(uid) || visita == null || valoracion == null || visita.LugarId != valoracion.LugarId) return Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.NoValido));
+            if (string.IsNullOrWhiteSpace(uid) || uid.Contains("/") || visita == null || valoracion == null || visita.LugarId != valoracion.LugarId) return Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.NoValido));
             var publico = new Dictionary<string, object> { ["lugarId"] = valoracion.LugarId, ["criterios"] = new Dictionary<string, object>(valoracion.Criterios.ToDictionary(x => x.Key, x => (object)x.Value)), ["creado"] = HoraServidor.Ahora };
             var privado = new Dictionary<string, object>(publico) { ["visitaId"] = visita.Id };
-            return almacen.EscribirLote(new[] { ("lugares/" + valoracion.LugarId + "/valoraciones/" + valoracion.Id, (IReadOnlyDictionary<string, object>)publico), (ServicioCuentas.RutaUsuario(uid) + "/valoraciones/" + valoracion.Id, (IReadOnlyDictionary<string, object>)privado), (ServicioVisitas.Coleccion(uid) + "/" + visita.Id, (IReadOnlyDictionary<string, object>)new Dictionary<string, object> { ["valoracionId"] = valoracion.Id }) });
+            var lote = new List<(string ruta, IReadOnlyDictionary<string, object> campos)> {
+                ("lugares/" + valoracion.LugarId + "/valoraciones/" + valoracion.Id, publico),
+                (ServicioCuentas.RutaUsuario(uid) + "/valoraciones/" + valoracion.Id, privado),
+                (ServicioVisitas.Coleccion(uid) + "/" + visita.Id, new Dictionary<string, object> { ["valoracionId"] = valoracion.Id })
+            };
+            AnadirRecompensa(lote, uid, ColeccionValoraciones, valoracion.Id, recompensa);
+            return almacen.EscribirLote(lote);
         }
     }
 }

@@ -9,6 +9,14 @@ namespace PriceMap.Aplicacion
         Task<Resultado<bool>> Crear(string uid, Visita visita, Aporte aporte);
         Task<Resultado<bool>> Valorar(string uid, Visita visita, Valoracion valoracion);
         /// <summary>
+        /// 4.11: como <see cref="Crear(string, Visita, Aporte)"/>, y en el mismo lote suma la recompensa a «usuarios/&lt;uid&gt;»
+        /// (solo cuenta si el servidor acepta el lote). Por defecto, sin recompensa.
+        /// </summary>
+        Task<Resultado<bool>> Crear(string uid, Visita visita, Aporte aporte, Recompensa recompensa) => Crear(uid, visita, aporte);
+        /// <summary>4.11: como <see cref="Valorar(string, Visita, Valoracion)"/>, con la recompensa en el mismo lote.</summary>
+        Task<Resultado<bool>> Valorar(string uid, Visita visita, Valoracion valoracion, Recompensa recompensa) =>
+            Valorar(uid, visita, valoracion);
+        /// <summary>
         /// 4.9b: escucha las copias privadas de los aportes del usuario, con cuáles siguen por enviar, hasta Dispose; tras un
         /// fallo deja de avisar. Por defecto no escucha nada (null).
         /// </summary>

@@ -381,9 +381,34 @@ namespace PriceMap.Tests.EditMode
                 cuentas.Aportes.HasIdo(true);
                 Assert.AreEqual(PasoPregunta.Pionero, cuentas.Aportes.Flujo.Paso);
                 Assert.IsNotEmpty(cuentas.Aportes.Flujo.Sugeridos);
+
+                // 4.11: Componer crea el progreso y pasa a los aportes los públicos y el lugar con ellos
+                Assert.IsNotNull(cuentas.Progreso);
+                var sugerido = cuentas.Aportes.Flujo.Sugeridos[0].Id;
+                almacen.Poner("lugares/chemabarber/aportes/Abc12345678901234567", new Dictionary<string, object>
+                {
+                    ["lugarId"] = "chemabarber", ["conceptoId"] = sugerido, ["forma"] = "fijo",
+                    ["importeCent"] = 1200L, ["creado"] = System.DateTime.UtcNow.AddMinutes(-5),
+                });
+                // Sin interfaz la pantalla no lo guarda: el ServicioAportesLugares de Componer es el que usa el lugar
+                var conAportes = (System.Delegate)typeof(ServicioLugares).GetField("conAportes",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(lugares);
+                var aportesLugares = (ServicioAportesLugares)conAportes.Target;
+                aportesLugares.Actualizar(null, null, 0, "chemabarber");
+                Assert.AreEqual(1, aportesLugares.De("chemabarber").Count);
+                cuentas.Aportes.ElegirSugerido(sugerido);
+                // La pantalla cierra el «Gracias» (y olvida la recompensa) al momento: se mira al crearse el aporte
+                Recompensa ganada = null;
+                var servicioAportes = cuentas.Aportes;
+                servicioAportes.AporteCreado += _ => ganada = servicioAportes.Recompensa;
+                var envio = servicioAportes.EnviarOtro(1400);
+                Assert.IsTrue(envio.IsCompleted);
+                Assert.IsNotNull(ganada);
+                Assert.IsFalse(ganada.Pionero, "Ya había un aporte público de ese concepto.");
             }
             finally
             {
+                cuentas?.Progreso?.Dispose();
                 cuentas?.Aportes?.Dispose();
                 cuentas?.Visitas?.Dispose();
                 navegacion?.Terminar();

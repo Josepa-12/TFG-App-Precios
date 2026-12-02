@@ -22,6 +22,7 @@ namespace PriceMap.Adaptadores.Firebase
             string _ => valor,
             bool _ or int _ or long _ or float _ or double _ => valor,
             HoraServidor _ => FieldValue.ServerTimestamp,
+            Incremento i => FieldValue.Increment(i.Cantidad),
             DateTime d => Timestamp.FromDateTime(d.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(d, DateTimeKind.Utc) : d.ToUniversalTime()),
             IDictionary mapa => mapa.Keys.Cast<object>().ToDictionary(
                 c => c as string ?? throw new ArgumentException("Mapa con claves que no son texto"), c => AFirestore(mapa[c])),
@@ -30,9 +31,11 @@ namespace PriceMap.Adaptadores.Firebase
             _ => throw new ArgumentException("Valor que Firestore no guarda: " + valor.GetType().Name),
         };
 
-        // Firestore no admite, dentro de una lista, otra lista ni la hora del servidor
+        // Firestore no admite, dentro de una lista, otra lista, la hora del servidor ni un incremento
         static object DeLista(object valor)
         {
+            if (valor is Incremento)
+                throw new ArgumentException("Valor que Firestore no guarda en una lista: " + valor.GetType().Name);
             var v = AFirestore(valor);
             if (valor is HoraServidor || v is List<object>)
                 throw new ArgumentException("Valor que Firestore no guarda en una lista: " + valor.GetType().Name);

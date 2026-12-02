@@ -33,6 +33,29 @@ namespace PriceMap.Dominio
         // Pastillas con precios ya aportados en «otro precio» (historia 4.10, parte 3; FR25)
         /// <summary>Importes ya aportados que se ofrecen como mucho encima de la regla.</summary>
         public const int PastillasMaximo = 3;
+        // Monedas, XP y nivel (historia 4.11; FR48, FR49)
+        /// <summary>Confirmar el precio mostrado: monedas y XP.</summary>
+        public const int RecompensaConfirmarMonedas = 10;
+        public const int RecompensaConfirmarXp = 15;
+        /// <summary>Monedas extra por confirmar un precio «podría haber cambiado».</summary>
+        public const int RecompensaExtraPodriaMonedas = 5;
+        /// <summary>Monedas extra por confirmar un precio «antiguo».</summary>
+        public const int RecompensaExtraAntiguoMonedas = 10;
+        /// <summary>Decir un precio distinto del mostrado.</summary>
+        public const int RecompensaDistintoMonedas = 15;
+        public const int RecompensaDistintoXp = 20;
+        /// <summary>Primer precio de un concepto en ese lugar.</summary>
+        public const int RecompensaPioneroMonedas = 25;
+        public const int RecompensaPioneroXp = 30;
+        /// <summary>Valorar el lugar (en su propio lote).</summary>
+        public const int RecompensaValorarMonedas = 5;
+        public const int RecompensaValorarXp = 10;
+        /// <summary>Lo más que dejan subir las reglas de Firestore en un lote (igual que en firestore.rules).</summary>
+        public const int RecompensaTopeMonedas = 35;
+        public const int RecompensaTopeXp = 40;
+        /// <summary>XP de cada nivel: nivel = 1 + xp / 150.</summary>
+        public const int XpPorNivel = 150;
+
         /// <summary>Percentil del precio «desde» con aportes fijos.</summary>
         public const int PercentilDesde = 15;
         /// <summary>Percentiles de un rango (bajo y alto).</summary>

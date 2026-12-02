@@ -48,15 +48,42 @@ service cloud.firestore {
         && datos.ajustes.get('animacionesReducir', 'sistema') in ['sistema', 'si', 'no']);
     }
 
-    // Documento de cada usuario (historia 3.4): solo su dueño. El tipo no cambia nunca, y
-    // «creado», «monedas» y «xp» tampoco al actualizar (la épica 5 abrirá el incremento de monedas).
-    // Borrarlo sigue permitido (RGPD, historia 3.5): ver el resquicio en LEEME.md.
+    // Documento de cada usuario (historia 3.4): solo su dueño. El tipo y «creado» no cambian nunca.
+    // «monedas» y «xp» solo suben con una recompensa (historia 4.11). Borrarlo sigue permitido
+    // (RGPD, historia 3.5): ver el resquicio en LEEME.md.
     match /usuarios/{uid} {
       allow read, delete: if esDueno(uid);
       allow create: if esDueno(uid) && creacionValida(request.resource.data);
       allow update: if esDueno(uid)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tipo', 'creado', 'monedas', 'xp'])
-        && ajustesValidos(request.resource.data);
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tipo', 'creado'])
+        && ajustesValidos(request.resource.data)
+        && (!request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(['monedas', 'xp', 'recompensaColeccion', 'recompensaId'])
+            || recompensaValida(uid));
+    }
+
+    // Recompensa (historia 4.11): un cliente sube monedas y XP entre +1 y el tope por lote
+    // (+35 monedas, +40 XP; un campo ausente vale 0, nunca bajan), y solo si en el mismo lote
+    // nace la copia privada del aporte o la valoración que nombra (no existía antes y sí después):
+    // así no se reutiliza un aporte ni se sube sin aportar.
+    function recompensaValida(uid) {
+      let antes = resource.data;
+      let d = request.resource.data;
+      return esCliente() && antes.get('tipo', null) == 'cliente'
+        && d.get('monedas', 0) is int && d.get('xp', 0) is int
+        && antes.get('monedas', 0) is int && antes.get('xp', 0) is int
+        && d.get('monedas', 0) - antes.get('monedas', 0) >= 1
+        && d.get('monedas', 0) - antes.get('monedas', 0) <= 35
+        && d.get('xp', 0) - antes.get('xp', 0) >= 1
+        && d.get('xp', 0) - antes.get('xp', 0) <= 40
+        && d.get('recompensaColeccion', null) in ['aportes', 'valoraciones']
+        && d.get('recompensaId', null) is string
+        && d.recompensaId.matches('^[A-Za-z0-9]{20}$')
+        && copiaNueva(uid, d.recompensaColeccion, d.recompensaId);
+    }
+    function copiaNueva(uid, coleccion, id) {
+      return !exists(/databases/$(database)/documents/usuarios/$(uid)/$(coleccion)/$(id))
+        && existsAfter(/databases/$(database)/documents/usuarios/$(uid)/$(coleccion)/$(id));
     }
 
     // Solo subcolecciones con nombre: se elimina el comodín porque los «allow» se suman

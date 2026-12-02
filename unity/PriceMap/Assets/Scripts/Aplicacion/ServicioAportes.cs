@@ -50,10 +50,24 @@ namespace PriceMap.Aplicacion
         /// <summary>Ya resueltos en esta cuenta: un aviso por aporte, aunque llegue después otra foto con él por enviar.</summary>
         readonly System.Collections.Generic.HashSet<string> resueltos = new System.Collections.Generic.HashSet<string>();
 
+        // 4.11: lo que ve la app al enviar (aportes públicos del lugar y el lugar con ellos) para el pionero y el tramo
+        readonly Func<string, System.Collections.Generic.IReadOnlyList<AportePrecio>> aportesPublicos;
+        readonly Func<string, Lugar> conAportes;
+        /// <summary>
+        /// 4.11: lo ganado en la pregunta en curso (precio y, si la hubo, valoración), en cuanto se da por bueno el envío;
+        /// null si aún nada. Se olvida al cerrar o cambiar de pregunta.
+        /// </summary>
+        public Recompensa Recompensa { get; private set; }
+
+        /// <param name="aportesPublicos">4.11: aportes públicos que ve la app de un lugar (ServicioAportesLugares.De); sin él, ninguno.</param>
+        /// <param name="conAportes">4.11: el lugar con sus aportes (ServicioLugares.BuscarConAportes); sin él, la fila «Gasto por persona» no se ve.</param>
         public ServicioAportes(ServicioCuentas cuentas, ServicioVisitas visitas, IAportes aportes,
             Func<string, Lugar> buscar, Func<DateTime> reloj = null, Func<int, Task> esperar = null,
-            ICatalogoConceptos catalogo = null)
+            ICatalogoConceptos catalogo = null,
+            Func<string, System.Collections.Generic.IReadOnlyList<AportePrecio>> aportesPublicos = null,
+            Func<string, Lugar> conAportes = null)
         {
+            this.aportesPublicos = aportesPublicos; this.conAportes = conAportes;
             this.cuentas = cuentas; this.visitas = visitas; this.aportes = aportes; this.buscar = buscar; this.catalogo = catalogo;
             this.reloj = reloj ?? (() => DateTime.UtcNow); this.esperar = esperar ?? Task.Delay;
             cuentas.Aportes = this;
@@ -66,7 +80,7 @@ namespace PriceMap.Aplicacion
         void Sesion()
         {
             if (propietario != cuentas.Usuario?.Uid || !cuentas.EsCliente)
-            { sesion++; visita = null; Flujo = null; propietario = null; Error = null; Enviando = false; EnvioPendiente = false; pendientes.Clear(); Cambiado?.Invoke(); }
+            { sesion++; visita = null; Flujo = null; propietario = null; Error = null; Enviando = false; EnvioPendiente = false; Recompensa = null; pendientes.Clear(); Cambiado?.Invoke(); }
             Vigilar();
             Seguir();
         }
@@ -149,12 +163,12 @@ namespace PriceMap.Aplicacion
             if (abierta == null)
             {
                 if (Flujo?.Paso == PasoPregunta.Gracias || Flujo?.Paso == PasoPregunta.GraciasNoFui || Flujo?.Paso == PasoPregunta.Valorar) return;
-                visita = null; Flujo = null;
+                visita = null; Flujo = null; Recompensa = null;
             }
             else if (visita?.Id != abierta.Id || propietario != cuentas.Usuario?.Uid)
             {
                 var lugar = buscar(abierta.LugarId);
-                visita = abierta; propietario = cuentas.Usuario?.Uid; EnvioPendiente = false;
+                visita = abierta; propietario = cuentas.Usuario?.Uid; EnvioPendiente = false; Recompensa = null;
                 Flujo = lugar == null ? null : new FlujoPregunta(lugar, reloj(), Sugeridos(lugar));
                 Error = lugar == null ? ErroresServidor.NoEncontrado : null;
             }
@@ -222,14 +236,17 @@ namespace PriceMap.Aplicacion
         bool Terminada() => Flujo?.Paso == PasoPregunta.Gracias || Flujo?.Paso == PasoPregunta.GraciasNoFui;
         void Limpiar()
         {
-            visita = null; Flujo = null; Error = null; EnvioPendiente = false;
+            visita = null; Flujo = null; Error = null; EnvioPendiente = false; Recompensa = null;
             Cambiado?.Invoke();
         }
         public async Task Confirmar()
         {
             if (!Puede() || Flujo.Paso != PasoPregunta.TeCosto) return;
-            await EnviarPrecio(() => new Aporte(visita.LugarId, Flujo.Elegida.ConceptoId, Flujo.ImporteCent.Value), Flujo.Confirmar);
+            var frescura = FrescuraElegida();
+            await EnviarPrecio(() => (new Aporte(visita.LugarId, Flujo.Elegida.ConceptoId, Flujo.ImporteCent.Value),
+                ReglaRecompensa.Confirmar(frescura)), Flujo.Confirmar);
         }
+        EstadoFrescura? FrescuraElegida() => Flujo.Elegida?.Precio.Frescura?.Estado;
         public async Task EnviarOtro(int importeCent)
         {
             if (!Puede() || Flujo.Paso != PasoPregunta.OtroPrecio) return;
@@ -237,13 +254,35 @@ namespace PriceMap.Aplicacion
             bool pionero = Flujo.EsPionero;
             var tipo = pionero ? "pionero" : importeCent == Flujo.ImporteCent ? "confirmacion" : "distinto";
             var concepto = pionero ? Flujo.SugeridoElegido?.Id : Flujo.Elegida?.ConceptoId;
-            await EnviarPrecio(() => new Aporte(visita.LugarId, concepto, importeCent, tipo: tipo), Flujo.Enviado);
+            // 4.11: pionero de verdad solo si la app no ve ningún aporte público de ese concepto en el lugar
+            var recompensa = pionero ? ReglaRecompensa.DePionero(Publicos(visita.LugarId), concepto)
+                : tipo == "confirmacion" ? ReglaRecompensa.Confirmar(FrescuraElegida()) : ReglaRecompensa.Distinto();
+            await EnviarPrecio(() => (new Aporte(visita.LugarId, concepto, importeCent, tipo: tipo), recompensa), Flujo.Enviado);
         }
         /// <summary>Hostelería: el tramo de gasto por persona (índice en <see cref="TramoGasto.Todos"/>); un toque envía.</summary>
         public async Task ElegirTramo(int indice)
         {
             if (!Puede() || Flujo.Paso != PasoPregunta.Tramo) return;
-            await EnviarPrecio(() => Aporte.DeTramo(visita.LugarId, Flujo.ElegirTramo(indice)), Flujo.Enviado);
+            var lugarId = visita.LugarId;
+            await EnviarPrecio(() =>
+            {
+                var tramo = Flujo.ElegirTramo(indice);
+                return (Aporte.DeTramo(lugarId, tramo), ReglaRecompensa.DeTramo(tramo, FilaGasto(lugarId)));
+            }, Flujo.Enviado);
+        }
+        System.Collections.Generic.IReadOnlyList<AportePrecio> Publicos(string lugarId)
+        {
+            try { return aportesPublicos?.Invoke(lugarId) ?? Array.Empty<AportePrecio>(); }
+            catch { return Array.Empty<AportePrecio>(); }
+        }
+        // 4.11: el precio de la fila «Gasto por persona» del lugar con aportes (4.10b), si la hay
+        ValorPrecio? FilaGasto(string lugarId)
+        {
+            Lugar lugar;
+            try { lugar = conAportes?.Invoke(lugarId); }
+            catch { lugar = null; }
+            var fila = lugar?.Conceptos.FirstOrDefault(c => c.Id == TramoGasto.ConceptoGasto);
+            return fila == null ? (ValorPrecio?)null : CalculadoraPrecio.Calcular(fila.Fuentes, reloj()).Valor;
         }
         public async Task Valorar(System.Collections.Generic.IReadOnlyDictionary<string, int> criterios)
         {
@@ -254,13 +293,14 @@ namespace PriceMap.Aplicacion
             try { valoracion = new Valoracion(visita.LugarId, criterios); }
             catch (ArgumentException) { Error = ErroresServidor.NoValido; Cambiado?.Invoke(); return; }
             var uid = propietario; var v = visita; var turno = sesion;
+            var ganado = ReglaRecompensa.Valorar();
             Enviando = true; Error = null; Cambiado?.Invoke();
-            var envio = EnviarValoracion(uid, v, valoracion);
+            var envio = EnviarValoracion(uid, v, valoracion, ganado);
             var primero = await Task.WhenAny(envio, esperar(ParametrosNegocio.AporteEsperaSegundos * 1000));
             var resultado = primero == envio ? await envio : Resultado<bool>.Exito(true);
             if (cerrado || turno != sesion || cuentas.Usuario?.Uid != uid || !cuentas.EsCliente) return;
             Enviando = false;
-            if (resultado.Ok) { Flujo.Valorar(); Valorado?.Invoke(valoracion); }
+            if (resultado.Ok) { Recompensa = (Recompensa ?? Recompensa.Nada).Mas(ganado); Flujo.Valorar(); Valorado?.Invoke(valoracion); }
             else if (resultado.Error == ErroresServidor.SinPermiso) { Flujo.Saltar(); }
             else Error = resultado.Error;
             if (Flujo.Paso == PasoPregunta.Gracias && visitas.PreguntaAbierta != null && visitas.PreguntaAbierta.Id != v.Id) Seguir();
@@ -273,16 +313,16 @@ namespace PriceMap.Aplicacion
             if (visitas.PreguntaAbierta != null && visitas.PreguntaAbierta.Id != visita.Id) Seguir();
             Cambiado?.Invoke();
         }
-        async Task<Resultado<bool>> EnviarValoracion(string uid, Visita v, Valoracion valoracion)
+        async Task<Resultado<bool>> EnviarValoracion(string uid, Visita v, Valoracion valoracion, Recompensa ganado)
         {
-            try { return await aportes.Valorar(uid, v, valoracion); }
+            try { return await aportes.Valorar(uid, v, valoracion, ganado); }
             catch { return Resultado<bool>.Fallo(ErroresServidor.Desconocido); }
         }
-        async Task EnviarPrecio(Func<Aporte> crear, Action terminar)
+        async Task EnviarPrecio(Func<(Aporte aporte, Recompensa recompensa)> crear, Action terminar)
         {
             var v = visita; var uid = propietario; var turno = sesion;
-            Aporte aporte;
-            try { aporte = crear(); }
+            Aporte aporte; Recompensa ganado;
+            try { (aporte, ganado) = crear(); }
             catch (ArgumentException) { Error = ErroresServidor.NoValido; Cambiado?.Invoke(); return; }
             Enviando = true; Error = null; EnvioPendiente = false; Cambiado?.Invoke();
             // 4.9b: durante la espera la escucha de la cola no lo toma (lo vigila Observar si la espera vence)
@@ -291,7 +331,7 @@ namespace PriceMap.Aplicacion
             Task primero;
             try
             {
-                envio = Enviar(uid, v, aporte);
+                envio = Enviar(uid, v, aporte, ganado);
                 primero = await Task.WhenAny(envio, esperar(ParametrosNegocio.AporteEsperaSegundos * 1000));
             }
             finally { enCurso.Remove(aporte.Id); }
@@ -309,6 +349,8 @@ namespace PriceMap.Aplicacion
             }
             if (resultado.Ok)
             {
+                // 4.11: la recompensa se ve al momento; en la cola, el saldo del servidor la suma al enviarse el lote
+                Recompensa = ganado;
                 terminar();
                 respondiendo = true;
                 try { visitas.Responder(v, aporte.Id); }
@@ -327,9 +369,9 @@ namespace PriceMap.Aplicacion
             Cambiado?.Invoke();
             if (primero != envio) _ = Observar(envio, uid, v, turno, aporte);
         }
-        async Task<Resultado<bool>> Enviar(string uid, Visita v, Aporte aporte)
+        async Task<Resultado<bool>> Enviar(string uid, Visita v, Aporte aporte, Recompensa ganado)
         {
-            try { return await aportes.Crear(uid, v, aporte); }
+            try { return await aportes.Crear(uid, v, aporte, ganado); }
             catch { return Resultado<bool>.Fallo(ErroresServidor.Desconocido); }
         }
         async Task Observar(Task<Resultado<bool>> envio, string uid, Visita v, int turno, Aporte aporte)
@@ -346,11 +388,12 @@ namespace PriceMap.Aplicacion
             if (salio && visita?.Id == v.Id) EnvioPendiente = false;
             if (r.Ok) { Cambiado?.Invoke(); if (avisar) AportePublicado?.Invoke(aporte); return; }
             if (r.Error == ErroresServidor.SinPermiso)
-            { visitas.RechazarAporte(v); if (visita?.Id == v.Id) Error = VisitaSinRespuestas; }
+            { visitas.RechazarAporte(v); if (visita?.Id == v.Id) { Error = VisitaSinRespuestas; Recompensa = null; } }
             else
             {
                 visitas.Restaurar(v);
-                if (visita?.Id == v.Id) Error = r.Error;
+                // 4.11: el servidor no sumó nada: no se enseña lo ganado
+                if (visita?.Id == v.Id) { Error = r.Error; Recompensa = null; }
             }
             Cambiado?.Invoke();
             if (avisar) AporteRechazado?.Invoke(aporte, r.Error);

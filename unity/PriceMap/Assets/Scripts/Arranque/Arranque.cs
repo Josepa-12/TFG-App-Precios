@@ -324,13 +324,18 @@ namespace PriceMap.Arranque
                     titulo: lugar => Textos.T(ClavesTexto.PreguntaNotificacionTitulo, lugar),
                     texto: () => Textos.T(ClavesTexto.PreguntaNotificacionTexto), registrar: m => Debug.Log(m));
             var catalogo = new CatalogoConceptosJson();
-            if (cuentas?.Visitas != null && cuentas.Aportes == null)
-                _ = new ServicioAportes(cuentas, cuentas.Visitas, new AportesFirestore(cuentas.Almacen), lugares.Buscar,
-                    catalogo: catalogo);
             // Aportes de los clientes en tiempo real (historia 4.10, parte 2): solo se leen, con o sin sesión
             var aportesLugares = cuentas?.Almacen == null ? null
                 : new ServicioAportesLugares(new AportesPublicosAlmacen(cuentas.Almacen), lugares, catalogo,
                     () => Textos.T(ClavesTexto.FichaGastoPersona), () => Textos.T(ClavesTexto.FichaGastoUnidad));
+            // 4.11: con los aportes que ve la app se decide al enviar si es pionero de verdad y si el tramo confirma
+            if (cuentas?.Visitas != null && cuentas.Aportes == null)
+                _ = new ServicioAportes(cuentas, cuentas.Visitas, new AportesFirestore(cuentas.Almacen), lugares.Buscar,
+                    catalogo: catalogo, aportesPublicos: aportesLugares == null ? null
+                        : (Func<string, System.Collections.Generic.IReadOnlyList<PriceMap.Dominio.AportePrecio>>)aportesLugares.De,
+                    conAportes: lugares.BuscarConAportes);
+            // Monedas, XP y nivel de la sesión (historia 4.11)
+            if (cuentas?.Almacen != null && cuentas.Progreso == null) _ = new ServicioProgreso(cuentas);
             pantallaMapa.Inicializar(mapa, tema, lugares, ahora, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca, geocodificador,
                 resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones, aportesLugares);
             tema.Iniciar();

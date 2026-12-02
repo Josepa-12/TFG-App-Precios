@@ -625,6 +625,18 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
+        public void Valores_ElIncremento_EsElDeFirestore_NoEnListas()
+        {
+            var tipo = TipoFirestore("FieldValueProxy");
+            var suma = ValoresFirestore.AFirestore(new Incremento(10));
+            Assert.IsInstanceOf(tipo, suma);
+            StringAssert.Contains("Increment", tipo.GetMethod("type").Invoke(suma, null).ToString());
+            var mapa = (Dictionary<string, object>)ValoresFirestore.AFirestore(new Dictionary<string, object> { { "monedas", new Incremento(5) } });
+            Assert.IsInstanceOf(tipo, mapa["monedas"]);
+            Assert.Throws<ArgumentException>(() => ValoresFirestore.AFirestore(new object[] { new Incremento(1) }));
+        }
+
+        [Test]
         public void Valores_LosMapasConTipo_SonMapas()
         {
             var mapa = (Dictionary<string, object>)ValoresFirestore.AFirestore(new Dictionary<string, bool> { { "si", true } });

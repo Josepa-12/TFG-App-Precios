@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-17-2026 10:00
-last_updated: 2026-12-01
+last_updated: 2026-12-02
 project: TFG-App-Precios
 project_key: NOKEY
 tracking_system: file-system
@@ -78,7 +78,7 @@ development_status:
   4-8-valorar-si-quiero: review  # partida: 4.8a lógica y reglas, 4.8b pantalla (las dos hechas)
   4-9-mi-aporte-llega-aunque-no-tenga-conexión-y-lo-ven-todos: review  # partida: 4.9a avisos con la app abierta, 4.9b reinicio (las dos hechas); «lo ven todos» → 4.10
   4-10-mandan-los-clientes: review  # partida: 4.10a cálculo, 4.10b leer en tiempo real, 4.10c pastillas (las tres hechas)
-  4-11-ganar-monedas-xp-y-subir-de-nivel: ready-for-dev
+  4-11-ganar-monedas-xp-y-subir-de-nivel: in-progress  # partida: 4.11a lógica (hecha), 4.11b pantalla
   epic-4-retrospective: optional
 
   epic-5: backlog

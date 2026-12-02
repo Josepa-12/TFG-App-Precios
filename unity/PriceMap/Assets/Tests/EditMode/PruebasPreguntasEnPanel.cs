@@ -388,6 +388,19 @@ namespace PriceMap.Tests.EditMode
             Assert.IsNull(pantalla.PreguntaVista);
             Assert.AreEqual("¡Pionero! Eres el primero en dar el precio de ChemaBarber", pantalla.Toast.Texto.text);
         }
+        // 4.11: si otro cliente ya dio ese precio, no es pionero de verdad: el toast es el de «Gracias»
+        [Test] public async Task Pionero_Tardio_ToastDeGracias()
+        {
+            var lugar = new Lugar("lugar-1", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default);
+            LugarEnPanel(lugar);
+            var publicos = new[] { AportePrecio.Fijo("corte-de-pelo", 1200, ahora.AddMinutes(-5)) };
+            aportes = new ServicioAportes(cuentas, visitas, new AportesFirestore(almacen), _ => lugar, () => ahora,
+                catalogo: new PriceMap.Adaptadores.Datos.CatalogoConceptosJson(), aportesPublicos: _ => publicos);
+            Poner(1); pantalla.AbrirPendientes(); aportes.HasIdo(true); aportes.ElegirSugerido("corte-de-pelo");
+            await aportes.EnviarOtro(1400); Disponer();
+            Assert.IsNull(pantalla.PreguntaVista);
+            Assert.AreEqual("¡Gracias por tu respuesta!", pantalla.Toast.Texto.text);
+        }
         [Test] public void Pionero_HasIdo_MuestraPasoUnoDeTres()
         {
             var lugar = new Lugar("lugar-1", "ChemaBarber", "Barbería", Plantilla.ServicioLocal, default);

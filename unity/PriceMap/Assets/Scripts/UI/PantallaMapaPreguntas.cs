@@ -141,7 +141,8 @@ namespace PriceMap.UI
                 // 4.9: si el envío pasó la espera, el toast dice que se enviará (también en pionero)
                 string texto = flujo.Paso == PasoPregunta.Gracias && aportesPreguntas.EnvioPendiente
                     ? Textos.T(ClavesTexto.AportePendiente)
-                    : flujo.Paso == PasoPregunta.Gracias && flujo.EsPionero && !string.IsNullOrEmpty(lugarNombre)
+                    // 4.11: solo si fue pionero de verdad (nadie había dado ese precio en el lugar)
+                    : flujo.Paso == PasoPregunta.Gracias && aportesPreguntas.Recompensa?.Pionero == true && !string.IsNullOrEmpty(lugarNombre)
                     ? Textos.Formatear(Textos.T(ClavesTexto.PreguntaGraciasPionero), lugarNombre)
                     : Textos.T(flujo.Paso == PasoPregunta.Gracias ? ClavesTexto.PreguntaGracias : ClavesTexto.PreguntaGraciasNoFui);
                 aportesPreguntas.MasTarde(); MostrarToast(texto); return;
