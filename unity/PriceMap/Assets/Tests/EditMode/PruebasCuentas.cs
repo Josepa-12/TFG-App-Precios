@@ -1508,7 +1508,7 @@ namespace PriceMap.Tests.EditMode
 
             string codigo = File.ReadAllText("Assets/Scripts/Arranque/Arranque.cs");
             StringAssert.Contains("CapturaPruebas.SePide() ? CapturaPruebas.CuentasFalsas() : CrearCuentas(servidor, preferencias)", codigo);
-            StringAssert.Contains("cuentas: cuentas, bienvenida: bienvenida, ajustes: ajustes, notificaciones: notificaciones, preferenciasVisitas: preferencias))", codigo);
+            StringAssert.Contains("cuentas: cuentas, bienvenida: bienvenida, ajustes: ajustes, notificaciones: notificaciones, preferenciasVisitas: preferencias, sonidos: sonidos))", codigo);
         }
     }
 }

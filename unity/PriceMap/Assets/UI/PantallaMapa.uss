@@ -4278,6 +4278,8 @@
 .recompensa__primero { color: var(--color-muted); margin-bottom: var(--espacio-5); }
 .recompensa__fila { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: var(--espacio-5); }
 .recompensa__fila Label { margin-bottom: var(--espacio-2); }
+.recompensa__nivel { white-space: nowrap; flex-shrink: 0; } /* «Nivel 4» no se parte en dos líneas al 200 % (retrospectiva 5) */
+.recompensa__xp { flex-shrink: 1; flex-grow: 1; }
 .recompensa__pista { height: 12px; flex-shrink: 0; background-color: var(--color-border); border-radius: var(--radio-xs); }
 .recompensa__barra { height: 100%; background-color: var(--color-accent); border-radius: var(--radio-xs); }
 .recompensa__subes { margin-top: var(--espacio-5); align-self: center; color: var(--color-text); background-color: var(--color-surface-2); border-width: 1px; border-color: var(--color-border); border-radius: 999px; padding: var(--espacio-1) var(--espacio-3); }
