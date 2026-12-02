@@ -92,7 +92,7 @@ development_status:
   epic-6: in-progress
   6-1-ver-mi-actividad: review
   6-2-registro-anónimo-para-la-evaluación: review
-  6-3-exportar-los-datos-de-la-evaluación: ready-for-dev
+  6-3-exportar-los-datos-de-la-evaluación: review
   epic-6-retrospective: optional
 
   epic-7: backlog

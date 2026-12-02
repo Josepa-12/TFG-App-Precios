@@ -2,7 +2,7 @@
 title: 'Historia 6.3: exportar los datos de la evaluación'
 type: 'feature'
 created: '2026-11-18'
-status: 'draft'
+status: 'review'
 route: 'dispatch'
 review_loop_iteration: 0
 context:

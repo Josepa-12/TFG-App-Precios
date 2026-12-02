@@ -1,0 +1,12 @@
+{
+  "name": "pricemap-exportar-evaluacion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Exportación de eventos anónimos y métricas de evaluación de PriceMap",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "prueba:emulador": "node ../pruebas/node_modules/firebase-tools/lib/bin/firebase.js emulators:exec --config ../firebase.json --project demo-pricemap --only firestore \"node prueba-emulador.js\""
+  },
+  "dependencies": { "firebase-admin": "^13.6.0" }
+}

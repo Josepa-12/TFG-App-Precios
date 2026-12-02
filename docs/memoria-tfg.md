@@ -1333,3 +1333,9 @@ Ideas de trabajo futuro ya identificadas:
 - 02/12/2026 (6.1): «Tu actividad» con tres pestañas y el tipo del aporte guardado en la copia privada; paginación de aportes en el móvil.
 
 - 02/12/2026 (6.2): retirar el consentimiento solo detiene nuevos registros, conserva el GUID y no borra lo entregado a Firestore; nunca se incluye `lugarId`, uid ni coordenadas en los eventos de evaluación.
+
+## Método de evaluación: eventos anónimos **[Redactado]**
+
+02/12/2026. La evaluación utiliza los eventos consentidos de `evaluacion/<idAnonimo>/eventos`, sin consultar datos de `usuarios/`. El exportador administrativo genera un CSV por instalación anónima y resúmenes reproducibles; el periodo se filtra por fecha del servidor, con días completos e inclusivos en UTC. Se considera participante a cada identificador con algún evento dentro del periodo, sin equipararlo necesariamente a una persona distinta.
+
+SM-2 es el número de aportes creados dividido por las visitas verificadas, globalmente y por participante; la tasa global se obtiene de los totales y puede superar el 100 % cuando hay varios aportes por visita. SM-3 es la proporción de participantes con alguna compra en la tienda, acompañada del número de compras por participante. SM-4 es la proporción de eventos de confirmación y aporte con frescura `al_dia` entre esos eventos con frescura conocida (`al_dia`, `podria_haber_cambiado`, `antiguo`); se excluye `sin_precio`. La confirmación y el aporte que produce cuentan por separado, sin deduplicación. Los denominadores nulos se presentan como `n/d`. Los resúmenes incluyen participantes, eventos por tipo y rango temporal observado; el cálculo se verifica con pruebas automatizadas de un módulo puro.

@@ -11,6 +11,11 @@ desktop.ini
 # Node
 node_modules/
 
+# Claves privadas del exportador de evaluación
+firebase/exportar/*.json
+!firebase/exportar/package.json
+!firebase/exportar/package-lock.json
+
 # Unity (para cuando se cree el proyecto)
 [Ll]ibrary/
 [Tt]emp/
