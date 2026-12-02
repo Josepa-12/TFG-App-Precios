@@ -340,6 +340,7 @@ namespace PriceMap.UI
             if (cuentas != null) CrearCuenta(cuentas);
             CrearFavoritos(cuentas?.Favoritos, lugares);
             CrearPreguntas(lugares);
+            CrearNegocio();
             CrearAvisos(); // historia 7.1: la bandera de la ficha y la hoja «¿Qué está mal?»
             CrearVigilancia(); // historia 7.3: «Avísame si cambia» en la ficha y la notificación que abre el lugar
             CrearAportes(aportesLugares, lugares); // con los marcadores y la ficha ya creados
@@ -822,7 +823,7 @@ namespace PriceMap.UI
         public bool AvisoAbierto => aviso != null && aviso.Abierta;
 
         /// <summary>True con alguna ventana modal de la ubicación (explicación o aviso), la bienvenida o la cuenta a la vista.</summary>
-        public bool ModalUbicacionAbierta => PreguntasAbiertas || NombreFavoritoAbierto || AvisarAbierta || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
+        public bool ModalUbicacionAbierta => PreguntasAbiertas || NombreFavoritoAbierto || ReclamarAbierta || AvisarAbierta || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
             || PerfilAbierto;
 
         /// <summary>
@@ -1848,10 +1849,13 @@ namespace PriceMap.UI
         /// <summary>Abre la ficha del lugar con sus precios calculados con el "ahora" del Arranque.</summary>
         public void AbrirFicha(Lugar lugar)
         {
+            if (ficha != null && lugar != null && ficha.Lugar != lugar) CerrarReclamar(false); // otra ficha (p. ej. desde una notificación): la hoja de reclamar no sigue
             if (ficha == null || lugar == null || ModalUbicacionAbierta) return;
             bool yaAbierta = PrepararFicha();
             EscucharAportesDe(lugar); // antes de pintarla: con lo que ya haya en memoria
+            CerrarReclamar(false);
             ficha.Abrir(lugar, ahora);
+            RefrescarNegocio();
             ActualizarVistaRuta(); // con ruta, sus tarjetas se ocultan (la línea sigue)
             PedirTiempos();
             CentrarEnFicha(lugar.Posicion);
@@ -2060,6 +2064,9 @@ namespace PriceMap.UI
             }
             if (!accionesDeclaradas) DeclararAccionesEnTalkBack();
             if (!avisameDeclarado) DeclararAvisameEnTalkBack();
+            accesibilidad.Boton(ficha.BotonNegocio, () => ficha.BotonNegocio.text, ficha.TocarNegocio,
+                visible: () => FichaALaVista && ficha.NegocioVisible, enModal: true, grupo: ficha,
+                alEnfocar: () => ficha.DesplazarHasta(ficha.BotonNegocio));
             // Historia 7.1: la bandera, a la izquierda del corazón; solo con un lugar y si hay avisos para la sesión
             if (cuentas?.Avisos != null)
                 accesibilidad.Boton(ficha.BotonAvisar, () => Textos.T(ClavesTexto.AvisarBoton), ficha.BotonAvisar.Pulsar,
@@ -3400,6 +3407,7 @@ namespace PriceMap.UI
         /// <summary>Cierra la ficha (botón atrás, su botón de cerrar o un toque en el mapa fuera de ella).</summary>
         public void CerrarFicha()
         {
+            CerrarReclamar(false);
             CerrarAvisar(enfocar: false);
             DejarDeElegir(); // con «Cómo llegar» encima, se cierran las dos
             centrarPendiente = null;
@@ -3562,6 +3570,7 @@ namespace PriceMap.UI
                 return true;
             }
             if (PendientesVista != null) { CerrarPendientes(); return true; }
+            if (ReclamarAbierta) { CerrarReclamar(); return true; }
             if (AvisarAbierta) { CerrarAvisar(); return true; } // historia 7.1: «¿Qué está mal?» vuelve a la ficha
             if (NombreFavoritoAbierto) { CerrarNombreFavorito(); return true; }
             if (BienvenidaAbierta) { bienvenida.Atras(); return true; }
@@ -3605,6 +3614,7 @@ namespace PriceMap.UI
         {
             if (tema != null) tema.Cambiado -= AlCambiarTema;
             OlvidarPreguntas();
+            OlvidarNegocio();
             OlvidarAvisos();
             OlvidarVigilancia();
             OlvidarAportes();

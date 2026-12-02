@@ -96,6 +96,8 @@ namespace PriceMap.Adaptadores.Firebase
         public Func<string, CancellationToken, Task<Resultado<bool>>> ResponderVerificacion { get; set; } =
             (_, __) => Task.FromResult(Resultado<bool>.Exito(true));
         public Func<UsuarioCuenta, UsuarioCuenta> AlRecargar { get; set; } = u => u;
+        /// <summary>Si no es null, Recargar falla con este código (sin tocar al usuario).</summary>
+        public string FalloRecarga { get; set; }
         public Task<Resultado<bool>> EnviarVerificacion(CancellationToken ct) => Verificar(nameof(EnviarVerificacion), Usuario?.Correo, ct);
         public Task<Resultado<bool>> CambiarCorreo(string nuevo, CancellationToken ct) => Verificar(nameof(CambiarCorreo), nuevo, ct);
         async Task<Resultado<bool>> Verificar(string que, string correo, CancellationToken ct)
@@ -110,6 +112,7 @@ namespace PriceMap.Adaptadores.Firebase
         {
             if (ct.IsCancellationRequested) return Task.FromResult(Resultado<bool>.Fallo(ErroresCuenta.Cancelado));
             if (Usuario == null) return Task.FromResult(Resultado<bool>.Fallo(ErroresCuenta.Desconocido));
+            if (FalloRecarga != null) return Task.FromResult(Resultado<bool>.Fallo(FalloRecarga));
             Ultima = nameof(Recargar); Peticiones++; Poner(AlRecargar(Usuario));
             return Task.FromResult(Resultado<bool>.Exito(true));
         }

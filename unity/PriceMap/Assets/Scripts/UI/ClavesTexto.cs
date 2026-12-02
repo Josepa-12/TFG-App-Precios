@@ -778,6 +778,42 @@ namespace PriceMap.UI
         public const string ActividadTramoHablado = "actividad.tramoHablado";
         public const string ActividadTramoAbiertoHablado = "actividad.tramoAbiertoHablado";
         public const string AvisarBoton = "avisar.boton";
+        public const string NegocioEnlace = "negocio.enlace";
+        public const string NegocioRevision = "negocio.revision";
+        public const string NegocioTitulo = "negocio.titulo";
+        public const string NegocioDetalle = "negocio.detalle";
+        public const string NegocioReclamar = "negocio.reclamar";
+        public const string NegocioAhoraNo = "negocio.ahoraNo";
+        public const string NegocioCliente = "negocio.cliente";
+        public const string NegocioClienteDetalle = "negocio.clienteDetalle";
+        public const string NegocioSalir = "negocio.salir";
+        public const string NegocioListo = "negocio.listo";
+        public const string NegocioListoDetalle = "negocio.listoDetalle";
+        public const string NegocioEntendido = "negocio.entendido";
+        public const string NegocioDistinto = "negocio.distinto";
+        public const string NegocioDistintoDetalle = "negocio.distintoDetalle";
+        public const string NegocioOtro = "negocio.otro";
+        public const string NegocioEsperar = "negocio.esperar";
+        public const string NegocioEnviada = "negocio.enviada";
+        public const string NegocioEnviadaDetalle = "negocio.enviadaDetalle";
+        public const string NegocioConfirmar = "negocio.confirmar";
+        public const string NegocioConfirmarDetalle = "negocio.confirmarDetalle";
+        public const string NegocioVerificado = "negocio.verificado";
+        public const string NegocioReenviar = "negocio.reenviar";
+        public const string NegocioCorreoTitulo = "negocio.correoTitulo";
+        public const string NegocioCorreoDetalle = "negocio.correoDetalle";
+        public const string NegocioCorreo = "negocio.correo";
+        public const string NegocioEnviar = "negocio.enviar";
+        public const string NegocioCancelar = "negocio.cancelar";
+        public const string NegocioReclamado = "negocio.reclamado";
+        public const string NegocioReclamadoDetalle = "negocio.reclamadoDetalle";
+        public const string NegocioSinConexion = "negocio.sinConexion";
+        public const string NegocioSinConexionDetalle = "negocio.sinConexionDetalle";
+        public const string NegocioReintentar = "negocio.reintentar";
+        public const string NegocioCerrar = "negocio.cerrar";
+        public const string NegocioError = "negocio.error";
+        public const string NegocioInicioReciente = "negocio.inicioReciente";
+        public const string NegocioCorreoInvalido = "negocio.correoInvalido";
         public const string AvisarTitulo = "avisar.titulo";
         public const string AvisarAnonimo = "avisar.anonimo";
         public const string AvisarSobreQue = "avisar.sobreQue";
@@ -914,6 +950,7 @@ namespace PriceMap.UI
             PoiParking, PoiHoteles, PoiFarmacia, PoiSalud, PoiDeporte, PoiParques, PoiCultura, PoiBancos,
             PoiBelleza, PoiTalleres, PoiTransporte, PoiEducacion, PoiPublico, PoiCulto,
             ActividadSeccion, ActividadFila, ActividadTitulo, ActividadPendientes, ActividadAportes, ActividadFavoritos, ActividadPendientesN, ActividadResponder, ActividadAnuncioPendiente, ActividadVacioPendientes, ActividadVacioAportes, ActividadVacioFavoritos, ActividadVerMas, ActividadTipoConfirmacion, ActividadTipoDistinto, ActividadTipoPionero, ActividadPorEnviar, ActividadValorPorUnidad, ActividadTramoHablado, ActividadTramoAbiertoHablado,
+            NegocioEnlace, NegocioRevision, NegocioTitulo, NegocioDetalle, NegocioReclamar, NegocioAhoraNo, NegocioCliente, NegocioClienteDetalle, NegocioSalir, NegocioListo, NegocioListoDetalle, NegocioEntendido, NegocioDistinto, NegocioDistintoDetalle, NegocioOtro, NegocioEsperar, NegocioEnviada, NegocioEnviadaDetalle, NegocioConfirmar, NegocioConfirmarDetalle, NegocioVerificado, NegocioReenviar, NegocioCorreoTitulo, NegocioCorreoDetalle, NegocioCorreo, NegocioEnviar, NegocioCancelar, NegocioReclamado, NegocioReclamadoDetalle, NegocioSinConexion, NegocioSinConexionDetalle, NegocioReintentar, NegocioCerrar, NegocioError, NegocioInicioReciente, NegocioCorreoInvalido,
             AvisarBoton, AvisarTitulo, AvisarAnonimo, AvisarSobreQue, AvisarTodo, AvisarMotivo, AvisarPrecioCambiado, AvisarNoSeOfrece, AvisarCerrado, AvisarEnviar, AvisarCerrar, AvisarGracias, AvisarYaAvisado, AvisarError,
             RevisionEtiqueta, RevisionExplicacion, RevisionCierre, RevisionAnuncio, RevisionSigue, RevisionOtro,
             VigilanciaBoton, VigilanciaBotonSinPrecio, VigilanciaActivo, VigilanciaDesactivado, VigilanciaLimite, VigilanciaError, VigilanciaNotificacionCambio, VigilanciaNotificacionNuevo, VigilanciaNotificacionTexto, VigilanciaSinPermiso, VigilanciaSinPermisoNuevo, VigilanciaSinPermisoVarios, VigilanciaTitulo, VigilanciaSiCambia, VigilanciaCuandoTenga, VigilanciaDesactivar, VigilanciaAnuncioDesactivar, VigilanciaPunto,

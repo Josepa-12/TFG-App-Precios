@@ -514,3 +514,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-1b-servicio-de-propiedad-y-correo-verificado.md`
   summary: En la 8.1c, la pantalla debe llamar a `ICuentas.Recargar` antes de `Reclamar`/`Promover` («Ya lo he verificado»), porque el servicio no recarga solo; y una `propiedad` escrita sin espejo `locales` (cliente trucado) quedaría huérfana al borrar la cuenta (valorar exigir el espejo en las reglas de `propiedad`).
   evidence: Revisión de la 8.1b (02/12).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-1c-hoja-de-reclamar-mi-local.md`
+  summary: Comprobaciones de solapes al 200 % del paso «Correo» (con error) y del enlace al pie solo viven en la rutina de captura `Negocio`; valorar pasarlas a EditMode.
+  evidence: Revisión de la 8.1c (03/12).

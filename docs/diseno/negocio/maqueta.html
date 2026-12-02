@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reclamar mi local</title>
+<style>
+/* Una sola gama: azul PriceMap sobre grises fríos. Disposición: dos opciones de entrada y luego los estados de la hoja. */
+:root{--azul:#2f5de8;--azul-s:#e8f0fe;--tx:#1b2150;--tx2:#5f6670;--bd:#e3e6ea;--ok:#188038;--ok-s:#e6f4ea;--av:#b06000;--av-s:#fef3e0;--rojo:#c5221f;--fondo:#e9ebee;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--fondo);color:var(--tx);padding:24px 16px}
+h1{font-size:20px;margin:0 0 4px}h2.t{font-size:16px;margin:30px 0 4px}
+p.s{color:var(--tx2);margin:0 0 16px;font-size:14px;max-width:680px}
+.fila{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.op h3{font-size:14px;margin:0 0 8px}.op small{display:block;color:var(--tx2);font-size:12.5px;max-width:300px;margin-top:8px;line-height:1.4}
+.tel{width:300px;height:520px;background:#cfd8e3;border-radius:22px;position:relative;overflow:hidden;border:6px solid #222}
+.hoja{position:absolute;left:0;right:0;bottom:0;top:46px;background:#fff;border-radius:20px 20px 0 0;padding:14px 16px;overflow:hidden}
+.vel{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.modal{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:16px;box-shadow:0 -6px 20px rgba(0,0,0,.2)}
+.cab{display:flex;justify-content:space-between;align-items:flex-start}.cab b{font-size:18px;display:block}.cab span{font-size:12.5px;color:var(--tx2)}
+.ic{width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center;font-size:14px;margin-left:4px}.ic.r{color:var(--rojo)}
+.acc{display:flex;gap:6px;margin:10px 0}.acc div{flex:1;height:44px;border:1px solid var(--bd);border-radius:12px;display:grid;place-items:center;font-size:12.5px}
+.acc .ir{flex:1.2;background:var(--azul);color:#fff;border:0;font-weight:600}
+.cc{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd);font-size:13.5px}.cc em{font-style:normal;font-weight:700;color:var(--azul)}
+.cab span.neg,.neg{font-size:12.5px;color:var(--azul);font-weight:600;display:inline-block;min-height:44px;line-height:44px}
+.neg.pie{display:block;text-align:center;border-top:1px solid var(--bd);margin-top:6px}
+.estado{display:flex;gap:8px;align-items:center;background:var(--av-s);color:var(--av);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:600;margin:8px 0}
+.m h4{font-size:17px;margin:0 0 6px}.m p{font-size:13.5px;color:var(--tx2);margin:0 0 12px;line-height:1.45}
+.ico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;margin-bottom:10px}
+.ico.ok{background:var(--ok-s);color:var(--ok)}.ico.av{background:var(--av-s);color:var(--av)}.ico.az{background:var(--azul-s);color:var(--azul)}
+.b{height:48px;border-radius:12px;display:grid;place-items:center;font-size:14px;font-weight:600;margin-top:8px;border:1px solid var(--bd)}
+.b.p{background:var(--azul);color:#fff;border:0}
+.campo{height:44px;border:1px solid var(--bd);border-radius:10px;padding:0 12px;display:flex;align-items:center;font-size:13.5px;color:var(--tx2);margin-bottom:6px}
+.chip{display:inline-block;background:var(--azul-s);color:var(--azul);border-radius:8px;padding:2px 8px;font-size:12.5px;font-weight:700}
+.estados{display:flex;gap:26px;flex-wrap:wrap}
+</style></head><body>
+<h1>8.1c · Reclamar mi local</h1>
+<p class="s">Dos formas de entrar desde la ficha y la hoja «¿Es tu negocio?» con todos sus estados. Los textos son los de la historia: el contacto sale enmascarado y, sin correo público, la solicitud pasa a revisión manual.</p>
+
+<h2 class="t">1 · Dónde está «¿Es tu negocio?» en la ficha</h2>
+<div class="fila">
+<div class="op"><h3>Opción A: enlace al pie de la ficha</h3>
+<div class="tel"><div class="hoja">
+<div class="cab"><div><b>Clínica Areas</b><span>Clínica privada</span></div><div style="display:flex"><div class="ic">⚑</div><div class="ic r">♥</div><div class="ic">✕</div></div></div>
+<div class="acc"><div>🚗 6 min</div><div>🚶 14 min</div><div class="ir">Ir</div></div>
+<div class="cc"><span>Consulta de traumatología</span><em>90 €</em></div>
+<div class="cc"><span>Sesión de fisioterapia</span><em>desde 40 €</em></div>
+<div class="neg pie">¿Es tu negocio? Reclámalo</div>
+</div></div>
+<small>No toca la cabecera, que ya lleva bandera, corazón y cerrar (al 200 % se llena). Los clientes no la ven hasta bajar tras los precios.</small></div>
+
+<div class="op"><h3>Opción B: texto bajo el tipo de local</h3>
+<div class="tel"><div class="hoja">
+<div class="cab"><div><b>Clínica Areas</b><span>Clínica privada</span><br><span class="neg">¿Es tu negocio?</span></div><div style="display:flex"><div class="ic">⚑</div><div class="ic r">♥</div><div class="ic">✕</div></div></div>
+<div class="acc"><div>🚗 6 min</div><div>🚶 14 min</div><div class="ir">Ir</div></div>
+<div class="cc"><span>Consulta de traumatología</span><em>90 €</em></div>
+<div class="cc"><span>Sesión de fisioterapia</span><em>desde 40 €</em></div>
+</div></div>
+<small>Se ve al abrir la ficha, junto al nombre. Añade una línea de 44 dp en la cabecera antes de los precios y compite con ellos.</small></div>
+
+<div class="op"><h3>Con solicitud en revisión (tuya)</h3>
+<div class="tel"><div class="hoja">
+<div class="cab"><div><b>Clínica Areas</b><span>Clínica privada</span></div><div style="display:flex"><div class="ic">⚑</div><div class="ic r">♥</div><div class="ic">✕</div></div></div>
+<div class="estado">⏳ Tu solicitud está en revisión</div>
+<div class="acc"><div>🚗 6 min</div><div>🚶 14 min</div><div class="ir">Ir</div></div>
+<div class="cc"><span>Consulta de traumatología</span><em>90 €</em></div>
+</div></div>
+<small>Igual para A y B. Con propiedad verificada no sale nada: ni «¿Es tu negocio?» ni este aviso (la gestión llega en la 8.3).</small></div>
+</div>
+
+<h2 class="t">2 · La hoja, estado por estado</h2>
+<p class="s">Hoja inferior modal, como «¿Qué está mal?». Botón principal azul abajo, secundarios con borde, todos de 48 dp.</p>
+<div class="estados">
+
+<div class="op"><h3>Reclamar (cuenta de negocio)</h3>
+<div class="tel"><div class="hoja"><div class="cab"><div><b>Clínica Areas</b></div></div></div><div class="vel"></div>
+<div class="modal m"><div class="ico az">🏪</div><h4>Reclamar Clínica Areas</h4><p>Comprobaremos que tu correo <span class="chip">tu@correo.es</span> es el del local. Si no coincide, lo revisamos a mano.</p><div class="b p">Reclamar este local</div><div class="b">Ahora no</div></div></div></div>
+
+<div class="op"><h3>Verificada</h3>
+<div class="tel"><div class="hoja"><div class="cab"><div><b>Clínica Areas</b></div></div></div><div class="vel"></div>
+<div class="modal m"><div class="ico ok">✓</div><h4>¡Listo!</h4><p>Ya puedes gestionar Clínica Areas.</p><div class="b p">Entendido</div></div></div></div>
+
+<div class="op"><h3>Correo distinto</h3>
+<div class="tel"><div class="hoja"><div class="cab"><div><b>Clínica Areas</b></div></div></div><div class="vel"></div>
+<div class="modal m"><div class="ico av">!</div><h4>Tu correo no coincide</h4><p>El del local es <span class="chip">c***@clinicaareas.es</span>. Usa ese correo o espera la revisión manual.</p><div class="b p">Usar otro correo</div><div class="b">Esperar la revisión</div></div></div></div>
+
+<div class="op"><h3>Sin correo público</h3>
+<div class="tel"><div class="hoja"><div class="cab"><div><b>Bar Cachón</b></div></div></div><div class="vel"></div>
+<div class="modal m"><div class="ico av">⏳</div><h4>Solicitud enviada</h4><p>Revisaremos tu solicitud a mano en unos días.</p><div class="b p">Entendido</div></div></div></div>
+
+<div class="op"><h3>Correo sin verificar</h3>
+<div class="tel"><div class="hoja"><div class="cab"><div><b>Clínica Areas</b></div></div></div><div class="vel"></div>
+<div class="modal m"><div class="ico az">✉</div><h4>Confirma tu correo</h4><p>Te hemos enviado un enlace a <span class="chip">tu@correo.es</span>. Ábrelo y vuelve aquí.</p><div class="b p">Ya lo he verificado</div><div class="b">Reenviar enlace</div></div></div>
+<small>«Reenviar enlace» también sirve si el enlace caduca. «Ya lo he verificado» recarga la cuenta y vuelve a comprobar.</small></div>
+
+<div class="op"><h3>Usar otro correo</h3>
+<div class="tel"><div class="hoja"><div class="cab"><div><b>Clínica Areas</b></div></div></div><div class="vel"></div>
+<div class="modal m"><h4>Otro correo</h4><p>Te enviaremos un enlace para confirmarlo. Tu cuenta cambiará a ese correo al abrirlo.</p><div class="campo">info@clinicaareas.es</div><div class="b p">Enviar enlace</div><div class="b">Cancelar</div></div></div></div>
+
+<div class="op"><h3>Ya reclamado</h3>
+<div class="tel"><div class="hoja"><div class="cab"><div><b>Clínica Areas</b></div></div></div><div class="vel"></div>
+<div class="modal m"><div class="ico av">🔒</div><h4>Este local ya está reclamado</h4><p>Si es tuyo, escríbenos y lo revisamos.</p><div class="b p">Entendido</div></div></div>
+<small>Sin enseñar quién lo reclamó.</small></div>
+
+<div class="op"><h3>Cliente (cuenta que no es de negocio)</h3>
+<div class="tel"><div class="hoja"><div class="cab"><div><b>Clínica Areas</b></div></div></div><div class="vel"></div>
+<div class="modal m"><div class="ico az">🏪</div><h4>Hace falta una cuenta de negocio</h4><p>Tu cuenta es de cliente y no se puede cambiar. Cierra sesión y crea otra para tu negocio.</p><div class="b p">Cerrar sesión</div><div class="b">Ahora no</div></div></div>
+<small>Sin sesión se pide entrar primero, como en «¿Qué está mal?».</small></div>
+
+<div class="op"><h3>Sin conexión</h3>
+<div class="tel"><div class="hoja"><div class="cab"><div><b>Clínica Areas</b></div></div></div><div class="vel"></div>
+<div class="modal m"><div class="ico av">☁</div><h4>Sin conexión</h4><p>Reclamar necesita internet para comprobar el local. Inténtalo de nuevo cuando vuelva.</p><div class="b p">Reintentar</div><div class="b">Cerrar</div></div></div></div>
+</div>
+</body></html>

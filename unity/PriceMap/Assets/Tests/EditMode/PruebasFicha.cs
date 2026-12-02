@@ -702,7 +702,7 @@ namespace PriceMap.Tests.EditMode
 
         /// <summary>Recorrido esperado de la ficha abierta: sus textos en orden y "Cerrar ficha" al final.</summary>
         List<string> RecorridoDeLaFicha() =>
-            pantalla.Ficha.TextosTalkBack().Select(t => t.texto).Append(T(ClavesTexto.FichaCerrar)).ToList();
+            pantalla.Ficha.TextosTalkBack().Select(t => t.texto).Append(T(ClavesTexto.NegocioEnlace)).Append(T(ClavesTexto.FichaCerrar)).ToList(); // 8.1c: el enlace va al pie
 
         [Test]
         public void ConTalkBackElDobleToqueEnUnMarcadorAbreSuFicha()
@@ -785,6 +785,7 @@ namespace PriceMap.Tests.EditMode
                 esperado.Add(f.Anuncio);
                 esperado.AddRange(f.Variantes.Select(v => v.Anuncio));
             }
+            esperado.Add(T(ClavesTexto.NegocioEnlace)); // 8.1c: al pie, antes de cerrar
             esperado.Add("Cerrar ficha");
             CollectionAssert.AreEqual(esperado, Etiquetas(), "Título, tipo, dirección, áreas y conceptos en orden; \"Cerrar ficha\" al final.");
             CollectionAssert.AreEqual(esperado, Acc.Recorrido());
@@ -842,7 +843,7 @@ namespace PriceMap.Tests.EditMode
             pantalla.AbrirFicha(LugarId("chemabarber"));
             var etiquetas = Etiquetas();
             Assert.AreEqual("ChemaBarber", etiquetas.First());
-            CollectionAssert.AreEqual(new[] { "Aún no tiene precio", "Cerrar ficha" }, etiquetas.Skip(etiquetas.Count - 2));
+            CollectionAssert.AreEqual(new[] { "Aún no tiene precio", T(ClavesTexto.NegocioEnlace), "Cerrar ficha" }, etiquetas.Skip(etiquetas.Count - 3));
             CollectionAssert.AreEqual(RecorridoDeLaFicha(), etiquetas);
         }
 

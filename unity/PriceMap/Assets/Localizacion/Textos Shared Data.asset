@@ -2303,6 +2303,150 @@ MonoBehaviour:
     m_Key: vigilancia.punto
     m_Metadata:
       m_Items: []
+  - m_Id: 5585911508099100
+    m_Key: 'negocio.enlace'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099101
+    m_Key: 'negocio.revision'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099102
+    m_Key: 'negocio.titulo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099103
+    m_Key: 'negocio.detalle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099104
+    m_Key: 'negocio.reclamar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099105
+    m_Key: 'negocio.ahoraNo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099106
+    m_Key: 'negocio.cliente'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099107
+    m_Key: 'negocio.clienteDetalle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099108
+    m_Key: 'negocio.salir'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099109
+    m_Key: 'negocio.listo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099110
+    m_Key: 'negocio.listoDetalle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099111
+    m_Key: 'negocio.entendido'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099112
+    m_Key: 'negocio.distinto'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099113
+    m_Key: 'negocio.distintoDetalle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099114
+    m_Key: 'negocio.otro'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099115
+    m_Key: 'negocio.esperar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099116
+    m_Key: 'negocio.enviada'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099117
+    m_Key: 'negocio.enviadaDetalle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099118
+    m_Key: 'negocio.confirmar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099119
+    m_Key: 'negocio.confirmarDetalle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099120
+    m_Key: 'negocio.verificado'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099121
+    m_Key: 'negocio.reenviar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099122
+    m_Key: 'negocio.correoTitulo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099123
+    m_Key: 'negocio.correoDetalle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099124
+    m_Key: 'negocio.correo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099125
+    m_Key: 'negocio.enviar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099126
+    m_Key: 'negocio.cancelar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099127
+    m_Key: 'negocio.reclamado'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099128
+    m_Key: 'negocio.reclamadoDetalle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099129
+    m_Key: 'negocio.sinConexion'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099130
+    m_Key: 'negocio.sinConexionDetalle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099131
+    m_Key: 'negocio.reintentar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099132
+    m_Key: 'negocio.cerrar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099133
+    m_Key: 'negocio.error'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099134
+    m_Key: 'negocio.inicioReciente'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099135
+    m_Key: 'negocio.correoInvalido'
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

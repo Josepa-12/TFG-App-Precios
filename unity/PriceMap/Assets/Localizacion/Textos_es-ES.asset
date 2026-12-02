@@ -2341,6 +2341,150 @@ MonoBehaviour:
     m_Localized: Hay cambios de precio sin avisar
     m_Metadata:
       m_Items: []
+  - m_Id: 5585911508099100
+    m_Localized: '¿Es tu negocio? Reclámalo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099101
+    m_Localized: 'Tu solicitud está en revisión'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099102
+    m_Localized: 'Reclamar {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099103
+    m_Localized: 'Comprobaremos que tu correo {0} es el del local. Si no coincide, lo revisamos a mano.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099104
+    m_Localized: 'Reclamar este local'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099105
+    m_Localized: 'Ahora no'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099106
+    m_Localized: 'Hace falta una cuenta de negocio'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099107
+    m_Localized: 'Tu cuenta es de cliente y no se puede cambiar. Cierra sesión y crea otra para tu negocio.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099108
+    m_Localized: 'Cerrar sesión'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099109
+    m_Localized: '¡Listo!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099110
+    m_Localized: 'Ya puedes gestionar {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099111
+    m_Localized: 'Entendido'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099112
+    m_Localized: 'Tu correo no coincide'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099113
+    m_Localized: 'El del local es {0}. Usa ese correo o espera la revisión manual.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099114
+    m_Localized: 'Usar otro correo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099115
+    m_Localized: 'Esperar la revisión'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099116
+    m_Localized: 'Solicitud enviada'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099117
+    m_Localized: 'Revisaremos tu solicitud a mano en unos días.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099118
+    m_Localized: 'Confirma tu correo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099119
+    m_Localized: 'Te hemos enviado un enlace a {0}. Ábrelo y vuelve aquí.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099120
+    m_Localized: 'Ya lo he verificado'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099121
+    m_Localized: 'Reenviar enlace'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099122
+    m_Localized: 'Otro correo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099123
+    m_Localized: 'Te enviaremos un enlace para confirmarlo. Tu cuenta cambiará a ese correo al abrirlo.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099124
+    m_Localized: 'Correo electrónico'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099125
+    m_Localized: 'Enviar enlace'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099126
+    m_Localized: 'Cancelar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099127
+    m_Localized: 'Este local ya está reclamado'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099128
+    m_Localized: 'Si es tuyo, escríbenos y lo revisamos.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099129
+    m_Localized: 'Sin conexión'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099130
+    m_Localized: 'Reclamar necesita internet para comprobar el local. Inténtalo de nuevo cuando vuelva.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099131
+    m_Localized: 'Reintentar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099132
+    m_Localized: 'Cerrar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099133
+    m_Localized: 'No se pudo completar la solicitud. Inténtalo de nuevo.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099134
+    m_Localized: 'Por seguridad, vuelve a entrar con tu cuenta y repite este paso.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585911508099135
+    m_Localized: 'Escribe un correo válido.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

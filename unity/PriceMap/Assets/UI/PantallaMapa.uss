@@ -4915,3 +4915,18 @@
     border-width: 2px;
     border-color: var(--color-focus);
 }
+
+/* Reclamar mi local (8.1c): pie desplazable y hoja modal. */
+.ficha__negocio, .ficha__negocio:hover, .ficha__negocio:active, .ficha__negocio:focus {
+    min-height: 44px; flex-shrink: 0; margin: 8px 0 0 0; padding: 12px 4px;
+    border-width: 0; border-top-width: 1px; border-top-color: var(--color-border);
+    border-radius: 0; background-color: transparent; color: var(--color-primary);
+    white-space: normal; -unity-text-align: middle-center;
+}
+.negocio-hoja { max-height: 92%; }
+.negocio-hoja .t-body { white-space: normal; flex-shrink: 0; margin-bottom: 12px; }
+.negocio-hoja .pregunta-boton { min-height: 48px; }
+.negocio-correo { flex-shrink: 0; flex-direction: column; min-height: 48px; margin: 8px 0; }
+.negocio-correo .unity-text-field__label { color: var(--color-text); margin-bottom: 8px; }
+.negocio-correo .unity-text-field__input { min-height: 48px; padding: 12px; background-color: var(--color-surface-2); color: var(--color-text); border-width: 1px; border-color: var(--color-border); border-radius: 12px; }
+.negocio-error { color: var(--color-error); white-space: normal; }

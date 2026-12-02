@@ -108,6 +108,11 @@ namespace PriceMap.Aplicacion
         /// <summary>Quién ha entrado; null sin sesión.</summary>
         public UsuarioCuenta Usuario => cuentas.Usuario;
 
+        // Operaciones de correo de Auth para la hoja de reclamar (8.1c).
+        public Task<Resultado<bool>> Recargar(CancellationToken ct = default) => cuentas.Recargar(ct);
+        public Task<Resultado<bool>> EnviarVerificacion(CancellationToken ct = default) => cuentas.EnviarVerificacion(ct);
+        public Task<Resultado<bool>> CambiarCorreo(string nuevo, CancellationToken ct = default) => cuentas.CambiarCorreo(nuevo, ct);
+
         /// <summary>
         /// Cómo usa la cuenta PriceMap (historia 3.4); null sin sesión o mientras no se sabe (sin leer aún, sin poder leerlo o
         /// sin elegir). En una sesión, una vez sabido no cambia.

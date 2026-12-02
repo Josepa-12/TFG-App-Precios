@@ -48,6 +48,25 @@ namespace PriceMap.UI
         public Func<bool> AvisosDisponibles { get; set; }
         /// <summary>Se pulsó la bandera.</summary>
         public event Action PedirAvisar;
+        /// <summary>Se pulsó «¿Es tu negocio? Reclámalo» (historia 8.1c).</summary>
+        public event Action PedirReclamar;
+        /// <summary>Enlace «¿Es tu negocio? Reclámalo» al pie de la ficha (8.1c).</summary>
+        public Button BotonNegocio { get; private set; }
+        /// <summary>Pastilla «Tu solicitud está en revisión» (8.1c), oculta salvo con una reclamación pendiente propia.</summary>
+        public EtiquetaRevision EstadoNegocio { get; private set; }
+        bool propiedadOculta;
+        /// <summary>El enlace de reclamar está a la vista: un lugar no público sin propiedad verificada ni pendiente propia.</summary>
+        public bool NegocioVisible => Lugar != null && !Lugar.Publico && !propiedadOculta;
+        /// <summary>Pone el enlace y la pastilla según la propiedad leída (null: sin propiedad o sin saber) y el uid de la sesión.</summary>
+        public void RefrescarNegocio(Propiedad propiedad = null, string uid = null)
+        {
+            bool pendiente = propiedad != null && propiedad.Estado == EstadoPropiedad.Pendiente && uid != null && propiedad.Uid == uid;
+            propiedadOculta = propiedad?.Estado == EstadoPropiedad.Verificada || pendiente;
+            BotonNegocio.style.display = NegocioVisible ? DisplayStyle.Flex : DisplayStyle.None;
+            EstadoNegocio.style.display = Lugar != null && !Lugar.Publico && pendiente ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+        /// <summary>Pulsa el enlace de reclamar si está a la vista.</summary>
+        public void TocarNegocio() { if (NegocioVisible) PedirReclamar?.Invoke(); }
         /// <summary>La bandera está a la vista: un lugar (no un punto libre) y avisos disponibles.</summary>
         public bool AvisarVisible => Lugar != null && AvisosDisponibles != null && AvisosDisponibles();
         public void RefrescarAviso() => BotonAvisar.style.display = AvisarVisible ? DisplayStyle.Flex : DisplayStyle.None;
@@ -223,6 +242,13 @@ namespace PriceMap.UI
             Cierre.style.display = DisplayStyle.None;
             filaCierre.Add(Cierre);
 
+            EstadoNegocio = new EtiquetaRevision(this.textos(ClavesTexto.NegocioRevision)) { name = "ficha-negocio-estado" };
+            EstadoNegocio.AddToClassList("ficha__cierre");
+            filaCierre.Add(EstadoNegocio);
+            BotonNegocio = new Button(TocarNegocio) { name = "ficha-negocio", text = this.textos(ClavesTexto.NegocioEnlace) };
+            BotonNegocio.AddToClassList("ficha__negocio"); BotonNegocio.AddToClassList("t-meta-fuerte");
+            RefrescarNegocio();
+
             FilaAcciones = Nuevo("fila-acciones", "ficha__acciones");
             Hoja.Add(FilaAcciones);
             Acciones = new FilaAcciones(this.textos);
@@ -271,6 +297,7 @@ namespace PriceMap.UI
         {
             Lugar = lugar ?? throw new ArgumentNullException(nameof(lugar));
             Punto = null;
+            RefrescarNegocio();
             Conocido = null;
             BuscandoDireccion = false;
             RemoveFromClassList(ClasePunto);
@@ -418,6 +445,7 @@ namespace PriceMap.UI
                 SinPrecio.AddToClassList("t-body");
                 Contenido.Add(SinPrecio);
             }
+            Contenido.Add(BotonNegocio);
         }
 
         /// <summary>Clase de la ficha con un punto libre (historia 2.5).</summary>
@@ -467,6 +495,7 @@ namespace PriceMap.UI
         void AbrirPunto(Coordenada punto, Aplicacion.ResultadoBusqueda conocido, string titulo, string tipo, bool buscando, string localidad)
         {
             Lugar = null;
+            RefrescarNegocio();
             puntoFavoritoId = null; puntoCandidato = null;
             DireccionPunto = conocido?.Direccion?.ToString() ?? "";
             Punto = punto;
@@ -556,6 +585,7 @@ namespace PriceMap.UI
             if (!string.IsNullOrWhiteSpace(Direccion.text)) // sin dirección, la línea está oculta (Abrir)
                 r.Add((Direccion, Direccion.text));
             if (Cierre.style.display != DisplayStyle.None) r.Add((Cierre, Cierre.Texto.text)); // historia 7.2
+            if (EstadoNegocio.style.display != DisplayStyle.None) r.Add((EstadoNegocio, EstadoNegocio.Texto.text));
             foreach (var hijo in Contenido.Children())
             {
                 if (hijo is FilaConcepto fila)
