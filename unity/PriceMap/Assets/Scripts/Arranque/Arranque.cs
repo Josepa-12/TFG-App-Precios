@@ -349,6 +349,8 @@ namespace PriceMap.Arranque
                     conAportes: lugares.BuscarConAportes);
             // Monedas, XP y nivel de la sesión (historia 4.11)
             if (cuentas?.Almacen != null && cuentas.Progreso == null) _ = new ServicioProgreso(cuentas);
+            // Avisos de que un precio está mal (historia 7.1): el peso sale de los aportes de ServicioProgreso
+            if (cuentas?.Almacen != null && cuentas.Avisos == null) _ = new ServicioAvisos(cuentas, new AvisosFirestore(cuentas.Almacen));
             // «Tu actividad» del perfil (historia 6.1): pendientes, aportes y favoritos, solo para leer
             if (cuentas?.Almacen != null && cuentas.Actividad == null)
                 _ = new ServicioActividad(cuentas, new AportesFirestore(cuentas.Almacen), lugares.Buscar, catalogo);

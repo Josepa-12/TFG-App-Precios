@@ -2151,6 +2151,62 @@ MonoBehaviour:
     m_Key: evaluacion.no
     m_Metadata:
       m_Items: []
+  - m_Id: 5571340059795456
+    m_Key: avisar.boton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961280
+    m_Key: avisar.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961281
+    m_Key: avisar.anonimo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961282
+    m_Key: avisar.sobreQue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961283
+    m_Key: avisar.todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961284
+    m_Key: avisar.motivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961285
+    m_Key: avisar.precioCambiado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961286
+    m_Key: avisar.noSeOfrece
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961287
+    m_Key: avisar.cerrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961288
+    m_Key: avisar.enviar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961289
+    m_Key: avisar.cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961290
+    m_Key: avisar.gracias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961291
+    m_Key: avisar.yaAvisado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961292
+    m_Key: avisar.error
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

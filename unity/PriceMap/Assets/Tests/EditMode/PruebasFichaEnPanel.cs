@@ -22,7 +22,7 @@ namespace PriceMap.Tests.EditMode
     public class PruebasFichaEnPanel
     {
         static readonly DateTime Ahora = new DateTime(2026, 11, 18, 12, 0, 0, DateTimeKind.Utc);
-        const string Sesion = "fisioterapia/sesion-de-fisioterapia";
+        const string Sesion = "fisioterapia-sesion-de-fisioterapia";
 
         class MapaFalso : IMapa
         {

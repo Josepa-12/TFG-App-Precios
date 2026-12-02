@@ -840,6 +840,12 @@
     margin-right: var(--espacio-2);
 }
 
+.ficha__avisar {
+    flex-shrink: 0;
+    background-color: var(--color-surface-2);
+    margin-right: var(--espacio-2);
+}
+
 .ficha__cerrar {
     flex-shrink: 0;
     background-color: var(--color-surface-2);
@@ -4276,6 +4282,21 @@
 .pregunta-estrella { width: 48px; height: 48px; min-width: 48px; min-height: 48px; flex-shrink: 0; margin: 0; padding: 0; border-width: 0; background-color: transparent; color: var(--color-estrella); }
 .pregunta-estrella:hover, .pregunta-estrella:active, .pregunta-estrella:focus { background-color: transparent; }
 .pregunta-estrella:disabled { opacity: 0.5; }
+
+/* 7.1: «¿Qué está mal?», hoja de la ficha para avisar de un precio incorrecto. Chips de «Sobre qué» que saltan de línea y
+   radios de «Motivo»; nada con alto fijo, para que no se corte al ampliar la fuente. */
+.preguntas-hoja.aviso-hoja { max-height: 92%; }
+.aviso-rotulo { color: var(--color-muted); margin: 12px 0 8px 0; }
+.aviso-chips { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin: 0 0 4px 0; }
+.aviso-chip, .aviso-chip:hover, .aviso-chip:active, .aviso-chip:focus { min-height: 48px; flex-shrink: 0; margin: 0 8px 8px 0; padding: 12px 16px; border-radius: 24px; border-width: 1px; background-color: var(--color-surface-2); border-color: var(--color-border); color: var(--color-text); white-space: normal; -unity-text-align: middle-center; }
+.aviso-chip:disabled { opacity: 0.5; }
+.aviso-chip.aviso-elegido, .aviso-chip.aviso-elegido:hover, .aviso-chip.aviso-elegido:active, .aviso-chip.aviso-elegido:focus { border-width: 2px; border-color: var(--color-accent); padding: 11px 15px; color: var(--color-accent-text); }
+.aviso-radio, .aviso-radio:hover, .aviso-radio:active, .aviso-radio:focus { flex-direction: row; align-items: center; justify-content: flex-start; flex-shrink: 0; min-height: 52px; margin: 0; padding: 8px 4px; border-radius: 0; border-width: 0; border-bottom-width: 1px; border-color: var(--color-border); background-color: transparent; color: var(--color-text); }
+.aviso-radio:disabled { opacity: 0.5; }
+.aviso-radio__punto { width: 20px; height: 20px; min-width: 20px; flex-shrink: 0; margin: 0 12px 0 0; border-radius: 10px; border-width: 2px; border-color: var(--color-muted); background-color: transparent; }
+.aviso-radio.aviso-elegido .aviso-radio__punto { border-width: 6px; border-color: var(--color-accent); }
+.aviso-radio__texto { flex-grow: 1; flex-shrink: 1; margin: 0; white-space: normal; -unity-text-align: middle-left; }
+.aviso-enviar { margin-top: 12px; }
 
 /* 4.11b: recompensa a pantalla completa, con contenido desplazable al ampliar la fuente. */
 .recompensa { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--color-bg); }

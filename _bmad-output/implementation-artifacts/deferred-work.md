@@ -485,3 +485,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-6-1-ver-mi-actividad.md`
   summary: Pruebas de reglas para `tipo` nulo o de mapa y para copias privadas antiguas sin `tipo` al actualizarlas; hacer las pruebas de fecha de la actividad independientes de la hora local.
   evidence: `aportes.test.js` solo cubre texto válido, desconocido, numérico, público y tramo; las pruebas de pantalla usan `DateTime.UtcNow` contra el día local.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-7-1-avisar-de-que-un-precio-esta-mal.md`
+  summary: Las copias privadas de avisos (como las de aportes y valoraciones) no se borran con la cuenta: `DocumentosDe` no las lista; hay que escucharlas o listarlas y borrarlas tras `usuarios/<uid>`.
+  evidence: Fase 1 de la 7.1 (02/12): `ServicioCuentas.DocumentosDe` solo recibe favoritos y visitas.

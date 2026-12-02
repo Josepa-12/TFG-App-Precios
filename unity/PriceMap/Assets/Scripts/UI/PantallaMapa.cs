@@ -340,6 +340,7 @@ namespace PriceMap.UI
             if (cuentas != null) CrearCuenta(cuentas);
             CrearFavoritos(cuentas?.Favoritos, lugares);
             CrearPreguntas(lugares);
+            CrearAvisos(); // historia 7.1: la bandera de la ficha y la hoja «¿Qué está mal?»
             CrearAportes(aportesLugares, lugares); // con los marcadores y la ficha ya creados
 
             // Posición del usuario, encima de lugares y puntos, y la explicación del permiso (modal)
@@ -820,7 +821,7 @@ namespace PriceMap.UI
         public bool AvisoAbierto => aviso != null && aviso.Abierta;
 
         /// <summary>True con alguna ventana modal de la ubicación (explicación o aviso), la bienvenida o la cuenta a la vista.</summary>
-        public bool ModalUbicacionAbierta => PreguntasAbiertas || NombreFavoritoAbierto || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
+        public bool ModalUbicacionAbierta => PreguntasAbiertas || NombreFavoritoAbierto || AvisarAbierta || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
             || PerfilAbierto;
 
         /// <summary>
@@ -2044,6 +2045,10 @@ namespace PriceMap.UI
                     alEnfocar: () => ficha.DesplazarHasta(e));
             }
             if (!accionesDeclaradas) DeclararAccionesEnTalkBack();
+            // Historia 7.1: la bandera, a la izquierda del corazón; solo con un lugar y si hay avisos para la sesión
+            if (cuentas?.Avisos != null)
+                accesibilidad.Boton(ficha.BotonAvisar, () => Textos.T(ClavesTexto.AvisarBoton), ficha.BotonAvisar.Pulsar,
+                    visible: () => FichaALaVista && ficha.AvisarVisible, enModal: true, grupo: ficha);
             if (favoritos != null)
                 accesibilidad.Boton(ficha.BotonFavorito, () => ficha.BotonFavorito.tooltip, ficha.BotonFavorito.Pulsar,
                     visible: () => FichaALaVista, seleccionado: () => favoritos.Es(ficha.FavoritoId),
@@ -3380,6 +3385,7 @@ namespace PriceMap.UI
         /// <summary>Cierra la ficha (botón atrás, su botón de cerrar o un toque en el mapa fuera de ella).</summary>
         public void CerrarFicha()
         {
+            CerrarAvisar(enfocar: false);
             DejarDeElegir(); // con «Cómo llegar» encima, se cierran las dos
             centrarPendiente = null;
             // La dirección del punto de destino de la ruta sigue llegando: con ella se rehace la fila del destino
@@ -3541,6 +3547,7 @@ namespace PriceMap.UI
                 return true;
             }
             if (PendientesVista != null) { CerrarPendientes(); return true; }
+            if (AvisarAbierta) { CerrarAvisar(); return true; } // historia 7.1: «¿Qué está mal?» vuelve a la ficha
             if (NombreFavoritoAbierto) { CerrarNombreFavorito(); return true; }
             if (BienvenidaAbierta) { bienvenida.Atras(); return true; }
             if (CuentaAbierta) { cuentas.Atras(); return true; }
@@ -3583,6 +3590,7 @@ namespace PriceMap.UI
         {
             if (tema != null) tema.Cambiado -= AlCambiarTema;
             OlvidarPreguntas();
+            OlvidarAvisos();
             OlvidarAportes();
             OlvidarFavoritos();
             OlvidarAjustes();

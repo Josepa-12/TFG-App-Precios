@@ -1344,7 +1344,7 @@
    "publico": false,
    "conceptos": [
     {
-     "id": "traumatologia/consulta-de-traumatologia",
+     "id": "traumatologia-consulta-de-traumatologia",
      "area": "Traumatología",
      "nombre": "Consulta de traumatología",
      "unidad": "sesión",
@@ -1354,7 +1354,7 @@
      "fecha": "2026-11-13"
     },
     {
-     "id": "traumatologia/tratamiento-ecoguiado",
+     "id": "traumatologia-tratamiento-ecoguiado",
      "area": "Traumatología",
      "nombre": "Tratamiento ecoguiado",
      "unidad": "servicio",
@@ -1364,7 +1364,7 @@
      "fecha": "2026-11-13"
     },
     {
-     "id": "fisioterapia/sesion-de-fisioterapia",
+     "id": "fisioterapia-sesion-de-fisioterapia",
      "area": "Fisioterapia",
      "nombre": "Sesión de fisioterapia",
      "unidad": "sesión",
@@ -1374,7 +1374,7 @@
      "fecha": "2026-11-13"
     },
     {
-     "id": "fisioterapia/tratamiento-vossman",
+     "id": "fisioterapia-tratamiento-vossman",
      "area": "Fisioterapia",
      "nombre": "Tratamiento Vossman",
      "unidad": "sesión",
@@ -1384,7 +1384,7 @@
      "fecha": "2026-11-13"
     },
     {
-     "id": "fisioterapia/ondas-de-choque",
+     "id": "fisioterapia-ondas-de-choque",
      "area": "Fisioterapia",
      "nombre": "Ondas de choque",
      "unidad": "sesión",
@@ -1394,7 +1394,7 @@
      "fecha": "2026-11-13"
     },
     {
-     "id": "suelo-pelvico/valoracion-de-suelo-pelvico",
+     "id": "suelo-pelvico-valoracion-de-suelo-pelvico",
      "area": "Suelo pélvico",
      "nombre": "Valoración de suelo pélvico",
      "unidad": "sesión",
@@ -1404,7 +1404,7 @@
      "fecha": "2026-11-13"
     },
     {
-     "id": "suelo-pelvico/sesion-de-suelo-pelvico-incluye-phenix",
+     "id": "suelo-pelvico-sesion-de-suelo-pelvico-incluye-phenix",
      "area": "Suelo pélvico",
      "nombre": "Sesión de suelo pélvico (incluye Phenix)",
      "unidad": "sesión",
@@ -1414,7 +1414,7 @@
      "fecha": "2026-11-13"
     },
     {
-     "id": "readaptacion-y-entrenamiento/sesion-alterg",
+     "id": "readaptacion-y-entrenamiento-sesion-alterg",
      "area": "Readaptación y entrenamiento",
      "nombre": "Sesión AlterG",
      "unidad": "sesión",

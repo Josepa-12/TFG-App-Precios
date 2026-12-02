@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace PriceMap.UI
 {
-    public enum Icono { Sol, Luna, Mas, Menos, Navegar, Cerrar, Recentrar, Voz, VozImportante, VozNada, Corazon, CorazonLleno, Euro }
+    public enum Icono { Sol, Luna, Mas, Menos, Navegar, Cerrar, Recentrar, Voz, VozImportante, VozNada, Corazon, CorazonLleno, Euro, Bandera }
 
     /// <summary>
     /// Botón redondo de 48 dp con fondo de cristal (DESIGN.md · round-button) y un icono dibujado
@@ -76,6 +76,7 @@ namespace PriceMap.UI
                     p.ClosePath();
                     if (icono == Icono.CorazonLleno) p.Fill(); else p.Stroke();
                     break;
+                case Icono.Bandera: Bandera(p, c); break;
                 case Icono.Euro: MarcadorLugar.DibujarEuro(p, c, 28f, color); break;
                 case Icono.Sol: Sol(p, c); break;
                 case Icono.Luna: Luna(p, c); break;
@@ -91,6 +92,21 @@ namespace PriceMap.UI
                 case Icono.VozImportante: Altavoz(p, c, -1f); Exclamacion(p, c); break;
                 case Icono.VozNada: Altavoz(p, c, 0f); Ondas(p, c); Linea(p, V(c, 3f, 3f), V(c, 21f, 21f)); break;
             }
+        }
+
+        // Bandera de «Avisar de un precio incorrecto» (historia 7.1; viewBox de 24): asta de (6, 3) a (6, 21) y paño
+        // «M6 4 H18 L15 9 L18 14 H6» con muesca a la derecha
+        static void Bandera(Painter2D p, Vector2 c)
+        {
+            Trazo(p);
+            Linea(p, V(c, 6f, 3f), V(c, 6f, 21f));
+            p.BeginPath();
+            p.MoveTo(V(c, 6f, 4f));
+            p.LineTo(V(c, 18f, 4f));
+            p.LineTo(V(c, 15f, 9f));
+            p.LineTo(V(c, 18f, 14f));
+            p.LineTo(V(c, 6f, 14f));
+            p.Stroke();
         }
 
         // Mira (viewBox de 24): círculo de radio 7, cuatro marcas de 2 a 5 desde el borde y un punto lleno de radio 3

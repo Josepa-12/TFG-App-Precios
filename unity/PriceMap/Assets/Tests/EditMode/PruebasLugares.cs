@@ -41,6 +41,19 @@ namespace PriceMap.Tests.EditMode
         static Lugar LugarCon(params Concepto[] conceptos) =>
             new Lugar("prueba", "Prueba", "Clínica", Plantilla.ServicioLocal, new Coordenada(36.78, -6.35), conceptos: conceptos);
 
+        [Test]
+        public void IdsDeLugaresYConceptosValidosParaLasReglas()
+        {
+            // Las reglas de Firestore (avisos, aportes) solo admiten [a-z0-9-]{1,60} en estos ids.
+            var valido = new System.Text.RegularExpressions.Regex("^[a-z0-9-]{1,60}$");
+            foreach (var l in Reales())
+            {
+                Assert.IsTrue(valido.IsMatch(l.Id), "Id de lugar no válido: " + l.Id);
+                foreach (var c in l.Conceptos)
+                    Assert.IsTrue(valido.IsMatch(c.Id), "Id de concepto no válido: " + c.Id);
+            }
+        }
+
         // ── Migración ──
 
         [Test]
@@ -86,7 +99,7 @@ namespace PriceMap.Tests.EditMode
                     Assert.IsNotNull(c.Fuentes.Web, $"{l.Id}/{c.Id}: precio sin origen web");
                     Assert.IsFalse(string.IsNullOrWhiteSpace(c.Fuentes.Web.Url), $"{l.Id}/{c.Id}: sin página");
                     Assert.AreNotEqual(default(DateTime), c.Fuentes.Web.FechaConsulta, $"{l.Id}/{c.Id}: sin fecha");
-                    StringAssert.IsMatch("^[a-z0-9-]+/[a-z0-9-]+$", c.Id, "Los conceptos son area/concepto.");
+                    StringAssert.IsMatch("^[a-z0-9-]{1,60}$", c.Id, "Los ids de concepto solo llevan letras, números y guiones (reglas de Firestore).");
                 }
             }
         }
@@ -99,14 +112,14 @@ namespace PriceMap.Tests.EditMode
             var areas = Real("clinica-areas");
             var esperados = new Dictionary<string, ValorPrecio?>
             {
-                ["traumatologia/consulta-de-traumatologia"] = ValorPrecio.Fijo(9000),
-                ["traumatologia/tratamiento-ecoguiado"] = ValorPrecio.Fijo(5000),
-                ["fisioterapia/sesion-de-fisioterapia"] = ValorPrecio.Desde(4000),
-                ["fisioterapia/tratamiento-vossman"] = ValorPrecio.Fijo(4500),
-                ["fisioterapia/ondas-de-choque"] = ValorPrecio.Fijo(5000),
-                ["suelo-pelvico/valoracion-de-suelo-pelvico"] = ValorPrecio.Fijo(4500),
-                ["suelo-pelvico/sesion-de-suelo-pelvico-incluye-phenix"] = ValorPrecio.Fijo(3500),
-                ["readaptacion-y-entrenamiento/sesion-alterg"] = ValorPrecio.Fijo(2000),
+                ["traumatologia-consulta-de-traumatologia"] = ValorPrecio.Fijo(9000),
+                ["traumatologia-tratamiento-ecoguiado"] = ValorPrecio.Fijo(5000),
+                ["fisioterapia-sesion-de-fisioterapia"] = ValorPrecio.Desde(4000),
+                ["fisioterapia-tratamiento-vossman"] = ValorPrecio.Fijo(4500),
+                ["fisioterapia-ondas-de-choque"] = ValorPrecio.Fijo(5000),
+                ["suelo-pelvico-valoracion-de-suelo-pelvico"] = ValorPrecio.Fijo(4500),
+                ["suelo-pelvico-sesion-de-suelo-pelvico-incluye-phenix"] = ValorPrecio.Fijo(3500),
+                ["readaptacion-y-entrenamiento-sesion-alterg"] = ValorPrecio.Fijo(2000),
             };
 
             Assert.AreEqual(8, areas.Conceptos.Count);

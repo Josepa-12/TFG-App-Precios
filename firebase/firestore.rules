@@ -338,6 +338,59 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)/valoraciones/$(id))
         && valoracionPareja(request.resource.data, getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/valoraciones/$(id)).data);
     }
+    // Avisos de precio (historia 7.1): anónimos, solo de un cliente y inmutables. Documento público
+    // «lugares/<id>/avisos/<20 alfanuméricos>» (sin autor) y copia privada
+    // «usuarios/<uid>/avisos/<lugarId>_<conceptoId>_<AAAAMMDD UTC>» (un aviso por usuario, concepto y día), creados en el
+    // mismo lote; la copia añade solo «avisoId» (el id del público). «*» como concepto solo con «cerrado» (y al revés).
+    // «peso» se deduce de los aportes de precio del usuario con los umbrales de ReglaReputacion/ParametrosNegocio
+    // (5 → Fiable, 20 → Experta; una prueba de EditMode vigila que coincidan).
+    function pesoDeAportes(aportes) {
+      return aportes >= 20 ? 2 : (aportes >= 5 ? 1.5 : 1);
+    }
+    function avisoValido(d, privado) {
+      return d.keys().hasAll(['lugarId', 'conceptoId', 'tipo', 'peso', 'creado'])
+        && d.keys().hasOnly(privado
+          ? ['lugarId', 'conceptoId', 'tipo', 'peso', 'creado', 'avisoId']
+          : ['lugarId', 'conceptoId', 'tipo', 'peso', 'creado'])
+        && identificadorValido(d.lugarId)
+        && d.conceptoId is string
+        && d.tipo in ['precio_cambiado', 'no_se_ofrece', 'cerrado', 'oferta_caducada']
+        && (d.tipo == 'cerrado'
+          ? d.conceptoId == '*'
+          : d.conceptoId.matches('^[a-z0-9-]{1,60}(@[a-z0-9-]{1,60})?$'))
+        && d.peso is number
+        && d.peso == pesoDeAportes(get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('aportes', 0))
+        && d.creado == request.time
+        && (!privado || (d.avisoId is string && d.avisoId.matches('^[A-Za-z0-9]{20}$')));
+    }
+    function avisoCopiaId(d) {
+      return d.lugarId + '_' + d.conceptoId + '_' + fechaUTC(request.time);
+    }
+    function avisoPareja(a, b) {
+      return a.diff(b).affectedKeys().hasOnly(['avisoId']);
+    }
+    match /usuarios/{uid}/avisos/{copiaId} {
+      allow read: if esDueno(uid);
+      allow delete: if esDueno(uid) && !existsAfter(/databases/$(database)/documents/usuarios/$(uid));
+      allow create: if esDueno(uid) && esCliente()
+        && avisoValido(request.resource.data, true)
+        && copiaId == avisoCopiaId(request.resource.data)
+        && !exists(/databases/$(database)/documents/lugares/$(request.resource.data.lugarId)/avisos/$(request.resource.data.avisoId))
+        && avisoPareja(request.resource.data,
+          getAfter(/databases/$(database)/documents/lugares/$(request.resource.data.lugarId)/avisos/$(request.resource.data.avisoId)).data);
+    }
+    match /lugares/{lugarId}/avisos/{avisoId} {
+      allow read: if true;
+      allow create: if esCliente()
+        && avisoId.matches('^[A-Za-z0-9]{20}$')
+        && avisoValido(request.resource.data, false)
+        && request.resource.data.lugarId == lugarId
+        && !exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)/avisos/$(avisoCopiaId(request.resource.data)))
+        && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/avisos/$(avisoCopiaId(request.resource.data))).data.avisoId == avisoId
+        && avisoPareja(getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/avisos/$(avisoCopiaId(request.resource.data))).data,
+          request.resource.data);
+    }
+
     // Evaluación voluntaria: altas anónimas, sin lectura ni modificación desde la app.
     function eventoEvaluacionValido(d) {
       let comunes = ['nombre', 'creado', 'plantilla'];

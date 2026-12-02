@@ -249,7 +249,7 @@ namespace PriceMap.Tests.EditMode
             CollectionAssert.AreEqual(new[] { "Traumatología", "Fisioterapia", "Suelo pélvico", "Readaptación y entrenamiento" },
                 ficha.Areas.Select(a => a.text));
 
-            var sesion = ficha.Fila("fisioterapia/sesion-de-fisioterapia");
+            var sesion = ficha.Fila("fisioterapia-sesion-de-fisioterapia");
             Assert.AreEqual("Sesión de fisioterapia", sesion.Nombre.text);
             Assert.AreEqual("desde 40" + Nbsp + "€", sesion.Precio.text);
             Assert.AreEqual("/sesión", sesion.Unidad.text);
@@ -257,19 +257,19 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("Al día", sesion.Frescura.text);
             Assert.IsTrue(sesion.PuntoFrescura.ClassListContains("ficha__frescura-punto--al-dia"));
 
-            Assert.AreEqual("90" + Nbsp + "€", ficha.Fila("traumatologia/consulta-de-traumatologia").Precio.text);
-            Assert.IsNull(ficha.Fila("traumatologia/tratamiento-ecoguiado").Unidad, "La unidad \"servicio\" no se muestra.");
+            Assert.AreEqual("90" + Nbsp + "€", ficha.Fila("traumatologia-consulta-de-traumatologia").Precio.text);
+            Assert.IsNull(ficha.Fila("traumatologia-tratamiento-ecoguiado").Unidad, "La unidad \"servicio\" no se muestra.");
 
             // Sin los conceptos sin importe ("Consultar"), borrados de los datos el 18/11/2026
-            Assert.IsNull(ficha.Fila("traumatologia/infiltraciones"));
-            Assert.IsNull(ficha.Fila("traumatologia/factores-de-crecimiento"));
-            Assert.IsNull(ficha.Fila("fisioterapia/recuperacion-con-frio-aquilo-phisiolab"));
+            Assert.IsNull(ficha.Fila("traumatologia-infiltraciones"));
+            Assert.IsNull(ficha.Fila("traumatologia-factores-de-crecimiento"));
+            Assert.IsNull(ficha.Fila("fisioterapia-recuperacion-con-frio-aquilo-phisiolab"));
             Assert.IsTrue(ficha.Filas.All(f => f.Precio.text != "Consultar"));
 
             // Agrupados por área y en el orden de los datos: los 8 conceptos, sin "Aún no tiene precio"
             Assert.AreEqual(8, ficha.Filas.Count);
-            Assert.AreEqual("traumatologia/consulta-de-traumatologia", ficha.Filas[0].Concepto.Id);
-            Assert.AreEqual("readaptacion-y-entrenamiento/sesion-alterg", ficha.Filas[7].Concepto.Id);
+            Assert.AreEqual("traumatologia-consulta-de-traumatologia", ficha.Filas[0].Concepto.Id);
+            Assert.AreEqual("readaptacion-y-entrenamiento-sesion-alterg", ficha.Filas[7].Concepto.Id);
             Assert.IsNull(ficha.SinPrecio);
         }
 
@@ -277,7 +277,7 @@ namespace PriceMap.Tests.EditMode
         static Lugar ConConsultar() => new Lugar("clinica-prueba", "Clínica de prueba", "Clínica privada", Plantilla.ServicioLocal,
             new Coordenada(36.78, -6.35), conceptos: new[]
             {
-                new Concepto("traumatologia/infiltraciones", "Traumatología", "Infiltraciones", "servicio",
+                new Concepto("traumatologia-infiltraciones", "Traumatología", "Infiltraciones", "servicio",
                     new FuentesPrecio(Plantilla.ServicioLocal, new PrecioWeb(null, "https://ejemplo.es/tarifas", new DateTime(2026, 11, 13)))),
             });
 
@@ -285,7 +285,7 @@ namespace PriceMap.Tests.EditMode
         public void UnConceptoSinImporteDiceConsultarSinFrescuraNiUnidad()
         {
             pantalla.AbrirFicha(ConConsultar());
-            var infiltraciones = pantalla.Ficha.Fila("traumatologia/infiltraciones");
+            var infiltraciones = pantalla.Ficha.Fila("traumatologia-infiltraciones");
             Assert.AreEqual("Consultar", infiltraciones.Precio.text);
             Assert.AreEqual("Publicado en su web · 13/11/2026", infiltraciones.Origen.text);
             Assert.IsNull(infiltraciones.Frescura, "Sin importe no hay punto de frescura.");
@@ -726,7 +726,7 @@ namespace PriceMap.Tests.EditMode
             LanzarFoco(Nodo("Clínica Areas"));
             Assert.AreEqual(0, ficha.Desplazamientos, "El título está fuera del contenido: no se desplaza.");
 
-            var fila = ficha.Fila("readaptacion-y-entrenamiento/sesion-alterg");
+            var fila = ficha.Fila("readaptacion-y-entrenamiento-sesion-alterg");
             LanzarFoco(Nodo(fila.Anuncio));
             Assert.AreEqual(1, ficha.Desplazamientos);
             Assert.AreSame(fila, ficha.UltimoDesplazado, "Se desplaza hasta el concepto enfocado.");
@@ -802,7 +802,7 @@ namespace PriceMap.Tests.EditMode
             ConLector();
             pantalla.AbrirFicha(LugarId("clinica-areas"));
             var frase = "Sesión de fisioterapia, desde 40" + Nbsp + "€ por sesión. Publicado en su web el 13/11/2026. Al día";
-            Assert.AreEqual(frase, pantalla.Ficha.Fila("fisioterapia/sesion-de-fisioterapia").Anuncio);
+            Assert.AreEqual(frase, pantalla.Ficha.Fila("fisioterapia-sesion-de-fisioterapia").Anuncio);
             Assert.AreEqual(AccessibilityRole.StaticText, Nodo(frase).role);
         }
 
@@ -810,7 +810,7 @@ namespace PriceMap.Tests.EditMode
         public void LaFraseDeConsultarNoTieneUnidadNiFrescura()
         {
             pantalla.AbrirFicha(ConConsultar());
-            var fila = pantalla.Ficha.Fila("traumatologia/infiltraciones");
+            var fila = pantalla.Ficha.Fila("traumatologia-infiltraciones");
             Assert.AreEqual("Infiltraciones", fila.Nombre.text);
             Assert.AreEqual("Infiltraciones, Consultar. Publicado en su web el 13/11/2026", fila.Anuncio);
         }
@@ -926,7 +926,7 @@ namespace PriceMap.Tests.EditMode
 
         AlmacenEnMemoria almacenAportes;
         int aporteSiguiente;
-        const string Sesion = "fisioterapia/sesion-de-fisioterapia";
+        const string Sesion = "fisioterapia-sesion-de-fisioterapia";
 
         /// <summary>La pantalla con los aportes leídos del almacén en memoria (o del puerto dado).</summary>
         void CrearConAportes(IAportesPublicos puerto = null)

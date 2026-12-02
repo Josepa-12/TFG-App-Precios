@@ -777,6 +777,20 @@ namespace PriceMap.UI
         public const string ActividadValorPorUnidad = "actividad.valorPorUnidad";
         public const string ActividadTramoHablado = "actividad.tramoHablado";
         public const string ActividadTramoAbiertoHablado = "actividad.tramoAbiertoHablado";
+        public const string AvisarBoton = "avisar.boton";
+        public const string AvisarTitulo = "avisar.titulo";
+        public const string AvisarAnonimo = "avisar.anonimo";
+        public const string AvisarSobreQue = "avisar.sobreQue";
+        public const string AvisarTodo = "avisar.todo";
+        public const string AvisarMotivo = "avisar.motivo";
+        public const string AvisarPrecioCambiado = "avisar.precioCambiado";
+        public const string AvisarNoSeOfrece = "avisar.noSeOfrece";
+        public const string AvisarCerrado = "avisar.cerrado";
+        public const string AvisarEnviar = "avisar.enviar";
+        public const string AvisarCerrar = "avisar.cerrar";
+        public const string AvisarGracias = "avisar.gracias";
+        public const string AvisarYaAvisado = "avisar.yaAvisado";
+        public const string AvisarError = "avisar.error";
 
         public static readonly string[] Todas =
         {
@@ -876,6 +890,7 @@ namespace PriceMap.UI
             PoiParking, PoiHoteles, PoiFarmacia, PoiSalud, PoiDeporte, PoiParques, PoiCultura, PoiBancos,
             PoiBelleza, PoiTalleres, PoiTransporte, PoiEducacion, PoiPublico, PoiCulto,
             ActividadSeccion, ActividadFila, ActividadTitulo, ActividadPendientes, ActividadAportes, ActividadFavoritos, ActividadPendientesN, ActividadResponder, ActividadAnuncioPendiente, ActividadVacioPendientes, ActividadVacioAportes, ActividadVacioFavoritos, ActividadVerMas, ActividadTipoConfirmacion, ActividadTipoDistinto, ActividadTipoPionero, ActividadPorEnviar, ActividadValorPorUnidad, ActividadTramoHablado, ActividadTramoAbiertoHablado,
+            AvisarBoton, AvisarTitulo, AvisarAnonimo, AvisarSobreQue, AvisarTodo, AvisarMotivo, AvisarPrecioCambiado, AvisarNoSeOfrece, AvisarCerrado, AvisarEnviar, AvisarCerrar, AvisarGracias, AvisarYaAvisado, AvisarError,
         };
     }
 }

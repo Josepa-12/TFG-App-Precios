@@ -353,7 +353,7 @@ namespace PriceMap.Arranque
                 if (!abierta || ficha.Lugar?.Id != "clinica-areas") Debug.LogError("PriceMap: el toque en Clínica Areas no ha abierto su ficha.");
                 else
                 {
-                    var sesion = ficha.Fila("fisioterapia/sesion-de-fisioterapia");
+                    var sesion = ficha.Fila("fisioterapia-sesion-de-fisioterapia");
                     if (sesion == null || sesion.Precio.text != "desde " + FormatoPrecio.Euros(4000)) Debug.LogError("PriceMap: falta \"Sesión de fisioterapia · desde 40 €\".");
                     else if (sesion.Frescura == null) Debug.LogError("PriceMap: la sesión de fisioterapia no tiene punto de frescura.");
                     // Los conceptos sin importe se borraron de los datos (18/11/2026)

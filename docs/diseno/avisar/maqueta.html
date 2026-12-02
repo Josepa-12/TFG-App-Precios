@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta 7.1: avisar de que un precio está mal</title>
+<style>
+:root{--azul:#1a73e8;--tx:#1f2328;--tx2:#5f6670;--bd:#e3e6ea;--bg:#f5f6f8;--rojo:#c5221f}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#e9ebee;color:var(--tx);padding:24px}
+h1{font-size:20px;margin:0 0 4px}p.s{color:var(--tx2);margin:0 0 20px;font-size:14px}
+.fila{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.op h2{font-size:15px;margin:0 0 8px}.op small{display:block;color:var(--tx2);font-size:12.5px;max-width:300px;margin-top:8px}
+.tel{width:320px;height:560px;background:#cfd8e3;border-radius:22px;position:relative;overflow:hidden;border:6px solid #222}
+.hoja{position:absolute;left:0;right:0;bottom:0;top:90px;background:#fff;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column}
+.cab{display:flex;justify-content:space-between;align-items:flex-start}.cab b{font-size:18px}.cab span{font-size:12.5px;color:var(--tx2);display:block}
+.ic{width:36px;height:36px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center;font-size:16px;margin-left:6px}
+.ic.r{color:var(--rojo)}
+.acc{display:flex;gap:8px;margin:12px 0}.acc div{flex:1;height:48px;border:1px solid var(--bd);border-radius:12px;display:grid;place-items:center;font-size:13px}
+.acc .ir{flex:1.2;height:52px;background:var(--azul);color:#fff;border:0;font-weight:600}
+.cc{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--bd);font-size:14px}.cc em{font-style:normal;font-weight:600}
+.link{margin-top:14px;font-size:13.5px;color:var(--azul);display:flex;gap:6px;align-items:center}
+.vel{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.mod{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:16px}
+.mod h3{margin:0 0 2px;font-size:17px}.mod p{margin:0 0 10px;color:var(--tx2);font-size:13px}
+.lbl{font-size:12px;color:var(--tx2);margin:10px 0 4px}
+.chip{display:inline-block;padding:7px 12px;border:1px solid var(--bd);border-radius:18px;font-size:13px;margin:0 4px 4px 0}.chip.on{border-color:var(--azul);background:#e8f0fe;color:var(--azul)}
+.rad{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.rad i{width:18px;height:18px;border-radius:50%;border:2px solid #9aa0a6}.rad.on i{border-color:var(--azul);box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 9px var(--azul)}
+.env{margin-top:12px;height:50px;border-radius:12px;background:var(--azul);color:#fff;display:grid;place-items:center;font-weight:600}
+.toast{position:absolute;left:14px;right:14px;bottom:18px;background:#323232;color:#fff;padding:12px 14px;border-radius:12px;font-size:13px}
+</style></head><body>
+<h1>7.1 · «¿Algún precio está mal?»</h1>
+<p class="s">Dos sitios para el aviso, y la hoja que se abre (igual en las dos). Sin texto libre; anónimo.</p>
+<div class="fila">
+
+<div class="op"><h2>Opción A · enlace al pie de los conceptos</h2>
+<div class="tel"><div class="hoja">
+<div class="cab"><div><b>Bar La Plaza</b><span>Bar · 120 m</span></div><div style="display:flex"><div class="ic r">♥</div><div class="ic">✕</div></div></div>
+<div class="acc"><div>🚗 6 min</div><div>🚶 14 min</div><div class="ir">Ir</div></div>
+<div class="cc"><span>Café</span><em>1,40 €</em></div>
+<div class="cc"><span>Tostada</span><em>2,20 €</em></div>
+<div class="cc"><span>Cerveza</span><em>2,00 €</em></div>
+<div class="link">⚑ ¿Algún precio está mal?</div>
+</div></div>
+<small>Discreto, no compite con «Ir». Hay que desplazar la ficha si hay muchos conceptos, aunque queda siempre tras el último.</small></div>
+
+<div class="op"><h2>Opción B · icono en la cabecera</h2>
+<div class="tel"><div class="hoja">
+<div class="cab"><div><b>Bar La Plaza</b><span>Bar · 120 m</span></div><div style="display:flex"><div class="ic">⚑</div><div class="ic r">♥</div><div class="ic">✕</div></div></div>
+<div class="acc"><div>🚗 6 min</div><div>🚶 14 min</div><div class="ir">Ir</div></div>
+<div class="cc"><span>Café</span><em>1,40 €</em></div>
+<div class="cc"><span>Tostada</span><em>2,20 €</em></div>
+<div class="cc"><span>Cerveza</span><em>2,00 €</em></div>
+</div></div>
+<small>Siempre a la vista, pero un icono sin texto se entiende peor (en TalkBack se lee «Avisar de un precio incorrecto»). Cabecera más apretada con el nombre largo.</small></div>
+
+<div class="op"><h2>La hoja (A y B)</h2>
+<div class="tel"><div class="hoja" style="top:20px;opacity:.5"></div><div class="vel"></div>
+<div class="mod"><h3>¿Qué está mal?</h3><p>Tu aviso es anónimo.</p>
+<div class="lbl">Sobre qué</div>
+<span class="chip on">Todo el negocio</span><span class="chip">Café</span><span class="chip">Tostada</span><span class="chip">Cerveza</span>
+<div class="lbl">Motivo</div>
+<div class="rad on"><i></i>El precio ha cambiado</div>
+<div class="rad"><i></i>Ya no se ofrece este servicio</div>
+<div class="rad"><i></i>El negocio ha cerrado</div>
+<div class="env">Enviar aviso</div></div></div>
+<small>«El negocio ha cerrado» solo con «Todo el negocio»; al elegirlo, los conceptos se desactivan. Tras enviar: toast «Gracias, lo revisaremos con otros avisos». Si ya avisó hoy: «Ya avisaste hoy de este precio».</small></div>
+
+<div class="op"><h2>Tras enviar</h2>
+<div class="tel"><div class="hoja">
+<div class="cab"><div><b>Bar La Plaza</b><span>Bar · 120 m</span></div></div>
+<div class="acc"><div>🚗 6 min</div><div>🚶 14 min</div><div class="ir">Ir</div></div>
+<div class="cc"><span>Café</span><em>1,40 €</em></div></div>
+<div class="toast">Gracias, lo revisaremos con otros avisos</div></div></div>
+</div></body></html>

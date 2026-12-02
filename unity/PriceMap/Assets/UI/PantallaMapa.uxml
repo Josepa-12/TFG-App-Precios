@@ -51,6 +51,8 @@
         <!-- Buscador (HojaBuscador, historia 2.2): cápsula abajo que se despliega en hoja, encima de los controles del
              mapa (abierta los tapa); se oculta con la ficha abierta, así que nunca están las dos a la vez -->
         <ui:VisualElement name="hueco-buscador" class="hueco-buscador" picking-mode="Ignore" />
+        <!-- Avisar de un precio incorrecto (HojaAvisar, historia 7.1): hoja con velo sobre la ficha, debajo de los avisos breves -->
+        <ui:VisualElement name="hueco-avisar" class="hueco-explicacion" picking-mode="Ignore" />
         <!-- Avisos breves (Toast): encima de las hojas y sin capturar toques, en su zona segura (márgenes de PantallaMapa) -->
         <ui:VisualElement name="zona-segura-toast" class="zona-segura" picking-mode="Ignore" />
         <!-- Explicación del permiso de ubicación (ExplicacionUbicacion): ventana modal por encima de todo -->

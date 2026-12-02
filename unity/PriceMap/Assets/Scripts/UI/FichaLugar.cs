@@ -40,6 +40,15 @@ namespace PriceMap.UI
         public Label Direccion { get; }
         public BotonRedondo BotonCerrar { get; }
         public BotonRedondo BotonFavorito { get; }
+        /// <summary>Bandera «Avisar de un precio incorrecto» (historia 7.1), a la izquierda del corazón; solo con un lugar.</summary>
+        public BotonRedondo BotonAvisar { get; }
+        /// <summary>Lo que dice si hay avisos para esta sesión (sin cuenta sí; con cuenta de negocio no). null: no hay.</summary>
+        public Func<bool> AvisosDisponibles { get; set; }
+        /// <summary>Se pulsó la bandera.</summary>
+        public event Action PedirAvisar;
+        /// <summary>La bandera está a la vista: un lugar (no un punto libre) y avisos disponibles.</summary>
+        public bool AvisarVisible => Lugar != null && AvisosDisponibles != null && AvisosDisponibles();
+        public void RefrescarAviso() => BotonAvisar.style.display = AvisarVisible ? DisplayStyle.Flex : DisplayStyle.None;
         Aplicacion.ServicioFavoritos favoritos;
         public void VincularFavoritos(Aplicacion.ServicioFavoritos servicio)
         {
@@ -163,6 +172,10 @@ namespace PriceMap.UI
             lineaTipo.Add(Tipo);
             Direccion = Texto("ficha-direccion", "ficha__direccion", "t-meta");
             textosCabecera.Add(Direccion);
+            BotonAvisar = new BotonRedondo(Icono.Bandera, () => PedirAvisar?.Invoke()) { name = "ficha-avisar" };
+            BotonAvisar.AddToClassList("ficha__avisar");
+            BotonAvisar.tooltip = this.textos(ClavesTexto.AvisarBoton);
+            cabecera.Add(BotonAvisar);
             BotonFavorito = new BotonRedondo(Icono.Corazon, TocarFavorito) { name = "ficha-favorito" };
             BotonFavorito.AddToClassList("ficha__favorito");
             cabecera.Add(BotonFavorito);
@@ -490,6 +503,7 @@ namespace PriceMap.UI
         public void Mostrar(bool abierta)
         {
             RefrescarFavorito();
+            RefrescarAviso();
             Abierta = abierta;
             style.display = abierta ? DisplayStyle.Flex : DisplayStyle.None;
         }

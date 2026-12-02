@@ -2109,7 +2109,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943447
-    m_Localized: "Pendientes, {0}"
+    m_Localized: Pendientes, {0}
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943448
@@ -2117,7 +2117,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943449
-    m_Localized: "{0}, {1}, pendiente de responder"
+    m_Localized: '{0}, {1}, pendiente de responder'
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943450
@@ -2125,11 +2125,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943451
-    m_Localized: "A\xFAn no has aportado precios. Navega a un sitio con la app y te preguntaremos al llegar."
+    m_Localized: "A\xFAn no has aportado precios. Navega a un sitio con la app y
+      te preguntaremos al llegar."
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943452
-    m_Localized: "A\xFAn no tienes favoritos. Toca el coraz\xF3n de una ficha para guardarla."
+    m_Localized: "A\xFAn no tienes favoritos. Toca el coraz\xF3n de una ficha para
+      guardarla."
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943453
@@ -2153,11 +2155,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943458
-    m_Localized: "{0} por {1}"
+    m_Localized: '{0} por {1}'
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943459
-    m_Localized: "de {0} a {1} por {2}"
+    m_Localized: de {0} a {1} por {2}
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943460
@@ -2165,19 +2167,79 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943461
-    m_Localized: "Participar en la evaluación del TFG (anónimo)"
+    m_Localized: "Participar en la evaluaci\xF3n del TFG (an\xF3nimo)"
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943462
-    m_Localized: "Si aceptas, registramos visitas verificadas, respuestas, aplazamientos, aportes, confirmaciones y compras de cosméticos con un identificador aleatorio de esta instalación, sin vincularlo a tu cuenta ni guardar lugares o coordenadas. Puedes dejar de participar aquí cuando quieras. Lo ya enviado se conserva; los eventos ya puestos en cola pueden enviarse al recuperar la conexión."
+    m_Localized: "Si aceptas, registramos visitas verificadas, respuestas, aplazamientos,
+      aportes, confirmaciones y compras de cosm\xE9ticos con un identificador aleatorio
+      de esta instalaci\xF3n, sin vincularlo a tu cuenta ni guardar lugares o coordenadas.
+      Puedes dejar de participar aqu\xED cuando quieras. Lo ya enviado se conserva;
+      los eventos ya puestos en cola pueden enviarse al recuperar la conexi\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943463
-    m_Localized: "Activado"
+    m_Localized: Activado
     m_Metadata:
       m_Items: []
   - m_Id: 5515959379943464
-    m_Localized: "Desactivado"
+    m_Localized: Desactivado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340059795456
+    m_Localized: Avisar de un precio incorrecto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961280
+    m_Localized: "\xBFQu\xE9 est\xE1 mal?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961281
+    m_Localized: "Tu aviso es an\xF3nimo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961282
+    m_Localized: "Sobre qu\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961283
+    m_Localized: Todo el negocio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961284
+    m_Localized: Motivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961285
+    m_Localized: El precio ha cambiado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961286
+    m_Localized: Ya no se ofrece este servicio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961287
+    m_Localized: El negocio ha cerrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961288
+    m_Localized: Enviar aviso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961289
+    m_Localized: Cerrar aviso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961290
+    m_Localized: Gracias, lo revisaremos con otros avisos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961291
+    m_Localized: Ya avisaste hoy de este precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571340084961292
+    m_Localized: "No se pudo enviar el aviso. Int\xE9ntalo de nuevo"
     m_Metadata:
       m_Items: []
   references:

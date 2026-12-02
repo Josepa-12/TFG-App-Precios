@@ -57,6 +57,8 @@ namespace PriceMap.Aplicacion
         public ServicioActividad Actividad { get; internal set; }
         /// <summary>Monedas, XP y nivel de la sesión (historia 4.11); null hasta que lo cree Arranque.</summary>
         public ServicioProgreso Progreso { get; internal set; }
+        /// <summary>Avisos de que un precio está mal (historia 7.1); null hasta que lo cree Arranque.</summary>
+        public ServicioAvisos Avisos { get; internal set; }
         /// <summary>Los ajustes del móvil tal como van a la nube (ServicioAjustesNube, historia 3.6); null si no viajan.</summary>
         internal Func<IReadOnlyDictionary<string, object>> AjustesDelMovil { get; set; }
         /// <summary>Ya hay un ServicioAjustesNube sobre estas cuentas.</summary>
