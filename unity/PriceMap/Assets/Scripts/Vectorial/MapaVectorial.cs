@@ -333,7 +333,7 @@ namespace PriceMap.Vectorial
         // ───────────────────────── Ruta (historia 2.6, parte 2a) ─────────────────────────
 
         /// <summary>Parte del ancho de la línea que es relleno: el resto es su borde, algo más oscuro, por los dos lados.</summary>
-        public const float ProporcionRellenoRuta = 0.78f;
+        public const float ProporcionRellenoRuta = ConstantesCosmeticos.RellenoRuta;
 
         Material mRuta, mRutaBorde;
         TemaMapa temaRuta = (TemaMapa)(-1);
@@ -352,7 +352,7 @@ namespace PriceMap.Vectorial
         // ── Cosmético de ruta (historia 5.2) ──
 
         /// <summary>Discontinua: largo de cada trazo y del hueco, en anchos de la línea (maqueta: 14 y 10 con ancho 12).</summary>
-        public const float TrazoRuta = 1.17f, HuecoRuta = 0.83f;
+        public const float TrazoRuta = ConstantesCosmeticos.TrazoRuta, HuecoRuta = ConstantesCosmeticos.HuecoRuta;
 
         string aspectoRuta = CatalogoCosmeticos.RutaClasica;
 

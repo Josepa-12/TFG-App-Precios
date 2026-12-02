@@ -467,6 +467,9 @@ namespace PriceMap.UI
         static readonly CustomStyleProperty<Color> PropRuta = new CustomStyleProperty<Color>("--vista-ruta");
         static readonly CustomStyleProperty<Color> PropRutaBorde = new CustomStyleProperty<Color>("--vista-ruta-borde");
 
+        public const float TrazoRuta = ConstantesCosmeticos.TrazoRuta, HuecoRuta = ConstantesCosmeticos.HuecoRuta;
+        public const float ProporcionRellenoRuta = ConstantesCosmeticos.RellenoRuta;
+
         const float Ancho = 60f, Alto = 44f;
         static readonly Vector2 P0 = new Vector2(6, 34), P1 = new Vector2(20, 34), P2 = new Vector2(22, 10), P3 = new Vector2(54, 10);
 
@@ -555,7 +558,7 @@ namespace PriceMap.UI
                 // Painter2D no hace trazos discontinuos: la curva se parte en trazos de corte recto, cada uno con el borde de
                 // la clásica (historia 5.2, opción B, como en el mapa): proporciones de MapaVectorial (trazo 1,17 y hueco
                 // 0,83 anchos; relleno al 78 %, recortado por los extremos lo que mide el borde)
-                const float AnchoLinea = 7f, Trazo = 1.17f * AnchoLinea, Hueco = 0.83f * AnchoLinea, Relleno = 0.78f;
+                const float AnchoLinea = 7f, Trazo = TrazoRuta * AnchoLinea, Hueco = HuecoRuta * AnchoLinea, Relleno = ProporcionRellenoRuta;
                 float margen = AnchoLinea * (1f - Relleno) * .5f;
                 Trazos(AnchoLinea, Leer(PropRutaBorde), 0f, Trazo);
                 Trazos(AnchoLinea * Relleno, Leer(PropRuta), margen, Trazo - 2f * margen);

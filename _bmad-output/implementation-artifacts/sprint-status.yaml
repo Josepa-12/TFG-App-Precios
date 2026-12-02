@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-17-2026 10:00
-last_updated: 12-02-2026 19:54
+last_updated: 12-02-2026 20:02
 project: TFG-App-Precios
 project_key: NOKEY
 tracking_system: file-system
@@ -151,14 +151,14 @@ action_items:
     action: "Limpiar en SetUp los falsos con estado de las pruebas (NUnit reutiliza
       la instancia)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-02.md"
   - id: "epic-5-retro-item-7-diferir-partir-capturapruebas-cs-compart"
     epic: 5
     action: "Diferir: partir CapturaPruebas.cs, compartir constantes de cosméticos
       y decidir el límite de visitas inventadas antes de la épica 7"
     owner: "usuario"
-    status: open
+    status: in-progress
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-02.md"
   - id: "epic-6-retro-item-8-publicar-firebase-firestore-rules-en-la"
     epic: 6

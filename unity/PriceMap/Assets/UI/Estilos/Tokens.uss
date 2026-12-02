@@ -264,6 +264,8 @@
     --color-peligro-suave: #FBE3E7; /* cuadro del aviso de borrar */
     /* Tienda (historia 5.1, parte 2; maqueta A del 02/12/2026): vistas previas de los cosméticos. La línea de la ruta,
        como PaletaMapa (claro #2F5BEA/#1E3FB0, oscuro #4C7DFF/#2F5BEA); dorada y neón, iguales en los dos temas */
+    /* Valores de ruta/cosm?ticos generados desde ConstantesCosmeticos.
+       Actualizar con PriceMap/Actualizar tokens de cosm?ticos. */
     --color-ruta: #2F5BEA;
     --color-ruta-borde: #1E3FB0;
     --color-cosmetico-dorado: #E3B23C;
@@ -366,6 +368,8 @@
     --color-peligro: #FF6B81;
     --color-peligro-tinta: #0B1020; /* el blanco no llega a 4,5:1 sobre el rojo claro del oscuro */
     --color-peligro-suave: #3A1E2A;
+    /* Valores de ruta/cosm?ticos generados desde ConstantesCosmeticos.
+       Actualizar con PriceMap/Actualizar tokens de cosm?ticos. */
     --color-ruta: #4C7DFF;
     --color-ruta-borde: #2F5BEA;
 }

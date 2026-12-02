@@ -4,7 +4,7 @@ App Android (Unity 6000.3.28f1, UI Toolkit, Localization) que muestra precios de
 
 ## Reglas de ahorro de tokens
 - No releer specs/planning enteros: usar Grep con rango. Specs cerrados (1.1â€“1.6) no hace falta abrirlos.
-- Archivos grandes, leer solo la parte necesaria: `MapaVectorial.cs` (860 l.), `PantallaMapa.cs` (2440), `IconosLugar.cs` (405), `CapturaPruebas.cs` (1540), `AccesibilidadPantalla.cs` (464).
+- Archivos grandes, leer solo la parte necesaria: `MapaVectorial.cs` (860 l.), `PantallaMapa.cs` (2440), `IconosLugar.cs` (405), `CapturaPruebas*.cs` (partida el 02/12 en parciales por tema, ninguno de más de ~650 l.; las rutinas de cada grupo están en `CapturaPruebas<Tema>.cs`), `AccesibilidadPantalla.cs` (464).
 - Nunca leer `.meta`, `.unity`, `.asset` salvo que la tarea los toque.
 
 ## Capas (Assets/Scripts, un asmdef por carpeta)
@@ -50,6 +50,7 @@ Tras build de PC: borrar `Assets/AddressableAssetsData/link.xml` (y su `.meta`) 
 - Captura de una historia: `PriceMap.exe -captura <carpeta> -solo TipoDeCuenta,Cuenta` (nombres de las rutinas de `CapturaPruebas`; unos 25 s, sin el recorrido lejano). Sin `-solo`, la entera (al cerrar la Ã©pica).
 - La captura de PC (`PriceMap.exe -captura`) se queda en pausa si la ventana pierde el foco: lanzarla con `timeout` y repetir si se cuelga.
 - Pruebas que llamen a `MapaVectorial.Update` deben poner `sombras = false` (si no, escriben `shadowDistance` en `ProjectSettings/QualitySettings.asset`).
+- Pruebas con falsos con estado (listas, contadores): NUnit reutiliza la instancia de la clase, así que limpiarlos en `[SetUp]` (si no, una prueba pasa o falla según el orden). Colores y trazos de los cosméticos: una sola fuente, `Dominio/ConstantesCosmeticos`; los tokens USS salen del menú `PriceMap/Actualizar tokens de cosméticos` y `PruebasCosmeticosConstantes` los vigila.
 
 ## Estado (24/11/2026)
 - Hechas: Ã©pica 1 entera; 2.1â€“2.5; 2.6 partes 1, 2a (`560617c`) y 2b (`205b852`). Sprint 2-6 en `review`.
