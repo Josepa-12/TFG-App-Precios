@@ -193,9 +193,22 @@ namespace PriceMap.UI
                 foreach (var o in flujo.Opciones)
                 {
                     string precio = o.Precio.TienePrecio ? FilaConcepto.TextoPrecio(o.Precio, Textos.T) : T(ClavesTexto.PreguntaSinPrecio);
-                    var b = Boton(Nombre(o) + ", " + precio, () => servicio?.Elegir(o.ConceptoId), "pregunta-opcion");
+                    // Historia 7.2: el concepto en revisión (el primero) lleva la etiqueta bajo el nombre
+                    string anuncio = Nombre(o) + ", " + precio + (o.EnRevision ? ", " + T(ClavesTexto.RevisionEtiqueta) : "");
+                    var b = Boton(anuncio, () => servicio?.Elegir(o.ConceptoId), "pregunta-opcion");
                     b.text = "";
-                    var etiqueta = Texto(Nombre(o), "t-label"); etiqueta.AddToClassList("pregunta-opcion-nombre"); b.Add(etiqueta);
+                    var etiqueta = Texto(Nombre(o), "t-label"); etiqueta.AddToClassList("pregunta-opcion-nombre");
+                    if (o.EnRevision)
+                    {
+                        b.AddToClassList("pregunta-opcion--revision");
+                        var izquierda = new VisualElement { name = "pregunta-opcion-izquierda", pickingMode = PickingMode.Ignore };
+                        izquierda.AddToClassList("pregunta-opcion-izquierda");
+                        etiqueta.style.marginRight = 0; etiqueta.style.flexGrow = 0;
+                        izquierda.Add(etiqueta);
+                        izquierda.Add(new EtiquetaRevision(T(ClavesTexto.RevisionEtiqueta)) { name = "pregunta-revision-" + o.ConceptoId });
+                        b.Add(izquierda);
+                    }
+                    else b.Add(etiqueta);
                     var importe = Texto(precio, "t-meta"); importe.AddToClassList("pregunta-opcion-precio");
                     if (o.Precio.TienePrecio) importe.AddToClassList("pregunta-opcion-importe");
                     b.Add(importe);
@@ -238,7 +251,8 @@ namespace PriceMap.UI
             else if (paso == PasoPregunta.TeCosto)
             {
                 string precio = FormatoPrecio.Euros(flujo.ImporteCent.Value);
-                Titulo = Linea(Textos.Formatear(T(ClavesTexto.PreguntaTeCosto), precio), "t-title");
+                // Historia 7.2: un precio fijo en revisión se pregunta como «¿Sigue costando 40 €?»
+                Titulo = Linea(Textos.Formatear(T(flujo.PideConfirmar ? ClavesTexto.RevisionSigue : ClavesTexto.PreguntaTeCosto), precio), "t-title");
                 Explicacion = Linea(Nombre(flujo.Elegida));
                 if (!string.IsNullOrEmpty(error))
                 {
@@ -246,7 +260,7 @@ namespace PriceMap.UI
                     ErrorEnvio.AddToClassList("pregunta-error");
                 }
                 Boton(enviando ? T(ClavesTexto.PreguntaEnviando) : Textos.Formatear(T(ClavesTexto.PreguntaSiPrecio), precio), () => { if (servicio != null) _ = servicio.Confirmar(); }, "pregunta-principal");
-                Boton(T(ClavesTexto.PreguntaNoPrecio), () => servicio?.OtroPrecio(), "pregunta-secundario");
+                Boton(T(flujo.PideConfirmar ? ClavesTexto.RevisionOtro : ClavesTexto.PreguntaNoPrecio), () => servicio?.OtroPrecio(), "pregunta-secundario");
             }
             else
             {

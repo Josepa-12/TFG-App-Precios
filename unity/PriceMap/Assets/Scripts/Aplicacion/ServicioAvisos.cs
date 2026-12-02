@@ -47,15 +47,15 @@ namespace PriceMap.Aplicacion
         /// <summary>Se ha dado un aviso (enviado o en la cola).</summary>
         public event Action<Aviso> AvisoDado;
 
-        /// <param name="aportes">Aportes de precio del cliente para el peso; por defecto, los de <see cref="ServicioProgreso"/> (0 sin él).</param>
+        /// <param name="aportesCliente">Aportes de precio del cliente para el peso; por defecto, los de <see cref="ServicioProgreso"/> (0 sin él).</param>
         public ServicioAvisos(ServicioCuentas cuentas, IAvisos avisos, Func<DateTime> reloj = null, Func<int, Task> esperar = null,
-            Func<long> aportes = null)
+            Func<long> aportesCliente = null)
         {
             this.cuentas = cuentas ?? throw new ArgumentNullException(nameof(cuentas));
             this.avisos = avisos ?? throw new ArgumentNullException(nameof(avisos));
             this.reloj = reloj ?? (() => DateTime.UtcNow);
             this.esperar = esperar ?? Task.Delay;
-            this.aportes = aportes ?? (() => cuentas.Progreso?.Aportes ?? 0);
+            this.aportes = aportesCliente ?? (() => cuentas.Progreso?.Aportes ?? 0);
             cuentas.Avisos = this;
         }
 

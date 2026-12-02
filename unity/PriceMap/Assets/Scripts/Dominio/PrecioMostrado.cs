@@ -24,5 +24,18 @@ namespace PriceMap.Dominio
         }
 
         public bool TienePrecio => Valor != null;
+
+        /// <summary>
+        /// Historia 7.2: varios clientes dicen que este precio ha cambiado (o que el negocio puede haber cerrado). El precio se
+        /// sigue mostrando. Lo pone <see cref="ConRevision"/> con lo que dice <see cref="ReglaRevision"/>.
+        /// </summary>
+        public bool EnRevision { get; private set; }
+        /// <summary>Historia 7.2: «Puede que haya cerrado» (también implica <see cref="EnRevision"/>).</summary>
+        public bool PosibleCierre { get; private set; }
+
+        /// <summary>Una copia con la marca de revisión (AD-3: nada se guarda). El cierre implica revisión.</summary>
+        public PrecioMostrado ConRevision(bool enRevision, bool posibleCierre) =>
+            new PrecioMostrado(Valor, EsConsultar, Origen, Frescura)
+            { EnRevision = enRevision || posibleCierre, PosibleCierre = posibleCierre };
     }
 }

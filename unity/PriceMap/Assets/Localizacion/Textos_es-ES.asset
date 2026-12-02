@@ -2242,6 +2242,31 @@ MonoBehaviour:
     m_Localized: "No se pudo enviar el aviso. Int\xE9ntalo de nuevo"
     m_Metadata:
       m_Items: []
+  - m_Id: 5577230305452032
+    m_Localized: "En revisi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5577230330617856
+    m_Localized: "Varios clientes dicen que este precio ha cambiado. Si vas, conf\xEDrmalo
+      y ganar\xE1s monedas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5577230330617857
+    m_Localized: Puede que haya cerrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5577230330617858
+    m_Localized: "En revisi\xF3n, toca para ver el motivo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5577230330617859
+    m_Localized: "\xBFSigue costando {0}?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5577230330617860
+    m_Localized: Otro precio
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

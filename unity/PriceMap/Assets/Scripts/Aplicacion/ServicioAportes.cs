@@ -55,6 +55,7 @@ namespace PriceMap.Aplicacion
         // 4.11: lo que ve la app al enviar (aportes públicos del lugar y el lugar con ellos) para el pionero y el tramo
         readonly Func<string, System.Collections.Generic.IReadOnlyList<AportePrecio>> aportesPublicos;
         readonly Func<string, Lugar> conAportes;
+        readonly Func<string, Revision> revision;
         /// <summary>
         /// 4.11: lo ganado en la pregunta en curso (precio y, si la hubo, valoración), en cuanto se da por bueno el envío;
         /// null si aún nada. Se olvida al cerrar o cambiar de pregunta.
@@ -62,13 +63,15 @@ namespace PriceMap.Aplicacion
         public Recompensa Recompensa { get; private set; }
 
         /// <param name="aportesPublicos">4.11: aportes públicos que ve la app de un lugar (ServicioAportesLugares.De); sin él, ninguno.</param>
+        /// <param name="revision">7.2: qué está en revisión en un lugar (ServicioRevision.De); sin él, nada.</param>
         /// <param name="conAportes">4.11: el lugar con sus aportes (ServicioLugares.BuscarConAportes); sin él, la fila «Gasto por persona» no se ve.</param>
         public ServicioAportes(ServicioCuentas cuentas, ServicioVisitas visitas, IAportes aportes,
             Func<string, Lugar> buscar, Func<DateTime> reloj = null, Func<int, Task> esperar = null,
             ICatalogoConceptos catalogo = null,
             Func<string, System.Collections.Generic.IReadOnlyList<AportePrecio>> aportesPublicos = null,
-            Func<string, Lugar> conAportes = null)
+            Func<string, Lugar> conAportes = null, Func<string, Revision> revision = null)
         {
+            this.revision = revision;
             this.aportesPublicos = aportesPublicos; this.conAportes = conAportes;
             this.cuentas = cuentas; this.visitas = visitas; this.aportes = aportes; this.buscar = buscar; this.catalogo = catalogo;
             this.reloj = reloj ?? (() => DateTime.UtcNow); this.esperar = esperar ?? Task.Delay;
@@ -171,7 +174,7 @@ namespace PriceMap.Aplicacion
             {
                 var lugar = buscar(abierta.LugarId);
                 visita = abierta; propietario = cuentas.Usuario?.Uid; EnvioPendiente = false; Recompensa = null;
-                Flujo = lugar == null ? null : new FlujoPregunta(lugar, reloj(), Sugeridos(lugar));
+                Flujo = lugar == null ? null : new FlujoPregunta(lugar, reloj(), Sugeridos(lugar), revision == null ? (Func<Revision>)null : () => revision(lugar.Id));
                 Error = lugar == null ? ErroresServidor.NoEncontrado : null;
             }
             Cambiado?.Invoke();

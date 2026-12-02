@@ -43,6 +43,12 @@ namespace PriceMap.Aplicacion
             lugares?.UsarAportes(ConAportes);
         }
 
+        /// <summary>
+        /// Historia 7.2: los avisos del lugar de la ficha y de la pregunta, para marcar los precios en revisión. Lo enlaza
+        /// <see cref="ServicioRevision"/> al crearse; null sin él (nada en revisión). <see cref="Parar"/> también lo para.
+        /// </summary>
+        public ServicioRevision Revisiones { get; set; }
+
         /// <summary>Lugares escuchados ahora (también los que fallaron y esperan su reintento), en el orden de la lista.</summary>
         public IReadOnlyList<string> Escuchados => deseados;
 
@@ -154,6 +160,7 @@ namespace PriceMap.Aplicacion
         /// <summary>Deja de escuchar todo y olvida los aportes (al cerrar la pantalla).</summary>
         public void Parar()
         {
+            Revisiones?.Parar();
             var ids = new List<string>(escuchas.Keys);
             foreach (var id in ids)
             {

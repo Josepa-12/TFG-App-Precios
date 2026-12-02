@@ -489,3 +489,11 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-7-1-avisar-de-que-un-precio-esta-mal.md`
   summary: Las copias privadas de avisos (como las de aportes y valoraciones) no se borran con la cuenta: `DocumentosDe` no las lista; hay que escucharlas o listarlas y borrarlas tras `usuarios/<uid>`.
   evidence: Fase 1 de la 7.1 (02/12): `ServicioCuentas.DocumentosDe` solo recibe favoritos y visitas.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-7-2-precios-en-revision-que-se-confirman-al-llegar.md`
+  summary: Una sola persona puede sumar el peso 3 de «en revisión» avisando tres días distintos del mismo concepto (un aviso por usuario, concepto y día, y anónimo). Límite aceptado del TFG; revisar si se cambia a un aviso por usuario y concepto hasta el siguiente aporte.
+  evidence: Revisión de la 7.2 (02/12).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-7-2-precios-en-revision-que-se-confirman-al-llegar.md`
+  summary: Al 200 % de fuente y 360 dp la cabecera de la ficha (con bandera, corazón y X, más el aviso de cierre) llena el 72 % de la hoja y el área de precios se queda sin alto. Decidir arreglo: botones en fila propia desde escala 1,5, o un solo scroll para cabecera y contenido; con prueba en panel a 200 % (alto del contenido > 0).
+  evidence: `.scratch/revision/revision-200.png`.

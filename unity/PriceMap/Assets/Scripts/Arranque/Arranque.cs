@@ -341,12 +341,15 @@ namespace PriceMap.Arranque
             var aportesLugares = cuentas?.Almacen == null ? null
                 : new ServicioAportesLugares(new AportesPublicosAlmacen(cuentas.Almacen), lugares, catalogo,
                     () => Textos.T(ClavesTexto.FichaGastoPersona), () => Textos.T(ClavesTexto.FichaGastoUnidad));
+            // Precios en revisión (historia 7.2): avisos públicos del lugar de la ficha y de la pregunta, solo para leer
+            var revision = aportesLugares == null ? null : new ServicioRevision(new AvisosPublicosAlmacen(cuentas.Almacen), aportesLugares);
             // 4.11: con los aportes que ve la app se decide al enviar si es pionero de verdad y si el tramo confirma
             if (cuentas?.Visitas != null && cuentas.Aportes == null)
                 _ = new ServicioAportes(cuentas, cuentas.Visitas, new AportesFirestore(cuentas.Almacen), lugares.Buscar,
                     catalogo: catalogo, aportesPublicos: aportesLugares == null ? null
                         : (Func<string, System.Collections.Generic.IReadOnlyList<PriceMap.Dominio.AportePrecio>>)aportesLugares.De,
-                    conAportes: lugares.BuscarConAportes);
+                    conAportes: lugares.BuscarConAportes,
+                    revision: revision == null ? null : (Func<string, PriceMap.Dominio.Revision>)revision.De);
             // Monedas, XP y nivel de la sesión (historia 4.11)
             if (cuentas?.Almacen != null && cuentas.Progreso == null) _ = new ServicioProgreso(cuentas);
             // Avisos de que un precio está mal (historia 7.1): el peso sale de los aportes de ServicioProgreso

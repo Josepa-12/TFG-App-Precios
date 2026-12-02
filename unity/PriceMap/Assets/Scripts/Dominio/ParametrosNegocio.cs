@@ -76,6 +76,12 @@ namespace PriceMap.Dominio
         public const double ReputacionPesoFiable = 1.5;
         public const double ReputacionPesoExperta = 2.0;
 
+        // Precios en revisión (historia 7.2; FR35)
+        /// <summary>Suma de pesos de avisos (posteriores al último aporte) a partir de la cual un precio queda en revisión.</summary>
+        public const double RevisionPuntos = 3.0;
+        /// <summary>Meses hacia atrás en los que un aviso cuenta para la revisión (sin aportes, es la única ventana).</summary>
+        public const int RevisionMeses = 6;
+
         /// <summary>Percentil del precio «desde» con aportes fijos.</summary>
         public const int PercentilDesde = 15;
         /// <summary>Percentiles de un rango (bajo y alto).</summary>

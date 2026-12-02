@@ -38,6 +38,8 @@ namespace PriceMap.UI
         public Label Tipo { get; }
         /// <summary>Dirección; oculta si el lugar no la tiene.</summary>
         public Label Direccion { get; }
+        /// <summary>«Puede que haya cerrado» (historia 7.2) bajo la dirección; oculta salvo con avisos de cierre suficientes.</summary>
+        public EtiquetaRevision Cierre { get; }
         public BotonRedondo BotonCerrar { get; }
         public BotonRedondo BotonFavorito { get; }
         /// <summary>Bandera «Avisar de un precio incorrecto» (historia 7.1), a la izquierda del corazón; solo con un lugar.</summary>
@@ -184,6 +186,15 @@ namespace PriceMap.UI
             BotonCerrar.AddToClassList("ficha__cerrar");
             cabecera.Add(BotonCerrar);
 
+            // Historia 7.2: «Puede que haya cerrado», justo bajo la cabecera y con todo el ancho de la hoja (al 200 % la columna
+            // del nombre es estrecha y el aviso ocuparía media pantalla)
+            var filaCierre = Nuevo("ficha-fila-cierre", "ficha__fila-cierre");
+            Hoja.Add(filaCierre);
+            Cierre = new EtiquetaRevision(this.textos(ClavesTexto.RevisionCierre)) { name = "ficha-cierre" };
+            Cierre.AddToClassList("ficha__cierre");
+            Cierre.style.display = DisplayStyle.None;
+            filaCierre.Add(Cierre);
+
             FilaAcciones = Nuevo("fila-acciones", "ficha__acciones");
             Hoja.Add(FilaAcciones);
             Acciones = new FilaAcciones(this.textos);
@@ -232,6 +243,7 @@ namespace PriceMap.UI
             Acciones.Reiniciar(Textos.Formatear(textos(ClavesTexto.FichaIrA), lugar.Nombre));
 
             ahoraPrecios = ahora;
+            explicaciones.Clear();
             PintarConceptos(ConAportes?.Invoke(lugar) ?? lugar, ahora);
             Contenido.scrollOffset = Vector2.zero;
             desplazamientoPendiente = null;
@@ -243,6 +255,42 @@ namespace PriceMap.UI
         /// como se cargó). <see cref="Lugar"/> sigue siendo el lugar que se abrió.
         /// </summary>
         public Func<Lugar, Lugar> ConAportes { get; set; }
+
+        /// <summary>
+        /// Historia 7.2: qué está en revisión en un lugar, por su id (<see cref="Aplicacion.ServicioRevision.De"/>); null:
+        /// nada. Los precios siguen visibles con la etiqueta «En revisión» y, con avisos de cierre, «Puede que haya cerrado».
+        /// </summary>
+        public Func<string, Revision> RevisionDe { get; set; }
+
+        readonly HashSet<string> explicaciones = new HashSet<string>(StringComparer.Ordinal);
+        /// <summary>Se ha desplegado o plegado una explicación (la pantalla rehace el recorrido de TalkBack).</summary>
+        public event Action<EtiquetaRevision> RevisionAlternada;
+
+        /// <summary>La explicación desplegada bajo el concepto con ese id, o null si no lo está.</summary>
+        public Label Explicacion(string conceptoId) => Contenido.Q<Label>("ficha-revision-" + conceptoId);
+
+        /// <summary>Despliega o pliega la explicación de «En revisión» bajo la fila de ese concepto (lo hace el toque del chip).</summary>
+        public void AlternarRevision(string conceptoId)
+        {
+            var fila = Fila(conceptoId);
+            if (fila == null || fila.Etiqueta == null) return;
+            var actual = Explicacion(conceptoId);
+            if (actual != null) { EscalaFuente.Olvidar(actual); actual.RemoveFromHierarchy(); explicaciones.Remove(conceptoId); }
+            else
+            {
+                explicaciones.Add(conceptoId);
+                Contenido.contentContainer.Insert(Contenido.contentContainer.IndexOf(fila) + 1, NuevaExplicacion(conceptoId));
+            }
+            RevisionAlternada?.Invoke(fila.Etiqueta);
+        }
+
+        Label NuevaExplicacion(string conceptoId)
+        {
+            var l = new Label(textos(ClavesTexto.RevisionExplicacion)) { name = "ficha-revision-" + conceptoId, pickingMode = PickingMode.Ignore };
+            l.AddToClassList("ficha__revision-texto");
+            l.AddToClassList("t-meta");
+            return l;
+        }
 
         DateTime ahoraPrecios;
         Vector2? desplazamientoPendiente;
@@ -282,6 +330,8 @@ namespace PriceMap.UI
 
             // La vigente depende de la hora del móvil: "ahora" llega en UTC desde el Arranque (AD-12)
             var horaLocal = ahora.ToLocalTime();
+            var revision = lugar.Publico ? PriceMap.Dominio.Revision.Ninguna : RevisionDe?.Invoke(lugar.Id) ?? PriceMap.Dominio.Revision.Ninguna;
+            Cierre.style.display = revision.PosibleCierre ? DisplayStyle.Flex : DisplayStyle.None;
 
             // Solo los conceptos con importe o "Consultar"; sin nada que mostrar, no se inventa nada (UX-DR16)
             var porArea = new List<(string area, List<FilaConcepto> filas)>();
@@ -292,7 +342,9 @@ namespace PriceMap.UI
                 if (!precio.TienePrecio && !precio.EsConsultar) continue;
                 var grupo = porArea.Find(g => g.area == c.Area);
                 if (grupo.filas == null) { grupo = (c.Area, new List<FilaConcepto>()); porArea.Add(grupo); }
-                grupo.filas.Add(new FilaConcepto(c, precio, textos, ahora, horaLocal));
+                string id = c.Id;
+                precio = precio.ConRevision(revision.EnRevision(id), revision.PosibleCierre);
+                grupo.filas.Add(new FilaConcepto(c, precio, textos, ahora, horaLocal, () => AlternarRevision(id)));
             }
 
             // Agrupados por área, en el orden en que aparece cada área en los datos
@@ -310,6 +362,9 @@ namespace PriceMap.UI
                 {
                     Contenido.Add(f);
                     filas.Add(f);
+                    // Una explicación que estaba desplegada se mantiene al repintar (llega un aviso o un aporte)
+                    if (f.Etiqueta != null && explicaciones.Contains(f.Concepto.Id)) Contenido.Add(NuevaExplicacion(f.Concepto.Id));
+                    else explicaciones.Remove(f.Concepto.Id);
                 }
             }
 
@@ -379,6 +434,8 @@ namespace PriceMap.UI
             GotaPunto.style.display = DisplayStyle.Flex;
             RepintarGota(); // el tema pudo cambiar con la ficha cerrada
             Tipo.text = tipo;
+            Cierre.style.display = DisplayStyle.None;
+            explicaciones.Clear();
             EscalaFuente.Olvidar(Contenido);
             Contenido.Clear();
             areas.Clear();
@@ -455,12 +512,15 @@ namespace PriceMap.UI
             var r = new List<(VisualElement, string)> { (Titulo, Titulo.text), (Tipo, Tipo.text) };
             if (!string.IsNullOrWhiteSpace(Direccion.text)) // sin dirección, la línea está oculta (Abrir)
                 r.Add((Direccion, Direccion.text));
+            if (Cierre.style.display != DisplayStyle.None) r.Add((Cierre, Cierre.Texto.text)); // historia 7.2
             foreach (var hijo in Contenido.Children())
             {
                 if (hijo is FilaConcepto fila)
                 {
                     r.Add((fila, fila.Anuncio));
                     foreach (var v in fila.Variantes) r.Add((v, v.Anuncio));
+                    // Historia 7.2: el chip es un botón (activarlo despliega la explicación, que va después como texto)
+                    if (fila.Etiqueta != null) r.Add((fila.Etiqueta, textos(ClavesTexto.RevisionAnuncio)));
                 }
                 else if (hijo is Label texto) r.Add((texto, texto.text));
             }

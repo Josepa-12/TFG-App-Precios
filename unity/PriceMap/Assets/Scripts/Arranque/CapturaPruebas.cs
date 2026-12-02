@@ -337,6 +337,7 @@ namespace PriceMap.Arranque
                 (nameof(Cuenta), Cuenta), (nameof(CuentaCorreo), CuentaCorreo), (nameof(TipoDeCuenta), TipoDeCuenta),
                 (nameof(Perfil), Perfil), (nameof(Ajustes), Ajustes), (nameof(Tienda), Tienda), (nameof(Reputacion), Reputacion), (nameof(Cosmeticos), Cosmeticos), (nameof(Favoritos), Favoritos), (nameof(Preguntas), Preguntas),
                 (nameof(Clientes), Clientes), (nameof(Actividad), Actividad), (nameof(Avisar), Avisar),
+                (nameof(Revision), Revision),
             };
             var solo = GruposPedidos();
             if (solo != null)
@@ -494,7 +495,7 @@ namespace PriceMap.Arranque
                 var b = t.worldBound;
                 if (float.IsNaN(b.width) || b.width <= 0f) return;
                 for (VisualElement e = t; e != null && e != vista; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None) return;
-                if (t is Button && b.height < 47.5f) mal($"el botón \"{t.name}\" mide {b}");
+                if (t is Button && t.pickingMode != PickingMode.Ignore && b.height < 47.5f) mal($"el botón \"{t.name}\" mide {b}");
                 if (string.IsNullOrEmpty(t.text)) return;
                 textos++;
                 var caja = t.contentRect;

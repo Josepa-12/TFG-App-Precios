@@ -9,7 +9,15 @@ namespace PriceMap.Dominio
         public string ConceptoId { get; }
         public string NombreConcepto { get; }
         public CondicionVariante Condicion { get; }
-        public PrecioMostrado Precio { get; }
+        public PrecioMostrado Precio { get; private set; }
+        /// <summary>Historia 7.2: su precio está en revisión (o el negocio puede haber cerrado); se fija al decir «Sí».</summary>
+        public bool EnRevision => Precio.EnRevision;
+        /// <summary>
+        /// Historia 7.2: se pregunta «¿Sigue costando X €?»: en revisión y con un precio fijo. Con «desde», rango o tramo el
+        /// paso del precio es el normal.
+        /// </summary>
+        public bool PideConfirmar => EnRevision && Precio.Valor is ValorPrecio v && v.Forma == FormaPrecio.Fijo;
+        internal void PonerRevision(bool enRevision, bool posibleCierre) => Precio = Precio.ConRevision(enRevision, posibleCierre);
         public int? ImporteCent => Precio.Valor is ValorPrecio v &&
             (v.Forma == FormaPrecio.Fijo || v.Forma == FormaPrecio.Desde) ? v.ImporteCent : (int?)null;
         internal OpcionPregunta(string id, string nombre, CondicionVariante condicion, FuentesPrecio fuentes, DateTime ahora)
@@ -21,8 +29,12 @@ namespace PriceMap.Dominio
     {
         readonly Stack<PasoPregunta> anteriores = new Stack<PasoPregunta>();
         public PasoPregunta Paso { get; private set; } = PasoPregunta.HasIdo;
-        public IReadOnlyList<OpcionPregunta> Opciones { get; }
+        public IReadOnlyList<OpcionPregunta> Opciones { get; private set; }
         public OpcionPregunta Elegida { get; private set; }
+        /// <summary>Historia 7.2: el concepto elegido está en revisión.</summary>
+        public bool EnRevision => Elegida?.EnRevision == true;
+        /// <summary>Historia 7.2: el paso del precio pregunta «¿Sigue costando X €?» (en revisión y con precio fijo).</summary>
+        public bool PideConfirmar => Elegida?.PideConfirmar == true;
         /// <summary>Hostelería: tras «Sí» se pide el tramo de gasto por persona, aunque haya conceptos.</summary>
         public bool EsHosteleria { get; }
         public IReadOnlyList<string> Criterios { get; }
@@ -36,8 +48,16 @@ namespace PriceMap.Dominio
         /// <summary>Tras «Sí» se pide el primer precio de un concepto sugerido.</summary>
         public bool EsPionero => Sugeridos.Count > 0;
         public ConceptoSugerido SugeridoElegido { get; private set; }
-        public FlujoPregunta(Lugar lugar, DateTime ahora, IReadOnlyList<ConceptoSugerido> sugeridos = null)
+        readonly Func<Revision> revision;
+        /// <summary>El negocio puede haber cerrado (historia 7.2), tal como estaba al decir «Sí»; false antes.</summary>
+        public bool PosibleCierre { get; private set; }
+        /// <param name="revision">
+        /// Historia 7.2: qué está en revisión. Se lee al decir «Sí» (los avisos del lugar tardan en llegar tras abrir la
+        /// pregunta) y entonces se queda: los conceptos en revisión salen primero en «Qué usaste».
+        /// </param>
+        public FlujoPregunta(Lugar lugar, DateTime ahora, IReadOnlyList<ConceptoSugerido> sugeridos = null, Func<Revision> revision = null)
         {
+            this.revision = revision;
             if (lugar == null) throw new ArgumentNullException(nameof(lugar));
             var opciones = new List<OpcionPregunta>();
             foreach (var c in lugar.Conceptos)
@@ -55,9 +75,21 @@ namespace PriceMap.Dominio
         }
         void Ir(PasoPregunta paso) { anteriores.Push(Paso); Paso = paso; }
         void Exigir(PasoPregunta paso) { if (Paso != paso) throw new InvalidOperationException("Respuesta fuera de paso."); }
+        // Historia 7.2: los conceptos en revisión primero (sin mover el resto) y con su marca
+        void AplicarRevision()
+        {
+            Revision r;
+            try { r = revision?.Invoke() ?? Revision.Ninguna; }
+            catch (Exception) { r = Revision.Ninguna; }
+            PosibleCierre = r.PosibleCierre;
+            foreach (var o in Opciones) o.PonerRevision(r.EnRevision(o.ConceptoId), r.PosibleCierre);
+            if (Opciones.Any(o => o.EnRevision))
+                Opciones = Opciones.Where(o => o.EnRevision).Concat(Opciones.Where(o => !o.EnRevision)).ToList().AsReadOnly();
+        }
         public void HasIdo(bool si)
         {
             Exigir(PasoPregunta.HasIdo);
+            if (si) AplicarRevision();
             if (!si) Ir(PasoPregunta.GraciasNoFui);
             else if (EsHosteleria) Ir(PasoPregunta.Tramo);
             else if (Opciones.Count == 0) Ir(EsPionero ? PasoPregunta.Pionero : PasoPregunta.Gracias);

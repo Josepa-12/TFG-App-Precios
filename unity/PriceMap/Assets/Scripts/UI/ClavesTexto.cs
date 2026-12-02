@@ -791,6 +791,12 @@ namespace PriceMap.UI
         public const string AvisarGracias = "avisar.gracias";
         public const string AvisarYaAvisado = "avisar.yaAvisado";
         public const string AvisarError = "avisar.error";
+        public const string RevisionEtiqueta = "revision.etiqueta";
+        public const string RevisionExplicacion = "revision.explicacion";
+        public const string RevisionCierre = "revision.cierre";
+        public const string RevisionAnuncio = "revision.anuncio";
+        public const string RevisionSigue = "revision.sigue";
+        public const string RevisionOtro = "revision.otro";
 
         public static readonly string[] Todas =
         {
@@ -891,6 +897,7 @@ namespace PriceMap.UI
             PoiBelleza, PoiTalleres, PoiTransporte, PoiEducacion, PoiPublico, PoiCulto,
             ActividadSeccion, ActividadFila, ActividadTitulo, ActividadPendientes, ActividadAportes, ActividadFavoritos, ActividadPendientesN, ActividadResponder, ActividadAnuncioPendiente, ActividadVacioPendientes, ActividadVacioAportes, ActividadVacioFavoritos, ActividadVerMas, ActividadTipoConfirmacion, ActividadTipoDistinto, ActividadTipoPionero, ActividadPorEnviar, ActividadValorPorUnidad, ActividadTramoHablado, ActividadTramoAbiertoHablado,
             AvisarBoton, AvisarTitulo, AvisarAnonimo, AvisarSobreQue, AvisarTodo, AvisarMotivo, AvisarPrecioCambiado, AvisarNoSeOfrece, AvisarCerrado, AvisarEnviar, AvisarCerrar, AvisarGracias, AvisarYaAvisado, AvisarError,
+            RevisionEtiqueta, RevisionExplicacion, RevisionCierre, RevisionAnuncio, RevisionSigue, RevisionOtro,
         };
     }
 }

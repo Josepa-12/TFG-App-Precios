@@ -2041,8 +2041,13 @@ namespace PriceMap.UI
                 }
                 // El título de un punto libre cambia al llegar su dirección: se lee cada vez (RefrescarEtiqueta)
                 Func<string> etiqueta = e == ficha.Titulo && ficha.Punto != null ? (Func<string>)ficha.AnuncioTituloPunto : () => texto;
-                accesibilidad.Texto(e, etiqueta, () => FichaALaVista, enModal: true, grupo: ficha,
-                    alEnfocar: () => ficha.DesplazarHasta(e));
+                // Historia 7.2: el chip «En revisión» es un botón; «Puede que haya cerrado» y la explicación, texto
+                if (e is EtiquetaRevision chip && chip.Pulsable)
+                    accesibilidad.Boton(e, () => texto, chip.Pulsar, visible: () => FichaALaVista, enModal: true, grupo: ficha,
+                        alEnfocar: () => ficha.DesplazarHasta(e));
+                else
+                    accesibilidad.Texto(e, etiqueta, () => FichaALaVista, enModal: true, grupo: ficha,
+                        alEnfocar: () => ficha.DesplazarHasta(e));
             }
             if (!accionesDeclaradas) DeclararAccionesEnTalkBack();
             // Historia 7.1: la bandera, a la izquierda del corazón; solo con un lugar y si hay avisos para la sesión

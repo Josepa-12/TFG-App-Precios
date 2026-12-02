@@ -40,6 +40,10 @@
     --color-fresh-al-dia: #0E7A4F;
     --color-fresh-podria: #A87A00;
     --color-fresh-antiguo: #6E7A99;
+    /* Precio en revisión (historia 7.2): texto sobre fondo ámbar claro (6,4:1) con borde propio; icono y texto, no solo color */
+    --color-aviso: #8A4A00;
+    --color-aviso-fondo: #FFF4E0;
+    --color-aviso-borde: #F0C36D;
     --color-map-fondo: #E9EDF7;
     /* Marcadores de los lugares: iguales en los dos temas (decisión del 17/11/2026), por eso no se
        redefinen en .tema-oscuro; el logo y el borde blancos van encima */
@@ -329,6 +333,9 @@
     --color-fresh-al-dia: #4ADE9B;
     --color-fresh-podria: #FFD166;
     --color-fresh-antiguo: #7F8BAA;
+    --color-aviso: #FFD166;
+    --color-aviso-fondo: #3A2E12;
+    --color-aviso-borde: #7A5E1C;
     --color-map-fondo: #141B30;
     --color-chincheta: #FFFFFF;
     --color-chincheta-detalle: #13235B;

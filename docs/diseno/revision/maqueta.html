@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta 7.2: precios en revisión</title>
+<style>
+:root{--azul:#2f5de8;--tx:#1b2150;--tx2:#5f6670;--bd:#e3e6ea;--ok:#188038;--av:#b45309;--avbg:#fff4e0;--avbd:#f0c36d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#e9ebee;color:var(--tx);padding:24px}
+h1{font-size:20px;margin:0 0 4px}p.s{color:var(--tx2);margin:0 0 20px;font-size:14px}
+.fila{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.op h2{font-size:15px;margin:0 0 8px}.op small{display:block;color:var(--tx2);font-size:12.5px;max-width:320px;margin-top:8px}
+.tel{width:340px;height:600px;background:#cfd8e3;border-radius:22px;position:relative;overflow:hidden;border:6px solid #222}
+.hoja{position:absolute;left:0;right:0;bottom:0;top:60px;background:#fff;border-radius:20px 20px 0 0;padding:16px;overflow:hidden}
+.cab b{font-size:19px;display:block}.cab span{font-size:12.5px;color:var(--tx2)}
+.sec{font-size:13px;font-weight:600;color:var(--tx2);margin:14px 0 4px}
+.cc{display:flex;justify-content:space-between;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--bd)}
+.cc b{font-size:14.5px;display:block}.cc .m{font-size:12px;color:var(--tx2);margin-top:3px}.cc .ok{color:var(--ok)}
+.cc .p{text-align:right;color:var(--azul);font-weight:700;font-size:20px}.cc .p small{display:block;color:var(--tx2);font-weight:400;font-size:11.5px}
+.chip{display:inline-flex;gap:5px;align-items:center;background:var(--avbg);border:1px solid var(--avbd);color:var(--av);border-radius:12px;padding:3px 9px;font-size:12px;font-weight:600;margin-top:5px}
+.exp{background:var(--avbg);border:1px solid var(--avbd);border-radius:10px;padding:9px 11px;font-size:12.5px;margin:2px 0 6px;color:#5b3a05}
+.cierre{background:var(--avbg);border:1px solid var(--avbd);color:var(--av);border-radius:12px;padding:5px 10px;font-size:12.5px;font-weight:600;display:inline-block;margin-top:6px}
+.mod{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:16px;top:150px}
+.mod h3{margin:0 0 4px;font-size:17px}.mod p{margin:0 0 10px;color:var(--tx2);font-size:13px}
+.op1{display:flex;justify-content:space-between;align-items:center;padding:13px 12px;border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;font-size:14px}
+.op1.rev{border-color:var(--avbd);background:#fffaf0}.op1 em{font-style:normal;font-weight:600}
+.pil{display:inline-block;padding:9px 16px;border:1px solid var(--azul);border-radius:20px;color:var(--azul);font-weight:600;font-size:14px;margin:4px 6px 0 0}
+.pil.pr{background:var(--azul);color:#fff}
+.vel{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+</style></head><body>
+<h1>7.2 · «En revisión»</h1>
+<p class="s">Dos formas de marcar un precio dudoso en la ficha, y la pregunta de llegada. El precio sigue visible siempre.</p>
+<div class="fila">
+
+<div class="op"><h2>Opción A · etiqueta en lugar de «Al día»</h2>
+<div class="tel"><div class="hoja">
+<div class="cab"><b>Clínica Areas</b><span>Clínica privada · Servicio local</span></div>
+<div class="sec">Fisioterapia</div>
+<div class="cc"><div><b>Sesión de fisioterapia</b><div class="m">Publicado en su web · 13/11/2026</div><span class="chip">⚠ En revisión</span></div><div class="p">40 €<small>/sesión</small></div></div>
+<div class="exp">Varios clientes dicen que este precio ha cambiado. Si vas, confírmalo y ganarás monedas.</div>
+<div class="cc"><div><b>Tratamiento Vossman</b><div class="m">Publicado en su web · 13/11/2026</div><div class="m ok">● Al día</div></div><div class="p">45 €<small>/sesión</small></div></div>
+<div class="cc"><div><b>Ondas de choque</b><div class="m">Publicado en su web · 13/11/2026</div><div class="m ok">● Al día</div></div><div class="p">50 €<small>/sesión</small></div></div>
+</div></div>
+<small>La etiqueta ocupa el sitio de la frescura (a la izquierda, bajo la fecha). Al tocarla se despliega la explicación debajo de la fila. Es lo más compacto.</small></div>
+
+<div class="op"><h2>Opción B · etiqueta junto al precio</h2>
+<div class="tel"><div class="hoja">
+<div class="cab"><b>Clínica Areas</b><span>Clínica privada · Servicio local</span></div>
+<div class="sec">Fisioterapia</div>
+<div class="cc"><div><b>Sesión de fisioterapia</b><div class="m">Publicado en su web · 13/11/2026</div><div class="m ok">● Al día</div></div><div class="p">40 €<small>/sesión</small><span class="chip">⚠ En revisión</span></div></div>
+<div class="cc"><div><b>Tratamiento Vossman</b><div class="m">Publicado en su web · 13/11/2026</div><div class="m ok">● Al día</div></div><div class="p">45 €<small>/sesión</small></div></div>
+<div class="cc"><div><b>Ondas de choque</b><div class="m">Publicado en su web · 13/11/2026</div><div class="m ok">● Al día</div></div><div class="p">50 €<small>/sesión</small></div></div>
+</div><div class="vel"></div>
+<div class="mod" style="top:auto;padding-bottom:22px"><h3>⚠ En revisión</h3><p>Varios clientes dicen que este precio ha cambiado. Si vas, confírmalo y ganarás monedas.</p><div class="pil pr">Entendido</div></div></div>
+<small>La etiqueta va pegada al precio, que es lo que se duda, y al tocarla sale una hoja pequeña con la explicación. Mantiene «Al día» (que podría contradecirse con «En revisión»).</small></div>
+
+<div class="op"><h2>Si hay cierre (las dos)</h2>
+<div class="tel"><div class="hoja">
+<div class="cab"><b>Clínica Areas</b><span>Clínica privada · Servicio local</span><br><span class="cierre">⚠ Puede que haya cerrado</span></div>
+<div class="sec">Fisioterapia</div>
+<div class="cc"><div><b>Sesión de fisioterapia</b><div class="m">Publicado en su web · 13/11/2026</div><span class="chip">⚠ En revisión</span></div><div class="p">40 €<small>/sesión</small></div></div>
+<div class="cc"><div><b>Tratamiento Vossman</b><div class="m">Publicado en su web · 13/11/2026</div><span class="chip">⚠ En revisión</span></div><div class="p">45 €<small>/sesión</small></div></div>
+</div></div>
+<small>Avisos de «el negocio ha cerrado» suficientes: bajo el nombre sale «Puede que haya cerrado» y todos los conceptos quedan en revisión.</small></div>
+
+<div class="op"><h2>Pregunta de llegada (las dos)</h2>
+<div class="tel"><div class="vel" style="background:#cfd8e3"></div>
+<div class="mod" style="top:110px"><h3>¿Qué has usado en Clínica Areas?</h3><p>Paso 1 de 3</p>
+<div class="op1 rev"><span><b>Sesión de fisioterapia</b><br><span class="chip">⚠ En revisión</span></span><em>40 €</em></div>
+<div class="op1"><span>Tratamiento Vossman</span><em>45 €</em></div>
+<div class="op1"><span>Ondas de choque</span><em>50 €</em></div>
+<p style="margin-top:14px">Siguiente paso: «¿Sigue costando 40 €?»</p>
+<span class="pil pr">Sí, 40 €</span><span class="pil">Otro precio</span></div></div>
+<small>El concepto en revisión sale el primero y marcado. En el paso del precio: «¿Sigue costando 40 €?» con «Sí» (confirma) y «Otro precio».</small></div>
+</div></body></html>

@@ -2207,6 +2207,30 @@ MonoBehaviour:
     m_Key: avisar.error
     m_Metadata:
       m_Items: []
+  - m_Id: 5577230305452032
+    m_Key: revision.etiqueta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5577230330617856
+    m_Key: revision.explicacion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5577230330617857
+    m_Key: revision.cierre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5577230330617858
+    m_Key: revision.anuncio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5577230330617859
+    m_Key: revision.sigue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5577230330617860
+    m_Key: revision.otro
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

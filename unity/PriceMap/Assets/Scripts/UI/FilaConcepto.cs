@@ -25,6 +25,8 @@ namespace PriceMap.UI
         /// <summary>Punto y texto de frescura; null en "Consultar" (sin importe no hay frescura).</summary>
         public VisualElement PuntoFrescura { get; }
         public Label Frescura { get; }
+        /// <summary>Chip «En revisión» (historia 7.2) en el sitio de la frescura; null si el precio no está en revisión.</summary>
+        public EtiquetaRevision Etiqueta { get; }
         /// <summary>Variantes con importe o "Consultar", en el orden de los datos (historia 1.8, parte 2).</summary>
         public IReadOnlyList<FilaVariante> Variantes => variantes;
         readonly List<FilaVariante> variantes = new List<FilaVariante>();
@@ -32,8 +34,9 @@ namespace PriceMap.UI
         /// <param name="textos">Textos de la UI (por defecto Localization); las pruebas pasan los de es-ES.</param>
         /// <param name="ahora">"Ahora" del Arranque (UTC) con el que se calcula el precio de cada variante; sin él no se muestran.</param>
         /// <param name="horaLocal">"Ahora" en la hora local del móvil: con él se elige la vigente entre las variantes que se muestran.</param>
+        /// <param name="alPulsarRevision">Historia 7.2: lo que hace tocar el chip «En revisión» (desplegar su explicación).</param>
         public FilaConcepto(Concepto concepto, PrecioMostrado precio, Func<string, string> textos = null,
-            DateTime? ahora = null, DateTime? horaLocal = null)
+            DateTime? ahora = null, DateTime? horaLocal = null, Action alPulsarRevision = null)
         {
             Concepto = concepto ?? throw new ArgumentNullException(nameof(concepto));
             PrecioMostrado = precio ?? throw new ArgumentNullException(nameof(precio));
@@ -68,7 +71,13 @@ namespace PriceMap.UI
             }
             Origen = Texto(TextoOrigen(precio.Origen, textos), "ficha__origen", "t-caption");
             izquierda.Add(Origen);
-            if (precio.Frescura.HasValue)
+            if (precio.EnRevision)
+            {
+                // Historia 7.2 (opción A): el chip ocupa el sitio de la línea de frescura, que no se contradice con él
+                Etiqueta = new EtiquetaRevision(textos(ClavesTexto.RevisionEtiqueta), alPulsarRevision);
+                izquierda.Add(Etiqueta);
+            }
+            else if (precio.Frescura.HasValue)
             {
                 var linea = Nuevo("ficha__frescura");
                 izquierda.Add(linea);
@@ -110,7 +119,9 @@ namespace PriceMap.UI
             string frase = Textos.Formatear(textos(ClavesTexto.FichaAnuncioConcepto), nombre, importe);
             string origen = TextoOrigenAnuncio(precio.Origen, textos);
             if (!string.IsNullOrEmpty(origen)) frase = Textos.Formatear(textos(ClavesTexto.FichaAnuncioFrase), frase, origen);
-            if (precio.Frescura.HasValue)
+            if (precio.EnRevision)
+                frase = Textos.Formatear(textos(ClavesTexto.FichaAnuncioFrase), frase, textos(ClavesTexto.RevisionEtiqueta));
+            else if (precio.Frescura.HasValue)
                 frase = Textos.Formatear(textos(ClavesTexto.FichaAnuncioFrase), frase, textos(ClaveFrescura(precio.Frescura.Value.Estado)));
             return frase;
         }

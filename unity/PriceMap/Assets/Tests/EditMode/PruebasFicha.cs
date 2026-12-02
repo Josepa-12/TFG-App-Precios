@@ -303,7 +303,9 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(1, acciones.childCount);
             Assert.AreSame(pantalla.Ficha.Acciones, acciones[0]);
             Assert.IsFalse(pantalla.Ficha.AccionesVisibles, "Sin servicio de rutas no se ve nada (FR-10).");
-            Assert.AreEqual(hoja.IndexOf(hoja.Q("ficha-cabecera")) + 1, hoja.IndexOf(acciones), "Justo bajo la cabecera.");
+            // Historia 7.2: entre la cabecera y las acciones va la fila (sin alto) de «Puede que haya cerrado»
+            Assert.AreEqual(hoja.IndexOf(hoja.Q("ficha-cabecera")) + 1, hoja.IndexOf(hoja.Q("ficha-fila-cierre")), "Justo bajo la cabecera.");
+            Assert.AreEqual(hoja.IndexOf(hoja.Q("ficha-fila-cierre")) + 1, hoja.IndexOf(acciones));
             Assert.Less(hoja.IndexOf(acciones), hoja.IndexOf(pantalla.Ficha.Contenido));
         }
 

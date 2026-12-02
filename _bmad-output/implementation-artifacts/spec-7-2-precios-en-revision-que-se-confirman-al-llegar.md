@@ -2,7 +2,7 @@
 title: 'Historia 7.2: precios en revisión que se confirman al llegar'
 type: 'feature'
 created: '2026-11-18'
-status: 'draft'
+status: 'in-review'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -57,20 +57,28 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `ReglaRevision` y pruebas de la matriz.
-- [ ] Avisos como fuente y listeners.
-- [ ] Etiqueta en la ficha y explicación.
-- [ ] Orden y texto en la pregunta.
-- [ ] Captura "revision".
+- [x] `ReglaRevision` y pruebas de la matriz.
+- [x] Avisos como fuente y listeners.
+- [x] Etiqueta en la ficha y explicación.
+- [x] Orden y texto en la pregunta.
+- [x] Captura "revision".
 
 **Acceptance Criteria:**
 - Dada la suite EditMode, cuando se ejecuta, entonces cada fila de la matriz pasa.
 
 ## Spec Change Log
 
+- **Decididas por el usuario (02/12/2026):** etiqueta según la opción A de `docs/diseno/revision/maqueta.html`: chip «En revisión» (icono + texto + color de aviso) en el sitio de la línea de frescura; al tocarlo se despliega bajo la fila «Varios clientes dicen que este precio ha cambiado. Si vas, confírmalo y ganarás monedas.»; con cierre, «Puede que haya cerrado» bajo el nombre y todos los conceptos en revisión. Pregunta de llegada: el concepto en revisión primero y marcado en «Qué usaste»; en el paso del precio, «¿Sigue costando X €?» con «Sí, X €» (aporte `confirmacion` con el mismo valor) y «Otro precio».
+- **Decididas por Claude, pendientes de visto bueno:** (1) los avisos se escuchan solo para el lugar de la ficha abierta y el de la pregunta (no para los 30 marcadores; el marcador no cambia). (2) Los avisos `*` (cerrado) se comparan con el último aporte de cualquier concepto del lugar; los de un concepto, con el último aporte de ese concepto (id exacto; los avisos de cierre no suman a los del concepto). (3) «¿Sigue costando X €?» solo con precio fijo; con «desde», rango o tramo se ve la etiqueta y el orden, pero el paso del precio es el normal. (4) La regla se calcula al leer (`ReglaRevision`, `ParametrosNegocio.RevisionPuntos` 3 y `RevisionMeses` 6), nunca se guarda; fechas en UTC y recortadas a «ahora» como en la 4.10; `oferta_caducada` no cuenta; `no_se_ofrece` cuenta como `precio_cambiado`; un aporte posterior (confirmación u otro precio) deja fuera los avisos anteriores, así que la etiqueta desaparece sola al llegar el aporte publicado.
+- **Decididas durante la implementación (Claude, pendientes de visto bueno):** (5) la ventana de 6 meses vale también con aportes (no solo sin ellos), para que un aviso muy viejo no cuente tras un aporte antiquísimo. (6) La revisión de la pregunta se lee al decir «Sí» (los avisos del lugar tardan en llegar tras abrirla) y se queda fija mientras se contesta. (7) «Puede que haya cerrado» va en una fila de ancho completo entre la cabecera y las acciones (no dentro de la columna del nombre, que al 200 % es estrecha). (8) Solo hay revisión por concepto en la ficha (la hoja «Avisar» solo avisa de conceptos, no de variantes); la regla ya admite ids de variante.
+- **Hallazgo previo a la 7.2:** con la bandera de la 7.1, la cabecera de la ficha al 200 % y 360 dp deja el área de precios sin alto (en `favoritos-200` de antes de la 7.1 aún cabía). La 7.2 añade una línea más con el aviso de cierre. No se ha tocado.
+
 ## Review Triage Log
+
+Pendiente de revisión.
 
 ## Verification
 
 **Commands:**
-- Pruebas EditMode por lotes; captura de PC "revision".
+- Pruebas EditMode por lotes: `-testFilter "PruebasRevision|PruebasAvisos|PruebasAportes|PruebasFicha|PruebasFichaEnPanel|PruebasPreguntasEnPanel|PruebasPrecio|PruebasArranque|PruebasCuentas|PruebasCapas|PruebasTextos|PruebasContraste"` (1103 con `PruebasFlujoPregunta`/`PruebasMarcadores`; pasan, tras actualizar `PruebasFicha.LaFilaDeAccionesVaVaciaBajoLaCabecera` por la fila nueva).
+- Captura de PC: `PriceMap.exe -captura <carpeta> -solo Revision` (`revision(-oscuro)`, `revision-cierre`, `revision-200`, `revision-pregunta(-200)`, `revision-confirmar`; datos inventados solo en la captura).

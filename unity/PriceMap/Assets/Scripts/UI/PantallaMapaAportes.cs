@@ -28,16 +28,46 @@ namespace PriceMap.UI
             aportesLugares = servicio;
             lugaresAportes = lugares;
             lugares?.UsarAportes(servicio.ConAportes);
-            if (ficha != null) ficha.ConAportes = servicio.ConAportes;
+            if (ficha != null)
+            {
+                ficha.ConAportes = servicio.ConAportes;
+                // Historia 7.2: perezoso, porque ServicioRevision puede enlazarse después
+                ficha.RevisionDe = id => aportesLugares?.Revisiones?.De(id) ?? Revision.Ninguna;
+                ficha.RevisionAlternada += AlAlternarRevision;
+            }
             servicio.Cambiado += AlCambiarAportes;
+        }
+
+        ServicioRevision revisionesEnlazadas;
+
+        // 7.2: los cambios de los avisos repintan igual que los de los aportes
+        void EnlazarRevisiones()
+        {
+            var actual = aportesLugares?.Revisiones;
+            if (ReferenceEquals(actual, revisionesEnlazadas)) return;
+            if (revisionesEnlazadas != null) revisionesEnlazadas.Cambiado -= AlCambiarAportes;
+            revisionesEnlazadas = actual;
+            if (actual != null) actual.Cambiado += AlCambiarAportes;
+        }
+
+        // 7.2: TalkBack: el chip desplegó o plegó su explicación; se rehace el recorrido y el foco vuelve al chip
+        void AlAlternarRevision(EtiquetaRevision chip)
+        {
+            if (accesibilidad == null) return;
+            DeclararFichaEnTalkBack();
+            if (!accesibilidad.Modal) return;
+            accesibilidad.Reconstruir();
+            if (AccesibilidadPantalla.LectorActivo) accesibilidad.PedirFoco(chip); else accesibilidad.RecuperarFoco();
         }
 
         void OlvidarAportes()
         {
             if (aportesLugares == null) return;
             aportesLugares.Cambiado -= AlCambiarAportes;
+            if (revisionesEnlazadas != null) revisionesEnlazadas.Cambiado -= AlCambiarAportes;
+            revisionesEnlazadas = null;
             aportesLugares.Parar();
-            if (ficha != null) ficha.ConAportes = null;
+            if (ficha != null) { ficha.ConAportes = null; ficha.RevisionDe = null; ficha.RevisionAlternada -= AlAlternarRevision; }
             lugaresAportes?.UsarAportes(null);
             lugaresAportes = null;
             aportesLugares = null;
@@ -46,13 +76,26 @@ namespace PriceMap.UI
         static double RelojAportes => Time.realtimeSinceStartupAsDouble;
 
         /// <summary>Cada fotograma: la lista de escuchas se rehace al cambiar la ficha o, si no, como mucho una vez por segundo.</summary>
-        void ActualizarAportes() =>
-            aportesLugares?.Actualizar(ficha != null && ficha.Abierta ? ficha.Lugar?.Id : null, VisiblesPorCercania, RelojAportes,
-                LugarPreguntaAportes);
+        void ActualizarAportes()
+        {
+            string fichaId = ficha != null && ficha.Abierta ? ficha.Lugar?.Id : null;
+            aportesLugares?.Actualizar(fichaId, VisiblesPorCercania, RelojAportes, LugarPreguntaAportes);
+            ActualizarRevisiones(fichaId);
+        }
 
         /// <summary>Al abrir la ficha de un lugar, su escucha empieza ya (no espera al siguiente fotograma).</summary>
-        void EscucharAportesDe(Lugar lugar) =>
+        void EscucharAportesDe(Lugar lugar)
+        {
             aportesLugares?.Actualizar(lugar?.Id, VisiblesPorCercania, RelojAportes, LugarPreguntaAportes);
+            ActualizarRevisiones(lugar?.Id);
+        }
+
+        /// <summary>7.2: los avisos solo se escuchan para la ficha abierta y la pregunta abierta (no para los marcadores).</summary>
+        void ActualizarRevisiones(string fichaId)
+        {
+            EnlazarRevisiones();
+            revisionesEnlazadas?.Actualizar(fichaId, LugarPreguntaAportes, RelojAportes);
+        }
 
         /// <summary>4.10c: el lugar de la pregunta de llegada abierta se escucha tras la ficha, aunque no se vea en el mapa.</summary>
         string LugarPreguntaAportes => PreguntaVista?.LugarId;
