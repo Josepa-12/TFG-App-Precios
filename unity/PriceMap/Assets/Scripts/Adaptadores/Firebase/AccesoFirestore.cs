@@ -31,6 +31,12 @@ namespace PriceMap.Adaptadores.Firebase
             catch (Exception e) { throw Traducido(e); }
         }
 
+        public async Task Agregar(string coleccion, IReadOnlyDictionary<string, object> campos)
+        {
+            try { await FirebaseFirestore.DefaultInstance.Collection(coleccion).AddAsync(ValoresFirestore.Mapa(campos)); }
+            catch (Exception e) { throw Traducido(e); }
+        }
+
         public async Task Escribir(string ruta, IReadOnlyDictionary<string, object> campos)
         {
             try { await Referencia(ruta).SetAsync(ValoresFirestore.Mapa(campos), SetOptions.MergeAll); }

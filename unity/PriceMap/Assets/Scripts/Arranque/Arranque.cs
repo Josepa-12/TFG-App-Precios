@@ -99,7 +99,7 @@ namespace PriceMap.Arranque
             if (!Componer(mapa != null ? mapa : null, pantallaMapa, tema, lugares, filtro, DateTime.UtcNow, ubicacion,
                     accesibilidadSistema, direcciones: direcciones, geocodificador: photon, resolutorEnlaces: resolutor, rutas: rutas,
                     navegacion: navegacion, pantallaSistema: new PantallaSistemaUnity(), voz: voz, calles: calles, inicio: inicio,
-                    cuentas: cuentas, bienvenida: bienvenida, ajustes: ajustes, notificaciones: notificaciones, preferenciasVisitas: preferencias, sonidos: sonidos))
+                    cuentas: cuentas, bienvenida: bienvenida, ajustes: ajustes, notificaciones: notificaciones, preferenciasVisitas: preferencias, sonidos: sonidos, registroEventos: CrearRegistro(servidor)))
             { inicio?.Irse(null); enabled = false; return; }
 
             mapa.EntradaBloqueada = pantallaMapa.TapaPunto;
@@ -154,6 +154,9 @@ namespace PriceMap.Arranque
 #endif
             return new VozNula();
         }
+
+        internal static IRegistroEventos CrearRegistro(IServidor servidor) =>
+            servidor is ServidorNulo ? (IRegistroEventos)new RegistroNulo() : new RegistroFirestore(servidor);
 
         static ISonidos CrearSonidos()
         {
@@ -305,7 +308,7 @@ namespace PriceMap.Arranque
             IGeocodificador geocodificador = null, IResolutorEnlaces resolutorEnlaces = null, ServicioRutas rutas = null,
             ServicioNavegacion navegacion = null, IPantallaSistema pantallaSistema = null, ServicioVoz voz = null,
             BuscadorCalles calles = null, ServicioInicio inicio = null, ServicioBienvenida bienvenida = null, ServicioCuentas cuentas = null,
-            ServicioAjustes ajustes = null, INotificaciones notificaciones = null, IPreferencias preferenciasVisitas = null, ISonidos sonidos = null)
+            ServicioAjustes ajustes = null, INotificaciones notificaciones = null, IPreferencias preferenciasVisitas = null, ISonidos sonidos = null, IRegistroEventos registroEventos = null)
         {
             if (mapa == null || pantallaMapa == null || tema == null || lugares == null || filtro == null)
             {
@@ -349,6 +352,9 @@ namespace PriceMap.Arranque
             // «Tu actividad» del perfil (historia 6.1): pendientes, aportes y favoritos, solo para leer
             if (cuentas?.Almacen != null && cuentas.Actividad == null)
                 _ = new ServicioActividad(cuentas, new AportesFirestore(cuentas.Almacen), lugares.Buscar, catalogo);
+            if (preferenciasVisitas != null)
+                pantallaMapa.Evaluacion = new ServicioEvaluacion(preferenciasVisitas, registroEventos,
+                    cuentas?.Visitas, cuentas?.Aportes, cuentas?.Progreso, lugares.Buscar);
             pantallaMapa.Inicializar(mapa, tema, lugares, ahora, filtro, ubicacion, accesibilidadSistema, busqueda, direcciones, cerca, geocodificador,
                 resolutorEnlaces, rutas, navegacion, voz, calles, inicio, bienvenida, cuentas, ajustes, notificaciones, aportesLugares, sonidos);
             tema.Iniciar();

@@ -14,6 +14,8 @@ namespace PriceMap.Adaptadores.Firebase
         IDisposable EscucharColeccionConPendientes(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar) =>
             EscucharColeccion(ruta, alCambiar, alFallar);
         Task Escribir(string ruta, IReadOnlyDictionary<string, object> campos);
+        /// <summary>Crea un documento con identificador automático en una colección.</summary>
+        Task Agregar(string coleccion, IReadOnlyDictionary<string, object> campos) => throw new NotSupportedException();
         /// <summary>Los avisos pueden llegar en otro hilo.</summary>
         IDisposable Escuchar(string ruta, Action<Documento> alCambiar, Action<Exception> alFallar);
         Task EscribirLote(IReadOnlyList<(string ruta, IReadOnlyDictionary<string, object> campos)> escrituras) => throw new NotSupportedException();

@@ -67,8 +67,11 @@ namespace PriceMap.UI
         public Button LeerAviso { get; }
         public TarjetaPermiso Ubicacion { get; }
         public TarjetaPermiso Notificaciones { get; }
-        /// <summary>Sitio del consentimiento a la evaluación del TFG (historia 6.2): vacío de momento.</summary>
+        /// <summary>Sitio del consentimiento a la evaluación del TFG (historia 6.2): contiene la casilla de participación.</summary>
         public VisualElement HuecoEvaluacion { get; }
+        public FilaEvaluacion Evaluacion { get; }
+        public event Action<VisualElement> EtiquetaCambiada;
+        public void Olvidar() => Evaluacion?.Olvidar();
         /// <summary>Nombre y correo del responsable: su texto se puede seleccionar.</summary>
         public Label Responsable { get; }
         public Label Correo { get; }
@@ -83,7 +86,7 @@ namespace PriceMap.UI
         public Label Titulo => titulos[Pagina];
 
         /// <param name="textos">Textos de la UI (por defecto Localization); las pruebas pasan los de es-ES.</param>
-        public PantallaBienvenida(ServicioBienvenida servicio, Func<string, string> textos = null)
+        public PantallaBienvenida(ServicioBienvenida servicio, Func<string, string> textos = null, ServicioEvaluacion evaluacion = null)
         {
             this.servicio = servicio ?? throw new ArgumentNullException(nameof(servicio));
             this.textos = textos ?? (c => Textos.T(c));
@@ -142,6 +145,14 @@ namespace PriceMap.UI
                 ClavesTexto.BienvenidaNotificacionesPara, servicio.PermitirNotificaciones, servicio.AhoraNoNotificaciones);
             HuecoEvaluacion = Nuevo("hueco-evaluacion", "bienvenida__hueco-evaluacion");
             paginas[2].Add(HuecoEvaluacion);
+            if (evaluacion != null)
+            {
+                Evaluacion = new FilaEvaluacion(evaluacion, this.textos);
+                HuecoEvaluacion.Add(Evaluacion);
+                controles.Add(Evaluacion.Control(() => Pagina == ServicioBienvenida.PasoPermisos));
+                Declarar(ServicioBienvenida.PasoPermisos, Evaluacion.Explicacion);
+                Evaluacion.EtiquetaCambiada += e => EtiquetaCambiada?.Invoke(e);
+            }
             var cambiar = Texto("bienvenida-cambiar", "bienvenida__cambiar", "t-meta", ClavesTexto.BienvenidaCambiar);
             paginas[2].Add(cambiar);
             Declarar(2, cambiar);

@@ -2135,6 +2135,22 @@ MonoBehaviour:
     m_Key: actividad.tramoAbiertoHablado
     m_Metadata:
       m_Items: []
+  - m_Id: 5515959379943461
+    m_Key: evaluacion.participar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943462
+    m_Key: evaluacion.explicacion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943463
+    m_Key: evaluacion.si
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943464
+    m_Key: evaluacion.no
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

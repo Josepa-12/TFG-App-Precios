@@ -383,7 +383,8 @@ namespace PriceMap.UI
             CerrarFicha();
             PlegarBuscadorPorOtraVentana();
             bienvenida = servicio;
-            vistaBienvenida = new PantallaBienvenida(servicio);
+            vistaBienvenida = new PantallaBienvenida(servicio, evaluacion: Evaluacion);
+            vistaBienvenida.EtiquetaCambiada += accesibilidad.RefrescarEtiqueta;
             (raiz.Q("hueco-bienvenida") ?? raiz).Add(vistaBienvenida);
             paginaBienvenida = vistaBienvenida.Pagina;
             foreach (var c in vistaBienvenida.Controles)
@@ -395,8 +396,8 @@ namespace PriceMap.UI
                 if (control.Accion == null)
                     accesibilidad.Texto(control.Elemento, control.Etiqueta, visible, enModal: true, grupo: vista, alEnfocar: alEnfocar);
                 else
-                    accesibilidad.Boton(control.Elemento, control.Etiqueta, control.Accion, visible: visible, enModal: true, grupo: vista,
-                        alEnfocar: alEnfocar);
+                    accesibilidad.Boton(control.Elemento, control.Etiqueta, control.Accion, valor: control.Valor, visible: visible, seleccionado: control.Seleccionado, enModal: true, grupo: vista,
+                        alEnfocar: alEnfocar, rol: control.Rol);
             }
             servicio.PasoCambiado += AlCambiarPaso;
             servicio.ConsentimientoCambiado += AlCambiarConsentimiento;
@@ -456,6 +457,7 @@ namespace PriceMap.UI
 
         void OlvidarBienvenida()
         {
+            vistaBienvenida?.Olvidar();
             if (bienvenida == null) return;
             bienvenida.PasoCambiado -= AlCambiarPaso;
             bienvenida.ConsentimientoCambiado -= AlCambiarConsentimiento;
@@ -3584,6 +3586,7 @@ namespace PriceMap.UI
             OlvidarAportes();
             OlvidarFavoritos();
             OlvidarAjustes();
+            Evaluacion?.Dispose();
             OlvidarTienda();
             OlvidarActividad();
             if (filtro != null) filtro.Cambiado -= AlCambiarFiltro;

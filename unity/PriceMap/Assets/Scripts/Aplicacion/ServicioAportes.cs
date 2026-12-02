@@ -29,6 +29,8 @@ namespace PriceMap.Aplicacion
         /// <summary>Salta al dar por bueno el envío, también si vence la espera y el lote sigue en la cola.
         /// La recompensa de la 4.11 debe usar <see cref="AportePublicado"/> o un envío confirmado.</summary>
         public event Action<Aporte> AporteCreado;
+        /// <summary>Frescura mostrada al enviar, conservada hasta emitir AporteCreado.</summary>
+        public EstadoFrescura? FrescuraUltimoAporte { get; private set; }
         public event Action<Valoracion> Valorado;
         /// <summary>4.9: aportes que pasaron la espera y siguen en la cola de Firestore (solo memoria).</summary>
         readonly System.Collections.Generic.List<Aporte> pendientes = new System.Collections.Generic.List<Aporte>();
@@ -321,6 +323,8 @@ namespace PriceMap.Aplicacion
         async Task EnviarPrecio(Func<(Aporte aporte, Recompensa recompensa)> crear, Action terminar)
         {
             var v = visita; var uid = propietario; var turno = sesion;
+            var frescuraMostrada = Flujo.Elegida?.Precio.Frescura?.Estado;
+            if (Flujo.EsHosteleria) frescuraMostrada = Flujo.Opciones.FirstOrDefault(o => o.ConceptoId == TramoGasto.ConceptoGasto)?.Precio.Frescura?.Estado;
             Aporte aporte; Recompensa ganado;
             try { (aporte, ganado) = crear(); }
             catch (ArgumentException) { Error = ErroresServidor.NoValido; Cambiado?.Invoke(); return; }
@@ -355,6 +359,7 @@ namespace PriceMap.Aplicacion
                 respondiendo = true;
                 try { visitas.Responder(v, aporte.Id); }
                 finally { respondiendo = false; }
+                FrescuraUltimoAporte = frescuraMostrada;
                 PreguntaRespondida?.Invoke(v); AporteCreado?.Invoke(aporte);
             }
             else if (resultado.Error == ErroresServidor.SinPermiso)

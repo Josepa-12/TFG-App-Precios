@@ -12,6 +12,8 @@ namespace PriceMap.UI
     /// </summary>
     public partial class PantallaMapa
     {
+        public ServicioEvaluacion Evaluacion { get; set; }
+
         readonly List<SeccionAjustes> seccionesAjustes = new List<SeccionAjustes>();
         PantallaAjustes vistaAjustes;          // a la vista; null si no
 
@@ -64,7 +66,7 @@ namespace PriceMap.UI
         public void AbrirAjustes()
         {
             if (raiz == null || ajustes == null || vistaAjustes != null || vistaPerfil == null) return;
-            vistaAjustes = new PantallaAjustes(tema, ajustes, vozAjustes, notificaciones, ubicacion, Application.version, seccionesAjustes);
+            vistaAjustes = new PantallaAjustes(tema, ajustes, vozAjustes, notificaciones, ubicacion, Application.version, seccionesAjustes, evaluacion: Evaluacion);
             (vistaPerfil.parent ?? raiz).Add(vistaAjustes); // encima del perfil
             foreach (var c in vistaAjustes.Controles())
             {
@@ -76,7 +78,7 @@ namespace PriceMap.UI
                     accesibilidad.Texto(control.Elemento, control.Etiqueta, visible, enModal: true, grupo: vista, alEnfocar: alEnfocar);
                 else
                     accesibilidad.Boton(control.Elemento, control.Etiqueta, control.Accion, control.Valor, visible, control.Seleccionado,
-                        enModal: true, grupo: vista, alEnfocar: alEnfocar);
+                        enModal: true, grupo: vista, alEnfocar: alEnfocar, rol: control.Rol);
             }
             vistaAjustes.Volver += VolverDeAjustes;
             vistaAjustes.VistaCambiada += AlCambiarVistaAjustes;

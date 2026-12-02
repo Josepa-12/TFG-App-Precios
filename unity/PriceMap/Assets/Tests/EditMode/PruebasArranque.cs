@@ -96,6 +96,19 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
+        public void Evaluacion_SeComponeSinCuentaConPreferenciaLocal()
+        {
+            var preferencias = new PreferenciasFalsas();
+            Assert.IsTrue(Arranque.Arranque.Componer(new MapaFalso(), pantalla, NuevoTema(), Lugares(), Filtro(), Ahora,
+                preferenciasVisitas: preferencias));
+            Assert.IsNotNull(pantalla.Evaluacion);
+            Assert.IsFalse(pantalla.Evaluacion.Participa);
+            pantalla.Evaluacion.Elegir(true);
+            Assert.AreEqual("si", preferencias.Leer(ServicioEvaluacion.ClaveConsentimiento));
+            Assert.IsTrue(System.Guid.TryParse(preferencias.Leer(ServicioEvaluacion.ClaveId), out _));
+        }
+
+        [Test]
         public void LaPantallaRecibeLosSonidos()
         {
             var sonidos = new SonidosFalsos();

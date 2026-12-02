@@ -1098,6 +1098,13 @@ Todo se hizo en la rama `revision`, sin integrarlo en `main` hasta la revisión 
     - **Solución:** un cambio de un píxel no mueve la hoja; el gesto se escucha en toda la cadena de elementos (`EscuchaGesto`, también en la hoja de la ruta); el campo se enfoca al soltar un toque, no al bajar el dedo, y con el teclado abierto la app sigue en marcha (`TecladoAndroid`).
     - **Comprobación:** pruebas nuevas en un panel del tamaño del móvil con los eventos repartidos por Unity; con el código anterior fallan todas. Pasan 1817 pruebas. Lección: llamar directamente a las funciones del gesto no prueba el gesto.
     - **Pendiente:** probarlo en el móvil.
+  - *Registro anónimo para la evaluación del TFG (02/12/2026, historia 6.2).* **[Implementado; en revisión]**
+    - Puerto `IRegistroEventos`, modelo de campos cerrados y `ServicioEvaluacion` como único traductor de las visitas, respuestas, aplazamientos, aportes, confirmaciones y compras. Nunca se envían uid, `lugarId` ni coordenadas.
+    - Participación voluntaria y desmarcada por defecto: casilla en los permisos de bienvenida e interruptor en Ajustes > Privacidad y ubicación; textos de Localization, rol y estado para TalkBack y disposición comprobada al 100 % y 200 %.
+    - Al aceptar se genera un GUID local (`evaluacion.id`), independiente de la cuenta. El consentimiento no se sincroniza. Al retirarlo cesan los nuevos registros; lo enviado se conserva, y lo entregado a la cola puede enviarse al recuperar conexión. El texto explica ambas situaciones.
+    - `RegistroFirestore` crea documentos con id automático en `evaluacion/<GUID>/eventos`, con `HoraServidor` convertido a `ServerTimestamp`. PC/editor/captura usan registro nulo. Se conserva la frescura vista al iniciar el aporte; sin precio previo se registra `sin_precio`.
+    - Reglas: solo altas sin exigir sesión, lista cerrada de nombres y campos según evento, valores acotados, hora del servidor; sin lectura, actualización ni borrado desde la app. **294/294 pruebas del emulador**, incluidas 74 nuevas; **121/121 EditMode filtradas**, con resultados en el scratchpad de la historia.
+    - Revisión local: corregidas claves del generador de textos, altura del hueco e inclusión de la suite nueva en npm. Pendiente publicar reglas y comprobar TalkBack real. Sin commit ni push.
 - **5.3 Modelo de datos:** implementación del modelo de 4.3.
 - **5.4 Lógica de precios:** implementación de 4.6 y simulación.
 - **5.5 Gamificación**
@@ -1324,3 +1331,5 @@ Ideas de trabajo futuro ya identificadas:
 | 02/12/2026 | Sin insignias ni logros: la historia 5.3 se descarta y se quitan FR51, la sección del perfil y sus textos de la planificación | Decisión del usuario: la app no tendrá logros; la gamificación se queda en monedas, niveles, tienda y reputación |
 | 02/12/2026 | 5.4: la reputación sale del contador `aportes` (+1 por aporte de precio, validado en las reglas); sin campo aparte; etiqueta bajo el nivel con hoja de detalle y aviso en la recompensa (maqueta A) | No se descuadra con lotes en cola ni se puede falsear a mano más allá del límite de las visitas inventadas, que se acepta como límite del TFG a falta de servidor |
 - 02/12/2026 (6.1): «Tu actividad» con tres pestañas y el tipo del aporte guardado en la copia privada; paginación de aportes en el móvil.
+
+- 02/12/2026 (6.2): retirar el consentimiento solo detiene nuevos registros, conserva el GUID y no borra lo entregado a Firestore; nunca se incluye `lugarId`, uid ni coordenadas en los eventos de evaluación.

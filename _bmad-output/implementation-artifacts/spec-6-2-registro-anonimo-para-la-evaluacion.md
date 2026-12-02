@@ -2,9 +2,9 @@
 title: 'Historia 6.2: registro anónimo para la evaluación'
 type: 'feature'
 created: '2026-11-18'
-status: 'draft'
+status: 'review'
 route: 'dispatch'
-review_loop_iteration: 0
+review_loop_iteration: 1
 context:
   - '{project-root}/_bmad-output/planning-artifacts/epics.md#Épica 6'
   - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-TFG-App-Precios-2026-11-16/ARCHITECTURE-SPINE.md'
@@ -49,8 +49,8 @@ context:
 
 ## Open Questions
 
-1. **Retirar el consentimiento.** A) Deja de registrar; lo enviado sigue (anónimo e irreconocible) y se explica en el texto (recomendado). B) Borrar lo enviado: la app no puede (no lee ni borra); lo haría el administrador con el id que le diera el usuario.
-2. **¿`lugarId` en los eventos?** A) No (recomendado: más privado; SM-2 a SM-4 no lo necesitan). B) Sí, para analizar por lugar.
+1. **Retirar el consentimiento.** Resuelta 02/12: **A**. A) Deja de registrar; lo enviado sigue (anónimo e irreconocible) y se explica en el texto (recomendado). B) Borrar lo enviado: la app no puede (no lee ni borra); lo haría el administrador con el id que le diera el usuario.
+2. **¿`lugarId` en los eventos?** Resuelta 02/12: **A**. A) No (recomendado: más privado; SM-2 a SM-4 no lo necesitan). B) Sí, para analizar por lugar.
 
 ## Code Map
 
@@ -62,19 +62,29 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Puerto, servicio y adaptador.
-- [ ] Consentimiento en bienvenida y Ajustes.
-- [ ] Reglas y pruebas.
-- [ ] Pruebas de la matriz.
+- [x] Puerto, servicio y adaptador.
+- [x] Consentimiento en bienvenida y Ajustes.
+- [x] Reglas y pruebas.
+- [x] Pruebas de la matriz.
 
 **Acceptance Criteria:**
 - Dada la suite EditMode y la de reglas, cuando se ejecutan, entonces cada fila de la matriz pasa.
 
 ## Spec Change Log
 
+- 02/12/2026: implementado según las respuestas A/A ya aprobadas. `CompraTienda` se conecta al evento real `ServicioProgreso.Comprado`.
+- Frescura: `al_dia`, `podria_haber_cambiado`, `antiguo`; `sin_precio` indica que no había un precio con frescura. Se captura al iniciar el envío, antes de esperar al servidor. Plantillas: `servicio_local`, `hosteleria`, `ocio`.
+- El consentimiento y el GUID solo se guardan en preferencias locales. Retirarlo conserva el GUID y lo entregado a Firestore (incluida su cola); el texto lo explica. PC/editor/captura usan `RegistroNulo`.
+
 ## Review Triage Log
+
+- Revisión local, 02/12: corregidos el registro de claves en `PrepararInterfaz`/`ClavesTexto.Todas`, la inclusión explícita de `evaluacion.test.js` en `npm test` y la altura cero del hueco de Ajustes.
+- Revisados: campos cerrados sin uid/lugar/coordenadas, frescura capturada antes de esperar, id automático, bajas de suscripciones, estado y rol Toggle para TalkBack, texto al 200 % y composición sin cuenta. Los errores de evaluación no interrumpen la acción del usuario.
+- Límite: mientras Firebase se prepara no se invoca su SDK ni se retienen eventos en otra cola; una vez listo, se usa su cola sin conexión. Pendiente comprobar TalkBack en dispositivo y publicar las reglas; no se ha hecho commit ni push.
 
 ## Verification
 
 **Commands:**
-- Pruebas EditMode por lotes; `npm test` de reglas.
+- EditMode por lotes, solo `PruebasEvaluacion|PruebasBienvenida|PruebasAjustes|PruebasArranque|PruebasCapas|PruebasTextos`, con Unity cerrado antes de arrancar: **121/121 correctas**; resultado final en `evaluacion-final.xml` y `evaluacion-final.log` del scratchpad indicado por el usuario.
+- PowerShell: `npm ci` y `npm test` desde `firebase/pruebas`: **294/294 correctas** (74 nuevas); resumen en `reglas-evaluacion-2.log` del mismo scratchpad.
+- Matriz: visitas con/sin consentimiento, aplazamiento, respuesta, confirmación antigua + aporte, compra dorada, retirada y reglas de nombre/lectura/uid. Además: persistencia, cierre de sesión, desuscripción, fallo del registro, cola, campos exactos y controles en panel al 100/200 %.

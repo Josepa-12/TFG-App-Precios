@@ -43,6 +43,8 @@ namespace PriceMap.UI
         public const string ClaseGrande = "ajustes--grande";
         public const string ClaseElegida = "ajustes__opcion--elegida";
 
+        readonly ServicioEvaluacion evaluacion;
+        public FilaEvaluacion Evaluacion { get; private set; }
         readonly ServicioTema tema;
         readonly ServicioAjustes ajustes;
         readonly ServicioVoz voz;
@@ -69,7 +71,7 @@ namespace PriceMap.UI
         public Label EstadoUbicacion { get; private set; }
         public Button ActivarUbicacion { get; private set; }
         public Button FilaAviso { get; private set; }
-        /// <summary>Sitio reservado para el consentimiento de la evaluación (historia 6.2): no se dibuja nada.</summary>
+        /// <summary>Sitio reservado para el consentimiento de la evaluación (historia 6.2): con interruptor de participación.</summary>
         public VisualElement HuecoEvaluacion { get; private set; }
         public Segmentado Reducir { get; private set; }
         public Label Version { get; private set; }
@@ -97,8 +99,9 @@ namespace PriceMap.UI
         /// <param name="textos">Textos de la UI (por defecto Localization); las pruebas pasan los de es-ES.</param>
         public PantallaAjustes(ServicioTema tema, ServicioAjustes ajustes, ServicioVoz voz = null, INotificaciones notificaciones = null,
             ServicioUbicacion ubicacion = null, string version = null, IEnumerable<SeccionAjustes> extra = null,
-            Func<string, string> textos = null)
+            Func<string, string> textos = null, ServicioEvaluacion evaluacion = null)
         {
+            this.evaluacion = evaluacion;
             this.tema = tema ?? throw new ArgumentNullException(nameof(tema));
             this.ajustes = ajustes ?? throw new ArgumentNullException(nameof(ajustes));
             this.voz = voz;
@@ -160,6 +163,7 @@ namespace PriceMap.UI
         /// <summary>Deja de escuchar a los servicios (al quitarla).</summary>
         public void Olvidar()
         {
+            Evaluacion?.Olvidar();
             tema.Cambiado -= AlCambiarTema;
             tema.PreferenciaCambiada -= Actualizar;
             ajustes.Cambiado -= Actualizar;
@@ -206,6 +210,14 @@ namespace PriceMap.UI
                         () => !UbicacionPermitida, ActivarLaUbicacion, ClavesTexto.AjustesActivarUbicacion);
                 FilaAviso = p.Fila(t, "ajustes-fila-aviso", ClavesTexto.AvisoTitulo, () => Ir(VistaAjustes.Aviso));
                 HuecoEvaluacion = Nuevo(t, "ajustes-hueco-evaluacion", "ajustes__hueco-evaluacion");
+                if (evaluacion != null)
+                {
+                    Evaluacion = new FilaEvaluacion(evaluacion, textos, interruptor: true);
+                    HuecoEvaluacion.Add(Evaluacion);
+                    controles.Add(Evaluacion.Control(() => Vista == VistaAjustes.Ajustes));
+                    Declarar(Evaluacion.Explicacion, () => Evaluacion.Explicacion.text);
+                    Evaluacion.EtiquetaCambiada += e => EtiquetaCambiada?.Invoke(e);
+                }
             });
             yield return new SeccionAjustes(ClavesTexto.AjustesAccesibilidad, 500, (p, t) =>
             {

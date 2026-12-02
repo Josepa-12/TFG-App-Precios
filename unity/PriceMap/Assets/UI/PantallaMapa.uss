@@ -4101,10 +4101,9 @@
     color: var(--color-muted);
 }
 
-/* Sitio para el consentimiento de la evaluación (historia 6.2): sin dibujar */
+/* Consentimiento local para la evaluación (historia 6.2). */
 .ajustes__hueco-evaluacion {
     flex-shrink: 0;
-    height: 0;
 }
 
 /* El aviso dentro de Ajustes: el contenido con el margen de la bienvenida */
@@ -4688,3 +4687,25 @@
     border-left-width: 3px;
     border-left-color: var(--color-accent);
 }
+
+/* El texto ocupa varias líneas incluso al 200 %, sin altura fija. */
+.evaluacion { flex-shrink: 0; padding: 16px; }
+.evaluacion__casilla { min-height: 48px; flex-shrink: 0; margin: 0; }
+.evaluacion__casilla > .unity-toggle__label {
+    min-width: 0; width: auto; flex-grow: 1; flex-shrink: 1;
+    white-space: normal; color: var(--color-text); margin-right: 12px;
+}
+.evaluacion__casilla .unity-toggle__input { flex-shrink: 0; }
+.evaluacion__casilla .unity-toggle__checkmark { width: 24px; height: 24px; }
+.evaluacion__explicacion { white-space: normal; flex-shrink: 0; margin-top: 8px; color: var(--color-muted); }
+/* El interruptor conserva el área táctil de toda la fila; el círculo indica su estado. */
+.evaluacion--interruptor .unity-toggle__input {
+    width: 44px; height: 28px; min-width: 44px; align-self: center;
+    border-radius: 14px; background-color: var(--color-muted);
+}
+.evaluacion--interruptor .unity-toggle__checkmark {
+    width: 20px; height: 20px; margin: 4px; padding: 0;
+    border-width: 0; border-radius: 10px; background-image: none; background-color: white;
+}
+.evaluacion--interruptor.evaluacion--activa .unity-toggle__input { background-color: var(--color-accent); }
+.evaluacion--interruptor.evaluacion--activa .unity-toggle__checkmark { margin-left: 20px; margin-right: 4px; }

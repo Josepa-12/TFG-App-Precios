@@ -338,5 +338,27 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)/valoraciones/$(id))
         && valoracionPareja(request.resource.data, getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/valoraciones/$(id)).data);
     }
+    // Evaluación voluntaria: altas anónimas, sin lectura ni modificación desde la app.
+    function eventoEvaluacionValido(d) {
+      let comunes = ['nombre', 'creado', 'plantilla'];
+      let campos = d.nombre == 'compra_tienda' ? ['nombre', 'creado', 'cosmeticoId']
+        : d.nombre == 'aporte_creado' ? comunes.concat(['frescura', 'tipoAporte'])
+        : d.nombre == 'confirmacion' ? comunes.concat(['frescura']) : comunes;
+      return d.nombre in ['visita_verificada', 'pregunta_respondida', 'pregunta_aplazada',
+          'aporte_creado', 'confirmacion', 'compra_tienda']
+        && d.keys().hasAll(campos) && d.keys().hasOnly(campos)
+        && d.creado == request.time
+        && (d.nombre == 'compra_tienda'
+          ? d.cosmeticoId in ['posicion/dorada', 'posicion/neon', 'ruta/dorada', 'ruta/discontinua']
+          : d.plantilla in ['servicio_local', 'hosteleria', 'ocio'])
+        && (!(d.nombre in ['aporte_creado', 'confirmacion'])
+          || d.frescura in ['al_dia', 'podria_haber_cambiado', 'antiguo', 'sin_precio'])
+        && (d.nombre != 'aporte_creado' || d.tipoAporte in ['confirmacion', 'distinto', 'pionero', 'tramo']);
+    }
+    match /evaluacion/{id}/eventos/{e} {
+      allow create: if id.matches('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+        && eventoEvaluacionValido(request.resource.data);
+      allow read, update, delete: if false;
+    }
   }
 }

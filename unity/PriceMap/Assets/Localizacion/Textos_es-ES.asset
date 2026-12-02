@@ -2164,6 +2164,22 @@ MonoBehaviour:
     m_Localized: "m\xE1s de {0} por {1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 5515959379943461
+    m_Localized: "Participar en la evaluación del TFG (anónimo)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943462
+    m_Localized: "Si aceptas, registramos visitas verificadas, respuestas, aplazamientos, aportes, confirmaciones y compras de cosméticos con un identificador aleatorio de esta instalación, sin vincularlo a tu cuenta ni guardar lugares o coordenadas. Puedes dejar de participar aquí cuando quieras. Lo ya enviado se conserva; los eventos ya puestos en cola pueden enviarse al recuperar la conexión."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943463
+    m_Localized: "Activado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5515959379943464
+    m_Localized: "Desactivado"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

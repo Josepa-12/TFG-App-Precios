@@ -28,6 +28,10 @@ namespace PriceMap.EditorTools
         /// <summary>Textos en castellano (tuteo, frases cortas: EXPERIENCE.md · Voice and Tone).</summary>
         public static readonly Dictionary<string, string> TextosEs = new Dictionary<string, string>
         {
+            [ClavesTexto.EvaluacionParticipar] = "Participar en la evaluación del TFG (anónimo)",
+            [ClavesTexto.EvaluacionExplicacion] = "Si aceptas, registramos visitas verificadas, respuestas, aplazamientos, aportes, confirmaciones y compras de cosméticos con un identificador aleatorio de esta instalación, sin vincularlo a tu cuenta ni guardar lugares o coordenadas. Puedes dejar de participar aquí cuando quieras. Lo ya enviado se conserva; los eventos ya puestos en cola pueden enviarse al recuperar la conexión.",
+            [ClavesTexto.EvaluacionSi] = "Activado",
+            [ClavesTexto.EvaluacionNo] = "Desactivado",
             [ClavesTexto.RecompensaGracias] = "¡Gracias!",
             [ClavesTexto.RecompensaPionero] = "¡Pionero!",
             [ClavesTexto.RecompensaPrimero] = "Eres el primero en dar el precio de {0}",

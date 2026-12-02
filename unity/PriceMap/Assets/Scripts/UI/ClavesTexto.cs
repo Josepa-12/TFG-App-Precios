@@ -6,6 +6,10 @@ namespace PriceMap.UI
     /// </summary>
     public static class ClavesTexto
     {
+        public const string EvaluacionParticipar = "evaluacion.participar";
+        public const string EvaluacionExplicacion = "evaluacion.explicacion";
+        public const string EvaluacionSi = "evaluacion.si";
+        public const string EvaluacionNo = "evaluacion.no";
         public const string FavoritosTitulo = "favoritos.titulo";
         public const string FavoritosNombreCampo = "favoritos.nombre.campo";
         public const string FavoritosNombreGuardar = "favoritos.nombre.guardar";
@@ -776,6 +780,7 @@ namespace PriceMap.UI
 
         public static readonly string[] Todas =
         {
+            EvaluacionParticipar, EvaluacionExplicacion, EvaluacionSi, EvaluacionNo,
             PrecioVacio,
             PrecioEtiqueta,
             PrecioCentimos,
