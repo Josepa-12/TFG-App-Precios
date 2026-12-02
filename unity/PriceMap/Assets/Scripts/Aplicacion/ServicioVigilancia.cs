@@ -62,7 +62,7 @@ namespace PriceMap.Aplicacion
         /// <summary>Se tocó una notificación de un lugar: abrir su ficha.</summary>
         public event Action<string> AbrirLugar;
 
-        /// <param name="aportes">Los aportes de la ficha: para recalcular el precio tal como se ve.</param>
+        /// <param name='aportes'>Los aportes de la ficha: para recalcular el precio tal como se ve.</param>
         /// <param name="tituloCambio">«Cambió el precio en X»; sin él, un texto por defecto.</param>
         /// <param name="tituloNuevo">«X ya tiene precio»; sin él, un texto por defecto.</param>
         /// <param name="cuerpo">Texto bajo el título de la notificación.</param>
