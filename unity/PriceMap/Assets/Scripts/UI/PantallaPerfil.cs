@@ -32,9 +32,11 @@ namespace PriceMap.UI
         /// <param name="accion">Lo que hace al tocarla, con el perfil a mano (p. ej. para abrir uno de sus pasos).</param>
         /// <param name="peligro">En rojo (borrar).</param>
         /// <param name="sinCuenta">Se ve también sin sesión; si no, solo con ella.</param>
+        /// <param name="soloCliente">Solo con una cuenta de cliente (la tienda, historia 5.1b): ni sin sesión, ni sin tipo, ni con negocio.</param>
         public EntradaPerfil(string claveSeccion, int orden, GlifoBienvenida icono, string claveTexto, Action<PantallaPerfil> accion,
-            bool peligro = false, bool sinCuenta = false)
+            bool peligro = false, bool sinCuenta = false, bool soloCliente = false)
         {
+            SoloCliente = soloCliente;
             ClaveSeccion = claveSeccion ?? throw new ArgumentNullException(nameof(claveSeccion));
             ClaveTexto = claveTexto ?? throw new ArgumentNullException(nameof(claveTexto));
             Accion = accion ?? throw new ArgumentNullException(nameof(accion));
@@ -51,6 +53,7 @@ namespace PriceMap.UI
         public Action<PantallaPerfil> Accion { get; }
         public bool Peligro { get; }
         public bool SinCuenta { get; }
+        public bool SoloCliente { get; }
 
         /// <summary>La sección «Cuenta»: «Cerrar sesión» y «Borrar cuenta» (en rojo).</summary>
         public static IReadOnlyList<EntradaPerfil> DeLaCuenta { get; } = new[]
@@ -504,7 +507,9 @@ namespace PriceMap.UI
             FotoAvatar.style.display = PantallaBienvenida.Ver(conFoto);
             Inicial.style.display = PantallaBienvenida.Ver(!conFoto);
 
-            foreach (var (entrada, fila) in filas) fila.style.display = PantallaBienvenida.Ver(entrada.SinCuenta || conCuenta);
+            bool cliente = conCuenta && servicio.EsCliente;
+            foreach (var (entrada, fila) in filas)
+                fila.style.display = PantallaBienvenida.Ver(entrada.SoloCliente ? cliente : entrada.SinCuenta || conCuenta);
             foreach (var (titulo, lista, deLaSeccion) in secciones)
             {
                 var ultima = deLaSeccion.LastOrDefault(SeVe);

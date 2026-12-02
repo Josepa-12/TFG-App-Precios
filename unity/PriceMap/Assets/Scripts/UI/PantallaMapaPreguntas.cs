@@ -246,7 +246,7 @@ namespace PriceMap.UI
         {
             exclusivoAntesPreguntas = accesibilidad.Exclusivo;
             toast?.Ocultar();
-            var vista = RecompensaVista = new PantallaRecompensa();
+            var vista = RecompensaVista = new PantallaRecompensa(conTienda: TiendaDisponible);
             raiz.Q("hueco-preguntas").Add(vista);
             vista.Mostrar(recompensa, Nivel.De(xpAntes), Nivel.De(xpAntes + recompensa.Xp), lugar,
                 pendiente, AnimacionesQuitadasAhora(), !AccesibilidadPantalla.LectorActivo);
@@ -260,6 +260,12 @@ namespace PriceMap.UI
                 accesibilidad.Texto(t, () => t.text, enModal: true, grupo: vista,
                     alEnfocar: () => { if (vista.panel != null) vista.Contenido.ScrollTo(t); });
             accesibilidad.Boton(vista.Volver, () => vista.Volver.text, vista.Cerrar, enModal: true, grupo: vista);
+            if (vista.IrATienda != null)
+            {
+                // 5.1b: «Ir a la tienda» cierra la recompensa y abre el perfil con la tienda encima
+                vista.TiendaPulsada += IrATiendaDesdeRecompensa;
+                accesibilidad.Boton(vista.IrATienda, () => vista.IrATienda.text, vista.PulsarTienda, enModal: true, grupo: vista);
+            }
             accesibilidad.Exclusivo = vista; ModalNuevo(); accesibilidad.Reconstruir();
             accesibilidad.PedirFoco(vista.Titulo);
             AccesibilidadPantalla.Anunciar(vista.Anuncio);

@@ -20,9 +20,13 @@ namespace PriceMap.UI
         public Label Subes { get; }
         public Label NotaPendiente { get; }
         public Button Volver { get; }
+        /// <summary>«Ir a la tienda» (historia 5.1, parte 2): secundario, debajo de «Volver al mapa»; null sin tienda.</summary>
+        public Button IrATienda { get; }
         public string Anuncio { get; private set; }
         public bool Abierta { get; private set; }
         public event Action Cerrada;
+        /// <summary>Se ha pulsado «Ir a la tienda» (quien escucha cierra la recompensa y abre la tienda).</summary>
+        public event Action TiendaPulsada;
         IVisualElementScheduledItem cierre, animacion;
         public IEnumerable<Label> Etiquetas
         {
@@ -32,7 +36,8 @@ namespace PriceMap.UI
                     if (t.style.display != DisplayStyle.None) yield return t;
             }
         }
-        public PantallaRecompensa()
+        /// <param name="conTienda">Con «Ir a la tienda» (un cliente con sesión y progreso).</param>
+        public PantallaRecompensa(bool conTienda = false)
         {
             name = "recompensa"; AddToClassList("recompensa");
             Contenido = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden,
@@ -59,6 +64,12 @@ namespace PriceMap.UI
             Volver = PantallaBienvenida.NuevoBoton("recompensa-volver", Textos.T(ClavesTexto.RecompensaVolver), Cerrar, principal: true);
             HojaCuenta.Boton(Volver); Volver.AddToClassList("recompensa__volver");
             var pie = new VisualElement(); pie.AddToClassList("recompensa__pie"); pie.Add(Volver); Add(pie);
+            if (conTienda)
+            {
+                IrATienda = PantallaBienvenida.NuevoBoton("recompensa-tienda", Textos.T(ClavesTexto.RecompensaTienda), PulsarTienda, principal: false);
+                HojaCuenta.Boton(IrATienda); IrATienda.AddToClassList("recompensa__tienda");
+                pie.Add(IrATienda);
+            }
             RegisterCallback<GeometryChangedEvent>(_ =>
             {
                 EscalaFuente.Aplicar(this, EscalaFuente.Sistema);
@@ -110,6 +121,12 @@ namespace PriceMap.UI
                 }).Every(16);
             }
             if (cierreSolo) cierre = schedule.Execute(() => { if (!AccesibilidadPantalla.LectorActivo) Cerrar(); }).StartingIn(CierreMs);
+        }
+        /// <summary>«Ir a la tienda»: solo con la recompensa abierta.</summary>
+        public void PulsarTienda()
+        {
+            if (!Abierta || IrATienda == null) return;
+            TiendaPulsada?.Invoke();
         }
         public void Cancelar() { cierre?.Pause(); animacion?.Pause(); cierre = animacion = null; }
         public void Cerrar()

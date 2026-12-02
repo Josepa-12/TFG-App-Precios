@@ -4128,3 +4128,208 @@
 .recompensa__pendiente { margin-top: var(--espacio-4); color: var(--color-muted); }
 .recompensa__pie { flex-shrink: 0; padding: var(--espacio-4) var(--espacio-5) var(--espacio-5) var(--espacio-5); }
 .recompensa__volver { white-space: normal; }
+.recompensa__tienda { white-space: normal; }
+
+/* ───────── Tienda (historia 5.1, parte 2; maqueta A del 02/12/2026) ─────────
+   Encima del perfil, con su misma página («‹», título y lo demás se desplaza) y el saldo en una pastilla con su moneda.
+   Dos secciones con una rejilla de tres tarjetas (con el texto grande, una por fila); la equipada, con borde de acento.
+   Comprar abre una hoja como «¿Cerrar sesión?». Nada se anima. */
+.tienda Label {
+    white-space: normal;
+}
+
+.tienda__saldo {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: var(--tienda-saldo-alto);
+    margin-left: var(--espacio-2);
+    padding: var(--espacio-1) var(--espacio-3) var(--espacio-1) var(--espacio-1);
+    border-width: 1px;
+    border-radius: var(--radio-tienda-saldo);
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+}
+
+.tienda__saldo-texto {
+    margin: 0 0 0 6px;
+    padding: 0;
+    color: var(--color-text);
+}
+
+.tienda__moneda {
+    flex-shrink: 0;
+    width: var(--tienda-moneda);
+    height: var(--tienda-moneda);
+    border-width: 2px;
+    border-radius: var(--radio-tienda-moneda);
+    border-color: var(--color-reward-edge);
+    background-color: var(--color-reward);
+}
+
+.tienda__moneda.tienda__moneda--pequena {
+    width: var(--tienda-moneda-pequena);
+    height: var(--tienda-moneda-pequena);
+    border-width: 1.5px;
+    border-radius: var(--radio-tienda-moneda-pequena);
+    margin-right: var(--espacio-1);
+}
+
+.tienda__rejilla {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: stretch;
+    margin-bottom: var(--espacio-3);
+}
+
+.tienda__tarjeta {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    align-items: center;
+    margin-right: var(--espacio-2);
+    padding: var(--espacio-2) 6px;
+    border-width: 1px;
+    border-radius: var(--radio-md);
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+}
+
+.tienda__tarjeta.tienda__tarjeta--ultima {
+    margin-right: 0;
+}
+
+.tienda__tarjeta.tienda__tarjeta--equipada {
+    padding: 7px 5px;
+    border-width: 2px;
+    border-color: var(--color-accent);
+}
+
+.tienda__caja-vista {
+    align-self: stretch;
+    flex-shrink: 0;
+    height: var(--tienda-vista-alto);
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radio-sm);
+    background-color: var(--color-surface-2);
+}
+
+.tienda__vista {
+    flex-shrink: 0;
+    width: 60px;
+    height: 44px;
+    --vista-posicion: var(--color-posicion);
+    --vista-posicion-borde: var(--color-posicion-borde);
+    --vista-dorado: var(--color-cosmetico-dorado);
+    --vista-dorado-borde: var(--color-cosmetico-dorado-borde);
+    --vista-neon: var(--color-cosmetico-neon);
+    --vista-neon-brillo: var(--color-cosmetico-neon-brillo);
+    --vista-ruta: var(--color-ruta);
+    --vista-ruta-borde: var(--color-ruta-borde);
+}
+
+.tienda__nombre {
+    flex-shrink: 0;
+    margin: var(--espacio-1) 0 0 0;
+    padding: 0;
+    color: var(--color-text);
+    -unity-text-align: middle-center;
+}
+
+.tienda__precio {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin: 2px 0 var(--espacio-1) 0;
+}
+
+.tienda__precio-texto {
+    margin: 0;
+    padding: 0;
+    color: var(--color-muted);
+    -unity-text-align: middle-center;
+}
+
+.tienda__boton,
+.tienda__boton:hover,
+.tienda__boton:active,
+.tienda__boton:disabled {
+    align-self: stretch;
+    flex-shrink: 0;
+    min-height: var(--zona-tactil-min);
+    margin: auto 0 0 0;
+    padding: 2px var(--espacio-1);
+    border-width: 2px;
+    border-radius: var(--radio-pill);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    opacity: 1;
+}
+
+.tienda__boton.tienda__boton--principal,
+.tienda__boton.tienda__boton--principal:hover,
+.tienda__boton.tienda__boton--principal:active {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+}
+
+.tienda__boton.tienda__boton--secundario,
+.tienda__boton.tienda__boton--secundario:hover {
+    border-color: var(--color-accent);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--color-accent-text);
+}
+
+.tienda__boton.tienda__boton--secundario:active {
+    background-color: var(--color-surface-2);
+}
+
+.tienda__boton.tienda__boton--desactivado,
+.tienda__boton.tienda__boton--desactivado:disabled {
+    border-color: var(--color-surface-2);
+    background-color: var(--color-surface-2);
+    color: var(--color-muted);
+    opacity: 1;
+}
+
+.tienda__boton:focus,
+.tienda__boton.tienda__boton--principal:focus {
+    border-color: var(--color-focus);
+}
+
+/* Con el texto grande, una tarjeta debajo de otra, a todo lo ancho */
+.tienda--grande .tienda__rejilla {
+    flex-direction: column;
+}
+
+.tienda--grande .tienda__tarjeta,
+.tienda--grande .tienda__tarjeta.tienda__tarjeta--ultima {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    margin: 0 0 var(--espacio-2) 0;
+}
+
+.tienda--grande .tienda__boton,
+.tienda--grande .tienda__boton:hover,
+.tienda--grande .tienda__boton:active,
+.tienda--grande .tienda__boton:disabled {
+    margin-top: var(--espacio-1);
+    padding: var(--espacio-2) var(--espacio-2); /* más alto que 48 dp: al ajustar a píxeles no se queda por debajo */
+}
+
+/* La hoja de confirmar: vista previa grande y el texto centrado */
+.tienda__vista.tienda-hoja__vista {
+    align-self: center;
+    width: var(--tienda-hoja-vista-ancho);
+    height: var(--tienda-hoja-vista-alto);
+    margin-bottom: var(--espacio-2);
+}
+
+.tienda-hoja__titulo,
+.tienda-hoja__para {
+    -unity-text-align: upper-center;
+}

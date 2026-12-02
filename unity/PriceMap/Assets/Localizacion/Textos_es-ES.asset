@@ -1837,43 +1837,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447366
-    m_Localized: '¡Gracias!'
+    m_Localized: "\xA1Gracias!"
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447367
-    m_Localized: '¡Pionero!'
+    m_Localized: "\xA1Pionero!"
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447368
-    m_Localized: 'Eres el primero en dar el precio de {0}'
+    m_Localized: Eres el primero en dar el precio de {0}
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447369
-    m_Localized: '+{0}'
+    m_Localized: +{0}
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447370
-    m_Localized: 'Nivel {0}'
+    m_Localized: Nivel {0}
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447371
-    m_Localized: '+{0} XP · {1}/{2}'
+    m_Localized: "+{0} XP \xB7 {1}/{2}"
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447372
-    m_Localized: '¡Subes a nivel {0}!'
+    m_Localized: "\xA1Subes a nivel {0}!"
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447373
-    m_Localized: 'Se sumará al enviarse'
+    m_Localized: "Se sumar\xE1 al enviarse"
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447374
-    m_Localized: 'Volver al mapa'
+    m_Localized: Volver al mapa
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447375
-    m_Localized: 'Has ganado {0} monedas y {1} puntos de experiencia'
+    m_Localized: Has ganado {0} monedas y {1} puntos de experiencia
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447376
@@ -1881,11 +1881,135 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447377
-    m_Localized: 'Nivel {0} · {1}/{2} XP'
+    m_Localized: "Nivel {0} \xB7 {1}/{2} XP"
     m_Metadata:
       m_Items: []
   - m_Id: 5151031586447378
-    m_Localized: 'Nivel {0}, {1} de {2} puntos de experiencia'
+    m_Localized: Nivel {0}, {1} de {2} puntos de experiencia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548312571904
+    m_Localized: Ir a la tienda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932032
+    m_Localized: Recompensas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932033
+    m_Localized: Tienda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932034
+    m_Localized: Tienda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932035
+    m_Localized: "Tu posici\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932036
+    m_Localized: "L\xEDnea de la ruta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932037
+    m_Localized: "cosm\xE9tico de posici\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932038
+    m_Localized: "cosm\xE9tico de ruta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932039
+    m_Localized: "Cl\xE1sica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932040
+    m_Localized: Dorada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932041
+    m_Localized: "Ne\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932042
+    m_Localized: Discontinua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932043
+    m_Localized: Gratis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932044
+    m_Localized: Tuya
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932045
+    m_Localized: Equipado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932046
+    m_Localized: Equipar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932047
+    m_Localized: "Comprar \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932048
+    m_Localized: Te faltan {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932049
+    m_Localized: Te falta {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932050
+    m_Localized: '{0} monedas'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932051
+    m_Localized: '{0} moneda'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932052
+    m_Localized: comprar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932053
+    m_Localized: te faltan {0} monedas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932054
+    m_Localized: te falta {0} moneda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932055
+    m_Localized: desactivado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932056
+    m_Localized: "\xBFComprar {0} por {1} monedas?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932057
+    m_Localized: "Te quedar\xE1n {0} monedas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932058
+    m_Localized: "Te quedar\xE1 {0} moneda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932059
+    m_Localized: Comprar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932060
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932061
+    m_Localized: No se ha podido comprar. Se te han devuelto las monedas.
     m_Metadata:
       m_Items: []
   references:

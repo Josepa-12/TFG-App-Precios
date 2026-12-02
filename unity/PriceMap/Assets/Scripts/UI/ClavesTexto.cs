@@ -91,6 +91,46 @@ namespace PriceMap.UI
         public const string RecompensaPendiente = "recompensa.Pendiente";
         public const string RecompensaVolver = "recompensa.Volver";
         public const string RecompensaAnuncio = "recompensa.Anuncio";
+        /// <summary>Historia 5.1, parte 2: botón secundario de la recompensa que abre la tienda.</summary>
+        public const string RecompensaTienda = "recompensa.Tienda";
+        /// <summary>Tienda (historia 5.1, parte 2): sección y fila del perfil, título, secciones y tipos de cosmético.</summary>
+        public const string TiendaSeccion = "tienda.seccion";
+        public const string TiendaFila = "tienda.fila";
+        public const string TiendaTitulo = "tienda.titulo";
+        public const string TiendaPosicion = "tienda.posicion";
+        public const string TiendaRuta = "tienda.ruta";
+        public const string TiendaTipoPosicion = "tienda.tipo.posicion";
+        public const string TiendaTipoRuta = "tienda.tipo.ruta";
+        /// <summary>Nombre de un cosmético: «tienda.nombre.» + lo que va tras «/» en su id.</summary>
+        public const string TiendaNombre = "tienda.nombre.";
+        public const string TiendaNombreClasica = "tienda.nombre.clasica";
+        public const string TiendaNombreDorada = "tienda.nombre.dorada";
+        public const string TiendaNombreNeon = "tienda.nombre.neon";
+        public const string TiendaNombreDiscontinua = "tienda.nombre.discontinua";
+        /// <summary>Precio y botón de la tarjeta ({0} monedas).</summary>
+        public const string TiendaGratis = "tienda.gratis";
+        public const string TiendaTuya = "tienda.tuya";
+        public const string TiendaEquipado = "tienda.equipado";
+        public const string TiendaEquipar = "tienda.equipar";
+        public const string TiendaComprar = "tienda.comprar";
+        public const string TiendaFaltan = "tienda.faltan";
+        public const string TiendaFalta = "tienda.falta";
+        /// <summary>«{0} monedas» (saldo y precio en TalkBack) y su singular.</summary>
+        public const string TiendaMonedas = "tienda.monedas";
+        public const string TiendaMoneda = "tienda.moneda";
+        /// <summary>Lo que dice TalkBack del estado de una tarjeta.</summary>
+        public const string TiendaLectorComprar = "tienda.lector.comprar";
+        public const string TiendaLectorFaltan = "tienda.lector.faltan";
+        public const string TiendaLectorFalta = "tienda.lector.falta";
+        public const string TiendaLectorDesactivado = "tienda.lector.desactivado";
+        /// <summary>Hoja de confirmar la compra: {0} nombre, {1} precio; quedarán {0} monedas.</summary>
+        public const string TiendaConfirmarTitulo = "tienda.confirmar.titulo";
+        public const string TiendaQuedaran = "tienda.quedaran";
+        public const string TiendaQuedara = "tienda.quedara";
+        public const string TiendaConfirmarComprar = "tienda.confirmar.comprar";
+        public const string TiendaCancelar = "tienda.cancelar";
+        /// <summary>Toast cuando el servidor rechaza la compra.</summary>
+        public const string TiendaRechazada = "tienda.rechazada";
         /// <summary>Anillo de nivel en el avatar (historia 4.11, parte 3): valor de TalkBack del avatar de la cápsula ({0} la identidad de la cuenta, {1} nivel),
         /// línea del perfil y lo que dice TalkBack de ella ({0} nivel, {1} progreso, {2} total).</summary>
         public const string NivelAvatar = "nivel.Avatar";
@@ -705,7 +745,12 @@ namespace PriceMap.UI
             PrecioEuro,
             PreguntaNotificacionTitulo, PreguntaNotificacionTexto,
             PreguntasTitulo, PreguntasSubtitulo, PreguntasCaducan, PreguntasAnuncio, PreguntasNinguna, PreguntasCerrar, PreguntasHoy, PreguntasAyer, PreguntaHoy, PreguntaAyer, PreguntaVisita, PreguntaMasTarde,
-            RecompensaGracias, RecompensaPionero, RecompensaPrimero, RecompensaMonedas, RecompensaNivel, RecompensaXp, RecompensaSubes, RecompensaPendiente, RecompensaVolver, RecompensaAnuncio,
+            RecompensaGracias, RecompensaPionero, RecompensaPrimero, RecompensaMonedas, RecompensaNivel, RecompensaXp, RecompensaSubes, RecompensaPendiente, RecompensaVolver, RecompensaAnuncio, RecompensaTienda,
+            TiendaSeccion, TiendaFila, TiendaTitulo, TiendaPosicion, TiendaRuta, TiendaTipoPosicion, TiendaTipoRuta,
+            TiendaNombreClasica, TiendaNombreDorada, TiendaNombreNeon, TiendaNombreDiscontinua, TiendaGratis, TiendaTuya,
+            TiendaEquipado, TiendaEquipar, TiendaComprar, TiendaFaltan, TiendaFalta, TiendaMonedas, TiendaMoneda,
+            TiendaLectorComprar, TiendaLectorFaltan, TiendaLectorFalta, TiendaLectorDesactivado, TiendaConfirmarTitulo,
+            TiendaQuedaran, TiendaQuedara, TiendaConfirmarComprar, TiendaCancelar, TiendaRechazada,
             NivelAvatar, NivelPerfil, NivelPerfilLector,
             AportePendiente, AportePublicado, AporteCaducado, AporteFallido,
             ValoracionTitulo, ValoracionTexto, ValoracionEnviar, ValoracionSaltar, ValoracionSinPuntuar, ValoracionEstrellas,

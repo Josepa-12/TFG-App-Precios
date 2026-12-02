@@ -335,7 +335,7 @@ namespace PriceMap.Arranque
                 (nameof(NavegacionSigue), NavegacionSigue), (nameof(NavegacionFlecha), NavegacionFlecha),
                 (nameof(NavegacionVoz), NavegacionVoz), (nameof(Llegada), Llegada), (nameof(Bienvenida), Bienvenida),
                 (nameof(Cuenta), Cuenta), (nameof(CuentaCorreo), CuentaCorreo), (nameof(TipoDeCuenta), TipoDeCuenta),
-                (nameof(Perfil), Perfil), (nameof(Ajustes), Ajustes), (nameof(Favoritos), Favoritos), (nameof(Preguntas), Preguntas),
+                (nameof(Perfil), Perfil), (nameof(Ajustes), Ajustes), (nameof(Tienda), Tienda), (nameof(Favoritos), Favoritos), (nameof(Preguntas), Preguntas),
                 (nameof(Clientes), Clientes),
             };
             var solo = GruposPedidos();
@@ -3549,6 +3549,125 @@ namespace PriceMap.Arranque
                 else preferencias.Guardar(ServicioTema.ClavePreferencia, temaGuardado);
             }
             yield return new WaitForSeconds(0.5f);
+        }
+
+        /// <summary>
+        /// Historia 5.1, parte 2: la tienda de un cliente con 120 monedas (nada comprado), en claro ("tienda") y oscuro
+        /// ("tienda-oscuro"), la hoja de comprar la discontinua ("tienda-comprar"), al 200 % ("tienda-200") y la recompensa
+        /// con «Ir a la tienda» ("tienda-recompensa").
+        /// </summary>
+        IEnumerator Tienda()
+        {
+            var cuentas = pantalla != null ? pantalla.Cuentas : null;
+            if (cuentas == null || cuentasCaptura == null || almacenCaptura == null) { Debug.LogError("PriceMap: no hay cuentas para la tienda."); yield break; }
+            var temaGuardado = preferencias.Leer(ServicioTema.ClavePreferencia);
+            var ana = PriceMap.Adaptadores.Firebase.CuentasFalsas.Ana;
+            void Cerrar()
+            {
+                for (int i = 0; i < 4 && pantalla.PerfilAbierto; i++) pantalla.Atras();
+            }
+            bool Abrir()
+            {
+                almacenCaptura.Poner(ServicioCuentas.RutaUsuario(ana.Uid),
+                    new Dictionary<string, object> { ["tipo"] = "cliente", ["xp"] = XpCaptura, ["monedas"] = 120L });
+                if (cuentas.Usuario != ana) cuentasCaptura.Poner(ana);
+                pantalla.TocarAvatar();
+                pantalla.Perfil?.FilaDe(ClavesTexto.TiendaFila)?.Pulsar();
+                if (pantalla.TiendaAbierta) return true;
+                Debug.LogError("PriceMap: la fila «Tienda» no abre la tienda.");
+                return false;
+            }
+            try
+            {
+                if (tema.Actual != Tema.Claro) tema.Alternar();
+                foreach (var sufijo in new[] { "", "-oscuro" })
+                {
+                    if (sufijo != "") { tema.Alternar(); yield return new WaitForSeconds(1f); }
+                    if (!Abrir()) yield break;
+                    yield return new WaitForSeconds(0.7f);
+                    if (pantalla.Tienda.SaldoTexto.text != "120") Debug.LogError($"PriceMap: la tienda enseña {pantalla.Tienda.SaldoTexto.text} monedas y no 120.");
+                    ComprobarTienda("tienda" + sufijo);
+                    yield return Capturar("tienda" + sufijo);
+                    if (sufijo == "")
+                    {
+                        pantalla.Tienda.Pulsar(CatalogoCosmeticos.RutaDiscontinua);
+                        yield return new WaitForSeconds(0.6f);
+                        if (pantalla.Tienda.Vista != VistaTienda.Confirmar) Debug.LogError("PriceMap: «Comprar · 100» no abre la hoja.");
+                        ComprobarTienda("comprar");
+                        yield return Capturar("tienda-comprar");
+                        pantalla.Atras();
+                        if (!pantalla.TiendaAbierta || pantalla.Tienda.Vista != VistaTienda.Tienda) Debug.LogError("PriceMap: atrás en la hoja no vuelve a la tienda.");
+                    }
+                    pantalla.Atras();
+                    if (pantalla.TiendaAbierta || !pantalla.PerfilAbierto) Debug.LogError("PriceMap: atrás en la tienda no vuelve al perfil.");
+                    Cerrar();
+                    if (sufijo == "")
+                    {
+                        // La recompensa con «Ir a la tienda» debajo de «Volver al mapa»; el botón lleva a la tienda
+                        typeof(PantallaMapa).GetMethod("MostrarRecompensa", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                            ?.Invoke(pantalla, new object[] { new Recompensa(10, 15, false), XpCaptura, "Bar Cachón", false });
+                        yield return new WaitForSeconds(0.8f);
+                        var recompensa = pantalla.RecompensaVista;
+                        if (recompensa?.IrATienda == null) Debug.LogError("PriceMap: la recompensa no tiene «Ir a la tienda».");
+                        else
+                        {
+                            yield return Capturar("tienda-recompensa");
+                            recompensa.PulsarTienda();
+                            yield return new WaitForSeconds(0.4f);
+                            if (!pantalla.TiendaAbierta || !pantalla.PerfilAbierto || pantalla.RecompensaVista != null)
+                                Debug.LogError("PriceMap: «Ir a la tienda» no cierra la recompensa y abre la tienda encima del perfil.");
+                            Cerrar();
+                        }
+                        pantalla.RecompensaVista?.Cerrar();
+                    }
+                }
+                tema.Alternar();
+                yield return new WaitForSeconds(1f);
+
+                // Con el texto del sistema al 200 %: una tarjeta por fila y nada cortado
+                EscalaFuente.Forzada = () => 2f;
+                foreach (float ancho in new[] { AnchoMovilDp, 360f })
+                {
+                    CambiarAnchoPanel(ancho);
+                    if (!Abrir()) yield break;
+                    yield return new WaitForSeconds(0.8f);
+                    ComprobarTienda($"al 200 % con {ancho:F0} dp");
+                    if (ancho == AnchoMovilDp) yield return Capturar("tienda-200");
+                    Cerrar();
+                    yield return new WaitForSeconds(0.3f);
+                }
+            }
+            finally
+            {
+                Cerrar();
+                if (cuentas.Usuario != null) cuentasCaptura.Poner(null);
+                PonerTipoCaptura(conTipo: false);
+                RestaurarAnchoYFuente();
+                if (tema.Actual != Tema.Claro) tema.Alternar();
+                if (temaGuardado == null) preferencias.Borrar(ServicioTema.ClavePreferencia);
+                else preferencias.Guardar(ServicioTema.ClavePreferencia, temaGuardado);
+            }
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        /// <summary>Los textos y botones de la tienda a la vista (RevisarTextos: 48 dp, sin cortes) y las tarjetas dentro de la pantalla.</summary>
+        void ComprobarTienda(string caso)
+        {
+            var vista = pantalla.Tienda;
+            if (vista == null) { Debug.LogError($"PriceMap: la tienda ({caso}) no está abierta."); return; }
+            int malos = 0;
+            string ejemplo = "-";
+            void Mal(string que) { malos++; if (ejemplo == "-") ejemplo = que; }
+            int textos = RevisarTextos(vista, Mal);
+            foreach (var t in vista.Tarjetas)
+            {
+                if (t.worldBound.xMax > vista.worldBound.xMax + 0.5f || t.worldBound.xMin < vista.worldBound.xMin - 0.5f) Mal($"{t.name} se sale por un lado");
+                if (t.Boton.worldBound.xMax > t.worldBound.xMax + 0.5f) Mal($"el botón de {t.name} se sale de la tarjeta");
+            }
+            if (vista.Saldo.worldBound.xMax > vista.worldBound.xMax + 0.5f) Mal("el saldo se sale");
+            Debug.Log($"PriceMap: tienda ({caso}): {textos} textos; mal {malos} ({ejemplo}); " +
+                      $"TalkBack: {string.Join(" | ", pantalla.Accesibilidad.Recorrido())}");
+            if (textos == 0 || malos > 0) Debug.LogError($"PriceMap: la tienda ({caso}) tiene {malos} fallos: {ejemplo}");
         }
 
         /// <summary>Los textos y botones de Ajustes a la vista (RevisarTextos), las opciones de 48 dp y las secciones en orden.</summary>

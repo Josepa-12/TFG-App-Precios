@@ -349,6 +349,7 @@ namespace PriceMap.UI
 
             this.tema.Cambiado += AlCambiarTema;
             CrearAjustes();
+            CrearTienda(); // historia 5.1b: la fila «Tienda» del perfil (solo cliente)
             AssistiveSupport.screenReaderStatusChanged += AlCambiarLector;
             AccessibilitySettings.fontScaleChanged += AlCambiarEscalaFuente;
             raiz.RegisterCallback<GeometryChangedEvent>(_ => AjustarDisposicion());
@@ -3535,6 +3536,7 @@ namespace PriceMap.UI
             if (BienvenidaAbierta) { bienvenida.Atras(); return true; }
             if (CuentaAbierta) { cuentas.Atras(); return true; }
             if (TipoCuentaAbierta) { cuentas.CancelarEleccion(); return true; } // historia 3.4: sin cuenta
+            if (TiendaAbierta) return vistaTienda.Atras(); // historia 5.1b: de la hoja a la tienda; de la tienda, al perfil
             if (AjustesAbiertos) return vistaAjustes.Atras(); // historia 3.5b: del aviso a Ajustes; de Ajustes, al perfil
             if (PerfilAbierto) return vistaPerfil.Atras(); // historia 3.5: de un paso al anterior; del perfil, al mapa
             if (ExplicacionAbierta) { AhoraNoUbicacion(); return true; }
@@ -3574,6 +3576,7 @@ namespace PriceMap.UI
             OlvidarAportes();
             OlvidarFavoritos();
             OlvidarAjustes();
+            OlvidarTienda();
             if (filtro != null) filtro.Cambiado -= AlCambiarFiltro;
             if (voz != null) voz.ModoCambiado -= AlCambiarModoVoz;
             if (capaPuntos != null && mapa != null) mapa.PuntosInteresCambiados -= AlCambiarPuntos;
@@ -3746,6 +3749,7 @@ namespace PriceMap.UI
             if (raiz != null) EscalaFuente.Aplicar(raiz, escala);
             vistaBienvenida?.PonerEscala(escala);
             vistaAjustes?.PonerEscala(escala);
+            vistaTienda?.PonerEscala(escala);
             capaPuntos?.OlvidarMedidas(); // los nombres cambian de tamaño: las cajas de los solapes también
         }
 
@@ -3770,6 +3774,7 @@ namespace PriceMap.UI
                 vistaTipo?.Repintar();
                 vistaPerfil?.Repintar();
                 vistaAjustes?.Repintar();
+                vistaTienda?.Repintar();
             });
         }
 
@@ -3782,6 +3787,7 @@ namespace PriceMap.UI
             AjustarZonaTipo();
             AjustarZonaPerfil();
             AjustarAjustes();
+            AjustarTienda();
 
             var segura = Screen.safeArea;
             float ancho = raiz.layout.width;

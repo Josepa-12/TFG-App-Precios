@@ -262,6 +262,23 @@
     --color-peligro: #C42A40;       /* borrar: texto y botón (≥ 4,5:1 sobre surface y bg; blanco encima, 5,6:1) */
     --color-peligro-tinta: #FFFFFF; /* texto sobre --color-peligro */
     --color-peligro-suave: #FBE3E7; /* cuadro del aviso de borrar */
+    /* Tienda (historia 5.1, parte 2; maqueta A del 02/12/2026): vistas previas de los cosméticos. La línea de la ruta,
+       como PaletaMapa (claro #2F5BEA/#1E3FB0, oscuro #4C7DFF/#2F5BEA); dorada y neón, iguales en los dos temas */
+    --color-ruta: #2F5BEA;
+    --color-ruta-borde: #1E3FB0;
+    --color-cosmetico-dorado: #E3B23C;
+    --color-cosmetico-dorado-borde: #A87A12;
+    --color-cosmetico-neon: #22D3EE;
+    --color-cosmetico-neon-brillo: rgba(34, 211, 238, 0.25);
+    --tienda-saldo-alto: 32px;
+    --radio-tienda-saldo: 16px;          /* 32 / 2 */
+    --tienda-moneda: 20px;
+    --radio-tienda-moneda: 10px;         /* 20 / 2 */
+    --tienda-moneda-pequena: 14px;
+    --radio-tienda-moneda-pequena: 7px;  /* 14 / 2 */
+    --tienda-vista-alto: 54px;
+    --tienda-hoja-vista-ancho: 80px;
+    --tienda-hoja-vista-alto: 56px;
 
     -unity-font: url("../Fuentes/NunitoSans-Regular.ttf");
     color: var(--color-text);
@@ -341,6 +358,8 @@
     --color-peligro: #FF6B81;
     --color-peligro-tinta: #0B1020; /* el blanco no llega a 4,5:1 sobre el rojo claro del oscuro */
     --color-peligro-suave: #3A1E2A;
+    --color-ruta: #4C7DFF;
+    --color-ruta-borde: #2F5BEA;
 }
 
 /* Tipografía: Varela Round para títulos, Nunito Sans para el resto (tamaños en dp, escalados a sp) */

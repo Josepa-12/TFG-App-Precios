@@ -82,7 +82,7 @@ development_status:
   epic-4-retrospective: optional
 
   epic-5: in-progress
-  5-1-comprar-y-equipar-cosméticos-en-la-tienda: in-progress  # partida: 5.1a lógica y reglas, 5.1b pantalla
+  5-1-comprar-y-equipar-cosméticos-en-la-tienda: review  # partida: 5.1a lógica y reglas, 5.1b pantalla (las dos hechas)
   5-2-ver-mis-cosméticos-en-el-mapa: ready-for-dev
   5-3-ganar-insignias: ready-for-dev
   5-4-mi-reputación: ready-for-dev

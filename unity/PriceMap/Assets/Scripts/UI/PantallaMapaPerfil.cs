@@ -163,9 +163,12 @@ namespace PriceMap.UI
         {
             if (vistaPerfil == null) return;
             CerrarAjustes(enfocar: false); // Ajustes va encima del perfil: se va con él
+            CerrarTienda(enfocar: false);  // y la tienda (historia 5.1b)
             var vista = vistaPerfil;
             var origen = origenPerfil;
             vistaPerfil = null;
+            // El toast de una compra rechazada (5.1b) subió encima del perfil: vuelve a su sitio
+            if (RecompensaVista == null && raiz != null) zonaSeguraToast?.PlaceBehind(raiz.Q("hueco-explicacion"));
             origenPerfil = null;
             filaOrigenPerfil = null;
             vista.EntrarPulsado -= EntrarDesdePerfil;

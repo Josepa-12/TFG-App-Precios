@@ -1859,6 +1859,130 @@ MonoBehaviour:
     m_Key: nivel.PerfilLector
     m_Metadata:
       m_Items: []
+  - m_Id: 5472548312571904
+    m_Key: recompensa.Tienda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932032
+    m_Key: tienda.seccion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932033
+    m_Key: tienda.fila
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932034
+    m_Key: tienda.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932035
+    m_Key: tienda.posicion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932036
+    m_Key: tienda.ruta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932037
+    m_Key: tienda.tipo.posicion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932038
+    m_Key: tienda.tipo.ruta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932039
+    m_Key: tienda.nombre.clasica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932040
+    m_Key: tienda.nombre.dorada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932041
+    m_Key: tienda.nombre.neon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932042
+    m_Key: tienda.nombre.discontinua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932043
+    m_Key: tienda.gratis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932044
+    m_Key: tienda.tuya
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932045
+    m_Key: tienda.equipado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932046
+    m_Key: tienda.equipar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932047
+    m_Key: tienda.comprar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932048
+    m_Key: tienda.faltan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932049
+    m_Key: tienda.falta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932050
+    m_Key: tienda.monedas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932051
+    m_Key: tienda.moneda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932052
+    m_Key: tienda.lector.comprar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932053
+    m_Key: tienda.lector.faltan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932054
+    m_Key: tienda.lector.falta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932055
+    m_Key: tienda.lector.desactivado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932056
+    m_Key: tienda.confirmar.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932057
+    m_Key: tienda.quedaran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932058
+    m_Key: tienda.quedara
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932059
+    m_Key: tienda.confirmar.comprar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932060
+    m_Key: tienda.cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5472548341932061
+    m_Key: tienda.rechazada
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
