@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-17-2026 10:00
-last_updated: 12-02-2026 20:29
+last_updated: 12-02-2026 22:37
 project: TFG-App-Precios
 project_key: NOKEY
 tracking_system: file-system
@@ -95,11 +95,11 @@ development_status:
   6-3-exportar-los-datos-de-la-evaluación: review
   epic-6-retrospective: done
 
-  epic-7: backlog
-  7-1-avisar-de-que-un-precio-está-mal: ready-for-dev
-  7-2-precios-en-revisión-que-se-confirman-al-llegar: ready-for-dev
-  7-3-avísame-si-cambia: ready-for-dev
-  epic-7-retrospective: optional
+  epic-7: in-progress
+  7-1-avisar-de-que-un-precio-está-mal: review
+  7-2-precios-en-revisión-que-se-confirman-al-llegar: review
+  7-3-avísame-si-cambia: review
+  epic-7-retrospective: done
 
   epic-8: backlog
   8-1-reclamar-y-verificar-mi-local: ready-for-dev
@@ -200,3 +200,53 @@ action_items:
     owner: "Usuario"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-02.md"
+  - id: "epic-7-retro-item-14-publicar-firebase-firestore-rules-en-la"
+    epic: 7
+    action: "Publicar firebase/firestore.rules en la consola (regla de vigilados,
+      7.3)"
+    owner: "Usuario"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-02.md"
+  - id: "epic-7-retro-item-15-probar-en-un-móvil-avisar-7-1-en-revisió"
+    epic: 7
+    action: "Probar en un móvil: avisar (7.1), En revisión y pregunta (7.2), notificación
+      con dos móviles (7.3)"
+    owner: "Usuario"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-02.md"
+  - id: "epic-7-retro-item-16-escribir-en-la-memoria-del-tfg-el-capítu"
+    epic: 7
+    action: "Escribir en la memoria del TFG el capítulo de la épica 7 y los límites
+      de validez"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-02.md"
+  - id: "epic-7-retro-item-17-cambiar-la-prueba-unsolocamino_soloaport"
+    epic: 7
+    action: "Cambiar la prueba UnSoloCamino_SoloAportesFirestoreEscribeAportes para
+      que no dependa de comentarios y pasar PruebasFiltro|PruebasAportes|PruebasCapas
+      en cada historia"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-02.md"
+  - id: "epic-7-retro-item-18-actualizar-claude-md-tamaño-real-de-pant"
+    epic: 7
+    action: "Actualizar CLAUDE.md: tamaño real de PantallaMapa.cs y estado de la épica
+      7"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-02.md"
+  - id: "epic-7-retro-item-19-los-subagentes-de-revisión-no-commitean"
+    epic: 7
+    action: "Los subagentes de revisión no commitean archivos de build (link.xml,
+      addressables_content_state.bin)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-02.md"
+  - id: "epic-7-retro-item-20-decidir-si-la-pregunta-de-llegada-calcul"
+    epic: 7
+    action: "Decidir si la pregunta de llegada calcula X euros con los aportes de
+      clientes"
+    owner: "Usuario"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-02.md"

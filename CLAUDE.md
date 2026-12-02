@@ -4,7 +4,7 @@ App Android (Unity 6000.3.28f1, UI Toolkit, Localization) que muestra precios de
 
 ## Reglas de ahorro de tokens
 - No releer specs/planning enteros: usar Grep con rango. Specs cerrados (1.1â€“1.6) no hace falta abrirlos.
-- Archivos grandes, leer solo la parte necesaria: `MapaVectorial.cs` (860 l.), `PantallaMapa.cs` (2440), `IconosLugar.cs` (405), `CapturaPruebas*.cs` (partida el 02/12 en parciales por tema, ninguno de más de ~650 l.; las rutinas de cada grupo están en `CapturaPruebas<Tema>.cs`), `AccesibilidadPantalla.cs` (464).
+- Archivos grandes, leer solo la parte necesaria: `MapaVectorial.cs` (860 l.), `PantallaMapa.cs` (4000, parciales aparte), `IconosLugar.cs` (405), `CapturaPruebas*.cs` (partida el 02/12 en parciales por tema, ninguno de más de ~650 l.; las rutinas de cada grupo están en `CapturaPruebas<Tema>.cs`), `AccesibilidadPantalla.cs` (464).
 - Nunca leer `.meta`, `.unity`, `.asset` salvo que la tarea los toque.
 
 ## Capas (Assets/Scripts, un asmdef por carpeta)
@@ -121,3 +121,4 @@ Tras build de PC: borrar `Assets/AddressableAssetsData/link.xml` (y su `.meta`) 
 - **Siguiente:** épica 5 (02/12, `epic-5-context.md`; filtro `PruebasTienda|PruebasCosmeticosMapa|PruebasRecompensa|PruebasCuentas|PruebasAportes|PruebasArranque`, y `PruebasFlechaYSenal|PruebasRutas` si se toca el mapa); decidido 02/12: la app no tendrá insignias ni logros (5.3 descartada); retrospectiva de la épica 4 (opcional); probar en el mÃ³vil (3.2b, 3.3, 3.4, 5b, calles guardadas, 2.8b, 2.9, pantalla de inicio y 3.1); retrospectiva de la Ã©pica 2 (opcional).
 - Decidido: los textos de maniobra de Valhalla se aceptan en forma de usted (Â«Gire a la derechaâ€¦Â»).
 - Pendientes abiertos: pruebas en un mÃ³vil real (TalkBack, arrastre, rutas reales por calles de sentido Ãºnico); Photon no encuentra Â«calle ancha 10Â».
+- **Épica 7 cerrada (02/12):** 7.1, 7.2 y 7.3 hechas y revisadas; retrospectiva en `epic-7-retro-2026-12-02.md`, aceptada con puntos abiertos (decisión del usuario). Suite entera 3006/3006, reglas 377/377, APK y captura completa de PC bien; commits `a2119e8`, `167eda0`, `6b17ccc`, `c5bdf27`, sin push. Quedan: publicar reglas de `vigilados` (7.3), probar en el móvil 7.1–7.3 y escribir la épica 7 en la memoria del TFG.

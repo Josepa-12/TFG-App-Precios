@@ -72,7 +72,7 @@ context:
 
 **Decisiones del usuario (02/12, maqueta `docs/diseno/vigilancia/maqueta.html`):** ficha, opción B (botón con texto de 44 dp bajo las acciones, campana dibujada con Painter2D; activado: fondo azul claro y «Te avisaremos», estado seleccionado en TalkBack; otro toque desactiva con toast «Aviso desactivado»). «Tu actividad», opción B (bloque «Avisos activos» dentro de Favoritos, solo si hay alguno; sin pestaña nueva). Solo clientes ven el botón (ni negocio ni puntos libres; sin cuenta sí, y pide cuenta y vuelve a la acción).
 
-**Decididas por Claude, pendientes de visto bueno:**
+**Decididas por Claude, aceptadas por el usuario (02/12):**
 1. Tope de 20 avisos activos por usuario (toast «Ya vigilas 20 lugares» al intentar el 21.º; no se comprueba en las reglas).
 2. La notificación sale también con la app en primer plano (Android la muestra igual); sin permiso, toast al volver (con el nombre si es un lugar; «…en N lugares que vigilas» si son varios).
 3. La huella se calcula con el mismo precio mostrado de la ficha (incluye aportes de clientes y «oficial más nuevo gana»), ignorando frescura, origen y «En revisión» (`HuellaPrecio`, formas y céntimos por concepto y variante, ordenados; > 2000 caracteres se resume con un hash `h:`).
