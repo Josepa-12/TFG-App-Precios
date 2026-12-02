@@ -47,6 +47,22 @@ namespace PriceMap.Adaptadores.Firebase
             catch (Exception e) { throw Traducido(e); }
         }
 
+        public async Task EnviarVerificacion()
+        {
+            try { FirebaseAuth.DefaultInstance.LanguageCode = "es"; await Actual().SendEmailVerificationAsync(); }
+            catch (Exception e) { throw Traducido(e); }
+        }
+        public async Task CambiarCorreo(string nuevo)
+        {
+            try { FirebaseAuth.DefaultInstance.LanguageCode = "es"; await Actual().SendEmailVerificationBeforeUpdatingEmailAsync(nuevo); }
+            catch (Exception e) { throw Traducido(e); }
+        }
+        public async Task Recargar()
+        {
+            try { var usuario = Actual(); await usuario.ReloadAsync(); await usuario.TokenAsync(true); }
+            catch (Exception e) { throw Traducido(e); }
+        }
+
         public void Salir() => FirebaseAuth.DefaultInstance.SignOut();
 
         public async Task ConfirmarConGoogle(string idToken)
@@ -85,7 +101,7 @@ namespace PriceMap.Adaptadores.Firebase
         static UsuarioCuenta Leido(FirebaseUser u) => u == null ? null
             : new UsuarioCuenta(u.UserId, u.DisplayName, u.Email,
                 conGoogle: u.ProviderData != null && u.ProviderData.Any(p => p.ProviderId == ProveedorGoogle),
-                foto: u.PhotoUrl?.ToString());
+                foto: u.PhotoUrl?.ToString(), correoVerificado: u.IsEmailVerified);
 
         internal static Exception Traducido(Exception e)
         {

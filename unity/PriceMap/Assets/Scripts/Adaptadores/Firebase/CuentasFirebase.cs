@@ -59,6 +59,19 @@ namespace PriceMap.Adaptadores.Firebase
             return true;
         }, ct, abreSesion: false), CodigosAuth.DeCorreo, ct, "enviar el correo de la contraseña");
 
+        public Task<Resultado<bool>> EnviarVerificacion(CancellationToken ct) => OperarCorreo(acceso.EnviarVerificacion, ct);
+        public Task<Resultado<bool>> CambiarCorreo(string nuevo, CancellationToken ct) => OperarCorreo(() => acceso.CambiarCorreo(nuevo), ct);
+        public async Task<Resultado<bool>> Recargar(CancellationToken ct)
+        {
+            var anterior = Usuario;
+            var resultado = await OperarCorreo(acceso.Recargar, ct);
+            if (resultado.Ok && ReferenceEquals(anterior, Usuario)) Cambiado?.Invoke();
+            return resultado;
+        }
+        Task<Resultado<bool>> OperarCorreo(Func<Task> operar, CancellationToken ct) =>
+            Pedir(() => EntrarEnFirebase(async () => { await operar(); return true; }, ct, abreSesion: false),
+                CodigosAuth.DeVerificacion, ct, "actualizar el correo");
+
         public void Salir()
         {
             if (Usuario == null) return;
@@ -175,7 +188,7 @@ namespace PriceMap.Adaptadores.Firebase
 
         static bool Igual(UsuarioCuenta a, UsuarioCuenta b) =>
             a == null || b == null ? a == b
-                : a.Uid == b.Uid && a.Nombre == b.Nombre && a.Correo == b.Correo && a.ConGoogle == b.ConGoogle && a.Foto == b.Foto;
+                : a.Uid == b.Uid && a.Nombre == b.Nombre && a.Correo == b.Correo && a.ConGoogle == b.ConGoogle && a.Foto == b.Foto && a.CorreoVerificado == b.CorreoVerificado;
 
         void EnElHilo(Action accion)
         {

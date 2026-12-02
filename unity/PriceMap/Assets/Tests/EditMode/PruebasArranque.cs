@@ -344,6 +344,7 @@ namespace PriceMap.Tests.EditMode
                 lugares = new ServicioLugares(new UnBar()); lugares.Cargar();
                 var ahora = System.DateTime.UtcNow;
                 Assert.IsTrue(Arranque.Arranque.Componer(new MapaFalso(), conUi, NuevoTema(), lugares, Filtro(), ahora, cuentas: cuentas));
+                Assert.IsNotNull(cuentas.Negocio, "Arranque compone el servicio de propiedad incluso sin sesión.");
                 Assert.IsNotNull(conUi.AportesLugares, "Sin sesión también: la lectura es pública.");
 
                 conUi.AbrirFicha(lugares.Buscar("bar"));

@@ -16,6 +16,8 @@ namespace PriceMap.Aplicacion
     {
         /// <summary>Lee el documento: del servidor y, sin conexión, del móvil (sin conexión y sin copia, SinConexion).</summary>
         Task<Resultado<Documento>> Leer(string ruta);
+        Task<Resultado<Documento>> LeerDelServidor(string ruta) =>
+            Task.FromResult(Resultado<Documento>.Fallo(ErroresServidor.NoDisponible));
         /// <summary>Avisa con los documentos de la colección y sus cambios hasta Dispose; tras un fallo deja de avisar.</summary>
         IDisposable EscucharColeccion(string ruta, Action<Resultado<IReadOnlyList<DocumentoConId>>> alCambiar);
         /// <summary>

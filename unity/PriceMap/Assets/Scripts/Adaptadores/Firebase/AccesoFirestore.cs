@@ -13,6 +13,12 @@ namespace PriceMap.Adaptadores.Firebase
     {
         static DocumentReference Referencia(string ruta) => FirebaseFirestore.DefaultInstance.Document(ruta);
 
+        public async Task<Documento> LeerDelServidor(string ruta)
+        {
+            try { return Leido(await Referencia(ruta).GetSnapshotAsync(Source.Server)); }
+            catch (Exception e) { throw Traducido(e); }
+        }
+
         public async Task<Documento> Leer(string ruta)
         {
             try { return Leido(await Referencia(ruta).GetSnapshotAsync()); }

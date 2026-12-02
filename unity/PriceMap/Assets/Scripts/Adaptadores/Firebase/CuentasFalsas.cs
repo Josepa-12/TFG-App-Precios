@@ -93,6 +93,27 @@ namespace PriceMap.Adaptadores.Firebase
         /// <summary>Veces que se ha llamado a Salir.</summary>
         public int Salidas { get; private set; }
 
+        public Func<string, CancellationToken, Task<Resultado<bool>>> ResponderVerificacion { get; set; } =
+            (_, __) => Task.FromResult(Resultado<bool>.Exito(true));
+        public Func<UsuarioCuenta, UsuarioCuenta> AlRecargar { get; set; } = u => u;
+        public Task<Resultado<bool>> EnviarVerificacion(CancellationToken ct) => Verificar(nameof(EnviarVerificacion), Usuario?.Correo, ct);
+        public Task<Resultado<bool>> CambiarCorreo(string nuevo, CancellationToken ct) => Verificar(nameof(CambiarCorreo), nuevo, ct);
+        async Task<Resultado<bool>> Verificar(string que, string correo, CancellationToken ct)
+        {
+            if (ct.IsCancellationRequested) return Resultado<bool>.Fallo(ErroresCuenta.Cancelado);
+            if (Usuario == null) return Resultado<bool>.Fallo(ErroresCuenta.Desconocido);
+            Ultima = que; Peticiones++;
+            var r = await ResponderVerificacion(correo, ct);
+            return ct.IsCancellationRequested ? Resultado<bool>.Fallo(ErroresCuenta.Cancelado) : r;
+        }
+        public Task<Resultado<bool>> Recargar(CancellationToken ct)
+        {
+            if (ct.IsCancellationRequested) return Task.FromResult(Resultado<bool>.Fallo(ErroresCuenta.Cancelado));
+            if (Usuario == null) return Task.FromResult(Resultado<bool>.Fallo(ErroresCuenta.Desconocido));
+            Ultima = nameof(Recargar); Peticiones++; Poner(AlRecargar(Usuario));
+            return Task.FromResult(Resultado<bool>.Exito(true));
+        }
+
         public void Salir()
         {
             Salidas++;

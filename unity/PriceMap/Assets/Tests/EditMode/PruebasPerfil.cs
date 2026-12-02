@@ -558,6 +558,9 @@ namespace PriceMap.Tests.EditMode
             public Task<Resultado<UsuarioCuenta>> CrearConCorreo(string c, string p, CancellationToken ct) => throw new NotSupportedException();
             public Task<Resultado<UsuarioCuenta>> EntrarConCorreo(string c, string p, CancellationToken ct) => throw new NotSupportedException();
             public Task<Resultado<bool>> EnviarContrasena(string c, CancellationToken ct) => throw new NotSupportedException();
+            public Task<Resultado<bool>> EnviarVerificacion(CancellationToken ct) => throw new NotSupportedException();
+            public Task<Resultado<bool>> CambiarCorreo(string nuevo, CancellationToken ct) => throw new NotSupportedException();
+            public Task<Resultado<bool>> Recargar(CancellationToken ct) => throw new NotSupportedException();
             public void Salir() { } // como CuentasFirebase cuando SignOut falla: la sesión sigue
             public Task<Resultado<bool>> Confirmar(string c, CancellationToken ct) => throw new NotSupportedException();
             public Task<Resultado<bool>> Borrar(CancellationToken ct) => throw new NotSupportedException();

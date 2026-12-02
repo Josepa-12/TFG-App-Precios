@@ -1063,6 +1063,11 @@ namespace PriceMap.Tests.EditMode
                 conCorreo = ("enviar", correo, null);
                 return alEnviar != null ? alEnviar() : Task.CompletedTask;
             }
+            public Task EnviarVerificacion() => EnviarContrasena(guardado?.Correo);
+            public Task CambiarCorreo(string nuevo) => EnviarContrasena(nuevo);
+            public int recargas;
+            public Func<Task> alRecargar;
+            public async Task Recargar() { recargas++; if (alRecargar != null) await alRecargar(); }
             public void Salir() { salidas++; guardado = null; alCambiar?.Invoke(); }
             /// <summary>Historia 3.5: lo último confirmado ("google" con su token, o "correo" con su correo y contraseña) y lo que contestan.</summary>
             public (string que, string dato, string contrasena) confirmado;

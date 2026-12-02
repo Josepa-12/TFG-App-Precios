@@ -506,3 +506,11 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-1-reclamar-y-verificar-mi-local.md`
   summary: Prueba del sembrado con más de 500 contactos (varios lotes), pasando una ruta de lugares alterna a `sembrar()`.
   evidence: Revisión de la 8.1a (02/12): solo se prueba con 2 contactos.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-1b-servicio-de-propiedad-y-correo-verificado.md`
+  summary: Historia 8.1c (pantalla, sustituye a la parte de pantalla de la entrada de la 8.1b): `HojaReclamar` con los mensajes (verificada «¡Listo! Ya puedes gestionar X.», correo distinto con el contacto enmascarado, sin correo público «Revisaremos tu solicitud a mano en unos días», ya reclamado, sin verificar con «Reenviar enlace» y «Ya lo he verificado»), «¿Es tu negocio?»/«Reclamar este local» en la ficha (cuenta cliente: explica y ofrece cerrar sesión; con propiedad verificada no sale), parcial `PantallaMapaNegocio`, textos `negocio.*`; maqueta antes y capturas.
+  evidence: Partida por el usuario el 02/12: la 8.1b es solo lógica (`ServicioNegocio`, correo verificado, borrado con la cuenta).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-1b-servicio-de-propiedad-y-correo-verificado.md`
+  summary: En la 8.1c, la pantalla debe llamar a `ICuentas.Recargar` antes de `Reclamar`/`Promover` («Ya lo he verificado»), porque el servicio no recarga solo; y una `propiedad` escrita sin espejo `locales` (cliente trucado) quedaría huérfana al borrar la cuenta (valorar exigir el espejo en las reglas de `propiedad`).
+  evidence: Revisión de la 8.1b (02/12).

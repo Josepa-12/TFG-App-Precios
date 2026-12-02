@@ -203,6 +203,10 @@ namespace PriceMap.Tests.EditMode
                 conPendientes++;
                 return EscucharColeccion(ruta, alCambiar, alFallar);
             }
+            public Task<Documento> lecturaServidor = Task.FromResult(new Documento(false, null, false));
+            public int lecturasServidor;
+            public string rutaServidor;
+            public Task<Documento> LeerDelServidor(string ruta) { lecturasServidor++; rutaServidor = ruta; return lecturaServidor; }
             public Task<Documento> Leer(string ruta) { llamadas++; return lectura; }
             public Task Escribir(string ruta, IReadOnlyDictionary<string, object> campos) { llamadas++; escrito = campos; return escritura; }
             public Task borrado = Task.CompletedTask, olvido = Task.CompletedTask;
@@ -236,6 +240,28 @@ namespace PriceMap.Tests.EditMode
         }
 
         static readonly Dictionary<string, object> Campos = new Dictionary<string, object> { { "tipo", "cliente" } };
+
+        [Test]
+        public async Task Almacen_LeerDelServidor_NoUsaLeer()
+        {
+            var documento = new Documento(true, Campos, false);
+            var acceso = new FirestoreFalso { lecturaServidor = Task.FromResult(documento) };
+            var almacen = new AlmacenFirestore(new ServidorFalso(), acceso);
+            var r = await almacen.LeerDelServidor("propiedad/bar");
+            Assert.IsTrue(r.Ok); Assert.AreSame(documento, r.Valor);
+            Assert.AreEqual(1, acceso.lecturasServidor); Assert.AreEqual("propiedad/bar", acceso.rutaServidor);
+            Assert.AreEqual(0, acceso.llamadas);
+        }
+        [Test]
+        public async Task Almacen_LeerDelServidor_TraduceError()
+        {
+            var acceso = new FirestoreFalso { lecturaServidor = Task.FromException<Documento>(new FalloFirestore(14)) };
+            var almacen = new AlmacenFirestore(new ServidorFalso(), acceso);
+            LogAssert.Expect(LogType.Warning, "PriceMap: no se pudo leer del servidor en Firestore (sin-conexion, FalloFirestore).");
+            var r = await almacen.LeerDelServidor("propiedad/bar");
+            Assert.IsFalse(r.Ok); Assert.AreEqual(ErroresServidor.SinConexion, r.Error);
+            Assert.AreEqual(1, acceso.lecturasServidor); Assert.AreEqual(0, acceso.llamadas);
+        }
 
         [Test]
         public async Task Almacen_EscribirLote_ValidaYTraducePermisos()

@@ -16,6 +16,9 @@ namespace PriceMap.Adaptadores.Firebase
         Task<UsuarioCuenta> EntrarConCorreo(string correo, string contrasena);
         /// <summary>El correo de Firebase para poner otra contraseña, en español.</summary>
         Task EnviarContrasena(string correo);
+        Task EnviarVerificacion();
+        Task CambiarCorreo(string nuevo);
+        Task Recargar();
         void Salir();
         /// <summary>Vuelve a confirmar la sesión de ahora con el idToken de Google (historia 3.5).</summary>
         Task ConfirmarConGoogle(string idToken);
@@ -63,6 +66,10 @@ namespace PriceMap.Adaptadores.Firebase
                 default: return De(e);
             }
         }
+
+        /// <summary>Al verificar o cambiar el correo (historia 8.1b): como con correo, y pide volver a entrar si la sesión es antigua.</summary>
+        public static string DeVerificacion(Exception e) =>
+            (e as FalloAuth)?.Codigo == "RequiresRecentLogin" ? ErroresCuenta.InicioReciente : DeCorreo(e);
 
         /// <summary>Al confirmar antes de borrar (historia 3.5): con Google, otra cuenta; con correo, la contraseña.</summary>
         public static string DeConfirmar(Exception e, bool conGoogle)

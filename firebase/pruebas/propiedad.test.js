@@ -37,3 +37,31 @@ test('otro, anonimo o cliente no promociona', async () => { await pendiente(); a
 for (const coleccion of ['contactosLugares', 'propiedad']) test(`${coleccion}: get con sesion, sin list ni subcolecciones`, async () => { await pendiente(); await assertSucceeds(db('B').doc(`${coleccion}/bar`).get()); await assertSucceeds(db().doc(`${coleccion}/ausente`).get()); await assertFails(anon().doc(`${coleccion}/bar`).get()); await assertFails(db().collection(coleccion).get()); await assertFails(anon().collection(coleccion).get()); await assertFails(db().doc(`${coleccion}/bar/extra/doc`).set({})); });
 test('contactos: ninguna escritura de app', async () => { for (const cliente of [db(), anon()]) { await assertFails(cliente.doc('contactosLugares/nuevo').set({ email: 'a@b.es' })); await assertFails(cliente.doc('contactosLugares/bar').update({ email: 'a@b.es' })); await assertFails(cliente.doc('contactosLugares/bar').delete()); } });
 for (const estado of ['pendiente', 'verificada']) test(`borrar ${estado}: solo dueno, incluso sin perfil`, async () => { await admin('propiedad/bar', datos({ estado, creado: new Date(0) })); await assertFails(db('B').doc('propiedad/bar').delete()); await assertFails(anon().doc('propiedad/bar').delete()); await admin('usuarios/A', null); await assertSucceeds(db().doc('propiedad/bar').delete()); });
+
+const espejo = (extra = {}) => ({ lugarId: 'bar', creado: ts(), ...extra });
+test('locales: lote crea propiedad y espejo', async () => {
+  const d = db(), b = d.batch(); b.set(d.doc('propiedad/bar'), datos()); b.set(d.doc('usuarios/A/locales/bar'), espejo());
+  await assertSucceeds(b.commit()); await assertSucceeds(d.collection('usuarios/A/locales').get());
+  await assertFails(db('B').collection('usuarios/A/locales').get()); await assertFails(anon().doc('usuarios/A/locales/bar').get());
+  await assertFails(d.doc('usuarios/A/locales/bar').update({ creado: ts() }));
+  await assertFails(db('B').doc('usuarios/A/locales/bar').delete());
+  await admin('usuarios/A', null); await assertSucceeds(d.doc('usuarios/A/locales/bar').delete());
+});
+test('locales: sin propiedad, ajena, otro uid o cliente no crea', async () => {
+  await assertFails(db().doc('usuarios/A/locales/bar').set(espejo()));
+  await admin('propiedad/bar', datos({ uid: 'B', creado: new Date(0) }));
+  await assertFails(db().doc('usuarios/A/locales/bar').set(espejo()));
+  await assertFails(db().doc('usuarios/B/locales/bar').set(espejo()));
+  await admin('propiedad/bar', datos({ creado: new Date(0) })); await admin('usuarios/A', { tipo: 'cliente' });
+  await assertFails(db().doc('usuarios/A/locales/bar').set(espejo()));
+});
+for (const extra of [{ lugarId: 'otro' }, { creado: new Date(0) }, { extra: true }]) test(`locales: campos invalidos ${JSON.stringify(extra)}`, async () => {
+  await pendiente(); await assertFails(db().doc('usuarios/A/locales/bar').set(espejo(extra)));
+});
+for (const campo of ['lugarId', 'creado']) test(`locales: falta ${campo}`, async () => {
+  await pendiente(); const d = espejo(); delete d[campo]; await assertFails(db().doc('usuarios/A/locales/bar').set(d));
+});
+test('locales: lote denegado no deja propiedad', async () => {
+  const d = db(), b = d.batch(); b.set(d.doc('propiedad/bar'), datos()); b.set(d.doc('usuarios/B/locales/bar'), espejo());
+  await assertFails(b.commit()); assert.equal((await d.doc('propiedad/bar').get()).exists, false);
+});

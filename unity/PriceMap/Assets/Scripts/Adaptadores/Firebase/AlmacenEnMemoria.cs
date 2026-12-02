@@ -58,6 +58,10 @@ namespace PriceMap.Adaptadores.Firebase
             return Task.FromResult(Resultado<IReadOnlyList<DocumentoConId>>.Exito(VerColeccion(ruta)));
         }
 
+        public Func<string, Resultado<Documento>> ResponderDocumentoServidor { get; set; }
+        public Task<Resultado<Documento>> LeerDelServidor(string ruta) =>
+            ResponderDocumentoServidor == null ? Leer(ruta) : Task.FromResult(ResponderDocumentoServidor(ruta));
+
         public Task<Resultado<Documento>> Leer(string ruta)
         {
             if (!AlmacenFirestore.EsDeDocumento(ruta)) return Task.FromResult(Resultado<Documento>.Fallo(ErroresServidor.NoValido));

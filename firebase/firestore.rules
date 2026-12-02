@@ -412,6 +412,19 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['huella']);
     }
 
+    match /usuarios/{uid}/locales/{lugarId} {
+      allow read, delete: if esDueno(uid);
+      allow create: if esDueno(uid) && esNegocio()
+        && identificadorValido(lugarId)
+        && request.resource.data.keys().hasAll(['lugarId', 'creado'])
+        && request.resource.data.keys().hasOnly(['lugarId', 'creado'])
+        && request.resource.data.lugarId == lugarId
+        && request.resource.data.creado == request.time
+        && existsAfter(/databases/$(database)/documents/propiedad/$(lugarId))
+        && getAfter(/databases/$(database)/documents/propiedad/$(lugarId)).data.uid == uid;
+      allow update: if false;
+    }
+
     // Reclamaciones (8.1a): un documento por local, sin consultas de colección.
     function propiedadValida(d, id) {
       return identificadorValido(id)

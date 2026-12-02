@@ -9,6 +9,7 @@ namespace PriceMap.Adaptadores.Firebase
     internal interface IAccesoFirestore
     {
         Task<Documento> Leer(string ruta);
+        Task<Documento> LeerDelServidor(string ruta) => throw new NotSupportedException();
         IDisposable EscucharColeccion(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar);
         /// <summary>4.9b: con los cambios de metadatos (MetadataChanges.Include).</summary>
         IDisposable EscucharColeccionConPendientes(string ruta, Action<IReadOnlyList<DocumentoConId>> alCambiar, Action<Exception> alFallar) =>

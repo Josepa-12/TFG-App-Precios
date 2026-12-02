@@ -26,6 +26,13 @@ namespace PriceMap.Adaptadores.Firebase
             this.acceso = acceso ?? throw new ArgumentNullException(nameof(acceso));
         }
 
+        public async Task<Resultado<Documento>> LeerDelServidor(string ruta)
+        {
+            if (Impedimento(ruta) is string error) return Resultado<Documento>.Fallo(error);
+            try { return Resultado<Documento>.Exito(await acceso.LeerDelServidor(ruta)); }
+            catch (Exception e) { return Resultado<Documento>.Fallo(Codigo(e, "leer del servidor")); }
+        }
+
         public async Task<Resultado<Documento>> Leer(string ruta)
         {
             if (Impedimento(ruta) is string error) return Resultado<Documento>.Fallo(error);
