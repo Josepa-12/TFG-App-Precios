@@ -115,6 +115,33 @@ namespace PriceMap.Tests.EditMode
             vista.Contenido.ScrollTo(vista.NotaPendiente); Disponer();
             Assert.LessOrEqual(vista.NotaPendiente.worldBound.yMax, vista.Contenido.contentViewport.worldBound.yMax + 1);
         }
+        [TestCase(1f, false)] [TestCase(1f, true)]
+        [TestCase(2f, false)] [TestCase(2f, true)]
+        public void Nivel4_CabeEnSuFilaCon360Dp(float escala, bool conReputacion)
+        {
+            EscalaFuente.Forzada = () => escala;
+            vista.Mostrar(new Recompensa(10, 15, false), Nivel.De(528), Nivel.De(543),
+                "Bar Cachón", false, true, false, conReputacion ? Reputacion.Fiable : (Reputacion?)null);
+            EscalaFuente.Aplicar(vista, escala);
+            Disponer();
+            Assert.That(vista.worldBound.width, Is.EqualTo(360).Within(0.5f));
+            Assert.AreEqual("Nivel 4", vista.NivelTexto.text);
+            Assert.AreEqual(conReputacion ? DisplayStyle.Flex : DisplayStyle.None, vista.TarjetaReputacion.resolvedStyle.display);
+            foreach (var etiqueta in new[] { vista.NivelTexto, vista.Xp })
+            {
+                // Mismo criterio de alto que RevisarTextos en la captura de PC.
+                var caja = etiqueta.contentRect;
+                var necesita = etiqueta.MeasureTextSize(etiqueta.text, caja.width + 1f,
+                    VisualElement.MeasureMode.Exactly, 0f, VisualElement.MeasureMode.Undefined);
+                Assert.Greater(caja.height, 0, etiqueta.name);
+                Assert.LessOrEqual(necesita.y, caja.height + 1f, etiqueta.name);
+                Assert.GreaterOrEqual(etiqueta.worldBound.yMin, etiqueta.parent.worldBound.yMin - 0.5f);
+                Assert.LessOrEqual(etiqueta.worldBound.yMax, etiqueta.parent.worldBound.yMax + 0.5f);
+                Assert.LessOrEqual(etiqueta.worldBound.xMax, vista.worldBound.xMax + 0.5f);
+                Assert.LessOrEqual(etiqueta.worldBound.yMax, vista.Barra.parent.worldBound.yMin + 0.5f);
+            }
+        }
+
         [UnityTest] public IEnumerator Sola_SeCierraALosCincoSegundos()
         {
             yield return null; // UIDocument termina de crear su árbol en el primer update de EditMode.

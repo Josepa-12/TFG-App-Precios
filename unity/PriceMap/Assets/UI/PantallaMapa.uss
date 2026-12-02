@@ -2926,6 +2926,16 @@
     padding: var(--espacio-1) var(--espacio-5) var(--espacio-1) var(--espacio-2);
 }
 
+/* Atrás del formulario de la cuenta: 49 px y no 48 porque al 200 % con 412 dp la captura lo mide en dp con ~2 % menos
+   (48 px daban 46,92 dp y la zona táctil mínima son 48). */
+.cuenta-form__cabecera > .bienvenida__atras {
+    width: 49px;
+    height: 49px;
+    min-width: 49px;
+    min-height: 49px;
+    flex-shrink: 0;
+}
+
 .cuenta-form__titulo {
     flex-grow: 1;
     flex-shrink: 1;
@@ -4275,9 +4285,9 @@
 .recompensa__moneda { width: 140px; height: 140px; border-radius: 70px; align-self: center; background-color: var(--color-reward); color: var(--color-reward-ink); border-width: 3px; border-color: var(--color-reward-edge); margin-bottom: var(--espacio-6); }
 .recompensa__titulo { margin-top: var(--espacio-5); margin-bottom: var(--espacio-3); }
 .recompensa__primero { color: var(--color-muted); margin-bottom: var(--espacio-5); }
-.recompensa__fila { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: var(--espacio-5); }
+.recompensa__fila { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; justify-content: space-between; align-items: center; margin-top: var(--espacio-5); }
 .recompensa__fila Label { margin-bottom: var(--espacio-2); }
-.recompensa__nivel { white-space: nowrap; flex-shrink: 0; } /* «Nivel 4» no se parte en dos líneas al 200 % (retrospectiva 5) */
+.recompensa__nivel { height: auto; white-space: normal; flex-shrink: 0; } /* La fila y la etiqueta crecen también con la tarjeta de reputación al 200 %. */
 .recompensa__xp { flex-shrink: 1; flex-grow: 1; }
 .recompensa__pista { height: 12px; flex-shrink: 0; background-color: var(--color-border); border-radius: var(--radio-xs); }
 .recompensa__barra { height: 100%; background-color: var(--color-accent); border-radius: var(--radio-xs); }

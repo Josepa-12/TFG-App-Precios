@@ -612,6 +612,28 @@ namespace PriceMap.Tests.EditMode
 
         // ───────────────────────── Con un panel de verdad ─────────────────────────
 
+        [TestCase(1f)]
+        [TestCase(2f)]
+        public void ConPanel_AtrasConserva48DpCon412Dp(float escala)
+        {
+            var anterior = EscalaFuente.Forzada;
+            try
+            {
+                EscalaFuente.Forzada = () => escala;
+                var f = FormularioConPanel(PasoCuenta.Crear);
+                f.style.width = 412;
+                f.style.height = 915;
+                EscalaFuente.Aplicar(f, escala);
+                Disponer(f);
+                Assert.That(f.worldBound.width, Is.EqualTo(412).Within(0.5f));
+                Assert.That(f.BotonAtras.worldBound.width, Is.EqualTo(48).Within(0.5f));
+                Assert.That(f.BotonAtras.worldBound.height, Is.EqualTo(48).Within(0.5f));
+                Assert.GreaterOrEqual(f.BotonAtras.worldBound.yMin, f.BotonAtras.parent.worldBound.yMin - 0.5f);
+                Assert.LessOrEqual(f.BotonAtras.worldBound.yMax, f.BotonAtras.parent.worldBound.yMax + 0.5f);
+            }
+            finally { EscalaFuente.Forzada = anterior; }
+        }
+
         FormularioCuenta FormularioConPanel(PasoCuenta paso)
         {
             ComponerConPanel();
