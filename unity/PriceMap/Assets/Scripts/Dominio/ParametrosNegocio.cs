@@ -56,6 +56,16 @@ namespace PriceMap.Dominio
         /// <summary>XP de cada nivel: nivel = 1 + xp / 150.</summary>
         public const int XpPorNivel = 150;
 
+        // Tienda de cosméticos (historia 5.1; precios de partida, iguales que en firestore.rules)
+        /// <summary>Posición dorada, en monedas.</summary>
+        public const int PrecioPosicionDorada = 150;
+        /// <summary>Posición neón, en monedas.</summary>
+        public const int PrecioPosicionNeon = 200;
+        /// <summary>Línea de la ruta discontinua, en monedas.</summary>
+        public const int PrecioRutaDiscontinua = 100;
+        /// <summary>Línea de la ruta dorada, en monedas.</summary>
+        public const int PrecioRutaDorada = 250;
+
         /// <summary>Percentil del precio «desde» con aportes fijos.</summary>
         public const int PercentilDesde = 15;
         /// <summary>Percentiles de un rango (bajo y alto).</summary>

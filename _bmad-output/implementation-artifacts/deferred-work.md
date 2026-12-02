@@ -464,3 +464,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-3b-boton-euro-y-pendientes.md`
   summary: `PruebasBienvenida.PrimerArranque_LaBienvenidaSaleAntesDelMapaYEnElPrimerPaso` falla (espera `hueco-bienvenida` como último hueco y es `hueco-preguntas`), igual que `PruebasFiltro…BajoElVelo`; decidir con el usuario qué va encima de todo (bienvenida y explicación de ubicación, o la pregunta) y ajustar el UXML o las dos pruebas.
   evidence: Suite entera del cierre de la épica 4 (02/12): 2604/2606; `hueco-preguntas` se añadió el último en `f3d9d74` (4.3b); en el primer arranque aún no puede haber preguntas, así que hoy no se ve en la app.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-5-1-comprar-y-equipar-cosmeticos-en-la-tienda.md`
+  summary: 5.1b, pantalla de la tienda: entrada «Tienda» en el perfil y botón secundario «Ir a la tienda» en la recompensa; saldo arriba; tarjetas con vista previa dibujada, nombre, precio con moneda y estado (Equipado desactivado, «Equipar», «Comprar · 150», desactivado «Te faltan N monedas»); confirmación «¿Comprar Dorada por 150 monedas?»; toast si se rechaza; negocio o sin cuenta no la ven; TalkBack «Dorada, cosmético de posición, 150 monedas, te faltan 40 monedas, desactivado»; captura `tienda`; maqueta antes (UX-DR12, UX-DR16, `key-perfil-tienda.html`).
+  evidence: Decisión del usuario del 02/12: la 5.1 (~2.600 tokens) se parte en lógica y reglas (5.1a) y pantalla (5.1b).

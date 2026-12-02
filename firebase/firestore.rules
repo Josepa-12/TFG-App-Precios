@@ -33,6 +33,7 @@ service cloud.firestore {
         && (datos.tipo == 'cliente'
               ? datos.get('monedas', 0) == 0 && datos.get('xp', 0) == 0
               : !('monedas' in datos) && !('xp' in datos))
+        && !('compras' in datos) && !('equipados' in datos)
         && ajustesValidos(datos);
     }
 
@@ -49,17 +50,67 @@ service cloud.firestore {
     }
 
     // Documento de cada usuario (historia 3.4): solo su dueño. El tipo y «creado» no cambian nunca.
-    // «monedas» y «xp» solo suben con una recompensa (historia 4.11). Borrarlo sigue permitido
-    // (RGPD, historia 3.5): ver el resquicio en LEEME.md.
+    // «monedas» y «xp» solo suben con una recompensa (historia 4.11) y las monedas solo bajan con
+    // una compra de la tienda (historia 5.1), que es también la única forma de tocar «compras».
+    // «equipados» solo con lo que es suyo. Borrarlo sigue permitido (RGPD, historia 3.5): ver el
+    // resquicio en LEEME.md.
     match /usuarios/{uid} {
       allow read, delete: if esDueno(uid);
       allow create: if esDueno(uid) && creacionValida(request.resource.data);
       allow update: if esDueno(uid)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tipo', 'creado'])
         && ajustesValidos(request.resource.data)
-        && (!request.resource.data.diff(resource.data).affectedKeys()
-              .hasAny(['monedas', 'xp', 'recompensaColeccion', 'recompensaId'])
-            || recompensaValida(uid));
+        && (compraValida()
+            || ((!request.resource.data.diff(resource.data).affectedKeys()
+                   .hasAny(['monedas', 'xp', 'recompensaColeccion', 'recompensaId'])
+                 || recompensaValida(uid))
+                && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['compras'])))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['equipados'])
+            || equipadosValidos());
+    }
+
+    // Compra en la tienda (historia 5.1): un cliente cambia solo «monedas» y una clave nueva de
+    // «compras» (id → hora del servidor). El id está en el catálogo (el mismo que CatalogoCosmeticos;
+    // las clásicas son gratis y no se compran), la resta es su precio exacto, el saldo final no
+    // baja de 0 y la XP no cambia.
+    function compraValida() {
+      let antes = resource.data;
+      let d = request.resource.data;
+      let compras = d.get('compras', {});
+      let nuevas = compras.diff(antes.get('compras', {}));
+      // Sin esCliente(): en usuarios/<uid> el documento de quien pide es este (resource), y así no se gasta otra lectura
+      return antes.get('tipo', null) == 'cliente'
+        && d.diff(antes).affectedKeys().hasOnly(['monedas', 'compras'])
+        && compras is map && antes.get('compras', {}) is map
+        && nuevas.addedKeys().size() == 1
+        && nuevas.changedKeys().size() == 0 && nuevas.removedKeys().size() == 0
+        && d.get('monedas', 0) is int && antes.get('monedas', 0) is int
+        && d.get('monedas', 0) >= 0
+        && (compraDe(nuevas, compras, 'posicion/dorada', 150)
+            || compraDe(nuevas, compras, 'posicion/neon', 200)
+            || compraDe(nuevas, compras, 'ruta/discontinua', 100)
+            || compraDe(nuevas, compras, 'ruta/dorada', 250));
+    }
+    function compraDe(nuevas, compras, id, precio) {
+      return nuevas.addedKeys().hasOnly([id])
+        && compras[id] == request.time
+        && resource.data.get('monedas', 0) - request.resource.data.get('monedas', 0) == precio;
+    }
+
+    // Lo equipado (historia 5.1): un mapa con solo «posicion» y «ruta», cada una con un id de su
+    // tipo que sea la clásica o esté en «compras». Solo un cliente. Las listas repiten el catálogo
+    // (PruebasTienda.Catalogo_IgualQueEnLasReglasDeFirestore lo comprueba).
+    function equipadosValidos() {
+      let d = request.resource.data;
+      let e = d.get('equipados', {});
+      let compras = d.get('compras', {});
+      return resource.data.get('tipo', null) == 'cliente'
+        && e is map && compras is map
+        && e.keys().hasOnly(['posicion', 'ruta'])
+        && (!('posicion' in e) || e.posicion == 'posicion/clasica'
+            || (e.posicion in ['posicion/dorada', 'posicion/neon'] && e.posicion in compras))
+        && (!('ruta' in e) || e.ruta == 'ruta/clasica'
+            || (e.ruta in ['ruta/discontinua', 'ruta/dorada'] && e.ruta in compras));
     }
 
     // Recompensa (historia 4.11): un cliente sube monedas y XP entre +1 y el tope por lote

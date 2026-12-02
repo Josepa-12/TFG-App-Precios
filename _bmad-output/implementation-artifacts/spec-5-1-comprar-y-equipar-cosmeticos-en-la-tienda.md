@@ -1,80 +1,103 @@
----
-title: 'Historia 5.1: comprar y equipar cosméticos en la tienda'
+﻿---
+title: 'Historia 5.1, parte 1: comprar y equipar cosméticos (lógica y reglas)'
 type: 'feature'
-created: '2026-11-18'
-status: 'draft'
+created: '2026-12-02'
+status: 'done'
+baseline_commit: 'a7757821be318fd0efe349e3f4666e4f52e02242'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/planning-artifacts/epics.md#Épica 5'
-  - '{project-root}/_bmad-output/planning-artifacts/ux-designs/ux-TFG-App-Precios-2026-11-16/mockups/key-perfil-tienda.html'
+  - '{project-root}/_bmad-output/implementation-artifacts/epic-5-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** Las monedas no sirven para nada (FR50, UX-DR12).
+**Problem:** Las monedas que se ganan aportando (4.11) no sirven para nada (FR50).
 
-**Approach:** Sección "Tienda" en el perfil (entrada registrable de la 3.5) y botón "Ir a la tienda" en la recompensa. Catálogo fijo en el Dominio (cosméticos de posición y de ruta). `ServicioProgreso` compra (incremento atómico negativo + añadir a `compras`) y equipa (`equipados.posicion` / `equipados.ruta`).
+**Approach:** Catálogo fijo de cosméticos en el Dominio; `ServicioProgreso` lee lo comprado y lo equipado, compra (resta el precio y añade el cosmético en una sola escritura) y equipa; las reglas de Firestore solo dejan gastar el precio exacto, una vez, sin quedar en negativo, y equipar lo que es tuyo. Sin pantalla: la tienda y «Ir a la tienda» son la 5.1b.
 
 ## Boundaries & Constraints
 
-**Always:**
-- **Catálogo** (`CatalogoCosmeticos`, Dominio): posición → clásica (gratis, equipada por defecto), dorada 150, neón 200; ruta → clásica (gratis), discontinua 100, dorada 250. Ids `posicion/clasica`, `posicion/dorada`, … (AD-11).
-- **Tarjeta** (UX-DR12): vista previa dibujada (círculo/flecha o tramo de línea con su estilo), nombre, precio con icono de moneda y estado:
-  - Equipado: etiqueta "Equipado", botón desactivado.
-  - Comprado: botón "Equipar".
-  - No comprado y alcanza: "Comprar · 150".
-  - No alcanza: botón desactivado con "Te faltan N monedas" (UX-DR16).
-- **Compra:** confirmación "¿Comprar Dorada por 150 monedas?"; un lote con `monedas: Increment(-150)` y `compras: ArrayUnion('posicion/dorada')`. Reglas: decremento = precio exacto del catálogo (tabla repetida en reglas, 4 valores), id no presente en `compras`, `monedas` resultante ≥ 0.
-- **Equipar:** `equipados.posicion = id` solo si está en `compras` o es gratis (regla).
-- **Saldo en la cabecera**, al instante (estado local optimista + confirmación del servidor; si se rechaza, se revierte con toast).
-- Evento `CompraTienda(id)` para la 6.2.
-- **Negocio o sin cuenta:** no ve la tienda.
-- TalkBack: "Dorada, cosmético de posición, 150 monedas, te faltan 40 monedas, desactivado".
+**Decisiones (02/12, usuario):** 1) la 5.1 se parte en lógica y reglas (5.1a, esta) y pantalla (5.1b, en `deferred-work`).
 
-**Never:** sin compras con dinero real, sin cosméticos de pago fuera del catálogo.
+**Always:**
+- **Catálogo** (Dominio, precios en `ParametrosNegocio`): posición → `posicion/clasica` (gratis), `posicion/dorada` 150, `posicion/neon` 200; ruta → `ruta/clasica` (gratis), `ruta/discontinua` 100, `ruta/dorada` 250. Las clásicas son de todos y van equipadas por defecto.
+- **Estado de cada cosmético** (regla pura): Equipado; Equipar (tuyo o gratis, no equipado); Comprar (alcanza); Faltan N monedas (no alcanza).
+- **Comprar:** una escritura de `usuarios/<uid>` con `monedas` −precio (incremento) y `compras.<id>` = hora del servidor. Saldo y estado cambian al instante en local; si el servidor la rechaza, se deshace y salta un evento de rechazo (el toast es de la 5.1b). Comprar algo ya tuyo, gratis o sin saldo no escribe nada.
+- **Equipar:** `equipados.posicion` / `equipados.ruta` = id; al instante en local, deshecho si se rechaza.
+- **Eventos** `Comprado(id)` (para la 6.2) y `CompraRechazada(id)`; `Cambiado` también al cambiar compras o equipados.
+- **Reglas** (`firebase/firestore.rules`): restar monedas solo con una compra válida (cliente; solo cambian `monedas` y una clave nueva de `compras`; esa clave está en el catálogo, que se repite en las reglas; la resta es su precio exacto; saldo final ≥ 0; sin XP). `compras` no se toca de otra forma; `equipados` solo con claves `posicion`/`ruta` y un id de su tipo que sea clásico o esté en `compras`. Lo demás de `usuarios/<uid>` no cambia.
+- **Negocio o sin sesión:** no compra ni equipa (servicio y reglas).
+
+**Never:** pantalla, textos ni toast (5.1b); dibujar los cosméticos en el mapa (5.2); dinero real; publicar las reglas en la consola.
 
 ## I/O & Edge-Case Matrix
 
-| Scenario | Input / State | Expected Output / Behavior |
-|----------|--------------|---------------------------|
-| Abrir | 120 monedas | Clásicas equipadas; discontinua "Comprar · 100"; dorada "Te faltan 30 monedas" |
-| Comprar | Discontinua con 120 | Saldo 20; pasa a "Equipar" |
-| Equipar | Discontinua comprada | "Equipado"; clásica de ruta pasa a "Equipar" |
-| Sin saldo | Neón con 50 | Botón desactivado con "Te faltan 150 monedas" |
-| Desde recompensa | "Ir a la tienda" | Abre la tienda |
-| Regla precio falso | Decremento -1 para dorada | Denegado (emulador) |
-| Regla doble compra | Comprar algo ya comprado | Denegado |
-| Regla equipar sin comprar | Equipar neón no comprado | Denegado |
+| Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----------|--------------|---------------------------|----------------|
+| Abrir | 120 monedas, nada comprado | Clásicas Equipado; discontinua Comprar; dorada de ruta Faltan 130 | N/A |
+| Comprar | Discontinua con 120 | Saldo 20 al instante; Equipar; `Comprado` | N/A |
+| Equipar | Discontinua comprada | Equipado; `ruta/clasica` pasa a Equipar | N/A |
+| Sin saldo | Neón con 50 | Faltan 150; `Comprar` no escribe | N/A |
+| Rechazo | El servidor deniega la compra | Saldo y estado vuelven; `CompraRechazada` | N/A |
+| Ya comprado | Comprar dos veces | La segunda no escribe | N/A |
+| Regla precio falso | −1 por la dorada | Denegado (emulador) | N/A |
+| Regla doble compra | Clave ya presente en `compras` | Denegado | N/A |
+| Regla negativo | Dorada 150 con 100 | Denegado | N/A |
+| Regla equipar ajeno | Neón sin comprar | Denegado | N/A |
+| Regla negocio | Compra de un negocio | Denegado | N/A |
 
 </frozen-after-approval>
 
 ## Code Map
 
-- Nuevos: `Dominio/Cosmetico.cs`, `Dominio/CatalogoCosmeticos.cs`, `UI/PantallaTienda.cs` (+ uxml/uss), `UI/TarjetaCosmetico.cs`.
-- `Aplicacion/ServicioProgreso.cs`, `IProgreso.cs`, `Adaptadores/Firebase/ProgresoFirestore.cs`.
-- `UI/PantallaPerfil.cs` (entrada), `UI/PantallaRecompensa.cs` (botón).
-- `firebase/firestore.rules` y pruebas. Tests: `PruebasTienda.cs`.
+- `Scripts/Aplicacion/ServicioProgreso.cs` `Seguir` l.39-54, `AlCambiar` l.56-72 (ignora `PorEnviar` tras ver el servidor; leer también `compras` y `equipados`), `Numero` l.81. Añadir `Compras`, `Equipados`, `Estado(id)`, `Comprar(id)`, `Equipar(id)` y los eventos. Hoy no escribe nada: recibe ya `IAlmacen` en el constructor.
+- `Scripts/Aplicacion/IAlmacen.cs` `Escribir` (merge, también en mapas) l.34, `Incremento` l.104 (negativos válidos), `HoraServidor` l.94. No hace falta lote ni ArrayUnion: `compras` es un mapa id → fecha.
+- `Adaptadores/Firebase/AlmacenEnMemoria.cs` `Juntar` l.195 / `Sumar` l.216: comprobar que una clave de mapa con «/» se junta bien (y en Firestore real: escribir el mapa anidado, no una ruta de campo con «/»).
+- Nuevos en Dominio: `Cosmetico` (id, tipo posición/ruta, precio, gratis), `CatalogoCosmeticos` (`Todos`, `De(id)`, `Clasica(tipo)`), `ReglaTienda.Estado(cosmetico, monedas, compras, equipados)` → `EstadoCosmetico` (+ monedas que faltan). Precios en `ParametrosNegocio` (`Precio*`).
+- `firebase/firestore.rules` l.54-87 (`usuarios/{uid}` update; `recompensaValida` l.69 sigue igual; `creacionValida` l.30 no debe admitir `compras`/`equipados`). Pruebas nuevas `firebase/pruebas/tienda.test.js` con el patrón de `recompensas.test.js` (`de(uid)`, `increment`, `saldo()`).
+- Pruebas EditMode nuevas `Tests/EditMode/PruebasTienda.cs` (regla, catálogo y servicio con `AlmacenEnMemoria`, incluido el rechazo con `ResponderEscritura` o equivalente); no romper `PruebasRecompensa`/`PruebasCuentas`.
 
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Catálogo y estados de tarjeta (pura) con pruebas.
-- [ ] Compra y equipar en servicio y adaptador.
-- [ ] Reglas y pruebas de emulador.
-- [ ] Pantalla de tienda y accesos; captura "tienda".
+- [x] Dominio: `Cosmetico`, `CatalogoCosmeticos`, `ReglaTienda`, precios en `ParametrosNegocio`.
+- [x] `ServicioProgreso`: compras, equipados, comprar, equipar, eventos y vuelta atrás si se rechaza.
+- [x] Reglas y `tienda.test.js` (una por fila «Regla» de la matriz).
+- [x] `PruebasTienda` (una por fila de la matriz).
 
 **Acceptance Criteria:**
-- Dada la suite EditMode y la de reglas, cuando se ejecutan, entonces cada fila de la matriz pasa.
-- Dada la build de PC, cuando se abre `tienda.png`, entonces se parece a `key-perfil-tienda.html`.
+- Dadas la suite filtrada y la de reglas, cuando se ejecutan, entonces cada fila de la matriz pasa y nada de recompensas, aportes, ajustes ni cuentas se rompe.
 
-## Spec Change Log
+## Design Notes
 
-## Review Triage Log
+`compras` como mapa (id → fecha) en vez de lista: el merge de `Escribir` basta, no hace falta ArrayUnion, y las reglas ven la clave nueva con `diff().affectedKeys()`. El saldo optimista vive solo en el servicio: si llega una foto `PorEnviar` se sigue ignorando, como hoy.
 
 ## Verification
 
 **Commands:**
-- Pruebas EditMode por lotes; `npm test` de reglas; captura de PC "tienda".
+- Unity por lotes: `-testFilter "PruebasTienda|PruebasRecompensa|PruebasCuentas|PruebasAportes|PruebasArranque"` -- expected: todo en verde.
+- `cd firebase/pruebas && npm test` (PowerShell, puerto 8080 libre) -- expected: todo en verde.
+
+## Review Triage Log
+
+| # | Capa | Hallazgo | Veredicto | Ruta | Evidencia |
+|---|------|----------|-----------|------|-----------|
+| 1 | verification-gap | Sin prueba de dos equipos seguidos del mismo tipo (la respuesta vieja no debe pisar) | medium | patch | Ninguna prueba deja dos `Equipar` pendientes; añadida `Servicio_DosEquiposSeguidos_LaRespuestaViejaNoPisa`. |
+| 2 | blind | La prueba de sincronía del catálogo no mira `equipadosValidos` | medium | patch | Un cosmético nuevo en C# y `compraValida` pero no en `equipadosValidos` se compraría y no se podría equipar; la prueba ahora comprueba la clásica y la lista de cada tipo. |
+| 3 | blind + edge | `Substring` con `fin == -1` si falta `compraDe` | low | patch | Junto al 2 (misma prueba): `Assert.Greater(fin, inicio)`. |
+| 4 | blind | `firebase/LEEME.md` dice que `monedas`/`xp` no cambian y no habla de `compras`/`equipados` | low | patch | LEEME l.8 desfasado; añadido el punto de la tienda y las compras en el resquicio. |
+| 5 | blind | `esCliente()` sobra en `compraValida`/`equipadosValidos` (lectura más por compra) | low | patch | En `usuarios/<uid>` con `esDueno`, `resource.data.tipo` ya es el tipo de quien pide; quitado. |
+| 6 | blind | Sin prueba de equipar una compra pendiente que luego se rechaza | low | patch | `Publicar` ya vuelve a la clásica; añadida `Servicio_EquiparLoPendiente_YLaCompraSeRechaza_VuelveLaClasica`. |
+| 7 | edge | Excepción de un suscriptor en `async void Esperar` | low | rechazado | El contexto de Unity solo registra la excepción; poco probable y pide guardas nuevas. |
+| 8 | edge + blind | Tras fallar la escucha y volver a escuchar al mismo uid, `Vaciar` tira lo pendiente; y con la escucha caída se sigue comprando | low | rechazado | Fallo de escucha raro (p. ej. cuenta borrada); las reglas siguen mandando; el arreglo añade ramas. |
+| 9 | edge | `ResponderEscritura` que devuelve null o lanza | low | rechazado | Solo pruebas; nadie lo usa así. |
+| 10 | edge | `Clasica`/`Clave` caen en «ruta» con un tipo nuevo | low | rechazado | Hipotético; hoy hay dos tipos. |
+| 11 | edge | Precio negativo pasa a gratis | false | rechazado | Los precios son constantes de `ParametrosNegocio`; nadie construye `Cosmetico` con negativos. |
+| 12 | blind | Compra sin conexión perdida al reiniciar → rechazo falso | false | rechazado | Firestore fusiona lo pendiente en la vista local (`HasPendingWrites` → se muestra mientras no hay foto del servidor) y una foto sin pendientes ya trae la escritura confirmada. |
+| 13 | blind | `AlmacenEnMemoria` no imita la foto local inmediata | low | rechazado | Las pruebas lo cubren con `PonerPendiente`; cambiarlo afecta a todas las pruebas. |
+| 14 | blind | Sin estado público «por confirmar» para la pantalla | false | rechazado | Es cosa de la 5.1b; el intent no lo pide aquí. |
+| 15 | blind | `ICollection` en vez de `IReadOnlyCollection` (copias con `ToArray`) | low | rechazado | Seis elementos; despreciable. |
+| 16 | blind | `.meta` sin seguimiento; papeleo (memoria, CLAUDE.md) | false | rechazado | No es un defecto del código: entran en el commit y en el cierre. |

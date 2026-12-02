@@ -49,15 +49,26 @@ namespace PriceMap.Adaptadores.Firebase
             return Task.FromResult(Resultado<Documento>.Exito(Ver(ruta)));
         }
 
-        public Task<Resultado<bool>> Escribir(string ruta, IReadOnlyDictionary<string, object> campos)
+        /// <summary>
+        /// Lo que contesta el servidor a una escritura (historia 5.1; null: la acepta al momento). Solo si sale bien se
+        /// escribe y se avisa; si no, el documento se queda como estaba (como Firestore tras deshacer lo del móvil).
+        /// </summary>
+        public Func<string, IReadOnlyDictionary<string, object>, Task<Resultado<bool>>> ResponderEscritura { get; set; }
+
+        public async Task<Resultado<bool>> Escribir(string ruta, IReadOnlyDictionary<string, object> campos)
         {
             if (!AlmacenFirestore.EsDeDocumento(ruta) || campos == null || campos.Count == 0)
-                return Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.NoValido));
+                return Resultado<bool>.Fallo(ErroresServidor.NoValido);
+            if (ResponderEscritura != null)
+            {
+                var r = await ResponderEscritura(ruta, campos);
+                if (!r.Ok) return r;
+            }
             Escrituras.Add((ruta, campos));
             if (!documentos.TryGetValue(ruta, out var guardado)) documentos[ruta] = guardado = new Dictionary<string, object>();
             Juntar(guardado, campos);
             Avisar(ruta);
-            return Task.FromResult(Resultado<bool>.Exito(true));
+            return Resultado<bool>.Exito(true);
         }
 
         public Func<Task<Resultado<bool>>> ResponderLote { get; set; }
