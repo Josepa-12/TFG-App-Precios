@@ -70,3 +70,26 @@ Si se firma la app con otra clave (otro ordenador u otro almacén de claves), ha
 En la consola de Firebase, Authentication → Método de acceso, el proveedor **Google** debe estar activado, y en la app Android debe estar la huella SHA-1 con la que se firma la APK. Si falta la huella, Google rechaza la entrada y la app dice «No se pudo iniciar sesión». Si la clave de API está limitada y falla con «Requests from this Android client application are blocked», hay que quitar ese límite.
 
 Para entrar con correo, en esa misma página debe estar activado **Correo electrónico/contraseña** (sin el enlace por correo); si no, la app dice que no se pudo entrar o crear la cuenta. Las contraseñas las guarda Firebase. Conviene dejar activada la protección contra la enumeración de correos (Authentication → Configuración), para que no se sepa qué correos tienen cuenta. Si se pone una política de contraseñas más estricta que 8 caracteres, hay que cambiar el texto de la app.
+
+## Contactos y reclamaciones (8.1a)
+
+El administrador mantiene `sembrar/contactos.json` y ejecuta el script descrito en
+[sembrar/LEEME.md](sembrar/LEEME.md). Instalar sus dependencias con
+`npm ci --prefix ../sembrar` desde `pruebas` antes de ejecutar la suite ampliada.
+La app solo puede obtener un contacto concreto con sesión; no puede listar ni
+escribir `contactosLugares`.
+
+Las reclamaciones viven en `propiedad/<lugarId>` con exactamente `uid`, `estado`
+(`pendiente` o `verificada`) y `creado` (hora del servidor al crear). Solo un negocio
+puede reclamar; la verificación exige correo de Auth verificado y coincidente con
+el contacto público, ignorando las mayúsculas del correo de Auth. Solo el dueño
+puede promocionar pendiente a verificada, conservando uid y creado, o borrar la
+reclamación (incluso después de borrar su perfil). Con sesión se permite obtener
+una reclamación concreta, pero nunca listar la colección.
+
+Para aprobación manual: consola Firebase → proyecto → Firestore → Datos →
+`propiedad` → id del lugar. Comprobar por medios externos que el solicitante (`uid`)
+es el dueño y cambiar únicamente `estado` de `pendiente` a `verificada`, conservando
+`uid` y `creado`. No hace falta inventar un contacto público. La consola usa los
+permisos del administrador. Las pantallas, el enlace de verificación y el borrado
+desde la app corresponden a 8.1b. Publicar las reglas sigue siendo un paso aparte.

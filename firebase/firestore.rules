@@ -412,6 +412,41 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['huella']);
     }
 
+    // Reclamaciones (8.1a): un documento por local, sin consultas de colección.
+    function propiedadValida(d, id) {
+      return identificadorValido(id)
+        && d.keys().hasAll(['uid', 'estado', 'creado'])
+        && d.keys().hasOnly(['uid', 'estado', 'creado'])
+        && esDueno(d.uid) && d.creado is timestamp
+        && d.estado in ['pendiente', 'verificada'];
+    }
+    function correoCoincide(id) {
+      let contacto = /databases/$(database)/documents/contactosLugares/$(id);
+      return request.auth != null
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('email', null) is string
+        && exists(contacto)
+        && get(contacto).data.get('email', null) is string
+        && request.auth.token.email.lower() == get(contacto).data.email.lower();
+    }
+    match /contactosLugares/{lugarId} {
+      allow get: if request.auth != null;
+      allow list, write: if false;
+    }
+    match /propiedad/{lugarId} {
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if esNegocio() && propiedadValida(request.resource.data, lugarId)
+        && request.resource.data.creado == request.time
+        && (request.resource.data.estado == 'pendiente' || correoCoincide(lugarId));
+      allow update: if esDueno(resource.data.uid) && esNegocio()
+        && propiedadValida(request.resource.data, lugarId)
+        && resource.data.estado == 'pendiente' && request.resource.data.estado == 'verificada'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+        && correoCoincide(lugarId);
+      allow delete: if esDueno(resource.data.uid);
+    }
+
     // Evaluación voluntaria: altas anónimas, sin lectura ni modificación desde la app.
     function eventoEvaluacionValido(d) {
       let comunes = ['nombre', 'creado', 'plantilla'];

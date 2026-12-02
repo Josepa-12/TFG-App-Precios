@@ -494,3 +494,15 @@
   summary: Una sola persona puede sumar el peso 3 de «en revisión» avisando tres días distintos del mismo concepto (un aviso por usuario, concepto y día, y anónimo). Límite aceptado del TFG; revisar si se cambia a un aviso por usuario y concepto hasta el siguiente aporte.
   evidence: Revisión de la 7.2 (02/12).
 
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-1-reclamar-y-verificar-mi-local.md`
+  summary: Historia 8.1b: `ServicioNegocio`/`INegocio`/`NegocioFirestore` y `Propiedad` (Dominio), correo verificado en `UsuarioCuenta` (`EmailVerified`) con «Reenviar enlace» (`SendEmailVerificationBeforeUpdatingEmail`, UX-DR16), hoja de reclamar con sus mensajes (verificada, correo distinto con `c***@dominio`, sin correo público, ya reclamado), «¿Es tu negocio?» en la ficha (cuenta cliente: explica y ofrece cerrar sesión), sin «¿Es tu negocio?» con propiedad verificada, `propiedad` en `ServicioCuentas.DocumentosDe` al borrar la cuenta; maqueta antes; pruebas `PruebasNegocio`.
+  evidence: Partida por el usuario el 02/12 al empezar la épica 8: la 8.1a es solo servidor (sembrado y reglas), `UsuarioCuenta` aún no guarda si el correo está verificado.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-1-reclamar-y-verificar-mi-local.md`
+  summary: Un `pendiente` ajeno bloquea al dueño real (okupa) y `contactosLugares` se puede leer con cualquier sesión; decidir antes de publicar la app si basta la consola o se limita (p. ej. un pendiente por cuenta) y mencionar los correos de negocios en la privacidad.
+  evidence: Revisión de la 8.1a (02/12): lo fija el spec, riesgo aceptado para el TFG.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-1-reclamar-y-verificar-mi-local.md`
+  summary: Prueba del sembrado con más de 500 contactos (varios lotes), pasando una ruta de lugares alterna a `sembrar()`.
+  evidence: Revisión de la 8.1a (02/12): solo se prueba con 2 contactos.
