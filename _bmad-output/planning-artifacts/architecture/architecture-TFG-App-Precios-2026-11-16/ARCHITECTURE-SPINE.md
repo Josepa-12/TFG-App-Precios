@@ -89,7 +89,7 @@ flowchart LR
 | Copia privada del aporte | Firestore `usuarios/<uid>/aportes` | El propio cliente |
 | Aviso de precio incorrecto o de oferta (sin autor) | Firestore `lugares/<id>/avisos` | El cliente autor, solo crear |
 | Visita verificada y pendiente | Firestore `usuarios/<uid>/visitas/<lugarId>_<AAAAMMDD>` | El propio cliente |
-| Progreso (monedas, XP, reputación, compras, favoritos, plan, ajustes, insignias) | Firestore `usuarios/<uid>` | El propio usuario, siempre por campo (AD-18) |
+| Progreso (monedas, XP, reputación, compras, favoritos, plan, ajustes) | Firestore `usuarios/<uid>` | El propio usuario, siempre por campo (AD-18) |
 | Eventos de evaluación (FR-59) | Firestore `evaluacion/<idAnonimo>/eventos` | El propio dispositivo, solo crear |
 
 ### AD-6 — Las reglas de Firestore son la frontera de seguridad [ADOPTED]
@@ -174,7 +174,7 @@ flowchart LR
 
 - **Binds:** FR-40, FR-48 a FR-52, FR-54, FR-57, FR-58
 - **Prevents:** que dos servicios que escriben el mismo documento de usuario se pisen los cambios (por ejemplo, el plan y las monedas).
-- **Rule:** el documento `usuarios/<uid>` solo se modifica con actualizaciones por campo (merge); monedas y XP con incremento atómico. Prohibido sobrescribir el documento completo. Cada servicio escribe solo sus campos: `ServicioProgreso` (monedas, XP, reputación, insignias, compras y cosméticos equipados), `ServicioPlan` (plan), `ServicioCuentas` (ajustes, tipo de cuenta), `ServicioLugares` (favoritos y avisos activados).
+- **Rule:** el documento `usuarios/<uid>` solo se modifica con actualizaciones por campo (merge); monedas y XP con incremento atómico. Prohibido sobrescribir el documento completo. Cada servicio escribe solo sus campos: `ServicioProgreso` (monedas, XP, reputación, compras y cosméticos equipados), `ServicioPlan` (plan), `ServicioCuentas` (ajustes, tipo de cuenta), `ServicioLugares` (favoritos y avisos activados).
 
 ### AD-19 — GPS en segundo plano solo durante una ruta, con servicio nativo
 

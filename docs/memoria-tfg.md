@@ -242,7 +242,7 @@ Se compararon **cuatro paletas** aplicadas a la pantalla del mapa (ver [diseno/p
 **Por qué B y D:** comparten el azul como color de acción y el amarillo como recompensa, así que la app se reconoce igual en los dos modos.
 
 **Decisiones de diseño:**
-- El **amarillo** se reserva para monedas, logros y el rango de precios de la hostelería.
+- El **amarillo** se reserva para monedas y el rango de precios de la hostelería.
 - El **azul** se usa para las acciones, el resto de precios y la ruta.
 - El modo oscuro reduce el deslumbramiento al usar el GPS de noche.
 
@@ -339,7 +339,7 @@ Prototipo web interactivo, situado en **Sanlúcar de Barrameda** y con estableci
   - cerrada, deja el **mismo hueco (7 px) por encima y por debajo** del campo de búsqueda;
   - el asa va superpuesta en el borde, así que no añade altura;
   - al abrirse, el asa recupera su espacio.
-- **Perfil:** se abre desde el avatar y reúne la actividad (pendientes, aportaciones, favoritos, avisos, insignias), la **tienda** y unos **ajustes agrupados por secciones**, tomando Discord como referencia:
+- **Perfil:** se abre desde el avatar y reúne la actividad (pendientes, aportaciones, favoritos y avisos), la **tienda** y unos **ajustes agrupados por secciones**, tomando Discord como referencia:
   - Apariencia;
   - Navegación y voz (a pie / en coche, que cambia la ETA);
   - Notificaciones;
@@ -1315,3 +1315,4 @@ Ideas de trabajo futuro ya identificadas:
 | 02/12/2026 | 5.1a: catálogo fijo de seis cosméticos (posición y línea de la ruta, clásicas gratis); la compra resta el precio y añade `compras.<id>` en una sola escritura; las reglas solo aceptan el precio exacto del catálogo, una vez y sin saldo negativo, y solo se equipa lo propio | Una sola escritura hace que no se pueda pagar sin recibir ni recibir sin pagar; el catálogo se repite en las reglas y una prueba comprueba que coinciden. 597/597 pruebas, reglas 194/194 |
 | 02/12/2026 | 5.1b: tienda como pantalla encima del perfil (maqueta A: rejilla de tres tarjetas con vista previa dibujada, precio y estado); comprar con confirmación y equipar sin ella; «Ir a la tienda» secundario en la recompensa abre perfil + tienda; el cierre solo a los 5 s se mantiene | Mismo camino desde la recompensa que desde el perfil (Atrás: tienda → perfil → mapa); la confirmación evita gastar por un toque sin querer; quien no usa la tienda no nota nada. 829/829 pruebas |
 | 02/12/2026 | 5.2: lo equipado se ve al momento en el mapa (posición dorada/neón en círculo, cono y flecha; ruta dorada o discontinua con borde en cada trazo, opción B), también en «Cómo llegar»; la ruta aproximada sigue continua y suave; los trazos se cuentan desde el destino | El premio se nota en lo que más se mira; el aviso de ruta aproximada pesa más que el cosmético; contar desde el destino deja los trazos quietos en la calle al avanzar. 665/665 pruebas |
+| 02/12/2026 | Sin insignias ni logros: la historia 5.3 se descarta y se quitan FR51, la sección del perfil y sus textos de la planificación | Decisión del usuario: la app no tendrá logros; la gamificación se queda en monedas, niveles, tienda y reputación |

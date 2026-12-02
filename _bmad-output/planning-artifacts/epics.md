@@ -69,13 +69,13 @@ FR47: El perfil del negocio muestra el estado de cada precio, los avisos recibid
 FR48: Recompensas: confirmar +10 monedas/+15 XP; precio distinto +15/+20; pionero +25/+30; valorar +5/+10; confirmar precio "podría haber cambiado" +5 extra y "antiguo" +10 extra.
 FR49: Cada 150 XP se sube de nivel; el avatar muestra el nivel con la XP como anillo.
 FR50: El cliente compra con monedas y equipa cosméticos de posición (clásica, dorada, neón) y de ruta (clásica, discontinua, dorada), visibles al momento en el mapa.
-FR51: El cliente gana insignias por hitos (primer precio, explorador, 10 y 50 aportes, racha de 7 días, crítico); las no ganadas se ven bloqueadas.
+FR51: Descartado el 02/12/2026 por decisión del usuario: la app no tendrá insignias ni logros.
 FR52: La reputación sube con los aportes (Nueva, Fiable a 5, Experta a 20) y se muestra en el perfil.
 FR53: Llegada, pregunta y monedas tienen sonido, silenciable desde la burbuja del altavoz.
 FR54: El cliente añade lugares al plan desde la ficha, los ordena, elige personas (1 por defecto) y qué usará en cada parada.
 FR55: El plan calcula el gasto total (hostelería rango × personas, entradas y servicios × personas, pistas y aparcamientos una vez) e indica paradas sin precio y "desde".
 FR56: "Empezar ruta" del plan guía parada a parada; al terminar una se abre la siguiente.
-FR57: El cliente ve sus visitas pendientes, aportes, favoritos, avisos activos e insignias.
+FR57: El cliente ve sus visitas pendientes, aportes, favoritos, y avisos activos.
 FR58: Ajustes en secciones: Apariencia, Navegación y voz, Notificaciones, Privacidad y ubicación, Accesibilidad, Idioma y Ayuda.
 FR59: La app registra de forma anónima, con consentimiento, los eventos para las métricas (visitas, preguntas respondidas o aplazadas, aportes, confirmaciones, frescura, uso de la tienda) y los exporta por participante con identificador anónimo.
 FR60: Un concepto puede tener variantes (horario, día, tipo de cliente) con su precio; la ficha las muestra y destaca la vigente; "¿Qué usaste?" las incluye; el negocio las declara; reglas y frescura se aplican por variante.
@@ -132,7 +132,7 @@ UX-DR8: Posición del usuario (círculo, cono a pie, flecha en coche) y línea d
 UX-DR9: Ficha con cabecera, fila de acciones (coche / a pie, Ir) visible sin desplazar, conceptos con precio, origen, frescura y variante vigente destacada.
 UX-DR10: Regla de precio (1 € por marca, número tocable, control ajustable con TalkBack) y tramos de hostelería.
 UX-DR11: Pantalla de recompensa (moneda "+N", "¡Pionero!", barra de XP, "Volver al mapa" / "Ir a la tienda").
-UX-DR12: Tarjetas de cosmético (equipado / comprar / equipar, "Te faltan N monedas"), insignias bloqueadas y avatar con anillo de XP.
+UX-DR12: Tarjetas de cosmético (equipado / comprar / equipar, "Te faltan N monedas") y avatar con anillo de XP.
 UX-DR13: Tarjeta del plan con paradas ordenables por arrastre o "Subir"/"Bajar", personas y gasto estimado.
 UX-DR14: Hoja de cuenta (Google, correo, "Ahora no") que vuelve a la acción que la pidió.
 UX-DR15: Toast de 3 s anunciado como región en vivo; nunca única vía para información imprescindible.
@@ -198,7 +198,7 @@ FR47: Épica 8 - Panel del negocio
 FR48: Épica 4 - Recompensas por aportar (incluidos los extra por frescura)
 FR49: Épica 4 - Niveles y anillo de XP
 FR50: Épica 5 - Tienda de cosméticos
-FR51: Épica 5 - Insignias
+FR51: Descartado (sin insignias ni logros)
 FR52: Épica 5 - Reputación
 FR53: Épica 5 - Sonidos de recompensa
 FR54: Épica 9 - Crear y ordenar un plan
@@ -229,9 +229,9 @@ El usuario acepta la privacidad, entra con Google o con correo (o sigue sin cuen
 El cliente que navega hasta un lugar con precios recibe, una hora después, la pregunta de llegada; aporta o confirma el precio (regla, tramos, pionero, variantes, valoración), lo deja pendiente si quiere, y gana monedas, XP y nivel. Los aportes son anónimos, protegidos por las reglas de Firestore, y en cuanto hay 3 manda lo que pagan los clientes.
 **FRs covered:** FR22 (visita verificada), FR23, FR24, FR25, FR26, FR27, FR28, FR29, FR30, FR31, FR32, FR36, FR48, FR49, FR60 (en "¿Qué usaste?")
 
-### Épica 5: Tienda, insignias y reputación
-El cliente gasta sus monedas en cosméticos que se ven en el mapa, gana insignias, sube de reputación y oye la recompensa.
-**FRs covered:** FR50, FR51, FR52, FR53
+### Épica 5: Tienda y reputación
+El cliente gasta sus monedas en cosméticos que se ven en el mapa, sube de reputación y oye la recompensa.
+**FRs covered:** FR50, FR52, FR53
 
 ### Épica 6: Tu actividad y la evaluación del TFG
 El cliente consulta su actividad completa y, con su consentimiento, la app registra de forma anónima los datos que necesitan las pruebas con usuarios y las métricas de la memoria.
@@ -970,9 +970,9 @@ para sentir que mi ayuda cuenta.
 **Entonces** el avatar muestra el nuevo nivel con el anillo de XP reiniciado (FR49, UX-DR12)
 **Y** con "reducir animaciones" la moneda y el anillo no se animan (UX-DR19)
 
-## Épica 5: Tienda, insignias y reputación
+## Épica 5: Tienda y reputación
 
-El cliente gasta sus monedas en cosméticos que se ven en el mapa, gana insignias, sube de reputación y oye la recompensa.
+El cliente gasta sus monedas en cosméticos que se ven en el mapa, sube de reputación y oye la recompensa.
 
 ### Historia 5.1: Comprar y equipar cosméticos en la tienda
 
@@ -1010,21 +1010,9 @@ para notar el premio.
 **Cuando** navego
 **Entonces** la línea de la ruta lo usa (FR50, UX-DR8)
 
-### Historia 5.3: Ganar insignias
+### Historia 5.3: descartada
 
-Como cliente,
-quiero ganar insignias por mis hitos,
-para tener metas.
-
-**Criterios de aceptación:**
-
-**Dado** mis aportes
-**Cuando** alcanzo un hito (primer precio, explorador, 10 aportes, 50 aportes, racha de 7 días, crítico)
-**Entonces** gano la insignia y se guarda en mi progreso (FR51)
-
-**Dado** la sección de insignias del perfil
-**Cuando** la abro
-**Entonces** las ganadas se ven con su icono y las demás bloqueadas con candado; al tocarlas veo cómo se ganan (FR51, UX-DR12)
+Descartada el 02/12/2026 por decisión del usuario: la app no tendrá insignias ni logros (FR51 fuera). Sin criterios de aceptación.
 
 ### Historia 5.4: Mi reputación
 
@@ -1072,7 +1060,7 @@ para seguir mi contribución.
 
 **Dado** la sección "Tu actividad" del perfil
 **Cuando** la abro
-**Entonces** veo mis visitas pendientes, mis aportes (desde mi copia privada), mis favoritos y mis insignias (FR57)
+**Entonces** veo mis visitas pendientes, mis aportes (desde mi copia privada) y mis favoritos (FR57)
 
 **Dado** que aún no he aportado nada
 **Cuando** abro la actividad

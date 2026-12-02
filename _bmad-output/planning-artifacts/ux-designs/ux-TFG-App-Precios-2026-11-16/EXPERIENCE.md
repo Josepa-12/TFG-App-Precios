@@ -29,7 +29,7 @@ App móvil de una sola superficie: **Android**, construida en **Unity 6** con **
 | Pregunta de llegada | Notificación; botón €; ficha en revisión | ¿Has ido? → … → recompensa (FR-23 a FR-29) |
 | Avisar de precio incorrecto | Ficha | Tipo de aviso y confirmación (FR-34) |
 | Plan de tarde | Botón "Plan" (aparece con paradas) | Paradas, personas, gasto, Empezar ruta (FR-54 a FR-56) |
-| Perfil (cliente) | Avatar | Nivel, tienda, actividad, insignias, ajustes (FR-49 a FR-52, FR-57) |
+| Perfil (cliente) | Avatar | Nivel, tienda, actividad, ajustes (FR-49 a FR-52, FR-57) |
 | Tienda | Perfil; pantalla de recompensa | Cosméticos (FR-50) |
 | Ajustes | Perfil | Secciones de FR-58, cerrar sesión, borrar cuenta (FR-42) |
 | Perfil (negocio) | Avatar | Mi lugar, precios y variantes, ofertas, avisos, en revisión (FR-43 a FR-47) |
@@ -101,7 +101,6 @@ Comportamiento. El aspecto está en `DESIGN.md.Components`.
 | Tramos de hostelería | Pregunta | Un toque elige y avanza; "Más de 50 €" queda abierto. |
 | Recompensa | Pregunta | Suma monedas y XP al mostrarse; "Volver al mapa" o "Ir a la tienda". |
 | Tarjeta de cosmético | Tienda | Comprar si hay monedas; equipar si ya es suyo; se ve en el mapa al instante. |
-| Insignia | Perfil | Tocar muestra cómo se gana. |
 | Tarjeta del plan | Plan | Arrastrar para ordenar, o botones "Subir" y "Bajar" en cada parada (también como acciones de accesibilidad); quitar parada; el gasto se recalcula al cambiar personas o conceptos. |
 | Botón primario | Global | Uno por pantalla; acción principal (Ir, Enviar, Empezar ruta). |
 | Botón secundario | Global | Alternativa a la principal (Más tarde, Ir a la tienda, Cancelar); nunca más destacado que el primario. |
@@ -125,7 +124,7 @@ Comportamiento. El aspecto está en `DESIGN.md.Components`.
 | Buscando ruta / desviado | Navegación | Indicador breve; recalcula sin borrar la ruta anterior hasta tener la nueva. |
 | GPS sin señal | Navegación | Mantiene la última posición conocida con el indicador atenuado y el aviso "Buscando señal GPS"; no recalcula la ruta ni crea o descarta la visita hasta recuperar la señal. |
 | Ficha cargando | Ficha | Cabecera y fila de acciones al instante (datos locales); los precios muestran un esqueleto hasta llegar del servidor, o lo último guardado si no hay conexión. |
-| Perfil vacío | Perfil | Sin aportes ni insignias: "Aún no has aportado precios. Navega a un sitio con la app y te preguntaremos al llegar." |
+| Perfil vacío | Perfil | Sin aportes: "Aún no has aportado precios. Navega a un sitio con la app y te preguntaremos al llegar." |
 | Buscador sin favoritos ni frecuentes | Hoja del buscador | Primer uso: solo categorías y "Encuentra cerca". |
 | Negocio sin verificar | Perfil de negocio | No puede editar; explica que debe confirmar el enlace enviado al correo del local o esperar la aprobación manual. |
 | Correo que no coincide o sin correo público | Alta / reclamar lugar | "El correo no coincide con el del local": queda pendiente de aprobación manual, con "Reenviar enlace" si cambia el correo. |

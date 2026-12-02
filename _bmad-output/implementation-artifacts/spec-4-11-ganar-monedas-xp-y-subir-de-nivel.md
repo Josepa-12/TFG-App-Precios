@@ -32,7 +32,7 @@ context:
 - **Recompensa del envío:** `ServicioAportes` deja a la vista lo ganado en la pregunta en curso (monedas, XP, si fue pionero), sumando la valoración, para la pantalla de la 4.11b.
 - **Negocio:** nunca recibe recompensas (no hay pregunta para negocios y las reglas lo impiden).
 
-**Never:** pantalla de recompensa, anillo del avatar ni textos nuevos (4.11b); tienda ni restar monedas (5.1); insignias (5.3); sonido (5.5); publicar reglas en la consola.
+**Never:** pantalla de recompensa, anillo del avatar ni textos nuevos (4.11b); tienda ni restar monedas (5.1); sonido (5.5); publicar reglas en la consola.
 
 ## I/O & Edge-Case Matrix
 

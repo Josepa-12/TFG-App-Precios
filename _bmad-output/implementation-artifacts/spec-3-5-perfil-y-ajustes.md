@@ -27,7 +27,7 @@ context:
 - Errores con texto claro y reintento; sin conexión: «Necesitas conexión para borrar la cuenta». Atrás: de un paso al anterior y del perfil al mapa.
 - TalkBack: modal exclusiva, foco al título, botones con nombre; 48 dp; 200 % sin cortes; claro y oscuro.
 
-**Never:** tienda, actividad, insignias ni ajustes (llegan con sus historias); dejar el documento borrado con la cuenta viva si la reautenticación falla.
+**Never:** tienda, actividad ni ajustes (llegan con sus historias); dejar el documento borrado con la cuenta viva si la reautenticación falla.
 
 ## I/O & Edge-Case Matrix
 

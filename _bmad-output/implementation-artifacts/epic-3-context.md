@@ -59,4 +59,4 @@ Dar identidad al usuario sin obligarle a tenerla: acepta la privacidad y decide 
 - 3.1 no depende de Firebase y enlaza con la hoja de cuenta de 3.3; los permisos rechazados se explican en los Ajustes de 3.5.
 - 3.4 amplía las reglas de 3.2; las reglas completas de visitas y aportes llegan en la Épica 4 y deben mantener el veto a negocios.
 - 3.6 usa el "volver a la acción" de 3.3, la ficha (Épica 1), y la ficha de punto libre y la hoja del buscador (Épica 2).
-- Épicas posteriores: aportes y visitas (4), monedas, tienda e insignias en el perfil (5), actividad y consentimiento del registro anónimo (6), "Avísame si cambia" (7), verificación y panel de negocio (8), plan (9).
+- Épicas posteriores: aportes y visitas (4), monedas y tienda en el perfil (5), actividad y consentimiento del registro anónimo (6), "Avísame si cambia" (7), verificación y panel de negocio (8), plan (9).

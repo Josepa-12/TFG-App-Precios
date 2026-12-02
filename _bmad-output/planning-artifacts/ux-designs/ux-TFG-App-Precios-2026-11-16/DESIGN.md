@@ -166,7 +166,7 @@ Dos ideas sostienen la identidad. Primero, **el precio con su origen**: cada nú
 ## Colors
 
 - **Azul de acción (`accent` #2F5BEA claro / #4C7DFF oscuro)**: botones principales, precios, ruta, enlaces y foco. Es el color de "hacer algo".
-- **Amarillo de recompensa (`reward` #FFC93C / #FFD166)**: reservado para monedas, logros, el botón € y el rango de gasto de la hostelería. Nunca decorativo. **Siempre como fondo con `reward-ink` encima, nunca como color de texto** (sobre el fondo claro daría ~1,6:1).
+- **Amarillo de recompensa (`reward` #FFC93C / #FFD166)**: reservado para monedas, el botón € y el rango de gasto de la hostelería. Nunca decorativo. **Siempre como fondo con `reward-ink` encima, nunca como color de texto** (sobre el fondo claro daría ~1,6:1).
 - **Colores de plantilla**: servicio local azul (`tpl-servicio`), hostelería naranja (`tpl-hosteleria`), ocio verde (`tpl-ocio`). Se usan igual en el marcador, la ficha y las listas de un mismo lugar.
 - **Frescura**: verde *al día*, ámbar *podría haber cambiado*, gris *antiguo*. Siempre van con un texto, nunca solo con color.
 - **Superficies**: `bg` de fondo, `surface` para fichas y hojas, `surface-2` para grupos y campos.
@@ -215,7 +215,6 @@ Las alturas son mínimas, no fijas: crecen con la escala de fuente. Referencia v
 - **Tramos de hostelería**: botones grandes con el rango en amarillo.
 - **Recompensa**: moneda amarilla con "+N", barra de XP y botón a la tienda.
 - **Tarjeta de cosmético**: miniatura, nombre, precio en monedas; estado comprado / equipado.
-- **Insignia**: icono dibujado; bloqueada en gris con candado.
 - **Tarjeta del plan**: hoja `surface` con la lista ordenable de paradas (color de su plantilla), selector de personas, gasto estimado en `price` y botón primario "Empezar ruta".
 - **Avatar**: círculo de 40 px con el nivel en el centro y la XP como anillo `accent` alrededor.
 - **Hoja de cuenta**: botón "Continuar con Google" (primario), "Con correo" (secundario) y "Ahora no" (texto).

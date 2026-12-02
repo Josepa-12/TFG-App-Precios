@@ -58,4 +58,4 @@ El cliente que navega con la app hasta un lugar con precios recibe, una hora des
 - 4.1 (reglas) va primero: todo lo que escribe visitas o aportes depende de ella. 4.2 → 4.3 → 4.4; 4.5-4.8 amplían el paso del precio y la valoración de 4.4; 4.9 usa el lote de 4.4; 4.11 sustituye el agradecimiento de 4.4 por la pantalla de recompensa y necesita abrir en las reglas el incremento de monedas/XP.
 - Con la épica 2: eventos de `ServicioNavegacion` (`RutaIniciada`, `TiempoRestanteCambiado`, `RutaTerminada`) y botones redondos del mapa.
 - Con la épica 3: tipo de cuenta (`esCliente`), `ExigirCuenta`, `AlmacenFirestore`/`AlmacenEnMemoria`, borrado de cuenta (`DocumentosDe`), consentimiento de notificaciones (3.1).
-- Hacia la épica 7: los avisos y el estado «en revisión» reutilizan la pregunta de llegada; hacia la 5: reputación e insignias leen la copia privada de los aportes.
+- Hacia la épica 7: los avisos y el estado «en revisión» reutilizan la pregunta de llegada; hacia la 5: la reputación lee la copia privada de los aportes.

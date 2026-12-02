@@ -25,7 +25,7 @@ Estructura: el vocabulario se fija en el Glosario (§3) y se usa igual en todo e
 
 Antes de ir a un sitio casi nunca se sabe cuánto va a costar: una sesión de fisioterapia, una pista de pádel o una cena. Los mapas habituales dicen cómo llegar, el horario y las reseñas, pero no el precio, o solo un "€€" vago. Para saberlo hay que llamar, buscar en la web del negocio o ir y descubrirlo allí.
 
-PriceMap es una app de mapa y navegación en la que el dato principal de cada sitio es **cuánto cuesta**. Los precios se mantienen entre todos: cuando alguien llega a un sitio navegando con la app, una hora después se le pregunta, con un toque, si el precio mostrado es correcto o cuánto pagó. Las aportaciones se premian con monedas, niveles e insignias, y las monedas se canjean por cosméticos que se ven en el propio mapa.
+PriceMap es una app de mapa y navegación en la que el dato principal de cada sitio es **cuánto cuesta**. Los precios se mantienen entre todos: cuando alguien llega a un sitio navegando con la app, una hora después se le pregunta, con un toque, si el precio mostrado es correcto o cuánto pagó. Las aportaciones se premian con monedas y niveles, y las monedas se canjean por cosméticos que se ven en el propio mapa.
 
 El poder está en los clientes: el negocio puede declarar sus precios, pero si los clientes que han ido pagan otra cosa, manda lo que pagan los clientes. Y ningún precio se inventa: cada precio dice de dónde sale.
 
@@ -37,7 +37,7 @@ El poder está en los clientes: el negocio puede declarar sus precios, pero si l
 - **Funcional:** comparar sitios del mismo tipo cerca de mí por precio.
 - **Funcional:** calcular cuánto nos va a costar una tarde con varias paradas para un grupo.
 - **Emocional:** ir tranquilo, sin la incomodidad de preguntar el precio o de llevarme una sorpresa al pagar.
-- **Social:** ayudar a mis vecinos con lo que yo ya sé y que se me reconozca (nivel, insignias).
+- **Social:** ayudar a mis vecinos con lo que yo ya sé y que se me reconozca (nivel).
 - **Para el negocio:** mostrar mis precios reales y mis ofertas a quien está buscando cerca.
 
 ### 2.2 Fuera del público de la v1
@@ -90,7 +90,6 @@ El poder está en los clientes: el negocio puede declarar sus precios, pero si l
 - **Plan** — Lista ordenada de paradas (lugares) con número de personas y gasto estimado.
 - **Monedas / XP / Nivel** — Recompensas: las monedas se gastan en la tienda; la XP sube el nivel (150 XP por nivel).
 - **Cosmético** — Aspecto canjeable del marcador de posición o de la línea de la ruta.
-- **Insignia** — Logro por hitos de aportación.
 
 ## 4. Funciones
 
@@ -303,8 +302,8 @@ Cada 150 XP se sube de nivel. El avatar muestra el nivel con la XP como anillo.
 #### FR-50: Tienda de cosméticos
 El cliente compra con monedas y equipa cosméticos del marcador de posición (clásica, dorada, neón) y de la ruta (clásica, discontinua, dorada), que se ven al momento en el mapa.
 
-#### FR-51: Insignias
-El cliente gana insignias por hitos (primer precio, explorador, 10 y 50 aportes, racha de 7 días, crítico); las no ganadas se ven bloqueadas.
+#### FR-51: Insignias (descartado)
+Descartado el 02/12/2026 por decisión del usuario: la app no tendrá insignias ni logros.
 
 #### FR-52: Reputación
 La reputación sube con los aportes (Nueva, Fiable a 5, Experta a 20) y se muestra en el perfil.
@@ -328,7 +327,7 @@ El plan calcula el gasto total: hostelería como rango × personas, entradas y s
 **Descripción:** El perfil se abre desde el avatar y reúne la tienda, la actividad y los ajustes agrupados.
 
 #### FR-57: Actividad
-El cliente ve sus visitas pendientes, aportes, favoritos, avisos activos e insignias.
+El cliente ve sus visitas pendientes, aportes, favoritos y avisos activos.
 
 #### FR-58: Ajustes agrupados
 Ajustes en secciones: Apariencia, Navegación y voz, Notificaciones, Privacidad y ubicación, Accesibilidad, Idioma y Ayuda (cómo se calculan los precios).
@@ -367,7 +366,7 @@ La app registra de forma anónima, con consentimiento, los eventos necesarios pa
 
 ### 6.4 Aspecto y tono
 - **Referencia de interfaz:** Mapas de Apple. El mapa ocupa toda la pantalla y los controles flotan encima: cápsula inferior de cristal con el buscador y el avatar, desplegable "Precios" arriba a la izquierda, tema y ubicación arriba a la derecha, botón € pequeño y circular tomado de Waze.
-- **Color:** paleta B (azul y amarillo) en claro y D (navegación nocturna) en oscuro. El amarillo se reserva para monedas, logros y el rango de la hostelería; el azul, para acciones, precios y la ruta.
+- **Color:** paleta B (azul y amarillo) en claro y D (navegación nocturna) en oscuro. El amarillo se reserva para monedas y el rango de la hostelería; el azul, para acciones, precios y la ruta.
 - **Tipografía:** Varela Round para títulos y Nunito Sans para el texto; las dos redondeadas y cercanas.
 - **Iconos:** dibujados (SVG o equivalente), nunca emojis.
 - **Tono de los textos:** cercano, breve y en castellano llano; la app explica siempre de dónde sale cada precio y nunca culpa al usuario.
@@ -389,7 +388,7 @@ La app registra de forma anónima, con consentimiento, los eventos necesarios pa
 - Cuentas de cliente y negocio con Google, verificación del negocio, progreso en la nube.
 - Navegación GPS real, pregunta de llegada con notificación, aportes y reglas del precio.
 - Frescura, avisos de precio incorrecto, ofertas, plan de tarde.
-- Gamificación: monedas, niveles, tienda, insignias, reputación.
+- Gamificación: monedas, niveles, tienda, reputación.
 - Indicaciones por voz.
 - Perfil, ajustes, tema claro y oscuro, accesibilidad básica con TalkBack.
 - Registro anónimo para la evaluación.
