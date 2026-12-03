@@ -20,6 +20,8 @@ namespace PriceMap.UI
 
         public VisualElement Gota { get; }
         public VisualElement Sombra { get; }
+        /// <summary>Número de parada del plan (historia 9.1) en el centro de la gota; null sin número.</summary>
+        public Label Numero { get; private set; }
 
         /// <summary>Si se ve ahora (hay punto, delante de la cámara y dentro de la pantalla).</summary>
         public bool Visible { get; private set; }
@@ -52,6 +54,31 @@ namespace PriceMap.UI
                 if (customStyle.TryGetValue(PropiedadBorde, out var b) && b > 0f) borde = b;
                 Gota.MarkDirtyRepaint();
             });
+        }
+
+        /// <summary>
+        /// Pone o quita el número de la parada del plan (historia 9.1): con número, la gota no lleva el punto del centro y el
+        /// número ocupa su sitio, en el color del detalle.
+        /// </summary>
+        public void PonerNumero(int? numero)
+        {
+            if (numero == null)
+            {
+                if (Numero == null) return;
+                Numero.RemoveFromHierarchy();
+                Numero = null;
+                Gota.MarkDirtyRepaint();
+                return;
+            }
+            if (Numero == null)
+            {
+                Numero = new Label { name = "chincheta-numero", pickingMode = PickingMode.Ignore };
+                Numero.AddToClassList("chincheta__numero");
+                Numero.AddToClassList(EscalaFuente.ClaseFija);
+                Add(Numero);
+                Gota.MarkDirtyRepaint();
+            }
+            Numero.text = numero.Value.ToString();
         }
 
         /// <summary>Recoloca la chincheta con el tamaño de la pantalla actual.</summary>
@@ -92,13 +119,13 @@ namespace PriceMap.UI
         // Gota de la maqueta (viewBox 34 × 44, punta abajo en el centro), escalada al tamaño del elemento. El cuerpo
         // usa el color de la gota; el borde y el centro, el de la chincheta
         void DibujarGota(MeshGenerationContext mgc) =>
-            Dibujar(mgc, Gota.contentRect, Gota.resolvedStyle.color, resolvedStyle.color, borde);
+            Dibujar(mgc, Gota.contentRect, Gota.resolvedStyle.color, resolvedStyle.color, borde, Numero == null);
 
         /// <summary>
         /// Dibuja la gota de la maqueta en el rectángulo: cuerpo de un color y, del otro, el borde (de ese grosor en
         /// unidades de la maqueta; 0 = sin borde) y el centro. También la gotita de la ficha del punto.
         /// </summary>
-        public static void Dibujar(MeshGenerationContext mgc, Rect r, Color cuerpo, Color detalle, float borde)
+        public static void Dibujar(MeshGenerationContext mgc, Rect r, Color cuerpo, Color detalle, float borde, bool centro = true)
         {
             if (r.width <= 0f || r.height <= 0f) return;
             float sx = r.width / 34f, sy = r.height / 44f;
@@ -122,6 +149,7 @@ namespace PriceMap.UI
                 p.Stroke();
             }
 
+            if (!centro) return;
             p.BeginPath();
             p.Arc(P(17f, 16.5f), 5.2f * sx, 0f, 360f);
             p.ClosePath();

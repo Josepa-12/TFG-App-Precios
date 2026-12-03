@@ -3259,6 +3259,166 @@ MonoBehaviour:
     m_Key: panel.local.pendiente
     m_Metadata:
       m_Items: []
+  - m_Id: 5877400117174272
+    m_Key: plan.boton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340096
+    m_Key: plan.botonUna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340097
+    m_Key: plan.fichaAnadir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340098
+    m_Key: plan.fichaAnadirAyuda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340099
+    m_Key: plan.fichaEnPlan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340100
+    m_Key: plan.fichaEnPlanAyuda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340101
+    m_Key: plan.anadido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340102
+    m_Key: plan.ver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340103
+    m_Key: plan.quitado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340104
+    m_Key: plan.lleno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340105
+    m_Key: plan.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340106
+    m_Key: plan.vaciado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340107
+    m_Key: plan.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340108
+    m_Key: plan.ayuda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340109
+    m_Key: plan.cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340110
+    m_Key: plan.personas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340111
+    m_Key: plan.personasMenos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340112
+    m_Key: plan.personasMas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340113
+    m_Key: plan.vacio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340114
+    m_Key: plan.puntoNombre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340115
+    m_Key: plan.puntoDetalle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340116
+    m_Key: plan.detalleConPrecio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340117
+    m_Key: plan.detalleSinPrecio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340118
+    m_Key: plan.huerfana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340119
+    m_Key: plan.paradaAnuncio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340120
+    m_Key: plan.paradaHuerfana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340121
+    m_Key: plan.marcadorParada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340122
+    m_Key: plan.subir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340123
+    m_Key: plan.bajar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340124
+    m_Key: plan.quitar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340125
+    m_Key: plan.subirAnuncio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340126
+    m_Key: plan.bajarAnuncio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340127
+    m_Key: plan.quitarAnuncio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340128
+    m_Key: plan.queUsaras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340129
+    m_Key: plan.sinConceptos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340130
+    m_Key: plan.nombreCampo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340131
+    m_Key: plan.vaciar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340132
+    m_Key: plan.vaciarPregunta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340133
+    m_Key: plan.vaciarSi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340134
+    m_Key: plan.vaciarNo
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

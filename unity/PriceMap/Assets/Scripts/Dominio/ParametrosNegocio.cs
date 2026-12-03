@@ -274,5 +274,15 @@ namespace PriceMap.Dominio
         public const int DeclaracionHoraPasoMinutos = 30;
         /// <summary>Segundos que se espera la confirmación del servidor al guardar antes de dar el precio por enviado.</summary>
         public const int DeclaracionEsperaSegundos = 8;
+
+        // Plan de tarde (historia 9.1)
+        /// <summary>Paradas que admite el plan.</summary>
+        public const int PlanParadasMaximo = 8;
+        /// <summary>Personas del plan, mínimo y máximo.</summary>
+        public const int PlanPersonasMinimo = 1, PlanPersonasMaximo = 20;
+        /// <summary>Letras máximas del nombre de un punto del plan.</summary>
+        public const int PlanNombreMaximo = 40;
+        /// <summary>Un punto a menos de estos metros de otro del plan se trata como el mismo.</summary>
+        public const double PlanPuntoRepetidoMetros = 5.0;
     }
 }

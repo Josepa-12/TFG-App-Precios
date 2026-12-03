@@ -1,0 +1,1276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="185" result="Passed" total="185" passed="185" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:30Z" duration="2,9333164">
+  <test-suite type="TestSuite" id="1000" name="PriceMap" fullname="PriceMap" runstate="Runnable" testcasecount="3145" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:30Z" duration="2.933316" total="185" passed="185" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="4459" name="PriceMap.Tests.EditMode.dll" fullname="C:/Users/guape/Documents/TFG-App-Precios/unity/PriceMap/Library/ScriptAssemblies/PriceMap.Tests.EditMode.dll" runstate="Runnable" testcasecount="3144" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:30Z" duration="2.923436" total="185" passed="185" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="2384" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="4460" name="PriceMap" fullname="PriceMap" runstate="Runnable" testcasecount="3144" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:30Z" duration="2.918794" total="185" passed="185" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="4461" name="Tests" fullname="PriceMap.Tests" runstate="Runnable" testcasecount="3144" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:30Z" duration="2.915132" total="185" passed="185" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="4462" name="EditMode" fullname="PriceMap.Tests.EditMode" runstate="Runnable" testcasecount="3144" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:30Z" duration="2.914375" total="185" passed="185" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1510" name="PruebasAlta" fullname="PriceMap.Tests.EditMode.PruebasAlta" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" testcasecount="38" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:28Z" duration="0.451183" total="38" passed="38" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1530" name="Alta_EscribeElLoteYSeVeEnElMapa" fullname="PriceMap.Tests.EditMode.PruebasAlta.Alta_EscribeElLoteYSeVeEnElMapa" methodname="Alta_EscribeElLoteYSeVeEnElMapa" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="301680969" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.031926" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1531" name="Alta_LoteEsUnaSolaLlamadaConCuatroEscrituras" fullname="PriceMap.Tests.EditMode.PruebasAlta.Alta_LoteEsUnaSolaLlamadaConCuatroEscrituras" methodname="Alta_LoteEsUnaSolaLlamadaConCuatroEscrituras" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1835892430" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000661" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1542" name="Borrado_ElLocalVaDespuesDelUsuario" fullname="PriceMap.Tests.EditMode.PruebasAlta.Borrado_ElLocalVaDespuesDelUsuario" methodname="Borrado_ElLocalVaDespuesDelUsuario" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="288215729" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.001124" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1543" name="BorrarCuenta_BorraElLocalDadoDeAlta" fullname="PriceMap.Tests.EditMode.PruebasAlta.BorrarCuenta_BorraElLocalDadoDeAlta" methodname="BorrarCuenta_BorraElLocalDadoDeAlta" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1955848656" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.004532" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1544" name="BorrarCuenta_SiFallaElBorradoDelLocal_RestauraElPerfil" fullname="PriceMap.Tests.EditMode.PruebasAlta.BorrarCuenta_SiFallaElBorradoDelLocal_RestauraElPerfil" methodname="BorrarCuenta_SiFallaElBorradoDelLocal_RestauraElPerfil" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1123204453" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.001526" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1541" name="CerrarSesion_QuitaLosAltasDelMapa" fullname="PriceMap.Tests.EditMode.PruebasAlta.CerrarSesion_QuitaLosAltasDelMapa" methodname="CerrarSesion_QuitaLosAltasDelMapa" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="773257001" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000823" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1532" name="Invalida_NoEscribe" fullname="PriceMap.Tests.EditMode.PruebasAlta.Invalida_NoEscribe" methodname="Invalida_NoEscribe" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1782142489" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.001617" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1535" name="LasReglasNiegan_SePareceAlTope" fullname="PriceMap.Tests.EditMode.PruebasAlta.LasReglasNiegan_SePareceAlTope" methodname="LasReglasNiegan_SePareceAlTope" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1372737576" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000783" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1547" name="Lectura_FallaYSeReintentaALos10s" fullname="PriceMap.Tests.EditMode.PruebasAlta.Lectura_FallaYSeReintentaALos10s" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.098419" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1545" name="Lectura_FallaYSeReintentaALos10s(False)" fullname="PriceMap.Tests.EditMode.PruebasAlta.Lectura_FallaYSeReintentaALos10s(False)" methodname="Lectura_FallaYSeReintentaALos10s" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1914268886" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.047769" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1546" name="Lectura_FallaYSeReintentaALos10s(True)" fullname="PriceMap.Tests.EditMode.PruebasAlta.Lectura_FallaYSeReintentaALos10s(True)" methodname="Lectura_FallaYSeReintentaALos10s" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="263418656" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.049417" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1548" name="Lectura_SinBucleSiSeCerro" fullname="PriceMap.Tests.EditMode.PruebasAlta.Lectura_SinBucleSiSeCerro" methodname="Lectura_SinBucleSiSeCerro" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1410148049" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.048854" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1551" name="Lugares_BaseGanaSiSeRepiteElId_YAvisaSoloSiCambia" fullname="PriceMap.Tests.EditMode.PruebasAlta.Lugares_BaseGanaSiSeRepiteElId_YAvisaSoloSiCambia" methodname="Lugares_BaseGanaSiSeRepiteElId_YAvisaSoloSiCambia" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="746244004" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000529" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1552" name="Lugares_RecargarConservaLosAltas" fullname="PriceMap.Tests.EditMode.PruebasAlta.Lugares_RecargarConservaLosAltas" methodname="Lugares_RecargarConservaLosAltas" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1918606108" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000179" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1538" name="NoPermitido" fullname="PriceMap.Tests.EditMode.PruebasAlta.NoPermitido" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.001149" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1536" name="NoPermitido(True)" fullname="PriceMap.Tests.EditMode.PruebasAlta.NoPermitido(True)" methodname="NoPermitido" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1777424626" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000733" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1537" name="NoPermitido(False)" fullname="PriceMap.Tests.EditMode.PruebasAlta.NoPermitido(False)" methodname="NoPermitido" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1755777740" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000165" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1540" name="OtrosLosVen_YSoloSeLeenDocumentosBuenos" fullname="PriceMap.Tests.EditMode.PruebasAlta.OtrosLosVen_YSoloSeLeenDocumentosBuenos" methodname="OtrosLosVen_YSoloSeLeenDocumentosBuenos" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1299466752" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.001278" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1524" name="Regla_CorreoMal" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_CorreoMal" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.001040" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1518" name="Regla_CorreoMal(&quot;pepe@&quot;)" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_CorreoMal(&quot;pepe@&quot;)" methodname="Regla_CorreoMal" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1462290963" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000243" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1519" name="Regla_CorreoMal(&quot;pepe&quot;)" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_CorreoMal(&quot;pepe&quot;)" methodname="Regla_CorreoMal" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="542028768" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000086" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1520" name="Regla_CorreoMal(&quot;pe pe@bar.es&quot;)" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_CorreoMal(&quot;pe pe@bar.es&quot;)" methodname="Regla_CorreoMal" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="560129385" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000079" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1521" name="Regla_CorreoMal(&quot;pepe@bar&quot;)" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_CorreoMal(&quot;pepe@bar&quot;)" methodname="Regla_CorreoMal" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="113524311" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000080" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1522" name="Regla_CorreoMal(&quot;&quot;)" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_CorreoMal(&quot;&quot;)" methodname="Regla_CorreoMal" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="524845305" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000067" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1523" name="Regla_CorreoMal(null)" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_CorreoMal(null)" methodname="Regla_CorreoMal" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1403193191" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000069" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1525" name="Regla_DireccionLarga" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_DireccionLarga" methodname="Regla_DireccionLarga" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="104973104" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000243" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1517" name="Regla_FueraDeZona" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_FueraDeZona" methodname="Regla_FueraDeZona" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1343088951" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000154" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1528" name="Regla_Id" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_Id" methodname="Regla_Id" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="2091689488" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000332" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1514" name="Regla_NombreCorto" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_NombreCorto" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000539" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1512" name="Regla_NombreCorto(&quot;Ba&quot;,NombreCorto)" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_NombreCorto(&quot;Ba&quot;,NombreCorto)" methodname="Regla_NombreCorto" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1958637282" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000222" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1513" name="Regla_NombreCorto(&quot;  ab  &quot;,NombreCorto)" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_NombreCorto(&quot;  ab  &quot;,NombreCorto)" methodname="Regla_NombreCorto" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="239476954" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000088" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1515" name="Regla_NombreLargo" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_NombreLargo" methodname="Regla_NombreLargo" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="379191791" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000135" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1516" name="Regla_TipoDesconocido" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_TipoDesconocido" methodname="Regla_TipoDesconocido" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="283931062" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000129" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1527" name="Regla_TiposSon29_YCoincidenConLosDatos" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_TiposSon29_YCoincidenConLosDatos" methodname="Regla_TiposSon29_YCoincidenConLosDatos" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="170917403" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.010588" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1526" name="Regla_TodosLosErroresJuntos" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_TodosLosErroresJuntos" methodname="Regla_TodosLosErroresJuntos" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1535908429" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000199" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1511" name="Regla_ValeUnAltaCorrecto" fullname="PriceMap.Tests.EditMode.PruebasAlta.Regla_ValeUnAltaCorrecto" methodname="Regla_ValeUnAltaCorrecto" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1468382386" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.000127" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1529" name="Reglas_IgualQueReglaAlta" fullname="PriceMap.Tests.EditMode.PruebasAlta.Reglas_IgualQueReglaAlta" methodname="Reglas_IgualQueReglaAlta" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1831509202" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:27Z" duration="0.004930" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1550" name="Sesion_AltaEnColaDeUnaNoBloqueaALaOtraNiLeAvisa" fullname="PriceMap.Tests.EditMode.PruebasAlta.Sesion_AltaEnColaDeUnaNoBloqueaALaOtraNiLeAvisa" methodname="Sesion_AltaEnColaDeUnaNoBloqueaALaOtraNiLeAvisa" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1526717440" result="Passed" start-time="2026-12-03 11:46:27Z" end-time="2026-12-03 11:46:28Z" duration="0.077961" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1549" name="Sesion_CambiaMientrasSeEnvia_NoSeAtribuyeALaOtra" fullname="PriceMap.Tests.EditMode.PruebasAlta.Sesion_CambiaMientrasSeEnvia_NoSeAtribuyeALaOtra" methodname="Sesion_CambiaMientrasSeEnvia_NoSeAtribuyeALaOtra" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1235520393" result="Passed" start-time="2026-12-03 11:46:28Z" end-time="2026-12-03 11:46:28Z" duration="0.001617" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1539" name="SinConexion_QuedaEnColaYAvisaSiLaRechazanDespues" fullname="PriceMap.Tests.EditMode.PruebasAlta.SinConexion_QuedaEnColaYAvisaSiLaRechazanDespues" methodname="SinConexion_QuedaEnColaYAvisaSiLaRechazanDespues" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="1400955078" result="Passed" start-time="2026-12-03 11:46:28Z" end-time="2026-12-03 11:46:28Z" duration="0.097635" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1534" name="Tope_DosLlamadasASeguidasSoloEscribeUna" fullname="PriceMap.Tests.EditMode.PruebasAlta.Tope_DosLlamadasASeguidasSoloEscribeUna" methodname="Tope_DosLlamadasASeguidasSoloEscribeUna" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="752971107" result="Passed" start-time="2026-12-03 11:46:28Z" end-time="2026-12-03 11:46:28Z" duration="0.050005" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1533" name="Tope_UnoPorCuenta" fullname="PriceMap.Tests.EditMode.PruebasAlta.Tope_UnoPorCuenta" methodname="Tope_UnoPorCuenta" classname="PriceMap.Tests.EditMode.PruebasAlta" runstate="Runnable" seed="320364900" result="Passed" start-time="2026-12-03 11:46:28Z" end-time="2026-12-03 11:46:28Z" duration="0.000892" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1553" name="PruebasAltaEnPanel" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-03 11:46:28Z" end-time="2026-12-03 11:46:30Z" duration="1.805506" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1568" name="AltaAjena_PendienteDeVerificar" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.AltaAjena_PendienteDeVerificar" methodname="AltaAjena_PendienteDeVerificar" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1377998878" result="Passed" start-time="2026-12-03 11:46:28Z" end-time="2026-12-03 11:46:28Z" duration="0.260677" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Unknown pseudo class "last-child" in StyleSheet PantallaMapa
+]]></output>
+              </test-case>
+              <test-case id="1562" name="Busqueda_ListaPropia_FijaPuntoYDireccion" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Busqueda_ListaPropia_FijaPuntoYDireccion" methodname="Busqueda_ListaPropia_FijaPuntoYDireccion" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="946299513" result="Passed" start-time="2026-12-03 11:46:28Z" end-time="2026-12-03 11:46:29Z" duration="1.174223" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1585" name="CerrarAviso_DevuelveElRecorridoExclusivoAlAlta" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.CerrarAviso_DevuelveElRecorridoExclusivoAlAlta" methodname="CerrarAviso_DevuelveElRecorridoExclusivoAlAlta" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="235966778" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.007851" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1563" name="Creada_AbreFichaConRevision_YOcultaEntrada" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Creada_AbreFichaConRevision_YOcultaEntrada" methodname="Creada_AbreFichaConRevision_YOcultaEntrada" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1699216365" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.025263" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1570" name="DoscientosPorCiento_DesplazaYBotonesTactiles" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.DoscientosPorCiento_DesplazaYBotonesTactiles" methodname="DoscientosPorCiento_DesplazaYBotonesTactiles" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="2110841970" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.008615" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1567" name="EnCola_AbreFicha_YRechazoTardioAvisa" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.EnCola_AbreFicha_YRechazoTardioAvisa" methodname="EnCola_AbreFicha_YRechazoTardioAvisa" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="905383398" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.079844" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1557" name="Entrada_SoloNegocioDisponible" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Entrada_SoloNegocioDisponible" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.035515" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1554" name="Entrada_SoloNegocioDisponible(&quot;cliente&quot;,False)" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Entrada_SoloNegocioDisponible(&quot;cliente&quot;,False)" methodname="Entrada_SoloNegocioDisponible" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1256004341" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.012228" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1555" name="Entrada_SoloNegocioDisponible(&quot;negocio&quot;,True)" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Entrada_SoloNegocioDisponible(&quot;negocio&quot;,True)" methodname="Entrada_SoloNegocioDisponible" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="420997387" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.010022" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1556" name="Entrada_SoloNegocioDisponible(null,False)" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Entrada_SoloNegocioDisponible(null,False)" methodname="Entrada_SoloNegocioDisponible" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1558289567" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.012412" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1573" name="Enviando_AtrasYVeloNoCierran_YCreadaAbreFicha" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Enviando_AtrasYVeloNoCierran_YCreadaAbreFicha" methodname="Enviando_AtrasYVeloNoCierran_YCreadaAbreFicha" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1796627900" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.052839" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1558" name="Errores_TodosJuntos_SinBorrar" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Errores_TodosJuntos_SinBorrar" methodname="Errores_TodosJuntos_SinBorrar" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1591744717" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.005655" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1566" name="Fallo_ConservaCamposYPermiteReintentar" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Fallo_ConservaCamposYPermiteReintentar" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.014700" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1564" name="Fallo_ConservaCamposYPermiteReintentar(&quot;sin-permiso&quot;,&quot;Ya diste de alta un local&quot;)" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Fallo_ConservaCamposYPermiteReintentar(&quot;sin-permiso&quot;,&quot;Ya diste de alta un local&quot;)" methodname="Fallo_ConservaCamposYPermiteReintentar" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="586778775" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.007211" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1565" name="Fallo_ConservaCamposYPermiteReintentar(&quot;desconocido&quot;,&quot;No se pudo dar de alta el local&quot;)" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Fallo_ConservaCamposYPermiteReintentar(&quot;desconocido&quot;,&quot;No se pudo dar de alta el local&quot;)" methodname="Fallo_ConservaCamposYPermiteReintentar" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="295081089" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.006275" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1559" name="FueraDeZona_JuntoALaUbicacion" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.FueraDeZona_JuntoALaUbicacion" methodname="FueraDeZona_JuntoALaUbicacion" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="276561992" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.009534" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1584" name="GpsTardio_EsperaAlCierreDelPermiso_YRestauraExclusivo" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.GpsTardio_EsperaAlCierreDelPermiso_YRestauraExclusivo" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.040105" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1581" name="GpsTardio_EsperaAlCierreDelPermiso_YRestauraExclusivo(Buscando)" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.GpsTardio_EsperaAlCierreDelPermiso_YRestauraExclusivo(Buscando)" methodname="GpsTardio_EsperaAlCierreDelPermiso_YRestauraExclusivo" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1416300828" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.019926" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1582" name="GpsTardio_EsperaAlCierreDelPermiso_YRestauraExclusivo(SinPermiso)" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.GpsTardio_EsperaAlCierreDelPermiso_YRestauraExclusivo(SinPermiso)" methodname="GpsTardio_EsperaAlCierreDelPermiso_YRestauraExclusivo" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="845001533" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.011142" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1583" name="GpsTardio_EsperaAlCierreDelPermiso_YRestauraExclusivo(Denegado)" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.GpsTardio_EsperaAlCierreDelPermiso_YRestauraExclusivo(Denegado)" methodname="GpsTardio_EsperaAlCierreDelPermiso_YRestauraExclusivo" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1984690508" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.008032" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1561" name="Mapa_ConservaFormulario_ConfirmaYCancelarNoCambia" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Mapa_ConservaFormulario_ConfirmaYCancelarNoCambia" methodname="Mapa_ConservaFormulario_ConfirmaYCancelarNoCambia" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1537372827" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.008373" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1571" name="MiPosicion_FijaPuntoYDireccion" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.MiPosicion_FijaPuntoYDireccion" methodname="MiPosicion_FijaPuntoYDireccion" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="482544156" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.005168" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1579" name="PuntoNuevo_LimpiaAntesDeEsperar_YNoPisaEdicionDuranteLaInversa" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.PuntoNuevo_LimpiaAntesDeEsperar_YNoPisaEdicionDuranteLaInversa" methodname="PuntoNuevo_LimpiaAntesDeEsperar_YNoPisaEdicionDuranteLaInversa" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1088164968" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.007516" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1578" name="PuntoNuevo_LimpiaDireccionAutomatica_AunqueNoLlegueInversa" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.PuntoNuevo_LimpiaDireccionAutomatica_AunqueNoLlegueInversa" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.020550" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1575" name="PuntoNuevo_LimpiaDireccionAutomatica_AunqueNoLlegueInversa(&quot;fallo&quot;)" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.PuntoNuevo_LimpiaDireccionAutomatica_AunqueNoLlegueInversa(&quot;fallo&quot;)" methodname="PuntoNuevo_LimpiaDireccionAutomatica_AunqueNoLlegueInversa" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1902546592" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.006617" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1576" name="PuntoNuevo_LimpiaDireccionAutomatica_AunqueNoLlegueInversa(&quot;vacia&quot;)" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.PuntoNuevo_LimpiaDireccionAutomatica_AunqueNoLlegueInversa(&quot;vacia&quot;)" methodname="PuntoNuevo_LimpiaDireccionAutomatica_AunqueNoLlegueInversa" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1507759363" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.006207" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1577" name="PuntoNuevo_LimpiaDireccionAutomatica_AunqueNoLlegueInversa(&quot;excepcion&quot;)" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.PuntoNuevo_LimpiaDireccionAutomatica_AunqueNoLlegueInversa(&quot;excepcion&quot;)" methodname="PuntoNuevo_LimpiaDireccionAutomatica_AunqueNoLlegueInversa" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="609249934" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.006988" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1580" name="PuntoNuevo_RespetaDireccionEditadaAntesDeCambiarPunto" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.PuntoNuevo_RespetaDireccionEditadaAntesDeCambiarPunto" methodname="PuntoNuevo_RespetaDireccionEditadaAntesDeCambiarPunto" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="104714985" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:29Z" duration="0.011171" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1574" name="Reintentar_LimpiaMensajeYBoton_AntesDeValidarYTrasExito" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Reintentar_LimpiaMensajeYBoton_AntesDeValidarYTrasExito" methodname="Reintentar_LimpiaMensajeYBoton_AntesDeValidarYTrasExito" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1948493864" result="Passed" start-time="2026-12-03 11:46:29Z" end-time="2026-12-03 11:46:30Z" duration="0.010650" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1569" name="SesionCambia_CierraSinGuardar" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.SesionCambia_CierraSinGuardar" methodname="SesionCambia_CierraSinGuardar" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="2114019839" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.013482" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1572" name="SinPermiso_ExplicacionExistente_YAtrasVuelveAlFormulario" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.SinPermiso_ExplicacionExistente_YAtrasVuelveAlFormulario" methodname="SinPermiso_ExplicacionExistente_YAtrasVuelveAlFormulario" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="1290984230" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.004361" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1560" name="Tipos_Son29_AgrupadosYTraducidos" fullname="PriceMap.Tests.EditMode.PruebasAltaEnPanel.Tipos_Son29_AgrupadosYTraducidos" methodname="Tipos_Son29_AgrupadosYTraducidos" classname="PriceMap.Tests.EditMode.PruebasAltaEnPanel" runstate="Runnable" seed="2089336135" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.006750" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1586" name="PruebasAltasEnPanel" fullname="PriceMap.Tests.EditMode.PruebasAltasEnPanel" classname="PriceMap.Tests.EditMode.PruebasAltasEnPanel" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.010067" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1590" name="AlDestruir_SeDesuscribe" fullname="PriceMap.Tests.EditMode.PruebasAltasEnPanel.AlDestruir_SeDesuscribe" methodname="AlDestruir_SeDesuscribe" classname="PriceMap.Tests.EditMode.PruebasAltasEnPanel" runstate="Runnable" seed="1184637901" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.003314" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1587" name="Alta_PoneMarcadorSinPrecio_YLoRegistraEnTalkBack" fullname="PriceMap.Tests.EditMode.PruebasAltasEnPanel.Alta_PoneMarcadorSinPrecio_YLoRegistraEnTalkBack" methodname="Alta_PoneMarcadorSinPrecio_YLoRegistraEnTalkBack" classname="PriceMap.Tests.EditMode.PruebasAltasEnPanel" runstate="Runnable" seed="1802869104" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.002451" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1589" name="Baja_QuitaMarcadorYEntradaDeTalkBack" fullname="PriceMap.Tests.EditMode.PruebasAltasEnPanel.Baja_QuitaMarcadorYEntradaDeTalkBack" methodname="Baja_QuitaMarcadorYEntradaDeTalkBack" classname="PriceMap.Tests.EditMode.PruebasAltasEnPanel" runstate="Runnable" seed="937105158" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001641" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1588" name="Cambio_NoDuplicaElMarcador" fullname="PriceMap.Tests.EditMode.PruebasAltasEnPanel.Cambio_NoDuplicaElMarcador" methodname="Cambio_NoDuplicaElMarcador" classname="PriceMap.Tests.EditMode.PruebasAltasEnPanel" runstate="Runnable" seed="1590603786" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001471" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1812" name="PruebasArranque" fullname="PriceMap.Tests.EditMode.PruebasArranque" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.099270" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1823" name="ComponerEntregaElFiltroGuardadoALaInterfaz" fullname="PriceMap.Tests.EditMode.PruebasArranque.ComponerEntregaElFiltroGuardadoALaInterfaz" methodname="ComponerEntregaElFiltroGuardadoALaInterfaz" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="1905948639" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.021194" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: app compuesta (mapa → pantalla del mapa), tema Oscuro, filtro Ocio.
+]]></output>
+              </test-case>
+              <test-case id="1824" name="ComponerEntregaElResolutorDeEnlacesAlBuscador" fullname="PriceMap.Tests.EditMode.PruebasArranque.ComponerEntregaElResolutorDeEnlacesAlBuscador" methodname="ComponerEntregaElResolutorDeEnlacesAlBuscador" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="2096109448" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.007598" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: app compuesta (mapa → pantalla del mapa), tema Oscuro, filtro Ninguno.
+]]></output>
+              </test-case>
+              <test-case id="1822" name="ComponerIniciaElFiltroGuardado" fullname="PriceMap.Tests.EditMode.PruebasArranque.ComponerIniciaElFiltroGuardado" methodname="ComponerIniciaElFiltroGuardado" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="655515816" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000854" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: app compuesta (mapa → pantalla del mapa), tema Oscuro, filtro Ocio.
+]]></output>
+              </test-case>
+              <test-case id="1827" name="ComponerPasaElCatalogoDeSugeridosALosAportes" fullname="PriceMap.Tests.EditMode.PruebasArranque.ComponerPasaElCatalogoDeSugeridosALosAportes" methodname="ComponerPasaElCatalogoDeSugeridosALosAportes" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="429774315" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.035535" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: app compuesta (mapa → pantalla del mapa), tema Oscuro, filtro Ninguno.
+PriceMap: pregunta abierta de la visita chemabarber_20261203.
+]]></output>
+              </test-case>
+              <test-case id="1826" name="ComponerPasaLosAportesEnTiempoRealALaPantalla" fullname="PriceMap.Tests.EditMode.PruebasArranque.ComponerPasaLosAportesEnTiempoRealALaPantalla" methodname="ComponerPasaLosAportesEnTiempoRealALaPantalla" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="1202417827" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.013764" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: app compuesta (mapa → pantalla del mapa), tema Oscuro, filtro Ninguno.
+]]></output>
+              </test-case>
+              <test-case id="1825" name="ComponerPasaNotificacionesYTextosALasVisitas" fullname="PriceMap.Tests.EditMode.PruebasArranque.ComponerPasaNotificacionesYTextosALasVisitas" methodname="ComponerPasaNotificacionesYTextosALasVisitas" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="304635253" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.005857" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: app compuesta (mapa → pantalla del mapa), tema Oscuro, filtro Ninguno.
+]]></output>
+              </test-case>
+              <test-case id="1813" name="ConTodasLasPiezasLaPantallaRecibeElMapaYCentraEnLaPlazaDelCabildo" fullname="PriceMap.Tests.EditMode.PruebasArranque.ConTodasLasPiezasLaPantallaRecibeElMapaYCentraEnLaPlazaDelCabildo" methodname="ConTodasLasPiezasLaPantallaRecibeElMapaYCentraEnLaPlazaDelCabildo" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="1590744831" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000900" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: app compuesta (mapa → pantalla del mapa), tema Oscuro, filtro Ninguno.
+]]></output>
+              </test-case>
+              <test-case id="1817" name="ElMapaRecibeElTemaInicialYCadaCambio" fullname="PriceMap.Tests.EditMode.PruebasArranque.ElMapaRecibeElTemaInicialYCadaCambio" methodname="ElMapaRecibeElTemaInicialYCadaCambio" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="620164889" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000910" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: app compuesta (mapa → pantalla del mapa), tema Oscuro, filtro Ninguno.
+]]></output>
+              </test-case>
+              <test-case id="1815" name="Evaluacion_SeComponeSinCuentaConPreferenciaLocal" fullname="PriceMap.Tests.EditMode.PruebasArranque.Evaluacion_SeComponeSinCuentaConPreferenciaLocal" methodname="Evaluacion_SeComponeSinCuentaConPreferenciaLocal" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="1018929186" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000819" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: app compuesta (mapa → pantalla del mapa), tema Oscuro, filtro Ninguno.
+]]></output>
+              </test-case>
+              <test-case id="1814" name="LaPantallaRecibeLosAjustesDeAccesibilidadDelSistema" fullname="PriceMap.Tests.EditMode.PruebasArranque.LaPantallaRecibeLosAjustesDeAccesibilidadDelSistema" methodname="LaPantallaRecibeLosAjustesDeAccesibilidadDelSistema" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="1532160861" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000615" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: app compuesta (mapa → pantalla del mapa), tema Oscuro, filtro Ninguno.
+]]></output>
+              </test-case>
+              <test-case id="1816" name="LaPantallaRecibeLosSonidos" fullname="PriceMap.Tests.EditMode.PruebasArranque.LaPantallaRecibeLosSonidos" methodname="LaPantallaRecibeLosSonidos" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="1942978283" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000556" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: app compuesta (mapa → pantalla del mapa), tema Oscuro, filtro Ninguno.
+]]></output>
+              </test-case>
+              <test-case id="1818" name="SinMapaAvisaYNoLanzaExcepcion" fullname="PriceMap.Tests.EditMode.PruebasArranque.SinMapaAvisaYNoLanzaExcepcion" methodname="SinMapaAvisaYNoLanzaExcepcion" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="463073997" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.006077" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: falta el mapa (MapaVectorial) en la escena; la app no puede arrancar.
+]]></output>
+              </test-case>
+              <test-case id="1820" name="SinPantallaAvisaYNoLanzaExcepcion" fullname="PriceMap.Tests.EditMode.PruebasArranque.SinPantallaAvisaYNoLanzaExcepcion" methodname="SinPantallaAvisaYNoLanzaExcepcion" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="3351951" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000656" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: falta la PantallaMapa en la escena; la app no puede arrancar.
+]]></output>
+              </test-case>
+              <test-case id="1821" name="SinServicioDeFiltroAvisaYNoLanzaExcepcion" fullname="PriceMap.Tests.EditMode.PruebasArranque.SinServicioDeFiltroAvisaYNoLanzaExcepcion" methodname="SinServicioDeFiltroAvisaYNoLanzaExcepcion" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="1089144070" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000649" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: falta el ServicioFiltro en la escena; la app no puede arrancar.
+]]></output>
+              </test-case>
+              <test-case id="1828" name="SinServicioDeLugaresAvisaYNoLanzaExcepcion" fullname="PriceMap.Tests.EditMode.PruebasArranque.SinServicioDeLugaresAvisaYNoLanzaExcepcion" methodname="SinServicioDeLugaresAvisaYNoLanzaExcepcion" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="1054330004" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000664" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: falta el ServicioLugares en la escena; la app no puede arrancar.
+]]></output>
+              </test-case>
+              <test-case id="1819" name="SinServicioDeTemaAvisaYNoLanzaExcepcion" fullname="PriceMap.Tests.EditMode.PruebasArranque.SinServicioDeTemaAvisaYNoLanzaExcepcion" methodname="SinServicioDeTemaAvisaYNoLanzaExcepcion" classname="PriceMap.Tests.EditMode.PruebasArranque" runstate="Runnable" seed="1268535863" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000632" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PriceMap: falta el ServicioTema en la escena; la app no puede arrancar.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="2462" name="PruebasContraste" fullname="PriceMap.Tests.EditMode.PruebasContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.038944" total="22" passed="22" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="2486" name="ComoLlegarCumpleElContraste" fullname="PriceMap.Tests.EditMode.PruebasContraste.ComoLlegarCumpleElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.006980" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2484" name="ComoLlegarCumpleElContraste(False)" fullname="PriceMap.Tests.EditMode.PruebasContraste.ComoLlegarCumpleElContraste(False)" methodname="ComoLlegarCumpleElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="1874258705" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.005235" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2485" name="ComoLlegarCumpleElContraste(True)" fullname="PriceMap.Tests.EditMode.PruebasContraste.ComoLlegarCumpleElContraste(True)" methodname="ComoLlegarCumpleElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="1042159739" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001464" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2471" name="ElCristalSeLeeSobreCualquierColorDelMapa" fullname="PriceMap.Tests.EditMode.PruebasContraste.ElCristalSeLeeSobreCualquierColorDelMapa" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001982" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2469" name="ElCristalSeLeeSobreCualquierColorDelMapa(False)" fullname="PriceMap.Tests.EditMode.PruebasContraste.ElCristalSeLeeSobreCualquierColorDelMapa(False)" methodname="ElCristalSeLeeSobreCualquierColorDelMapa" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="640717968" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000869" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2470" name="ElCristalSeLeeSobreCualquierColorDelMapa(True)" fullname="PriceMap.Tests.EditMode.PruebasContraste.ElCristalSeLeeSobreCualquierColorDelMapa(True)" methodname="ElCristalSeLeeSobreCualquierColorDelMapa" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="1239224310" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000877" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2495" name="ElFondoDelMapaEsElMismoEnLaUIYEnElMapa" fullname="PriceMap.Tests.EditMode.PruebasContraste.ElFondoDelMapaEsElMismoEnLaUIYEnElMapa" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001935" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2493" name="ElFondoDelMapaEsElMismoEnLaUIYEnElMapa(False)" fullname="PriceMap.Tests.EditMode.PruebasContraste.ElFondoDelMapaEsElMismoEnLaUIYEnElMapa(False)" methodname="ElFondoDelMapaEsElMismoEnLaUIYEnElMapa" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="285909193" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000872" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2494" name="ElFondoDelMapaEsElMismoEnLaUIYEnElMapa(True)" fullname="PriceMap.Tests.EditMode.PruebasContraste.ElFondoDelMapaEsElMismoEnLaUIYEnElMapa(True)" methodname="ElFondoDelMapaEsElMismoEnLaUIYEnElMapa" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="654980163" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000836" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2465" name="EstrellaDeValoracionContrasta" fullname="PriceMap.Tests.EditMode.PruebasContraste.EstrellaDeValoracionContrasta" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.004764" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2463" name="EstrellaDeValoracionContrasta(False)" fullname="PriceMap.Tests.EditMode.PruebasContraste.EstrellaDeValoracionContrasta(False)" methodname="EstrellaDeValoracionContrasta" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="252931232" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000559" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2464" name="EstrellaDeValoracionContrasta(True)" fullname="PriceMap.Tests.EditMode.PruebasContraste.EstrellaDeValoracionContrasta(True)" methodname="EstrellaDeValoracionContrasta" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="2109870718" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000873" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2489" name="LaFlechaYLaPastillaDeSenalCumplenElContraste" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaFlechaYLaPastillaDeSenalCumplenElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.008905" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2487" name="LaFlechaYLaPastillaDeSenalCumplenElContraste(False)" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaFlechaYLaPastillaDeSenalCumplenElContraste(False)" methodname="LaFlechaYLaPastillaDeSenalCumplenElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="26662606" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001361" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2488" name="LaFlechaYLaPastillaDeSenalCumplenElContraste(True)" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaFlechaYLaPastillaDeSenalCumplenElContraste(True)" methodname="LaFlechaYLaPastillaDeSenalCumplenElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="1231108469" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.007277" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2477" name="LaHojaDesplegadaCumpleElContraste" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaHojaDesplegadaCumpleElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.002762" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2475" name="LaHojaDesplegadaCumpleElContraste(False)" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaHojaDesplegadaCumpleElContraste(False)" methodname="LaHojaDesplegadaCumpleElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="1809392764" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001327" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2476" name="LaHojaDesplegadaCumpleElContraste(True)" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaHojaDesplegadaCumpleElContraste(True)" methodname="LaHojaDesplegadaCumpleElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="1006101630" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001061" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2480" name="LaLlegadaCumpleElContraste" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaLlegadaCumpleElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.002513" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2478" name="LaLlegadaCumpleElContraste(False)" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaLlegadaCumpleElContraste(False)" methodname="LaLlegadaCumpleElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="294407343" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001141" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2479" name="LaLlegadaCumpleElContraste(True)" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaLlegadaCumpleElContraste(True)" methodname="LaLlegadaCumpleElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="949160075" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001147" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2483" name="LaRutaAproximadaYElToastCumplenElContraste" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaRutaAproximadaYElToastCumplenElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.002000" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2481" name="LaRutaAproximadaYElToastCumplenElContraste(False)" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaRutaAproximadaYElToastCumplenElContraste(False)" methodname="LaRutaAproximadaYElToastCumplenElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="433678644" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000972" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2482" name="LaRutaAproximadaYElToastCumplenElContraste(True)" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaRutaAproximadaYElToastCumplenElContraste(True)" methodname="LaRutaAproximadaYElToastCumplenElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="1901425195" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000815" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2474" name="LaRutaCumpleElContraste" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaRutaCumpleElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001888" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2472" name="LaRutaCumpleElContraste(False)" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaRutaCumpleElContraste(False)" methodname="LaRutaCumpleElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="2038083743" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000881" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2473" name="LaRutaCumpleElContraste(True)" fullname="PriceMap.Tests.EditMode.PruebasContraste.LaRutaCumpleElContraste(True)" methodname="LaRutaCumpleElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="1928459707" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000796" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2492" name="LosNombresDeLosPuntosDeInteresCumplenElContraste" fullname="PriceMap.Tests.EditMode.PruebasContraste.LosNombresDeLosPuntosDeInteresCumplenElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001861" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2490" name="LosNombresDeLosPuntosDeInteresCumplenElContraste(False)" fullname="PriceMap.Tests.EditMode.PruebasContraste.LosNombresDeLosPuntosDeInteresCumplenElContraste(False)" methodname="LosNombresDeLosPuntosDeInteresCumplenElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="1607579579" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000749" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2491" name="LosNombresDeLosPuntosDeInteresCumplenElContraste(True)" fullname="PriceMap.Tests.EditMode.PruebasContraste.LosNombresDeLosPuntosDeInteresCumplenElContraste(True)" methodname="LosNombresDeLosPuntosDeInteresCumplenElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="75478691" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000903" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2468" name="TextosYControlesCumplenElContraste" fullname="PriceMap.Tests.EditMode.PruebasContraste.TextosYControlesCumplenElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001691" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2466" name="TextosYControlesCumplenElContraste(False)" fullname="PriceMap.Tests.EditMode.PruebasContraste.TextosYControlesCumplenElContraste(False)" methodname="TextosYControlesCumplenElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="1058813331" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000707" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2467" name="TextosYControlesCumplenElContraste(True)" fullname="PriceMap.Tests.EditMode.PruebasContraste.TextosYControlesCumplenElContraste(True)" methodname="TextosYControlesCumplenElContraste" classname="PriceMap.Tests.EditMode.PruebasContraste" runstate="Runnable" seed="1204624811" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000771" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="2663" name="PruebasFiltro" fullname="PriceMap.Tests.EditMode.PruebasFiltro" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" testcasecount="39" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.180167" total="39" passed="39" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2696" name="AbrirConTalkBackSoloRecorreLaPildoraYLasCincoOpcionesConElFocoEnLaElegida" fullname="PriceMap.Tests.EditMode.PruebasFiltro.AbrirConTalkBackSoloRecorreLaPildoraYLasCincoOpcionesConElFocoEnLaElegida" methodname="AbrirConTalkBackSoloRecorreLaPildoraYLasCincoOpcionesConElFocoEnLaElegida" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1982866914" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.010595" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2702" name="AbrirYCerrarConUnToqueNoMueveElFocoDeTeclado" fullname="PriceMap.Tests.EditMode.PruebasFiltro.AbrirYCerrarConUnToqueNoMueveElFocoDeTeclado" methodname="AbrirYCerrarConUnToqueNoMueveElFocoDeTeclado" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="938768046" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.003157" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2699" name="AtrasConElMenuLoCierraSinCambiarElFiltro" fullname="PriceMap.Tests.EditMode.PruebasFiltro.AtrasConElMenuLoCierraSinCambiarElFiltro" methodname="AtrasConElMenuLoCierraSinCambiarElFiltro" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="287206967" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.002821" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2700" name="AtrasSinMenuNoHaceNada" fullname="PriceMap.Tests.EditMode.PruebasFiltro.AtrasSinMenuNoHaceNada" methodname="AtrasSinMenuNoHaceNada" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1551113963" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.002864" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2669" name="CadaOpcionIncluyeSusPlantillas" fullname="PriceMap.Tests.EditMode.PruebasFiltro.CadaOpcionIncluyeSusPlantillas" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001448" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2664" name="CadaOpcionIncluyeSusPlantillas(Ninguno,False,False,False)" fullname="PriceMap.Tests.EditMode.PruebasFiltro.CadaOpcionIncluyeSusPlantillas(Ninguno,False,False,False)" methodname="CadaOpcionIncluyeSusPlantillas" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="169242534" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000250" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2665" name="CadaOpcionIncluyeSusPlantillas(Todos,True,True,True)" fullname="PriceMap.Tests.EditMode.PruebasFiltro.CadaOpcionIncluyeSusPlantillas(Todos,True,True,True)" methodname="CadaOpcionIncluyeSusPlantillas" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="822783308" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000068" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2666" name="CadaOpcionIncluyeSusPlantillas(ServiciosLocales,True,False,False)" fullname="PriceMap.Tests.EditMode.PruebasFiltro.CadaOpcionIncluyeSusPlantillas(ServiciosLocales,True,False,False)" methodname="CadaOpcionIncluyeSusPlantillas" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="881164651" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000059" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2667" name="CadaOpcionIncluyeSusPlantillas(Hosteleria,False,True,False)" fullname="PriceMap.Tests.EditMode.PruebasFiltro.CadaOpcionIncluyeSusPlantillas(Hosteleria,False,True,False)" methodname="CadaOpcionIncluyeSusPlantillas" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="928338766" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000057" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2668" name="CadaOpcionIncluyeSusPlantillas(Ocio,False,False,True)" fullname="PriceMap.Tests.EditMode.PruebasFiltro.CadaOpcionIncluyeSusPlantillas(Ocio,False,False,True)" methodname="CadaOpcionIncluyeSusPlantillas" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1135656483" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000055" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2670" name="CadaOpcionSeGuardaYSeRecuperaConSuClave" fullname="PriceMap.Tests.EditMode.PruebasFiltro.CadaOpcionSeGuardaYSeRecuperaConSuClave" methodname="CadaOpcionSeGuardaYSeRecuperaConSuClave" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1341273870" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001126" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2698" name="CerrarConLaPildoraNoCambiaElFiltroYDejaElFocoEnElla" fullname="PriceMap.Tests.EditMode.PruebasFiltro.CerrarConLaPildoraNoCambiaElFiltroYDejaElFocoEnElla" methodname="CerrarConLaPildoraNoCambiaElFiltroYDejaElFocoEnElla" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1755786174" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.013464" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2701" name="ConElLectorApagadoNoSeAnunciaYElFiltroCambiaIgual" fullname="PriceMap.Tests.EditMode.PruebasFiltro.ConElLectorApagadoNoSeAnunciaYElFiltroCambiaIgual" methodname="ConElLectorApagadoNoSeAnunciaYElFiltroCambiaIgual" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="2013213487" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.012222" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2704" name="ConElLectorLaJerarquiaDelMenuSoloTieneLaPildoraYLasOpciones" fullname="PriceMap.Tests.EditMode.PruebasFiltro.ConElLectorLaJerarquiaDelMenuSoloTieneLaPildoraYLasOpciones" methodname="ConElLectorLaJerarquiaDelMenuSoloTieneLaPildoraYLasOpciones" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="2045510145" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.021746" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2685" name="ConElMenuAbiertoLosBotonesDeTemaYZoomQuedanBajoElVelo" fullname="PriceMap.Tests.EditMode.PruebasFiltro.ConElMenuAbiertoLosBotonesDeTemaYZoomQuedanBajoElVelo" methodname="ConElMenuAbiertoLosBotonesDeTemaYZoomQuedanBajoElVelo" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1404535127" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.004592" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2692" name="ConFiltroYFueraDeVistaSeOculta" fullname="PriceMap.Tests.EditMode.PruebasFiltro.ConFiltroYFueraDeVistaSeOculta" methodname="ConFiltroYFueraDeVistaSeOculta" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="165863708" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.001822" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2691" name="ConTalkBackElRecorridoSigueIgualYLaElegidaSeLeeSeleccionada" fullname="PriceMap.Tests.EditMode.PruebasFiltro.ConTalkBackElRecorridoSigueIgualYLaElegidaSeLeeSeleccionada" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.007592" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2689" name="ConTalkBackElRecorridoSigueIgualYLaElegidaSeLeeSeleccionada(False)" fullname="PriceMap.Tests.EditMode.PruebasFiltro.ConTalkBackElRecorridoSigueIgualYLaElegidaSeLeeSeleccionada(False)" methodname="ConTalkBackElRecorridoSigueIgualYLaElegidaSeLeeSeleccionada" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="728685378" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.003294" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2690" name="ConTalkBackElRecorridoSigueIgualYLaElegidaSeLeeSeleccionada(True)" fullname="PriceMap.Tests.EditMode.PruebasFiltro.ConTalkBackElRecorridoSigueIgualYLaElegidaSeLeeSeleccionada(True)" methodname="ConTalkBackElRecorridoSigueIgualYLaElegidaSeLeeSeleccionada" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1254134246" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.003476" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2697" name="ElegirConTalkBackCierraAnunciaYDevuelveElFocoALaPildora" fullname="PriceMap.Tests.EditMode.PruebasFiltro.ElegirConTalkBackCierraAnunciaYDevuelveElFocoALaPildora" methodname="ElegirConTalkBackCierraAnunciaYDevuelveElFocoALaPildora" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1684202601" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.003828" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2678" name="ElegirGuardaYAnuncia" fullname="PriceMap.Tests.EditMode.PruebasFiltro.ElegirGuardaYAnuncia" methodname="ElegirGuardaYAnuncia" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="560090287" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000521" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2687" name="ElMenuNoTieneBordeMide220DpConEsquinasDe18YLlevaSombra" fullname="PriceMap.Tests.EditMode.PruebasFiltro.ElMenuNoTieneBordeMide220DpConEsquinasDe18YLlevaSombra" methodname="ElMenuNoTieneBordeMide220DpConEsquinasDe18YLlevaSombra" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="356587479" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.016314" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2676" name="ElMenuTieneLasCincoOpcionesEnOrden" fullname="PriceMap.Tests.EditMode.PruebasFiltro.ElMenuTieneLasCincoOpcionesEnOrden" methodname="ElMenuTieneLasCincoOpcionesEnOrden" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1237481038" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000186" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2677" name="ElServicioIniciaEnNingunoSinGuardarNadaYLoAnuncia" fullname="PriceMap.Tests.EditMode.PruebasFiltro.ElServicioIniciaEnNingunoSinGuardarNadaYLoAnuncia" methodname="ElServicioIniciaEnNingunoSinGuardarNadaYLoAnuncia" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="589414282" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000351" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2681" name="HosteleriaMuestraSoloLos89DeHosteleria" fullname="PriceMap.Tests.EditMode.PruebasFiltro.HosteleriaMuestraSoloLos89DeHosteleria" methodname="HosteleriaMuestraSoloLos89DeHosteleria" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1037141385" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.006614" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2682" name="LaEleccionSeRecuerdaAlVolverAArrancar" fullname="PriceMap.Tests.EditMode.PruebasFiltro.LaEleccionSeRecuerdaAlVolverAArrancar" methodname="LaEleccionSeRecuerdaAlVolverAArrancar" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="91475539" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.009144" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2686" name="LaOpcionElegidaLlevaSoloFondoSinCheckYElTituloVaEnMayusculas" fullname="PriceMap.Tests.EditMode.PruebasFiltro.LaOpcionElegidaLlevaSoloFondoSinCheckYElTituloVaEnMayusculas" methodname="LaOpcionElegidaLlevaSoloFondoSinCheckYElTituloVaEnMayusculas" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="271488766" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.005927" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2695" name="LosControlesDelFiltroSonTactilesYNadaMasTapaElMapa" fullname="PriceMap.Tests.EditMode.PruebasFiltro.LosControlesDelFiltroSonTactilesYNadaMasTapaElMapa" methodname="LosControlesDelFiltroSonTactilesYNadaMasTapaElMapa" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1301190013" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.011847" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2703" name="PorNavegacionOConAtrasSiSeMueveElFocoDeTeclado" fullname="PriceMap.Tests.EditMode.PruebasFiltro.PorNavegacionOConAtrasSiSeMueveElFocoDeTeclado" methodname="PorNavegacionOConAtrasSiSeMueveElFocoDeTeclado" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="484806713" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.003307" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2679" name="PrimerArranqueVerPreciosYCeroMarcadores" fullname="PriceMap.Tests.EditMode.PruebasFiltro.PrimerArranqueVerPreciosYCeroMarcadores" methodname="PrimerArranqueVerPreciosYCeroMarcadores" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1867711292" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.003012" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2705" name="SinServicioDeFiltroNoHayPildoraYSeVenTodos" fullname="PriceMap.Tests.EditMode.PruebasFiltro.SinServicioDeFiltroNoHayPildoraYSeVenTodos" methodname="SinServicioDeFiltroNoHayPildoraYSeVenTodos" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1097562569" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.003587" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2694" name="TalkBackLeeLaPildoraComoPrimerBoton" fullname="PriceMap.Tests.EditMode.PruebasFiltro.TalkBackLeeLaPildoraComoPrimerBoton" methodname="TalkBackLeeLaPildoraComoPrimerBoton" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="776093738" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.002775" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2688" name="TemaYUbicacionVanEnUnaColumnaDeCristalDe48Por96ConSeparador" fullname="PriceMap.Tests.EditMode.PruebasFiltro.TemaYUbicacionVanEnUnaColumnaDeCristalDe48Por96ConSeparador" methodname="TemaYUbicacionVanEnUnaColumnaDeCristalDe48Por96ConSeparador" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1427799845" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.010870" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2684" name="TocarFueraCierraElMenuSinCambiarElFiltroNiMoverElMapa" fullname="PriceMap.Tests.EditMode.PruebasFiltro.TocarFueraCierraElMenuSinCambiarElFiltroNiMoverElMapa" methodname="TocarFueraCierraElMenuSinCambiarElFiltroNiMoverElMapa" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1245652663" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.003524" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2680" name="TodosMuestraLos124Marcadores" fullname="PriceMap.Tests.EditMode.PruebasFiltro.TodosMuestraLos124Marcadores" methodname="TodosMuestraLos124Marcadores" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1536140109" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.003138" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2675" name="UnaClaveDesconocidaOAusenteEsNinguno" fullname="PriceMap.Tests.EditMode.PruebasFiltro.UnaClaveDesconocidaOAusenteEsNinguno" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000986" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2671" name="UnaClaveDesconocidaOAusenteEsNinguno(null)" fullname="PriceMap.Tests.EditMode.PruebasFiltro.UnaClaveDesconocidaOAusenteEsNinguno(null)" methodname="UnaClaveDesconocidaOAusenteEsNinguno" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="594085427" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000106" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2672" name="UnaClaveDesconocidaOAusenteEsNinguno(&quot;&quot;)" fullname="PriceMap.Tests.EditMode.PruebasFiltro.UnaClaveDesconocidaOAusenteEsNinguno(&quot;&quot;)" methodname="UnaClaveDesconocidaOAusenteEsNinguno" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1322058716" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000042" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2673" name="UnaClaveDesconocidaOAusenteEsNinguno(&quot;xyz&quot;)" fullname="PriceMap.Tests.EditMode.PruebasFiltro.UnaClaveDesconocidaOAusenteEsNinguno(&quot;xyz&quot;)" methodname="UnaClaveDesconocidaOAusenteEsNinguno" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="622274269" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000037" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2674" name="UnaClaveDesconocidaOAusenteEsNinguno(&quot;Hosteleria&quot;)" fullname="PriceMap.Tests.EditMode.PruebasFiltro.UnaClaveDesconocidaOAusenteEsNinguno(&quot;Hosteleria&quot;)" methodname="UnaClaveDesconocidaOAusenteEsNinguno" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1647892189" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000034" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2693" name="UnCambioDeFiltroCuentaComoCambioAunqueNoCambieNingunVisible" fullname="PriceMap.Tests.EditMode.PruebasFiltro.UnCambioDeFiltroCuentaComoCambioAunqueNoCambieNingunVisible" methodname="UnCambioDeFiltroCuentaComoCambioAunqueNoCambieNingunVisible" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1550024392" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000662" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2683" name="UnValorDanadoCuentaComoNinguno" fullname="PriceMap.Tests.EditMode.PruebasFiltro.UnValorDanadoCuentaComoNinguno" methodname="UnValorDanadoCuentaComoNinguno" classname="PriceMap.Tests.EditMode.PruebasFiltro" runstate="Runnable" seed="1152300127" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.002941" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="3173" name="PruebasNegocioEnPanel" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.199931" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="3194" name="AbrirOtraFicha_CierraLaHoja" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.AbrirOtraFicha_CierraLaHoja" methodname="AbrirOtraFicha_CierraLaHoja" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="991901505" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.014996" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3193" name="CerrarFicha_CierraLaHoja" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.CerrarFicha_CierraLaHoja" methodname="CerrarFicha_CierraLaHoja" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="1390825553" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.005486" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3182" name="Cliente_CerrarSesion_CierraHoja" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.Cliente_CerrarSesion_CierraHoja" methodname="Cliente_CerrarSesion_CierraHoja" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="15900129" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.005865" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3183" name="Coincide_Verificada_OcultaEnlace" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.Coincide_Verificada_OcultaEnlace" methodname="Coincide_Verificada_OcultaEnlace" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="1150670708" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.009257" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3174" name="Enlace_AlPie_ConZonaTactil" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.Enlace_AlPie_ConZonaTactil" methodname="Enlace_AlPie_ConZonaTactil" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="374389431" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.008393" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3200" name="Fuente200_TextosYBotones_NoSeSolapan" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.Fuente200_TextosYBotones_NoSeSolapan" methodname="Fuente200_TextosYBotones_NoSeSolapan" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="1738626387" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.010359" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3195" name="HojaCerradaEnVuelo_RefrescaElEnlaceDeLaFicha" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.HojaCerradaEnVuelo_RefrescaElEnlaceDeLaFicha" methodname="HojaCerradaEnVuelo_RefrescaElEnlaceDeLaFicha" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="2028877289" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.009861" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3184" name="NoCoincide_Enmascara_YEsperaRevision" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.NoCoincide_Enmascara_YEsperaRevision" methodname="NoCoincide_Enmascara_YEsperaRevision" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="1810504063" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.012312" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3192" name="NoPermitido_Cierra" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.NoPermitido_Cierra" methodname="NoPermitido_Cierra" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="1596761046" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.015519" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3188" name="OtroCorreo_Valida_Cambia_ReenviaAlNuevo_YPromueve" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.OtroCorreo_Valida_Cambia_ReenviaAlNuevo_YPromueve" methodname="OtroCorreo_Valida_Cambia_ReenviaAlNuevo_YPromueve" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="486525661" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.007712" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3191" name="OtroFallo_Toast_YHojaSigue" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.OtroFallo_Toast_YHojaSigue" methodname="OtroFallo_Toast_YHojaSigue" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="452366042" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.005603" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="3179" name="Propiedad_EnlaceYRevision" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.Propiedad_EnlaceYRevision" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.019703" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="3175" name="Propiedad_EnlaceYRevision(&quot;verificada&quot;,&quot;otro&quot;,False)" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.Propiedad_EnlaceYRevision(&quot;verificada&quot;,&quot;otro&quot;,False)" methodname="Propiedad_EnlaceYRevision" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="1290335125" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.004736" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3176" name="Propiedad_EnlaceYRevision(&quot;verificada&quot;,&quot;falsa&quot;,False)" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.Propiedad_EnlaceYRevision(&quot;verificada&quot;,&quot;falsa&quot;,False)" methodname="Propiedad_EnlaceYRevision" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="815938825" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.004212" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3177" name="Propiedad_EnlaceYRevision(&quot;pendiente&quot;,&quot;falsa&quot;,True)" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.Propiedad_EnlaceYRevision(&quot;pendiente&quot;,&quot;falsa&quot;,True)" methodname="Propiedad_EnlaceYRevision" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="5821472" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.005753" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3178" name="Propiedad_EnlaceYRevision(&quot;pendiente&quot;,&quot;otro&quot;,False)" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.Propiedad_EnlaceYRevision(&quot;pendiente&quot;,&quot;otro&quot;,False)" methodname="Propiedad_EnlaceYRevision" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="578524353" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.004258" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="3180" name="PublicoYPunto_NoOfrecenReclamar" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.PublicoYPunto_NoOfrecenReclamar" methodname="PublicoYPunto_NoOfrecenReclamar" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="1506049004" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.003751" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3196" name="RecargaSinConexion_MuestraSinConexion_YReintenta" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.RecargaSinConexion_MuestraSinConexion_YReintenta" methodname="RecargaSinConexion_MuestraSinConexion_YReintenta" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="1505672089" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.005877" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3187" name="Reclamar_RecargaAntesDeDecidir" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.Reclamar_RecargaAntesDeDecidir" methodname="Reclamar_RecargaAntesDeDecidir" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="130688642" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.005531" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3198" name="RespuestaTardia_NoReabreNiAnuncia" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.RespuestaTardia_NoReabreNiAnuncia" methodname="RespuestaTardia_NoReabreNiAnuncia" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="2052576007" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.005741" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3197" name="SesionCambia_Cierra_YRefrescaFicha" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.SesionCambia_Cierra_YRefrescaFicha" methodname="SesionCambia_Cierra_YRefrescaFicha" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="2004227990" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.006311" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3190" name="SinConexion_EnlaceVisible_YReintenta" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.SinConexion_EnlaceVisible_YReintenta" methodname="SinConexion_EnlaceVisible_YReintenta" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="30874200" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.005967" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3185" name="SinContacto_RevisionManual" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.SinContacto_RevisionManual" methodname="SinContacto_RevisionManual" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="1436082191" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.005861" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3181" name="SinSesion_PideCuenta_YContinua" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.SinSesion_PideCuenta_YContinua" methodname="SinSesion_PideCuenta_YContinua" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="1012807734" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.013151" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3186" name="SinVerificar_EnviaUnaVez_RecargaYPromueve" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.SinVerificar_EnviaUnaVez_RecargaYPromueve" methodname="SinVerificar_EnviaUnaVez_RecargaYPromueve" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="157233280" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.007601" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3199" name="TalkBack_Modal_Foco_Orden_Atras" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.TalkBack_Modal_Foco_Orden_Atras" methodname="TalkBack_Modal_Foco_Orden_Atras" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="880058220" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.006390" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3189" name="YaReclamado_NoRevelaDueno" fullname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel.YaReclamado_NoRevelaDueno" methodname="YaReclamado_NoRevelaDueno" classname="PriceMap.Tests.EditMode.PruebasNegocioEnPanel" runstate="Runnable" seed="1444960014" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.006044" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="3214" name="PruebasPerfilEnPanel" fullname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel" classname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.062042" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="3222" name="Al200_SinCortesYLoDeAbajoSeAlcanza" fullname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel.Al200_SinCortesYLoDeAbajoSeAlcanza" classname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.030803" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="3218" name="Al200_SinCortesYLoDeAbajoSeAlcanza(Perfil)" fullname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel.Al200_SinCortesYLoDeAbajoSeAlcanza(Perfil)" methodname="Al200_SinCortesYLoDeAbajoSeAlcanza" classname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel" runstate="Runnable" seed="1595410690" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.007992" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3219" name="Al200_SinCortesYLoDeAbajoSeAlcanza(CerrarSesion)" fullname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel.Al200_SinCortesYLoDeAbajoSeAlcanza(CerrarSesion)" methodname="Al200_SinCortesYLoDeAbajoSeAlcanza" classname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel" runstate="Runnable" seed="1578552287" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.008299" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3220" name="Al200_SinCortesYLoDeAbajoSeAlcanza(Borrar)" fullname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel.Al200_SinCortesYLoDeAbajoSeAlcanza(Borrar)" methodname="Al200_SinCortesYLoDeAbajoSeAlcanza" classname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel" runstate="Runnable" seed="957321160" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.007676" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3221" name="Al200_SinCortesYLoDeAbajoSeAlcanza(Confirmar)" fullname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel.Al200_SinCortesYLoDeAbajoSeAlcanza(Confirmar)" methodname="Al200_SinCortesYLoDeAbajoSeAlcanza" classname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel" runstate="Runnable" seed="1215230604" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.006320" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="3216" name="ConElDedo_CerrarSesion" fullname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel.ConElDedo_CerrarSesion" methodname="ConElDedo_CerrarSesion" classname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel" runstate="Runnable" seed="1882540191" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.012085" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3215" name="ConElDedo_FilasPasosYBorrar" fullname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel.ConElDedo_FilasPasosYBorrar" methodname="ConElDedo_FilasPasosYBorrar" classname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel" runstate="Runnable" seed="631874369" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.010702" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3217" name="ConElTextoNormal_LasZonasLleganA48YElAvatarMide64" fullname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel.ConElTextoNormal_LasZonasLleganA48YElAvatarMide64" methodname="ConElTextoNormal_LasZonasLleganA48YElAvatarMide64" classname="PriceMap.Tests.EditMode.PruebasPerfilEnPanel" runstate="Runnable" seed="1060758152" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.007426" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="4045" name="PruebasTextos" fullname="PriceMap.Tests.EditMode.PruebasTextos" classname="PriceMap.Tests.EditMode.PruebasTextos" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.016338" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="4046" name="CadaClaveDeLaUITieneTextoEnEspanol" fullname="PriceMap.Tests.EditMode.PruebasTextos.CadaClaveDeLaUITieneTextoEnEspanol" methodname="CadaClaveDeLaUITieneTextoEnEspanol" classname="PriceMap.Tests.EditMode.PruebasTextos" runstate="Runnable" seed="925199310" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.012248" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="4051" name="CadaCriterioDeValoracionTieneTexto" fullname="PriceMap.Tests.EditMode.PruebasTextos.CadaCriterioDeValoracionTieneTexto" classname="PriceMap.Tests.EditMode.PruebasTextos" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000694" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="4049" name="CadaCriterioDeValoracionTieneTexto(Hosteleria)" fullname="PriceMap.Tests.EditMode.PruebasTextos.CadaCriterioDeValoracionTieneTexto(Hosteleria)" methodname="CadaCriterioDeValoracionTieneTexto" classname="PriceMap.Tests.EditMode.PruebasTextos" runstate="Runnable" seed="1248882654" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000284" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="4050" name="CadaCriterioDeValoracionTieneTexto(Ocio)" fullname="PriceMap.Tests.EditMode.PruebasTextos.CadaCriterioDeValoracionTieneTexto(Ocio)" methodname="CadaCriterioDeValoracionTieneTexto" classname="PriceMap.Tests.EditMode.PruebasTextos" runstate="Runnable" seed="1816515040" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000115" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="4048" name="ElGeneradorCubreTodasLasClaves" fullname="PriceMap.Tests.EditMode.PruebasTextos.ElGeneradorCubreTodasLasClaves" methodname="ElGeneradorCubreTodasLasClaves" classname="PriceMap.Tests.EditMode.PruebasTextos" runstate="Runnable" seed="1690865393" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.000348" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="4047" name="LaTablaTieneLosTextosDelGenerador" fullname="PriceMap.Tests.EditMode.PruebasTextos.LaTablaTieneLosTextosDelGenerador" methodname="LaTablaTieneLosTextosDelGenerador" classname="PriceMap.Tests.EditMode.PruebasTextos" runstate="Runnable" seed="1841015298" result="Passed" start-time="2026-12-03 11:46:30Z" end-time="2026-12-03 11:46:30Z" duration="0.002184" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: .scratch/alta82b/rev3.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

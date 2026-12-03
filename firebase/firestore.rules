@@ -33,7 +33,7 @@ service cloud.firestore {
         && (datos.tipo == 'cliente'
               ? datos.get('monedas', 0) == 0 && datos.get('xp', 0) == 0 && datos.get('aportes', 0) == 0
               : !('monedas' in datos) && !('xp' in datos) && !('aportes' in datos))
-        && !('compras' in datos) && !('equipados' in datos) && !('altas' in datos) && !('altaId' in datos)
+        && !('compras' in datos) && !('equipados' in datos) && !('altas' in datos) && !('altaId' in datos) && !('plan' in datos)
         && ajustesValidos(datos);
     }
 
@@ -69,7 +69,63 @@ service cloud.firestore {
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['equipados'])
             || equipadosValidos())
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['altas', 'altaId'])
-            || altaValida());
+            || altaValida())
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['plan'])
+            || planValido());
+    }
+
+    // Plan de tarde (historia 9.1): solo un cliente; un mapa con «personas» (entero de 1 a 20) y «paradas» (lista de
+    // hasta 8). Sin bucles: cada posición de 0 a 7 se comprueba si existe. Una parada es de un lugar («lugarId» +
+    // «conceptos», hasta 10 ids) o de un punto libre («id» de 20 alfanuméricos, «nombre» de 1 a 40, «lat», «lon» y,
+    // si hay, «direccion» de hasta 200).
+    function planValido() {
+      let plan = request.resource.data.get('plan', null);
+      return resource.data.get('tipo', null) == 'cliente'
+        && plan is map
+        && plan.keys().hasOnly(['personas', 'paradas']) && plan.keys().hasAll(['personas', 'paradas'])
+        && plan.personas is int && plan.personas >= 1 && plan.personas <= 20
+        && plan.paradas is list && plan.paradas.size() <= 8
+        && paradaEn(plan.paradas, 0) && paradaEn(plan.paradas, 1) && paradaEn(plan.paradas, 2)
+        && paradaEn(plan.paradas, 3) && paradaEn(plan.paradas, 4) && paradaEn(plan.paradas, 5)
+        && paradaEn(plan.paradas, 6) && paradaEn(plan.paradas, 7);
+    }
+    function paradaEn(paradas, i) {
+      return paradas.size() <= i || paradaValida(paradas[i]);
+    }
+    function paradaValida(p) {
+      return p is map && (paradaDeLugar(p) || paradaDePunto(p));
+    }
+    function paradaDeLugar(p) {
+      return p.keys().hasOnly(['lugarId', 'conceptos']) && p.keys().hasAll(['lugarId', 'conceptos'])
+        && identificadorValido(p.lugarId)
+        && p.conceptos is list && p.conceptos.size() <= 10
+        && conceptosValidos(p.conceptos);
+    }
+    // Sin bucles y con pocas evaluaciones (el tope de las reglas es 1000 por petición): los ids de concepto se
+    // comprueban de cinco en cinco con una sola expresión por tramo.
+    function conceptosValidos(c) {
+      return c.size() == 0 || (cadenaCorta(c[0])
+        && (c.size() < 2 || cadenaCorta(c[1]))
+        && (c.size() < 3 || cadenaCorta(c[2]))
+        && (c.size() < 4 || cadenaCorta(c[3]))
+        && (c.size() < 5 || cadenaCorta(c[4]))
+        && (c.size() < 6 || cadenaCorta(c[5]))
+        && (c.size() < 7 || cadenaCorta(c[6]))
+        && (c.size() < 8 || cadenaCorta(c[7]))
+        && (c.size() < 9 || cadenaCorta(c[8]))
+        && (c.size() < 10 || cadenaCorta(c[9])));
+    }
+    function cadenaCorta(x) {
+      return x is string && x.size() >= 1 && x.size() <= 80;
+    }
+    function paradaDePunto(p) {
+      return p.keys().hasOnly(['id', 'nombre', 'lat', 'lon', 'direccion'])
+        && p.keys().hasAll(['id', 'nombre', 'lat', 'lon'])
+        && p.id is string && p.id.matches('^[A-Za-z0-9]{20}$')
+        && p.nombre is string && p.nombre.size() >= 1 && p.nombre.size() <= 40
+        && p.lat is number && p.lat >= -90 && p.lat <= 90
+        && p.lon is number && p.lon >= -180 && p.lon <= 180
+        && (!('direccion' in p) || (p.direccion is string && p.direccion.size() <= 200));
     }
 
     // Contador de altas (historia 8.2): solo un negocio, solo de 0 a 1 (un local nuevo por cuenta), con el «altaId» del

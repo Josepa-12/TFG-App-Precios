@@ -1092,6 +1092,48 @@ namespace PriceMap.UI
         public const string PanelLocalVerificado = "panel.local.verificado";
         public const string PanelLocalPendiente = "panel.local.pendiente";
 
+        // Plan de tarde (historia 9.1)
+        public const string PlanBoton = "plan.boton";
+        public const string PlanBotonUna = "plan.botonUna";
+        public const string PlanFichaAnadir = "plan.fichaAnadir";
+        public const string PlanFichaAnadirAyuda = "plan.fichaAnadirAyuda";
+        public const string PlanFichaEnPlan = "plan.fichaEnPlan";
+        public const string PlanFichaEnPlanAyuda = "plan.fichaEnPlanAyuda";
+        public const string PlanAnadido = "plan.anadido";
+        public const string PlanVer = "plan.ver";
+        public const string PlanQuitado = "plan.quitado";
+        public const string PlanLleno = "plan.lleno";
+        public const string PlanError = "plan.error";
+        public const string PlanVaciado = "plan.vaciado";
+        public const string PlanTitulo = "plan.titulo";
+        public const string PlanAyuda = "plan.ayuda";
+        public const string PlanCerrar = "plan.cerrar";
+        public const string PlanPersonas = "plan.personas";
+        public const string PlanPersonasMenos = "plan.personasMenos";
+        public const string PlanPersonasMas = "plan.personasMas";
+        public const string PlanVacio = "plan.vacio";
+        public const string PlanPuntoNombre = "plan.puntoNombre";
+        public const string PlanPuntoDetalle = "plan.puntoDetalle";
+        public const string PlanDetalleConPrecio = "plan.detalleConPrecio";
+        public const string PlanDetalleSinPrecio = "plan.detalleSinPrecio";
+        public const string PlanHuerfana = "plan.huerfana";
+        public const string PlanParadaAnuncio = "plan.paradaAnuncio";
+        public const string PlanParadaHuerfana = "plan.paradaHuerfana";
+        public const string PlanMarcadorParada = "plan.marcadorParada";
+        public const string PlanSubir = "plan.subir";
+        public const string PlanBajar = "plan.bajar";
+        public const string PlanQuitar = "plan.quitar";
+        public const string PlanSubirAnuncio = "plan.subirAnuncio";
+        public const string PlanBajarAnuncio = "plan.bajarAnuncio";
+        public const string PlanQuitarAnuncio = "plan.quitarAnuncio";
+        public const string PlanQueUsaras = "plan.queUsaras";
+        public const string PlanSinConceptos = "plan.sinConceptos";
+        public const string PlanNombreCampo = "plan.nombreCampo";
+        public const string PlanVaciar = "plan.vaciar";
+        public const string PlanVaciarPregunta = "plan.vaciarPregunta";
+        public const string PlanVaciarSi = "plan.vaciarSi";
+        public const string PlanVaciarNo = "plan.vaciarNo";
+
         public static readonly string[] Todas =
         {
             EvaluacionParticipar, EvaluacionExplicacion, EvaluacionSi, EvaluacionNo,
@@ -1199,6 +1241,7 @@ namespace PriceMap.UI
             PreciosEditar, EditorTitulo, EditorCerrar, EditorVolver, EditorDeclarar, EditorEditar, EditorAnadir, EditorSinConceptos, EditorEstadoWeb, EditorEstadoDeclarado, EditorEstadoSinPrecio, EditorConceptoWeb, EditorConceptoNuevo, EditorConceptoDeclarado, EditorNombre, EditorForma, EditorFormaFijo, EditorFormaDesde, EditorFormaRango, EditorFormaConsultar, EditorImporte, EditorMinimo, EditorMaximo, EditorUnidad, EditorVariantes, EditorAnadirVariante, EditorGuardar, EditorGuardarVariante, EditorQuitarVariante, EditorBorrar, EditorBorrarPregunta, EditorBorrarTexto, EditorBorrarConfirmar, EditorCancelar, EditorVarianteNueva, EditorVarianteTitulo, EditorCuando, EditorHorario, EditorDias, EditorCliente, EditorDesde, EditorHasta, EditorHoraMas, EditorHoraMenos, EditorHorasCruza, EditorHorasMismoDia, EditorDiasTitulo, EditorClienteCampo, EditorErrorNombreCorto, EditorErrorNombreLargo, EditorErrorNombreRepetido, EditorErrorUnidad, EditorErrorImporteNoValido, EditorErrorImporteCero, EditorErrorImporteAlto, EditorErrorRango, EditorErrorHoras, EditorErrorDias, EditorErrorCliente, EditorErrorClienteLargo, EditorErrorTope, EditorGuardado, EditorGuardadoCola, EditorCargando, EditorNoCargado, EditorReintentar, EditorRechazado, EditorViejoSinBorrar, EditorBorrado, EditorError, EditorSinPermiso,
             OfertaTitulo, OfertaPrecio, OfertaHasta, OfertaAvisar, MarcadorConOferta, OfertaEditorSeccion, OfertaEditorSinOfertas, OfertaEditorNueva, OfertaEditorBorrar, OfertaEditorTitulo, OfertaEditorTexto, OfertaEditorPrecio, OfertaEditorFin, OfertaEditorPublicar, OfertaErrorTextoCorto, OfertaErrorTextoLargo, OfertaErrorFinPasado, OfertaErrorFinLejano, OfertaEditorTope, OfertaEditorPublicada, OfertaEditorPublicadaCola, OfertaEditorBorrada, OfertaEditorError, OfertaEditorRechazada, OfertaEditorCargando, OfertaEditorNoCargado,
             PanelFila, PanelTitulo, PanelVerificado, PanelPendiente, PanelPestanaPrecios, PanelPestanaAvisos, PanelPestanaOfertas, PanelPestanaN, PanelExplicacion, PanelReenviar, PanelSinLocalTitulo, PanelSinLocalDetalle, PanelAlta, PanelCargando, PanelError, PanelReintentar, PanelPreciosVacio, PanelPrecioDeclarado, PanelPrecioClientes, PanelPrecioWeb, PanelPrecioRevision, PanelPrecioRevisionUno, PanelPrecioSin, PanelAvisosVacio, PanelAvisosNegocio, PanelAvisosOferta, PanelAvisoPrecio, PanelAvisoNoSeOfrece, PanelAvisoCerrado, PanelAvisoOferta, PanelAvisoLinea, PanelCuandoHoy, PanelCuandoAyer, PanelCuandoDias, PanelCuandoMes, PanelCuandoMeses, PanelOfertaPublicar, PanelOfertaCaducada, PanelOfertaRetirada, PanelOfertaBorrarAnuncio, PanelLocalVerificado, PanelLocalPendiente,
+            PlanBoton, PlanBotonUna, PlanFichaAnadir, PlanFichaAnadirAyuda, PlanFichaEnPlan, PlanFichaEnPlanAyuda, PlanAnadido, PlanVer, PlanQuitado, PlanLleno, PlanError, PlanVaciado, PlanTitulo, PlanAyuda, PlanCerrar, PlanPersonas, PlanPersonasMenos, PlanPersonasMas, PlanVacio, PlanPuntoNombre, PlanPuntoDetalle, PlanDetalleConPrecio, PlanDetalleSinPrecio, PlanHuerfana, PlanParadaAnuncio, PlanParadaHuerfana, PlanMarcadorParada, PlanSubir, PlanBajar, PlanQuitar, PlanSubirAnuncio, PlanBajarAnuncio, PlanQuitarAnuncio, PlanQueUsaras, PlanSinConceptos, PlanNombreCampo, PlanVaciar, PlanVaciarPregunta, PlanVaciarSi, PlanVaciarNo,
         };
     }
 }

@@ -344,6 +344,7 @@ namespace PriceMap.UI
             CrearAlta();
             CrearAvisos(); // historia 7.1: la bandera de la ficha y la hoja «¿Qué está mal?»
             CrearVigilancia(); // historia 7.3: «Avísame si cambia» en la ficha y la notificación que abre el lugar
+            CrearPlan(); // historia 9.1: «Añadir al plan» en la ficha, el botón «Plan» y la tarjeta «Tu plan»
             CrearAportes(aportesLugares, lugares); // con los marcadores y la ficha ya creados
             CrearAltas(lugares); // 8.2a: los locales dados de alta que lleguen después
             CrearPrecios(lugares); // 8.3: «Editar precios» en la ficha de mi local y la hoja «Mis precios»
@@ -828,7 +829,7 @@ namespace PriceMap.UI
         public bool AvisoAbierto => aviso != null && aviso.Abierta;
 
         /// <summary>True con alguna ventana modal de la ubicación (explicación o aviso), la bienvenida o la cuenta a la vista.</summary>
-        public bool ModalUbicacionAbierta => AltaAbierta || EditorPreciosAbierto || PreguntasAbiertas || NombreFavoritoAbierto || ReclamarAbierta || AvisarAbierta || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
+        public bool ModalUbicacionAbierta => PlanAbierto || AltaAbierta || EditorPreciosAbierto || PreguntasAbiertas || NombreFavoritoAbierto || ReclamarAbierta || AvisarAbierta || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
             || PerfilAbierto;
 
         /// <summary>
@@ -3585,6 +3586,7 @@ namespace PriceMap.UI
                 return true;
             }
             if (PendientesVista != null) { CerrarPendientes(); return true; }
+            if (PlanAbierto) { CerrarPlan(); return true; } // historia 9.1: «Tu plan» vuelve a la ficha o al mapa
             if (AltaAbierta && !ExplicacionAbierta && !AvisoAbierto)
             { if (!AltaVista.Ocupada) { if (EligiendoLocal) VolverAlta(false); else CerrarAlta(); } return true; }
             if (EditorPreciosAbierto) { AtrasEditorPrecios(); return true; } // historia 8.3: del diálogo a la hoja, y de paso en paso
@@ -3619,6 +3621,7 @@ namespace PriceMap.UI
         void Update()
         {
             ColocarBotonPreguntas();
+            ActualizarBotonPlan(); // historia 9.1: oculto con una ruta en curso o eligiéndose
             if (Input.GetKeyDown(KeyCode.Escape)) TeclaAtras();
             if (compartidoPendiente != null) AplicarCompartidoPendiente(); // al cerrarse la ventana de ubicación
         }
@@ -3638,6 +3641,7 @@ namespace PriceMap.UI
             OlvidarPrecios();
             OlvidarAvisos();
             OlvidarVigilancia();
+            OlvidarPlan();
             OlvidarAportes();
             OlvidarAltas();
             OlvidarFavoritos();
@@ -3835,6 +3839,7 @@ namespace PriceMap.UI
                 ficha?.BotonCerrar.MarkDirtyRepaint();
                 ficha?.RepintarGota();
                 chincheta?.Repintar();
+                RepintarPlan();
                 buscador?.Repintar();
                 tarjetaManiobra?.Repintar();
                 tarjetaRuta?.Repintar();
@@ -3991,6 +3996,7 @@ namespace PriceMap.UI
             // La chincheta del punto libre sigue a su coordenada mientras su ficha está abierta (o es el destino de la ruta)
             ActualizarPosicionAlta();
             if (chincheta != null && escala > 0f) chincheta.Actualizar(mapa, PuntoChincheta, escala);
+            if (escala > 0f) ActualizarChinchetasPlan(escala); // historia 9.1: puntos del plan con su número
             if (escala > 0f) ultimaEscala = escala;
             // La posición pasa a Activa con la ficha abierta: se piden sus tiempos (historia 2.6)
             if (rutas != null && !tiemposPedidos && FichaAbierta && ubicacion?.Posicion != null) PedirTiempos();

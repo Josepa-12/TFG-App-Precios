@@ -335,6 +335,8 @@ namespace PriceMap.Arranque
             // La pantalla no se apaga mientras se navega (historia 2.7, parte 2b; FR20)
             if (navegacion != null && pantallaSistema != null) _ = new PantallaEncendida(navegacion, pantallaSistema);
             if (cuentas?.Almacen != null && cuentas.Favoritos == null) new ServicioFavoritos(cuentas.Almacen, cuentas);
+            // Plan de tarde (historia 9.1): solo clientes, dentro de usuarios/<uid>
+            if (cuentas?.Almacen != null && cuentas.Plan == null) _ = new ServicioPlan(cuentas, new PlanFirestore(cuentas.Almacen), m => Debug.LogWarning(m));
             if (cuentas?.Almacen != null && navegacion != null && cuentas.Visitas == null && preferenciasVisitas != null)
                 // Pregunta de llegada (historia 4.3): notificación +1 h con los textos de Localization
                 _ = new ServicioVisitas(navegacion, cuentas, new VisitasAlmacen(cuentas.Almacen),

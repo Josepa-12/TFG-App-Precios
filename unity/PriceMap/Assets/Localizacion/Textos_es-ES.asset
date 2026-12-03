@@ -3303,6 +3303,167 @@ MonoBehaviour:
     m_Localized: pendiente de verificar
     m_Metadata:
       m_Items: []
+  - m_Id: 5877400117174272
+    m_Localized: "Plan \xB7 {0} paradas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340096
+    m_Localized: "Plan \xB7 1 parada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340097
+    m_Localized: "A\xF1adir al plan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340098
+    m_Localized: Junta varios sitios en una salida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340099
+    m_Localized: "En tu plan \xB7 parada {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340100
+    m_Localized: Toca para quitarlo del plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340101
+    m_Localized: "A\xF1adido al plan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340102
+    m_Localized: Ver plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340103
+    m_Localized: Quitado del plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340104
+    m_Localized: El plan admite 8 paradas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340105
+    m_Localized: "No se pudo guardar el plan. Int\xE9ntalo de nuevo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340106
+    m_Localized: Plan vaciado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340107
+    m_Localized: Tu plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340108
+    m_Localized: Tus paradas en orden. Arrastra el asa o usa Subir y Bajar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340109
+    m_Localized: Cerrar el plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340110
+    m_Localized: Personas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340111
+    m_Localized: Una persona menos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340112
+    m_Localized: "Una persona m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340113
+    m_Localized: "Tu plan est\xE1 vac\xEDo. A\xF1ade sitios desde su ficha con \xABA\xF1adir
+      al plan\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340114
+    m_Localized: Punto del mapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340115
+    m_Localized: "Punto del mapa \xB7 sin precio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340116
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340117
+    m_Localized: "{0} \xB7 sin precio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340118
+    m_Localized: Lugar no disponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340119
+    m_Localized: Parada {0} de {1}, {2}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340120
+    m_Localized: Parada {0} de {1}, lugar no disponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340121
+    m_Localized: parada {0} del plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340122
+    m_Localized: Subir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340123
+    m_Localized: Bajar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340124
+    m_Localized: Quitar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340125
+    m_Localized: Subir {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340126
+    m_Localized: Bajar {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340127
+    m_Localized: Quitar {0} del plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340128
+    m_Localized: "\xBFQu\xE9 usar\xE1s?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340129
+    m_Localized: "Este lugar a\xFAn no tiene precios."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340130
+    m_Localized: Nombre del punto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340131
+    m_Localized: Vaciar plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340132
+    m_Localized: "\xBFVaciar el plan?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340133
+    m_Localized: Vaciar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5877400142340134
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

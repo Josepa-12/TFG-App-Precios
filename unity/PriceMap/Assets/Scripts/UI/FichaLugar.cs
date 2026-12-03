@@ -123,6 +123,36 @@ namespace PriceMap.UI
             bool sinPrecio = HuellaPrecio.De(ConAportes?.Invoke(Lugar) ?? Lugar, ahoraPrecios).Length == 0;
             Avisame.Poner(vigilancia.Esta(Lugar.Id), sinPrecio);
         }
+        // «Añadir al plan» (historia 9.1, maqueta: fila bajo las acciones): un lugar o un punto libre, con el plan de la sesión
+        Aplicacion.ServicioPlan plan;
+        /// <summary>Lo que dice si hay plan para esta sesión (sin cuenta sí: pedirá cuenta; con negocio no). null: no hay.</summary>
+        public Func<bool> PlanDisponible { get; set; }
+        /// <summary>Se pulsó «Añadir al plan» / «En tu plan».</summary>
+        public event Action PedirPlan;
+        public VisualElement FilaPlan { get; private set; }
+        public BotonAnadirPlan AnadirPlan { get; private set; }
+        /// <summary>La fila está a la vista: un lugar o un punto libre y plan disponible para la sesión.</summary>
+        public bool PlanVisible => (Lugar != null || Punto.HasValue) && plan != null && PlanDisponible != null && PlanDisponible();
+        /// <summary>Posición (1…) en el plan de lo que enseña la ficha; 0 si no está.</summary>
+        public int ParadaDePlan => plan == null ? 0 : (Lugar != null ? ReglaPlan.IndiceDeLugar(plan.Plan, Lugar.Id)
+            : Punto.HasValue ? ReglaPlan.IndiceDePuntoCerca(plan.Plan, Punto.Value) : -1) + 1;
+        public void VincularPlan(Aplicacion.ServicioPlan servicio)
+        {
+            if (plan != null) plan.Cambiado -= RefrescarPlan;
+            plan = servicio;
+            if (plan != null) plan.Cambiado += RefrescarPlan;
+            RefrescarPlan();
+        }
+        /// <summary>Pone la fila al día: si se ve y si lo que enseña la ficha ya está en el plan.</summary>
+        public void RefrescarPlan()
+        {
+            if (FilaPlan == null) return;
+            bool visible = PlanVisible;
+            FilaPlan.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (visible) AnadirPlan.Poner(ParadaDePlan);
+        }
+        /// <summary>Pulsa la fila si está a la vista (pruebas y TalkBack).</summary>
+        public void TocarPlan() { if (PlanVisible) PedirPlan?.Invoke(); }
         Aplicacion.ServicioFavoritos favoritos;
         public void VincularFavoritos(Aplicacion.ServicioFavoritos servicio)
         {
@@ -279,6 +309,12 @@ namespace PriceMap.UI
             Acciones = new FilaAcciones(this.textos);
             FilaAcciones.Add(Acciones);
             MostrarAcciones(false);
+
+            FilaPlan = Nuevo("fila-plan", "ficha__plan");
+            AnadirPlan = new BotonAnadirPlan(() => PedirPlan?.Invoke(), this.textos);
+            FilaPlan.Add(AnadirPlan);
+            FilaPlan.style.display = DisplayStyle.None;
+            Hoja.Add(FilaPlan);
 
             FilaAvisame = Nuevo("fila-avisame", "ficha__avisame");
             Avisame = new BotonAvisame(() => PedirAvisame?.Invoke(), this.textos);
@@ -689,6 +725,7 @@ namespace PriceMap.UI
             RefrescarAviso();
             Abierta = abierta;
             RefrescarAvisame();
+            RefrescarPlan();
             style.display = abierta ? DisplayStyle.Flex : DisplayStyle.None;
         }
 

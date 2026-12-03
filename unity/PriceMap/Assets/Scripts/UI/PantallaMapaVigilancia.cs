@@ -115,6 +115,7 @@ namespace PriceMap.UI
         // Declara el botón de la ficha para TalkBack (botón con estado seleccionado), tras las acciones
         void DeclararAvisameEnTalkBack()
         {
+            DeclararPlanEnTalkBack(); // historia 9.1: «Añadir al plan», justo antes
             if (cuentas?.Vigilancia == null) return;
             accesibilidad.Boton(ficha.Avisame, () => ficha.Avisame.Anuncio, ficha.Avisame.Pulsar,
                 visible: () => FichaALaVista && ficha.AvisameVisible, seleccionado: () => ficha.Avisame.Activo,

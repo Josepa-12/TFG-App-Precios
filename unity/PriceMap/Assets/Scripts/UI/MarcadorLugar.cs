@@ -31,6 +31,10 @@ namespace PriceMap.UI
         public VisualElement EtiquetaOferta { get; private set; }
         /// <summary>El lugar tiene alguna oferta vigente.</summary>
         public bool ConOferta { get; private set; }
+        /// <summary>Insignia con el número de parada del plan de tarde (historia 9.1), arriba a la izquierda; null sin número.</summary>
+        public Label Numero { get; private set; }
+        /// <summary>Número de parada que enseña (1…); 0 sin número.</summary>
+        public int NumeroParada { get; private set; }
 
         /// <summary>Si se ve ahora (delante de la cámara y dentro de la pantalla con margen).</summary>
         public bool Visible { get; private set; }
@@ -119,7 +123,36 @@ namespace PriceMap.UI
             Anuncio = AnuncioCompleto();
         }
 
-        string AnuncioCompleto() => TextoAnuncio(Lugar, Resumen, textos) + (ConOferta ? ", " + textos(ClavesTexto.MarcadorConOferta) : "");
+        /// <summary>
+        /// Pone o quita la insignia con el número de parada del plan (historia 9.1; 0 o menos la quita) y añade «parada N del
+        /// plan» al anuncio de TalkBack. No cambia con la fuente: es de tamaño fijo.
+        /// </summary>
+        public void PonerNumero(int numero)
+        {
+            if (numero < 0) numero = 0;
+            if (numero == NumeroParada) return;
+            NumeroParada = numero;
+            if (numero == 0)
+            {
+                Numero?.RemoveFromHierarchy();
+                Numero = null;
+            }
+            else
+            {
+                if (Numero == null)
+                {
+                    Numero = new Label { name = "marcador-numero", pickingMode = PickingMode.Ignore };
+                    Numero.AddToClassList("marcador__numero");
+                    Numero.AddToClassList(EscalaFuente.ClaseFija);
+                    Cuerpo.Add(Numero);
+                }
+                Numero.text = numero.ToString();
+            }
+            Anuncio = AnuncioCompleto();
+        }
+
+        string AnuncioCompleto() => TextoAnuncio(Lugar, Resumen, textos) + (ConOferta ? ", " + textos(ClavesTexto.MarcadorConOferta) : "")
+            + (NumeroParada > 0 ? ", " + Textos.Formatear(textos(ClavesTexto.PlanMarcadorParada), NumeroParada) : "");
 
         static VisualElement Nuevo(string clase)
         {
