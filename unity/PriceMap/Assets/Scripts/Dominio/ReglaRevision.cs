@@ -63,6 +63,48 @@ namespace PriceMap.Dominio
             return new Revision(cierre >= ParametrosNegocio.RevisionPuntos, enRevision);
         }
 
+        /// <summary>
+        /// Historia 8.5: los puntos que suma cada concepto (o variante) con sus avisos vigentes, con las mismas condiciones que
+        /// <see cref="Calcular"/> (últimos meses, posteriores a su último aporte, sin «oferta caducada»). El concepto
+        /// <see cref="Aviso.TodoElNegocio"/> lleva los puntos de «cerrado». Solo salen los que suman algo. No toca
+        /// <see cref="Calcular"/>: el panel del negocio enseña «En revisión (3 puntos)».
+        /// </summary>
+        public static IReadOnlyDictionary<string, double> Puntos(IEnumerable<Aviso> avisos, IEnumerable<AportePrecio> aportes, DateTime ahora)
+        {
+            var resultado = new Dictionary<string, double>(StringComparer.Ordinal);
+            if (avisos == null) return resultado;
+            var ahoraUtc = Utc(ahora);
+            var limite = ahoraUtc.AddMonths(-ParametrosNegocio.RevisionMeses);
+            var ultimo = new Dictionary<string, DateTime>(StringComparer.Ordinal);
+            DateTime? ultimoCualquiera = null;
+            if (aportes != null)
+                foreach (var a in aportes)
+                {
+                    if (a == null || !a.EsValido) continue;
+                    var t = Recortar(Utc(a.Creado), ahoraUtc);
+                    if (!ultimo.TryGetValue(a.ConceptoId, out var previo) || t > previo) ultimo[a.ConceptoId] = t;
+                    if (!ultimoCualquiera.HasValue || t > ultimoCualquiera.Value) ultimoCualquiera = t;
+                }
+            foreach (var av in avisos)
+            {
+                if (av == null || av.Tipo == TipoAviso.OfertaCaducada) continue;
+                var t = Recortar(Utc(av.Creado), ahoraUtc);
+                if (t < limite) continue;
+                if (av.EsDelNegocio)
+                {
+                    if (av.Tipo != TipoAviso.Cerrado || (ultimoCualquiera.HasValue && t <= ultimoCualquiera.Value)) continue;
+                }
+                else
+                {
+                    if (av.Tipo == TipoAviso.Cerrado) continue;
+                    if (ultimo.TryGetValue(av.ConceptoId, out var ultimoSuyo) && t <= ultimoSuyo) continue;
+                }
+                resultado.TryGetValue(av.ConceptoId, out var suma);
+                resultado[av.ConceptoId] = suma + av.Peso;
+            }
+            return resultado;
+        }
+
         static DateTime Recortar(DateTime t, DateTime ahora) => t > ahora ? ahora : t;
     }
 }

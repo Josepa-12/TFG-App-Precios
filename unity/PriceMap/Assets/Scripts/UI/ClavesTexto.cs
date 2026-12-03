@@ -1049,6 +1049,49 @@ namespace PriceMap.UI
         public const string OfertaEditorCargando = "oferta.editor.cargando";
         public const string OfertaEditorNoCargado = "oferta.editor.noCargado";
 
+        public const string PanelFila = "panel.fila";
+        public const string PanelTitulo = "panel.titulo";
+        public const string PanelVerificado = "panel.estado.verificado";
+        public const string PanelPendiente = "panel.estado.pendiente";
+        public const string PanelPestanaPrecios = "panel.pestana.precios";
+        public const string PanelPestanaAvisos = "panel.pestana.avisos";
+        public const string PanelPestanaOfertas = "panel.pestana.ofertas";
+        public const string PanelPestanaN = "panel.pestana.n";
+        public const string PanelExplicacion = "panel.explicacion";
+        public const string PanelReenviar = "panel.reenviar";
+        public const string PanelSinLocalTitulo = "panel.sinlocal.titulo";
+        public const string PanelSinLocalDetalle = "panel.sinlocal.detalle";
+        public const string PanelAlta = "panel.alta";
+        public const string PanelCargando = "panel.cargando";
+        public const string PanelError = "panel.error";
+        public const string PanelReintentar = "panel.reintentar";
+        public const string PanelPreciosVacio = "panel.precios.vacio";
+        public const string PanelPrecioDeclarado = "panel.precio.declarado";
+        public const string PanelPrecioClientes = "panel.precio.clientes";
+        public const string PanelPrecioWeb = "panel.precio.web";
+        public const string PanelPrecioRevision = "panel.precio.revision";
+        public const string PanelPrecioRevisionUno = "panel.precio.revision1";
+        public const string PanelPrecioSin = "panel.precio.sin";
+        public const string PanelAvisosVacio = "panel.avisos.vacio";
+        public const string PanelAvisosNegocio = "panel.avisos.negocio";
+        public const string PanelAvisosOferta = "panel.avisos.oferta";
+        public const string PanelAvisoPrecio = "panel.aviso.precio";
+        public const string PanelAvisoNoSeOfrece = "panel.aviso.noseofrece";
+        public const string PanelAvisoCerrado = "panel.aviso.cerrado";
+        public const string PanelAvisoOferta = "panel.aviso.oferta";
+        public const string PanelAvisoLinea = "panel.aviso.linea";
+        public const string PanelCuandoHoy = "panel.cuando.hoy";
+        public const string PanelCuandoAyer = "panel.cuando.ayer";
+        public const string PanelCuandoDias = "panel.cuando.dias";
+        public const string PanelCuandoMes = "panel.cuando.mes";
+        public const string PanelCuandoMeses = "panel.cuando.meses";
+        public const string PanelOfertaPublicar = "panel.oferta.publicar";
+        public const string PanelOfertaCaducada = "panel.oferta.caducada";
+        public const string PanelOfertaRetirada = "panel.oferta.retirada";
+        public const string PanelOfertaBorrarAnuncio = "panel.oferta.borraranuncio";
+        public const string PanelLocalVerificado = "panel.local.verificado";
+        public const string PanelLocalPendiente = "panel.local.pendiente";
+
         public static readonly string[] Todas =
         {
             EvaluacionParticipar, EvaluacionExplicacion, EvaluacionSi, EvaluacionNo,
@@ -1155,6 +1198,7 @@ namespace PriceMap.UI
             VigilanciaBoton, VigilanciaBotonSinPrecio, VigilanciaActivo, VigilanciaDesactivado, VigilanciaLimite, VigilanciaError, VigilanciaNotificacionCambio, VigilanciaNotificacionNuevo, VigilanciaNotificacionTexto, VigilanciaSinPermiso, VigilanciaSinPermisoNuevo, VigilanciaSinPermisoVarios, VigilanciaTitulo, VigilanciaSiCambia, VigilanciaCuandoTenga, VigilanciaDesactivar, VigilanciaAnuncioDesactivar, VigilanciaPunto,
             PreciosEditar, EditorTitulo, EditorCerrar, EditorVolver, EditorDeclarar, EditorEditar, EditorAnadir, EditorSinConceptos, EditorEstadoWeb, EditorEstadoDeclarado, EditorEstadoSinPrecio, EditorConceptoWeb, EditorConceptoNuevo, EditorConceptoDeclarado, EditorNombre, EditorForma, EditorFormaFijo, EditorFormaDesde, EditorFormaRango, EditorFormaConsultar, EditorImporte, EditorMinimo, EditorMaximo, EditorUnidad, EditorVariantes, EditorAnadirVariante, EditorGuardar, EditorGuardarVariante, EditorQuitarVariante, EditorBorrar, EditorBorrarPregunta, EditorBorrarTexto, EditorBorrarConfirmar, EditorCancelar, EditorVarianteNueva, EditorVarianteTitulo, EditorCuando, EditorHorario, EditorDias, EditorCliente, EditorDesde, EditorHasta, EditorHoraMas, EditorHoraMenos, EditorHorasCruza, EditorHorasMismoDia, EditorDiasTitulo, EditorClienteCampo, EditorErrorNombreCorto, EditorErrorNombreLargo, EditorErrorNombreRepetido, EditorErrorUnidad, EditorErrorImporteNoValido, EditorErrorImporteCero, EditorErrorImporteAlto, EditorErrorRango, EditorErrorHoras, EditorErrorDias, EditorErrorCliente, EditorErrorClienteLargo, EditorErrorTope, EditorGuardado, EditorGuardadoCola, EditorCargando, EditorNoCargado, EditorReintentar, EditorRechazado, EditorViejoSinBorrar, EditorBorrado, EditorError, EditorSinPermiso,
             OfertaTitulo, OfertaPrecio, OfertaHasta, OfertaAvisar, MarcadorConOferta, OfertaEditorSeccion, OfertaEditorSinOfertas, OfertaEditorNueva, OfertaEditorBorrar, OfertaEditorTitulo, OfertaEditorTexto, OfertaEditorPrecio, OfertaEditorFin, OfertaEditorPublicar, OfertaErrorTextoCorto, OfertaErrorTextoLargo, OfertaErrorFinPasado, OfertaErrorFinLejano, OfertaEditorTope, OfertaEditorPublicada, OfertaEditorPublicadaCola, OfertaEditorBorrada, OfertaEditorError, OfertaEditorRechazada, OfertaEditorCargando, OfertaEditorNoCargado,
+            PanelFila, PanelTitulo, PanelVerificado, PanelPendiente, PanelPestanaPrecios, PanelPestanaAvisos, PanelPestanaOfertas, PanelPestanaN, PanelExplicacion, PanelReenviar, PanelSinLocalTitulo, PanelSinLocalDetalle, PanelAlta, PanelCargando, PanelError, PanelReintentar, PanelPreciosVacio, PanelPrecioDeclarado, PanelPrecioClientes, PanelPrecioWeb, PanelPrecioRevision, PanelPrecioRevisionUno, PanelPrecioSin, PanelAvisosVacio, PanelAvisosNegocio, PanelAvisosOferta, PanelAvisoPrecio, PanelAvisoNoSeOfrece, PanelAvisoCerrado, PanelAvisoOferta, PanelAvisoLinea, PanelCuandoHoy, PanelCuandoAyer, PanelCuandoDias, PanelCuandoMes, PanelCuandoMeses, PanelOfertaPublicar, PanelOfertaCaducada, PanelOfertaRetirada, PanelOfertaBorrarAnuncio, PanelLocalVerificado, PanelLocalPendiente,
         };
     }
 }

@@ -62,6 +62,8 @@ namespace PriceMap.Aplicacion
         /// <summary>Lugares vigilados, «Avísame si cambia» (historia 7.3); null hasta que lo cree Arranque.</summary>
         public ServicioVigilancia Vigilancia { get; internal set; }
         public ServicioNegocio Negocio { get; internal set; }
+        /// <summary>Preferencias del móvil (el panel del negocio guarda ahí el último local abierto, historia 8.5).</summary>
+        public IPreferencias Preferencias => preferencias;
         /// <summary>Alta de un local nuevo (historia 8.2); lo enlaza el propio servicio.</summary>
         public ServicioAltas Altas { get; internal set; }
         /// <summary>Declaraciones de precios del negocio (historia 8.3); lo enlaza el propio servicio.</summary>

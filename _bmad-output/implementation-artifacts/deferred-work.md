@@ -568,3 +568,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-4-publicar-ofertas.md`
   summary: Comprobar en el móvil que el «%» sale en marcadores de altas creadas con la oferta ya cargada.
   evidence: `PonerOfertaMarcador` solo se llama desde `AlCambiarAportes`; los marcadores persisten, así que probablemente no pasa, pero no se ha demostrado.
+
+- source_spec: `spec-8-5-mi-panel-de-negocio.md`
+  summary: El panel «Mi negocio» sigue en «Pendiente» si el dueño verifica el correo con el panel abierto, hasta cerrarlo y reabrirlo (recargar el usuario y volver a leer al volver a la app).
+  evidence: Hallazgo del Edge Case Hunter (fila 11 del Review Triage Log), real pero de gravedad baja; se arregla solo al reabrir.

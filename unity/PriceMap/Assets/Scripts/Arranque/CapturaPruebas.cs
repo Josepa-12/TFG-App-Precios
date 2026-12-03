@@ -338,7 +338,7 @@ namespace PriceMap.Arranque
                 (nameof(Perfil), Perfil), (nameof(Ajustes), Ajustes), (nameof(Tienda), Tienda), (nameof(Reputacion), Reputacion), (nameof(Cosmeticos), Cosmeticos), (nameof(Favoritos), Favoritos), (nameof(Preguntas), Preguntas),
                 (nameof(Clientes), Clientes), (nameof(Actividad), Actividad), (nameof(Avisar), Avisar),
                 (nameof(Revision), Revision), (nameof(Negocio), Negocio), (nameof(AltaLocal), AltaLocal),
-                (nameof(Vigilancia), Vigilancia), (nameof(EditorPrecios), EditorPrecios), (nameof(Oferta), Oferta),
+                (nameof(Vigilancia), Vigilancia), (nameof(EditorPrecios), EditorPrecios), (nameof(Oferta), Oferta), (nameof(PanelNegocio), PanelNegocio),
             };
             var solo = GruposPedidos();
             if (solo != null)

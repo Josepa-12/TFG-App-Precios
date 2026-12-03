@@ -178,6 +178,7 @@ namespace PriceMap.UI
             CerrarAjustes(enfocar: false); // Ajustes va encima del perfil: se va con él
             CerrarTienda(enfocar: false);  // y la tienda (historia 5.1b)
             CerrarActividad(enfocar: false); // y «Tu actividad» (historia 6.1)
+            CerrarPanelNegocio(enfocar: false); // y «Mi negocio» (historia 8.5)
             var vista = vistaPerfil;
             var origen = origenPerfil;
             vistaPerfil = null;

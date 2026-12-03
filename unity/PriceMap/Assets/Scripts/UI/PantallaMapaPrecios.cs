@@ -103,6 +103,7 @@ namespace PriceMap.UI
             exclusivoAntesEditor = accesibilidad.Exclusivo;
             var v = EditorVista = new EditorPrecios(lugar, AtrasEditorPrecios);
             (raiz.Q("hueco-editar-precios") ?? raiz).Add(v);
+            SubirHuecoEditor(); // 8.5: desde el panel «Mi negocio» sale por encima del perfil
             v.RegisterCallback<GeometryChangedEvent>(_ => EscalaFuente.Aplicar(v, EscalaFuente.Sistema));
             v.Cambiado += () => { if (EditorVista == v) DeclararEditorPrecios(v); };
             accesibilidad.Exclusivo = v; ModalNuevo();
@@ -302,11 +303,18 @@ namespace PriceMap.UI
             var v = EditorVista; if (v == null) return;
             EditorVista = null; indiceVarianteEditor = -1; cuentas?.Declaraciones?.Retener(null); cuentas?.Ofertas?.Retener(null); TecladoAndroid.PasarToques(false);
             EscalaFuente.Olvidar(v); v.RemoveFromHierarchy(); accesibilidad?.QuitarControles(v);
+            BajarHuecoEditor();
             if (accesibilidad == null) return;
             accesibilidad.Exclusivo = exclusivoAntesEditor; exclusivoAntesEditor = null;
-            accesibilidad.Modal = ModalUbicacionAbierta || FichaAbierta || BuscadorAbierto || MenuAbierto;
+            accesibilidad.Modal = ModalUbicacionAbierta || FichaAbierta || BuscadorAbierto || MenuAbierto || PanelNegocioAbierto;
             accesibilidad.Reconstruir();
-            if (enfocar && FichaAbierta) accesibilidad.PedirFoco(ficha.EditarPreciosVisible ? (VisualElement)ficha.BotonEditarPrecios : ficha.Titulo);
+            // 8.5: si salió del panel «Mi negocio», el panel vuelve a pedir su local y recibe el foco
+            if (PanelNegocioAbierto)
+            {
+                RetenerLocalPanel();
+                if (enfocar) accesibilidad.PedirFoco(vistaPanel.EditarPrecios != null ? (VisualElement)vistaPanel.EditarPrecios : vistaPanel.Titulo);
+            }
+            else if (enfocar && FichaAbierta) accesibilidad.PedirFoco(ficha.EditarPreciosVisible ? (VisualElement)ficha.BotonEditarPrecios : ficha.Titulo);
         }
 
         // TalkBack: todos los campos y botones del paso que se ve, en el orden de la pantalla; con el diálogo, solo él

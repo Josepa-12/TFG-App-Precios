@@ -106,7 +106,7 @@ development_status:
   8-2-dar-de-alta-un-local-nuevo: review  # partida: 8.2a lógica, 8.2b pantalla (las dos hechas)
   8-3-declarar-mis-precios-y-variantes: review
   8-4-publicar-ofertas: review
-  8-5-mi-panel-de-negocio: ready-for-dev
+  8-5-mi-panel-de-negocio: review
   epic-8-retrospective: optional
 
   epic-9: backlog

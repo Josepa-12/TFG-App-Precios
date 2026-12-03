@@ -184,11 +184,26 @@ namespace PriceMap.UI
             v.PonerOcupada(true);
             try
             {
-                var r = correoNuevo == null ? await cuentas.EnviarVerificacion() : await cuentas.CambiarCorreo(correoNuevo);
+                var r = correoNuevo == null ? await EnviarVerificacionNegocio() : await cuentas.CambiarCorreo(correoNuevo);
                 if (ReclamarVista == v && !r.Ok) ErrorNegocio(r.Error);
             }
             catch { if (ReclamarVista == v) ErrorNegocio(null); }
             finally { v.PonerOcupada(false); }
+        }
+        // El envío del enlace de verificación a mi correo, común a la hoja de reclamar y al panel «Mi negocio» (8.5)
+        Task<Resultado<bool>> EnviarVerificacionNegocio() => cuentas.EnviarVerificacion();
+        /// <summary>«Reenviar enlace» del panel de un local pendiente: reenvía el enlace a mi correo y lo dice con un aviso breve.</summary>
+        public async Task ReenviarEnlaceNegocio()
+        {
+            if (reenviandoEnlace || cuentas?.Usuario == null) return;
+            reenviandoEnlace = true;
+            try
+            {
+                var r = await EnviarVerificacionNegocio();
+                if (r.Ok) MostrarToast(Textos.T(ClavesTexto.NegocioEnviada)); else ErrorNegocio(r.Error);
+            }
+            catch { ErrorNegocio(null); }
+            finally { reenviandoEnlace = false; }
         }
         void CerrarReclamar(bool enfocar = true)
         {

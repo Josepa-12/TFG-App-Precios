@@ -4929,7 +4929,7 @@
 .negocio-correo { flex-shrink: 0; flex-direction: column; min-height: 48px; margin: 8px 0; }
 .negocio-correo .unity-text-field__label { color: var(--color-text); margin-bottom: 8px; }
 .negocio-correo .unity-text-field__input { min-height: 48px; padding: 12px; background-color: var(--color-surface-2); color: var(--color-text); border-width: 1px; border-color: var(--color-border); border-radius: 12px; }
-.negocio-error { color: var(--color-error); white-space: normal; }
+.negocio-error { color: var(--color-peligro); white-space: normal; }
 /* Alta de un local: una sola hoja desplazable, también al 200 %. */
 .alta-hoja { max-height: 92%; }
 .alta-hoja .t-body, .alta-hoja .t-meta { white-space: normal; flex-shrink: 0; }
@@ -4997,3 +4997,373 @@
     background-color: transparent; color: var(--color-primary); white-space: normal; -unity-text-align: middle-left;
 }
 .editor-seccion { margin-top: 16px; }
+
+/* ───────── Mi negocio (historia 8.5; maqueta B del 03/12/2026) ─────────
+   Encima del perfil, con su misma página. Chips de local (si hay más de uno), cabecera del local, tres pestañas (la elegida
+   con subrayado de acento) y debajo filas: precio con su estado y su punto, aviso y oferta con «Borrar». Con el texto grande
+   las pestañas pasan una debajo de otra. Nada se anima. */
+.panel Label {
+    white-space: normal;
+}
+
+.panel__chips {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    margin-bottom: var(--espacio-2);
+}
+
+.panel__chip {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 1;
+    min-height: var(--zona-tactil-min);
+    margin: 0 var(--espacio-2) var(--espacio-1) 0;
+    padding: 0 var(--espacio-3);
+    border-width: 1px;
+    border-radius: var(--radio-pill);
+    border-color: var(--color-border);
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.panel__chip--elegido {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+}
+
+.panel__chip:focus {
+    border-color: var(--color-focus);
+}
+
+.panel__chip-texto {
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+}
+
+.panel__chip--elegido .panel__chip-texto {
+    color: var(--color-accent-text);
+    -unity-font-style: bold;
+}
+
+.panel__chip-punto {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    margin: 0 6px 0 0;
+    border-radius: 4px;
+    background-color: var(--color-muted);
+}
+
+.panel__chip-punto--verificado { background-color: var(--color-fresh-al-dia); }
+.panel__chip-punto--pendiente { background-color: var(--color-aviso); }
+
+.panel__nombre {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+}
+
+.panel__detalle {
+    flex-shrink: 0;
+    margin: 2px 0 0 0;
+    padding: 0;
+    color: var(--color-muted);
+}
+
+.panel__estado {
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin: var(--espacio-2) 0 var(--espacio-3) 0;
+    padding: 2px 10px;
+    border-width: 1px;
+    border-radius: var(--radio-pill);
+}
+
+.panel__estado--verificado {
+    border-color: var(--color-fresh-al-dia);
+    color: var(--color-fresh-al-dia);
+}
+
+.panel__estado--pendiente {
+    border-color: var(--color-aviso-borde);
+    background-color: var(--color-aviso-fondo);
+    color: var(--color-aviso);
+}
+
+.panel__explicacion {
+    flex-shrink: 0;
+    margin: 0 0 var(--espacio-3) 0;
+    padding: var(--espacio-3);
+    border-width: 1px;
+    border-radius: var(--radio-md);
+    border-color: var(--color-aviso-borde);
+    background-color: var(--color-aviso-fondo);
+    color: var(--color-aviso);
+}
+
+.panel__aviso {
+    flex-shrink: 0;
+    margin: var(--espacio-5) var(--espacio-3) var(--espacio-2) var(--espacio-3);
+    padding: 0;
+    color: var(--color-text);
+    -unity-text-align: upper-center;
+}
+
+.panel__aviso-detalle {
+    flex-shrink: 0;
+    margin: 0 var(--espacio-3) var(--espacio-3) var(--espacio-3);
+    padding: 0;
+    color: var(--color-muted);
+    -unity-text-align: upper-center;
+}
+
+.panel__pestanas {
+    flex-direction: row;
+    flex-shrink: 0;
+    margin-bottom: var(--espacio-3);
+    border-bottom-width: 1px;
+    border-color: var(--color-border);
+}
+
+.panel__pestana {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--zona-tactil-min);
+    padding: var(--espacio-2) var(--espacio-1);
+    border-bottom-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.panel__pestana.panel__pestana--elegida {
+    border-color: var(--color-accent);
+}
+
+.panel__pestana:focus {
+    background-color: var(--color-surface-2);
+}
+
+.panel .panel__pestana-texto {
+    flex-shrink: 0;
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+    color: var(--color-muted);
+    -unity-text-align: middle-center;
+}
+
+.panel__pestana--elegida .panel__pestana-texto {
+    color: var(--color-accent-text);
+    -unity-font-style: bold;
+}
+
+.panel__fila {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    margin: 0 0 var(--espacio-2) 0;
+    padding: var(--espacio-2) var(--espacio-3);
+    border-width: 1px;
+    border-radius: var(--radio-md);
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+}
+
+.panel__fila:focus {
+    border-color: var(--color-focus);
+}
+
+.panel__fila--apagada {
+    opacity: 0.65;
+}
+
+.panel__texto {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+}
+
+.panel__concepto {
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+}
+
+.panel__estado-linea {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 2px;
+}
+
+.panel__estado-texto {
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    color: var(--color-muted);
+}
+
+.panel__estado-texto--revision {
+    color: var(--color-aviso);
+    -unity-font-style: bold;
+}
+
+.panel__punto--revision {
+    background-color: var(--color-aviso);
+}
+
+.panel__derecha {
+    flex-shrink: 1;
+    max-width: 45%;
+    margin: 0 0 0 var(--espacio-2);
+    align-items: flex-end;
+}
+
+.panel__precio {
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+    -unity-text-align: middle-right;
+}
+
+.panel__unidad {
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    color: var(--color-muted);
+    -unity-text-align: middle-right;
+}
+
+.panel__grupo {
+    flex-shrink: 0;
+    margin: var(--espacio-3) 0 var(--espacio-1) 0;
+    padding: 0;
+    color: var(--color-text);
+    -unity-font-style: bold;
+}
+
+.panel__aviso-fila {
+    flex-shrink: 0;
+    margin: 0;
+    padding: var(--espacio-1) 0;
+    border-bottom-width: 1px;
+    border-color: var(--color-border);
+    color: var(--color-muted);
+}
+
+.panel__aviso-fila:focus {
+    border-color: var(--color-focus);
+}
+
+.panel__detalle-oferta {
+    flex-shrink: 1;
+    margin: 2px 0 0 0;
+    padding: 0;
+    color: var(--color-muted);
+}
+
+.panel__borrar,
+.panel__borrar:hover,
+.panel__borrar:active {
+    flex-shrink: 0;
+    min-height: var(--zona-tactil-min);
+    margin: 0 0 0 var(--espacio-2);
+    padding: 2px var(--espacio-3);
+    border-width: 0;
+    border-radius: var(--radio-pill);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--color-peligro);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.panel__borrar:focus {
+    border-width: 2px;
+    border-color: var(--color-focus);
+}
+
+.panel__boton,
+.panel__boton:hover,
+.panel__boton:active {
+    flex-shrink: 0;
+    min-height: var(--zona-tactil-min);
+    margin: var(--espacio-3) 0 var(--espacio-2) 0;
+    padding: 2px var(--espacio-4);
+    border-width: 1px;
+    border-radius: var(--radio-md);
+    border-color: var(--color-accent);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--color-accent-text);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.panel__boton--principal,
+.panel__boton--principal:hover,
+.panel__boton--principal:active {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+}
+
+.panel__boton:focus {
+    border-width: 2px;
+    border-color: var(--color-focus);
+}
+
+.panel__vacio {
+    flex-shrink: 0;
+    margin: var(--espacio-4) var(--espacio-3);
+    padding: 0;
+    color: var(--color-muted);
+    -unity-text-align: upper-center;
+}
+
+/* Con el texto grande, las pestañas una debajo de otra */
+.panel--grande .panel__pestanas {
+    flex-direction: column;
+}
+
+.panel--grande .panel__pestana {
+    flex-grow: 0;
+    flex-basis: auto;
+    justify-content: flex-start;
+    padding: var(--espacio-2) var(--espacio-3);
+}
+
+.panel--grande .panel__pestana.panel__pestana--elegida {
+    border-bottom-width: 0;
+    border-left-width: 3px;
+    border-left-color: var(--color-accent);
+}
+
+/* 8.5: con letra grande la fila apila el concepto y su precio para que ninguna palabra se corte */
+.panel--grande .panel__fila {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.panel--grande .panel__derecha {
+    max-width: none;
+    margin: var(--espacio-1) 0 0 0;
+    align-items: flex-start;
+}
+
+.panel--grande .panel__precio,
+.panel--grande .panel__unidad {
+    -unity-text-align: middle-left;
+}
+
+.panel--grande .panel__texto {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+}

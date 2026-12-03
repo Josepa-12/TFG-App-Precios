@@ -84,6 +84,15 @@ namespace PriceMap.Aplicacion
             return lista;
         }
 
+        /// <summary>Todas las ofertas leídas de ese lugar, también las que ya caducaron (el panel del negocio, historia 8.5); la más reciente primero.</summary>
+        public IReadOnlyList<Oferta> Todas(string lugarId)
+        {
+            if (lugarId == null || !escuchas.TryGetValue(lugarId, out var e) || e.Ofertas.Count == 0) return Ninguna;
+            var lista = new List<Oferta>(e.Ofertas);
+            lista.Sort((a, b) => { int c = b.Creado.CompareTo(a.Creado); return c != 0 ? c : string.CompareOrdinal(a.Id, b.Id); });
+            return lista;
+        }
+
         /// <summary>
         /// Avisa con <see cref="Cambiado"/> de los lugares escuchados cuyo número de ofertas vigentes ha cambiado solo por el paso
         /// del tiempo (una oferta que llega a su fin con la app abierta). Se llama cada cierto tiempo desde <c>Arranque</c>.

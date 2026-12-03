@@ -3091,6 +3091,174 @@ MonoBehaviour:
     m_Key: oferta.editor.noCargado
     m_Metadata:
       m_Items: []
+  - m_Id: 5837046848413696
+    m_Key: panel.fila
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579520
+    m_Key: panel.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579521
+    m_Key: panel.estado.verificado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579522
+    m_Key: panel.estado.pendiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579523
+    m_Key: panel.pestana.precios
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579524
+    m_Key: panel.pestana.avisos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579525
+    m_Key: panel.pestana.ofertas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579526
+    m_Key: panel.pestana.n
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579527
+    m_Key: panel.explicacion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579528
+    m_Key: panel.reenviar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579529
+    m_Key: panel.sinlocal.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579530
+    m_Key: panel.sinlocal.detalle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579531
+    m_Key: panel.alta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579532
+    m_Key: panel.cargando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579533
+    m_Key: panel.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579534
+    m_Key: panel.reintentar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579535
+    m_Key: panel.precios.vacio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579536
+    m_Key: panel.precio.declarado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579537
+    m_Key: panel.precio.clientes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579538
+    m_Key: panel.precio.web
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579539
+    m_Key: panel.precio.revision
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579540
+    m_Key: panel.precio.revision1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579541
+    m_Key: panel.precio.sin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579542
+    m_Key: panel.avisos.vacio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579543
+    m_Key: panel.avisos.negocio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579544
+    m_Key: panel.avisos.oferta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579545
+    m_Key: panel.aviso.precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579546
+    m_Key: panel.aviso.noseofrece
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579547
+    m_Key: panel.aviso.cerrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579548
+    m_Key: panel.aviso.oferta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579549
+    m_Key: panel.aviso.linea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579550
+    m_Key: panel.cuando.hoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579551
+    m_Key: panel.cuando.ayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579552
+    m_Key: panel.cuando.dias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579553
+    m_Key: panel.cuando.mes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579554
+    m_Key: panel.cuando.meses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579555
+    m_Key: panel.oferta.publicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579556
+    m_Key: panel.oferta.caducada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579557
+    m_Key: panel.oferta.retirada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579558
+    m_Key: panel.oferta.borraranuncio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579559
+    m_Key: panel.local.verificado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5837046873579560
+    m_Key: panel.local.pendiente
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
