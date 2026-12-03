@@ -93,6 +93,7 @@ namespace PriceMap.Tests.EditMode
             Object.DestroyImmediate(objeto);
             Object.DestroyImmediate(ajustes); textura.Release(); Object.DestroyImmediate(textura);
             Textos.Forzados = null;
+            EscalaFuente.Forzada = null;
         }
 
         void Disponer() =>
@@ -119,6 +120,38 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("Según lo que pagaron 3 clientes", pantalla.Ficha.Fila(Sesion).Origen.text, "Repintada.");
             Assert.AreEqual(antes, contenido.scrollOffset, "Tras la disposición, en el mismo sitio.");
             Assert.IsTrue(pantalla.FichaAbierta);
+        }
+
+        // «¿Es tu negocio? Reclámalo» es el mismo botón en cada ficha: con la fuente escalada, abrir otras fichas no lo agranda
+        [Test]
+        public void ElEnlaceDelNegocio_NoCreceAlAbrirOtrasFichas_ConLaFuenteEscalada()
+        {
+            EscalaFuente.Forzada = () => 2f;
+            var propios = new List<Lugar>();
+            foreach (var l in lugares.Lugares) if (!l.Publico && propios.Count < 3) propios.Add(l);
+            if (propios.Count < 2) Assert.Ignore("Hacen falta dos lugares no públicos.");
+            pantalla.AbrirFicha(propios[0]);
+            Disponer(); Disponer();
+            var boton = pantalla.Ficha.BotonNegocio;
+            Assert.IsTrue(pantalla.Ficha.NegocioVisible);
+            float tamano = boton.resolvedStyle.fontSize;
+            Assert.Greater(tamano, 0f);
+
+            for (int i = 1; i < propios.Count; i++)
+            {
+                pantalla.AbrirFicha(propios[i]);
+                Disponer(); Disponer();
+            }
+            pantalla.AbrirFicha(propios[0]);
+            Disponer(); Disponer();
+
+            Assert.AreEqual(tamano, boton.resolvedStyle.fontSize, 0.01f, "Tras abrir otras fichas, la misma letra.");
+            EscalaFuente.Forzada = () => 1f;
+            pantalla.AbrirFicha(propios[1]);
+            Disponer(); Disponer();
+            EscalaFuente.Aplicar(raiz, 1f); // lo que hace la pantalla al cambiar la escala del sistema
+            Disponer();
+            Assert.Less(boton.resolvedStyle.fontSize, tamano, "Con la fuente a 1, la letra baja a su tamaño.");
         }
     }
 }

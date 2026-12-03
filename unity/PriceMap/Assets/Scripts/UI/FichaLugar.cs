@@ -420,11 +420,21 @@ namespace PriceMap.UI
             desplazamientoPendiente = null;
         }
 
-        void PintarConceptos(Lugar lugar, DateTime ahora)
+        /// <summary>
+        /// Quita las filas de la ficha anterior (su tamaño base de letra ya no hace falta, EscalaFuente). El enlace «¿Es tu
+        /// negocio?» se queda: es el mismo elemento de siempre y, si se olvidara su tamaño base con la letra ya escalada,
+        /// la siguiente pasada tomaría la letra grande como base y la volvería a escalar en cada repintado.
+        /// </summary>
+        void VaciarContenido()
         {
-            // Los textos de la ficha anterior desaparecen: su tamaño base ya no hace falta (EscalaFuente)
+            BotonNegocio.RemoveFromHierarchy();
             EscalaFuente.Olvidar(Contenido);
             Contenido.Clear();
+        }
+
+        void PintarConceptos(Lugar lugar, DateTime ahora)
+        {
+            VaciarContenido();
             areas.Clear();
             filas.Clear();
             SinPrecio = null;
@@ -548,8 +558,7 @@ namespace PriceMap.UI
             Tipo.text = tipo;
             Cierre.style.display = DisplayStyle.None;
             explicaciones.Clear();
-            EscalaFuente.Olvidar(Contenido);
-            Contenido.Clear();
+            VaciarContenido();
             areas.Clear();
             filas.Clear();
             SinPrecio = null;
