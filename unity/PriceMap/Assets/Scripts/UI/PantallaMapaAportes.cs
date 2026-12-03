@@ -135,6 +135,7 @@ namespace PriceMap.UI
                     if (m.Lugar.Id == lugarId)
                     {
                         m.CambiarResumen(ResumenConAportes(m.Lugar));
+                        PonerOfertaMarcador(m); // 8.4: «%» con una oferta vigente
                         accesibilidad?.RefrescarEtiqueta(m.Cuerpo); // TalkBack lee ya el «desde» nuevo
                     }
             RefrescarPastillasPregunta(lugarId); // 4.10c: la hoja de la pregunta tapa la ficha, pero sus pastillas siguen vivas

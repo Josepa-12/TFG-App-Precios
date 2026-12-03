@@ -539,6 +539,25 @@ service cloud.firestore {
       allow delete: if duenoVerificado(lugarId);
     }
 
+    // Ofertas del negocio (historia 8.4): «lugares/<id>/ofertas/<20 [a-z0-9]>». Lectura pública; crea y borra solo el dueño
+    // verificado; no se modifican (se borran y se publican otra vez). Texto de 5 a 120 caracteres, precio opcional entero > 0
+    // (NFR-6) y fin (final del día local, que calcula el móvil) en el futuro y a no más de 91 días. La vigencia (fin, avisos
+    // de «oferta caducada») la decide la app al leer (ReglaOferta).
+    function ofertaValida(d, id) {
+      return d.keys().hasAll(['texto', 'fin', 'creado'])
+        && d.keys().hasOnly(['texto', 'precioCent', 'fin', 'creado'])
+        && id.matches('^[a-z0-9]{20}$')
+        && d.texto is string && d.texto.trim().size() >= 5 && d.texto.size() <= 120
+        && (!('precioCent' in d.keys()) || (d.precioCent is int && centimosValidos(d.precioCent)))
+        && d.fin is timestamp && d.fin > request.time && d.fin <= request.time + duration.value(91, 'd')
+        && d.creado == request.time;
+    }
+    match /lugares/{lugarId}/ofertas/{ofertaId} {
+      allow read: if true;
+      allow create: if duenoVerificado(lugarId) && ofertaValida(request.resource.data, ofertaId);
+      allow delete: if duenoVerificado(lugarId);
+    }
+
     // Reclamaciones (8.1a): un documento por local, sin consultas de colección.
     function propiedadValida(d, id) {
       return identificadorValido(id)

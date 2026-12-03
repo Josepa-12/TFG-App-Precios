@@ -26,6 +26,7 @@ namespace PriceMap.UI
         {
             lugaresPrecios = lugares;
             ficha.PedirEditarPrecios += TocarEditarPrecios;
+            CrearOfertas(); // 8.4
             if (cuentas == null) return;
             cuentas.SesionCambiada += AlCambiarSesionPrecios;
             cuentas.TipoCambiado += AlCambiarSesionPrecios;
@@ -40,6 +41,7 @@ namespace PriceMap.UI
         void OlvidarPrecios()
         {
             CerrarEditorPrecios(false);
+            OlvidarOfertas();
             if (ficha != null) ficha.PedirEditarPrecios -= TocarEditarPrecios;
             if (cuentas == null) return;
             cuentas.SesionCambiada -= AlCambiarSesionPrecios;
@@ -96,6 +98,7 @@ namespace PriceMap.UI
             if (EditorPreciosAbierto || lugar == null || lugar.Publico || cuentas?.Usuario == null || cuentas.Declaraciones == null
                 || cuentas.Tipo != TipoCuenta.Negocio || !cuentas.Declaraciones.Puede) return;
             cuentas.Declaraciones.Retener(lugar.Id);
+            cuentas.Ofertas?.Retener(lugar.Id); // 8.4
             uidEditor = cuentas.Usuario.Uid; indiceVarianteEditor = -1;
             exclusivoAntesEditor = accesibilidad.Exclusivo;
             var v = EditorVista = new EditorPrecios(lugar, AtrasEditorPrecios);
@@ -136,6 +139,7 @@ namespace PriceMap.UI
                     items.Add(new ItemEditor(d.Id, d.Nombre, Textos.T(ClavesTexto.EditorEstadoDeclarado, EditorConcepto.TextoPrecio(d.Forma, d.ImporteCent, d.MaxCent)), true));
             v.MostrarLista(items, ElegirConceptoEditor, NuevoConceptoEditor, cuentas.Declaraciones.Estado(v.Lugar.Id),
                 () => cuentas.Declaraciones.Reintentar(v.Lugar.Id));
+            PintarOfertasEditor(); // 8.4: la sección «Ofertas» al final de la lista
         }
 
         bool DeclaracionesCargadas => EditorVista != null && cuentas.Declaraciones.Estado(EditorVista.Lugar.Id) == EstadoLectura.Cargada;
@@ -287,7 +291,8 @@ namespace PriceMap.UI
             switch (v.Paso)
             {
                 case PasoEditor.Variante: VolverAlConceptoEditor(); break;
-                case PasoEditor.Concepto: MostrarListaEditor(); accesibilidad.PedirFoco(v.Titulo); break;
+                case PasoEditor.Concepto:
+                case PasoEditor.Oferta: MostrarListaEditor(); accesibilidad.PedirFoco(v.Titulo); break;
                 default: CerrarEditorPrecios(); break;
             }
         }
@@ -295,7 +300,7 @@ namespace PriceMap.UI
         public void CerrarEditorPrecios(bool enfocar = true)
         {
             var v = EditorVista; if (v == null) return;
-            EditorVista = null; indiceVarianteEditor = -1; cuentas?.Declaraciones?.Retener(null); TecladoAndroid.PasarToques(false);
+            EditorVista = null; indiceVarianteEditor = -1; cuentas?.Declaraciones?.Retener(null); cuentas?.Ofertas?.Retener(null); TecladoAndroid.PasarToques(false);
             EscalaFuente.Olvidar(v); v.RemoveFromHierarchy(); accesibilidad?.QuitarControles(v);
             if (accesibilidad == null) return;
             accesibilidad.Exclusivo = exclusivoAntesEditor; exclusivoAntesEditor = null;
@@ -323,6 +328,9 @@ namespace PriceMap.UI
                 else if (e is SelectorHora hora)
                     accesibilidad.Ajustable(hora, () => hora.Etiqueta, () => hora.Valor.text, () => hora.Sumar(SelectorHora.Paso),
                         () => hora.Sumar(-SelectorHora.Paso), () => Visible(hora), true, v, () => Desplazar(hora));
+                else if (e is SelectorDia finDia)
+                    accesibilidad.Ajustable(finDia, () => finDia.Etiqueta, () => finDia.Valor.text, () => finDia.Sumar(1),
+                        () => finDia.Sumar(-1), () => Visible(finDia), true, v, () => Desplazar(finDia));
                 else if (e is Button b)
                 {
                     int dia = v.Variante != null ? v.Variante.BotonesDia.IndexOf(b) : -1;

@@ -27,6 +27,10 @@ namespace PriceMap.UI
         public VisualElement Punta { get; }
         /// <summary>Insignia €; null si el lugar no tiene precio.</summary>
         public VisualElement Insignia { get; private set; }
+        /// <summary>Etiqueta «%» roja de la esquina superior izquierda (historia 8.4); null sin oferta vigente.</summary>
+        public VisualElement EtiquetaOferta { get; private set; }
+        /// <summary>El lugar tiene alguna oferta vigente.</summary>
+        public bool ConOferta { get; private set; }
 
         /// <summary>Si se ve ahora (delante de la cámara y dentro de la pantalla con margen).</summary>
         public bool Visible { get; private set; }
@@ -76,7 +80,7 @@ namespace PriceMap.UI
         {
             TienePrecio = resumen != null && resumen.TienePrecio && !Lugar.Publico;
             Resumen = TienePrecio ? resumen : ResumenLugar.SinPrecio;
-            Anuncio = TextoAnuncio(Lugar, Resumen, textos);
+            Anuncio = AnuncioCompleto();
             EnableInClassList("marcador--sin-precio", !TienePrecio);
             if (TienePrecio && Insignia == null)
             {
@@ -91,6 +95,31 @@ namespace PriceMap.UI
                 Insignia = null;
             }
         }
+
+        /// <summary>
+        /// Pone o quita la etiqueta «%» (historia 8.4: hay una oferta vigente en el lugar) y añade «con oferta» al anuncio de TalkBack.
+        /// </summary>
+        public void CambiarOferta(bool hay)
+        {
+            hay &= !Lugar.Publico;
+            if (hay == ConOferta) return;
+            ConOferta = hay;
+            if (hay)
+            {
+                EtiquetaOferta = Nuevo("marcador__oferta");
+                EtiquetaOferta.name = "marcador-oferta";
+                EtiquetaOferta.generateVisualContent += DibujarPorcentaje;
+                Cuerpo.Add(EtiquetaOferta);
+            }
+            else
+            {
+                EtiquetaOferta?.RemoveFromHierarchy();
+                EtiquetaOferta = null;
+            }
+            Anuncio = AnuncioCompleto();
+        }
+
+        string AnuncioCompleto() => TextoAnuncio(Lugar, Resumen, textos) + (ConOferta ? ", " + textos(ClavesTexto.MarcadorConOferta) : "");
 
         static VisualElement Nuevo(string clase)
         {
@@ -166,6 +195,7 @@ namespace PriceMap.UI
             logo.MarkDirtyRepaint();
             Punta.MarkDirtyRepaint();
             Insignia?.MarkDirtyRepaint();
+            EtiquetaOferta?.MarkDirtyRepaint();
         }
 
         void DibujarLogo(MeshGenerationContext mgc) =>
@@ -193,6 +223,28 @@ namespace PriceMap.UI
             float lado = Mathf.Min(r.width, r.height);
             if (lado <= 0f) return;
             DibujarEuro(mgc.painter2D, r.center, lado, Insignia.resolvedStyle.color);
+        }
+
+        // «%» con trazos (dos círculos y una barra), blanco: con la fuente al 200 % un texto se saldría de la etiqueta
+        void DibujarPorcentaje(MeshGenerationContext mgc)
+        {
+            var r = EtiquetaOferta.contentRect;
+            float lado = Mathf.Min(r.width, r.height);
+            if (lado <= 0f) return;
+            DibujarPorcentaje(mgc.painter2D, r.center, lado, EtiquetaOferta.resolvedStyle.color);
+        }
+
+        internal static void DibujarPorcentaje(Painter2D p, Vector2 c, float lado, Color color)
+        {
+            float radio = lado * 0.14f;
+            p.strokeColor = color;
+            p.lineWidth = Mathf.Max(1f, lado * 0.1f);
+            p.lineCap = LineCap.Round;
+            p.BeginPath(); p.Arc(c + new Vector2(-lado * 0.2f, -lado * 0.2f), radio, 0f, 360f); p.Stroke();
+            p.BeginPath(); p.Arc(c + new Vector2(lado * 0.2f, lado * 0.2f), radio, 0f, 360f); p.Stroke();
+            p.BeginPath();
+            p.MoveTo(c + new Vector2(lado * 0.27f, -lado * 0.27f)); p.LineTo(c + new Vector2(-lado * 0.27f, lado * 0.27f));
+            p.Stroke();
         }
 
         internal static void DibujarEuro(Painter2D p, Vector2 c, float lado, Color color)

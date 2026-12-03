@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace PriceMap.UI
 {
-    public enum PasoEditor { Lista, Concepto, Variante }
+    public enum PasoEditor { Lista, Concepto, Variante, Oferta }
 
     /// <summary>Un concepto de la lista del editor (historia 8.3): su id, su nombre y lo que se sabe de su precio.</summary>
     public sealed class ItemEditor
@@ -17,6 +17,15 @@ namespace PriceMap.UI
         /// <summary>El negocio ya declaró este concepto.</summary>
         public bool Declarado { get; }
         public ItemEditor(string id, string nombre, string estado, bool declarado) { Id = id; Nombre = nombre; Estado = estado; Declarado = declarado; }
+    }
+
+    /// <summary>Una oferta publicada, en la sección «Ofertas» del editor (historia 8.4): su id, su texto y «Por 9,90 € · Hasta el 30/11».</summary>
+    public sealed class ItemOferta
+    {
+        public string Id { get; }
+        public string Texto { get; }
+        public string Detalle { get; }
+        public ItemOferta(string id, string texto, string detalle) { Id = id; Texto = texto; Detalle = detalle; }
     }
 
     /// <summary>
@@ -33,6 +42,13 @@ namespace PriceMap.UI
         public PasoEditor Paso { get; private set; } = PasoEditor.Lista;
         internal EditorConcepto Concepto { get; private set; }
         internal EditorVariante Variante { get; private set; }
+        internal EditorOferta Oferta { get; private set; }
+        /// <summary>«+ Nueva oferta» (historia 8.4); null si la sección no se ve o aún no hay ofertas leídas.</summary>
+        public Button NuevaOferta { get; private set; }
+        /// <summary>Texto «Cargando ofertas…» o aviso de lectura fallida de la sección «Ofertas» (null con ellas cargadas).</summary>
+        public Label EstadoOfertas { get; private set; }
+        public Label SeccionOfertas { get; private set; }
+        public readonly List<Button> BotonesBorrarOferta = new List<Button>();
         public VisualElement Dialogo { get; private set; }
         public Button DialogoConfirmar { get; private set; }
         public Button DialogoCancelar { get; private set; }
@@ -48,6 +64,7 @@ namespace PriceMap.UI
         /// <summary>Cambió lo que se ve (para que TalkBack rehaga su recorrido).</summary>
         public event Action Cambiado;
         readonly VisualElement hoja;
+        readonly List<VisualElement> elementosOfertas = new List<VisualElement>();
 
         public EditorPrecios(Lugar lugar, Action atras)
         {
@@ -82,7 +99,10 @@ namespace PriceMap.UI
         void Vaciar()
         {
             BotonesConcepto.Clear(); Anadir = null; Reintentar = null; EstadoLectura = null;
+            BotonesBorrarOferta.Clear(); NuevaOferta = null; EstadoOfertas = null; SeccionOfertas = null;
             if (Concepto != null) Concepto.Cambiado -= Cambia;
+            if (Oferta != null) Oferta.Cambiado -= Cambia;
+            elementosOfertas.Clear();
             Lista.Clear();
         }
 
@@ -90,7 +110,7 @@ namespace PriceMap.UI
         public void MostrarLista(IReadOnlyList<ItemEditor> items, Action<ItemEditor> elegir, Action nuevo,
             Aplicacion.EstadoLectura lectura = Aplicacion.EstadoLectura.Cargada, Action reintentar = null)
         {
-            Vaciar(); Concepto = null; Variante = null; Paso = PasoEditor.Lista;
+            Vaciar(); Concepto = null; Variante = null; Oferta = null; Paso = PasoEditor.Lista;
             Titulo.text = Textos.T(ClavesTexto.EditorTitulo); Subtitulo.text = Lugar.Nombre;
             // Sin lo declarado leído no se sabe qué hay: nada de lista vacía ni de declarar (se pisaría sin saberlo)
             if (lectura != Aplicacion.EstadoLectura.Cargada)
@@ -123,7 +143,7 @@ namespace PriceMap.UI
 
         internal void MostrarConcepto(EditorConcepto concepto, string subtitulo)
         {
-            Vaciar(); Variante = null; Concepto = concepto; Paso = PasoEditor.Concepto;
+            Vaciar(); Variante = null; Oferta = null; Concepto = concepto; Paso = PasoEditor.Concepto;
             Titulo.text = string.IsNullOrWhiteSpace(concepto.Borrador.Nombre) ? Textos.T(ClavesTexto.EditorConceptoNuevo) : concepto.Borrador.Nombre;
             Subtitulo.text = subtitulo;
             concepto.Cambiado += Cambia;
@@ -133,10 +153,63 @@ namespace PriceMap.UI
 
         internal void MostrarVariante(EditorVariante variante)
         {
-            Vaciar(); Variante = variante; Paso = PasoEditor.Variante;
+            Vaciar(); Oferta = null; Variante = variante; Paso = PasoEditor.Variante;
             Titulo.text = Textos.T(variante.Original == null ? ClavesTexto.EditorVarianteNueva : ClavesTexto.EditorVarianteTitulo);
             Subtitulo.text = Concepto?.Borrador.Nombre ?? "";
             Lista.Add(variante); Lista.scrollOffset = UnityEngine.Vector2.zero;
+            Cambia();
+        }
+
+        /// <summary>
+        /// Historia 8.4: la sección «Ofertas» al final de la lista de conceptos: cada oferta con «Borrar» y «+ Nueva oferta».
+        /// Hay que llamarlo tras <see cref="MostrarLista"/>; no hace nada si la lista no se ve (sin lo declarado leído).
+        /// </summary>
+        public void MostrarOfertas(IReadOnlyList<ItemOferta> items, Action<ItemOferta> borrar, Action nueva,
+            Aplicacion.EstadoLectura lectura, Action reintentar)
+        {
+            if (Paso != PasoEditor.Lista || Anadir == null) return;
+            foreach (var e in elementosOfertas) e.RemoveFromHierarchy();
+            elementosOfertas.Clear(); BotonesBorrarOferta.Clear(); NuevaOferta = null; EstadoOfertas = null;
+            SeccionOfertas = CamposEditor.Etiqueta(ClavesTexto.OfertaEditorSeccion); SeccionOfertas.name = "editor-ofertas";
+            SeccionOfertas.AddToClassList("editor-seccion");
+            Lista.Add(SeccionOfertas); elementosOfertas.Add(SeccionOfertas);
+            if (lectura != Aplicacion.EstadoLectura.Cargada)
+            {
+                bool fallo = lectura == Aplicacion.EstadoLectura.Fallida;
+                EstadoOfertas = HojaPregunta.Texto(Textos.T(fallo ? ClavesTexto.OfertaEditorNoCargado : ClavesTexto.OfertaEditorCargando), "t-body");
+                EstadoOfertas.name = "editor-ofertas-lectura"; Lista.Add(EstadoOfertas); elementosOfertas.Add(EstadoOfertas);
+                if (fallo) { var r = CamposEditor.Boton(ClavesTexto.EditorReintentar, () => reintentar?.Invoke(), nombre: "editor-ofertas-reintentar"); Lista.Add(r); elementosOfertas.Add(r); }
+                Cambia();
+                return;
+            }
+            if (items.Count == 0)
+            {
+                EstadoOfertas = HojaPregunta.Texto(Textos.T(ClavesTexto.OfertaEditorSinOfertas), "t-body"); EstadoOfertas.name = "editor-ofertas-vacia";
+                Lista.Add(EstadoOfertas); elementosOfertas.Add(EstadoOfertas);
+            }
+            foreach (var item in items)
+            {
+                var fila = new VisualElement { name = "editor-oferta-" + item.Id }; fila.AddToClassList("editor-fila"); Lista.Add(fila); elementosOfertas.Add(fila);
+                var izquierda = new VisualElement(); izquierda.AddToClassList("editor-fila__texto"); fila.Add(izquierda);
+                izquierda.Add(HojaPregunta.Texto(item.Texto, "t-body"));
+                izquierda.Add(HojaPregunta.Texto(item.Detalle, "t-meta"));
+                var capturado = item;
+                var b = CamposEditor.Boton(ClavesTexto.OfertaEditorBorrar, () => { if (!Ocupada) borrar(capturado); }, nombre: "editor-oferta-borrar-" + item.Id);
+                b.userData = item.Texto; // TalkBack lee «Borrar, 2x1 en cañas»
+                b.AddToClassList("editor-mini"); b.AddToClassList("editor-borrar");
+                fila.Add(b); BotonesBorrarOferta.Add(b);
+            }
+            NuevaOferta = CamposEditor.Boton(ClavesTexto.OfertaEditorNueva, nueva, nombre: "editor-oferta-nueva"); Lista.Add(NuevaOferta); elementosOfertas.Add(NuevaOferta);
+            Cambia();
+        }
+
+        internal void MostrarOferta(EditorOferta oferta)
+        {
+            Vaciar(); Variante = null; Concepto = null; Oferta = oferta; Paso = PasoEditor.Oferta;
+            Titulo.text = Textos.T(ClavesTexto.OfertaEditorTitulo);
+            Subtitulo.text = Lugar.Nombre;
+            oferta.Cambiado += Cambia;
+            Lista.Add(oferta); Lista.scrollOffset = UnityEngine.Vector2.zero;
             Cambia();
         }
 

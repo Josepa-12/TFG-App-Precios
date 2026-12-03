@@ -365,6 +365,41 @@ namespace PriceMap.Tests.EditMode
             }
         }
 
+        /// <summary>Historia 8.4: Arranque crea las ofertas, las enlaza en las cuentas y las pasa a los aportes (la ficha las ve).</summary>
+        [Test]
+        public void ComponerEnlazaLasOfertasYLasPasaALosAportes()
+        {
+            var conInterfaz = new GameObject("Pantalla con ofertas");
+            Textos.Forzados = c => PrepararInterfaz.TextosEs[c];
+            ServicioLugares lugares = null;
+            try
+            {
+                conInterfaz.SetActive(false);
+                var documento = conInterfaz.AddComponent<UIDocument>();
+                documento.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/PanelSettings.asset");
+                documento.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/PantallaMapa.uxml");
+                var conUi = conInterfaz.AddComponent<PantallaMapa>();
+                conInterfaz.SetActive(true);
+                var almacen = new Adaptadores.Firebase.AlmacenEnMemoria();
+                var cuentas = new ServicioCuentas(new Adaptadores.Firebase.CuentasFalsas(), null, new PreferenciasFalsas(), System.Threading.Tasks.Task.Delay, almacen);
+                lugares = new ServicioLugares(new UnBar()); lugares.Cargar();
+                Assert.IsTrue(Arranque.Arranque.Componer(new MapaFalso(), conUi, NuevoTema(), lugares, Filtro(), System.DateTime.UtcNow, cuentas: cuentas));
+                Assert.IsNotNull(cuentas.Ofertas, "Arranque compone las ofertas (8.4) y las enlaza en las cuentas.");
+                conUi.AbrirFicha(lugares.Buscar("bar"));
+                almacen.Poner("lugares/bar/ofertas/abcdefghij0123456789", new Dictionary<string, object>
+                {
+                    ["texto"] = "2x1 en cañas", ["fin"] = System.DateTime.UtcNow.AddDays(2), ["creado"] = System.DateTime.UtcNow.AddHours(-1),
+                });
+                Assert.IsNotNull(conUi.Ficha.Ofertas, "Los aportes escuchan las ofertas del lugar de la ficha.");
+            }
+            finally
+            {
+                Textos.Forzados = null;
+                lugares?.UsarAportes(null);
+                Object.DestroyImmediate(conInterfaz);
+            }
+        }
+
         class UnBar : IRepositorioLugares
         {
             public Resultado<IReadOnlyList<Lugar>> Cargar() => Resultado<IReadOnlyList<Lugar>>.Exito(new[] {

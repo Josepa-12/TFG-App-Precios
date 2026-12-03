@@ -4971,3 +4971,29 @@
 .editor-dialogo-velo { position: absolute; left: 0; right: 0; top: 0; bottom: 0; justify-content: center; padding: 24px; background-color: rgba(0,0,0,0.45); }
 .editor-dialogo { background-color: var(--color-surface); border-radius: 24px; padding: 20px; }
 .editor-dialogo .t-title, .editor-dialogo .t-body { white-space: normal; margin-bottom: 8px; color: var(--color-text); }
+
+/* Ofertas (historia 8.4): etiqueta «%» roja arriba a la izquierda del marcador (el € amarillo va a la derecha) */
+.marcador__oferta {
+    position: absolute;
+    top: -7px;
+    left: -7px;
+    width: var(--marcador-insignia);
+    height: var(--marcador-insignia);
+    border-radius: var(--radio-insignia);
+    border-width: 2px;
+    border-color: var(--color-pin-borde);
+    background-color: var(--color-danger);
+    color: #FFFFFF;
+}
+/* Bloque «Ofertas» de la ficha, bajo las acciones */
+.ficha__ofertas { flex-shrink: 0; margin: var(--espacio-3) 0 var(--espacio-2) 0; padding: 0; }
+.ficha__ofertas-titulo { margin: 0 0 var(--espacio-1) 0; padding: 0; color: var(--color-muted); white-space: normal; }
+.oferta { flex-shrink: 0; margin: 0 0 var(--espacio-2) 0; padding: 12px; border-radius: 12px; border-width: 1px; border-color: var(--color-danger); background-color: var(--color-surface-2); }
+.oferta__texto { flex-shrink: 0; margin: 0; padding: 0; color: var(--color-text); white-space: normal; }
+.oferta__precio { flex-shrink: 0; margin: 4px 0 0 0; padding: 0; color: var(--color-danger); white-space: normal; }
+.oferta__hasta { flex-shrink: 0; margin: 4px 0 0 0; padding: 0; color: var(--color-muted); white-space: normal; }
+.oferta__avisar, .oferta__avisar:hover, .oferta__avisar:active, .oferta__avisar:focus {
+    flex-shrink: 0; min-height: 44px; margin: 4px 0 0 0; padding: 8px 0; border-width: 0; border-radius: 0;
+    background-color: transparent; color: var(--color-primary); white-space: normal; -unity-text-align: middle-left;
+}
+.editor-seccion { margin-top: 16px; }

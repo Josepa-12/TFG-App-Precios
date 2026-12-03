@@ -66,6 +66,8 @@ namespace PriceMap.Aplicacion
         public ServicioAltas Altas { get; internal set; }
         /// <summary>Declaraciones de precios del negocio (historia 8.3); lo enlaza el propio servicio.</summary>
         public ServicioDeclaraciones Declaraciones { get; internal set; }
+        /// <summary>Ofertas del negocio (historia 8.4); lo enlaza el propio servicio.</summary>
+        public ServicioOfertas Ofertas { get; internal set; }
         /// <summary>Los ajustes del móvil tal como van a la nube (ServicioAjustesNube, historia 3.6); null si no viajan.</summary>
         internal Func<IReadOnlyDictionary<string, object>> AjustesDelMovil { get; set; }
         /// <summary>Ya hay un ServicioAjustesNube sobre estas cuentas.</summary>

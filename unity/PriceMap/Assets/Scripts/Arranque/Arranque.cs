@@ -133,6 +133,7 @@ namespace PriceMap.Arranque
             if (ahora < siguiente) return false;
             siguiente = ahora + SegundosComprobarVisitas;
             cuentas?.Visitas?.Comprobar();
+            cuentas?.Ofertas?.Refrescar(); // 8.4: una oferta que caduca con la app abierta repinta la ficha y el «%»
             return true;
         }
 
@@ -344,9 +345,12 @@ namespace PriceMap.Arranque
             // Aportes de los clientes en tiempo real (historia 4.10, parte 2): solo se leen, con o sin sesión
             // Lo que declara el negocio (historia 8.3) se lee con los mismos lugares que los aportes y se mezcla antes
             var declaraciones = cuentas?.Almacen == null ? null : new ServicioDeclaraciones(new DeclaracionesFirestore(cuentas.Almacen), cuentas);
+            // Ofertas del negocio (historia 8.4): mismas escuchas que los aportes; con los avisos públicos deciden su vigencia
+            var ofertas = cuentas?.Almacen == null ? null
+                : new ServicioOfertas(new OfertasFirestore(cuentas.Almacen), new AvisosPublicosAlmacen(cuentas.Almacen), cuentas);
             var aportesLugares = cuentas?.Almacen == null ? null
                 : new ServicioAportesLugares(new AportesPublicosAlmacen(cuentas.Almacen), lugares, catalogo,
-                    () => Textos.T(ClavesTexto.FichaGastoPersona), () => Textos.T(ClavesTexto.FichaGastoUnidad), declaraciones: declaraciones);
+                    () => Textos.T(ClavesTexto.FichaGastoPersona), () => Textos.T(ClavesTexto.FichaGastoUnidad), declaraciones: declaraciones, ofertas: ofertas);
             // Precios en revisión (historia 7.2): avisos públicos del lugar de la ficha y de la pregunta, solo para leer
             var revision = aportesLugares == null ? null : new ServicioRevision(new AvisosPublicosAlmacen(cuentas.Almacen), aportesLugares);
             // 4.11: con los aportes que ve la app se decide al enviar si es pionero de verdad y si el tramo confirma

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta 8.4: publicar ofertas</title>
+<style>
+:root{--ac:#2F5BEA;--tx:#13235B;--tx2:#4B5878;--bd:#D3DCF2;--bg:#fff;--av:#8A4A00;--avf:#FFF4E0;--avb:#F0C36D;--of:#13235B}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#F3F5FB;color:var(--tx)}
+h1{font-size:22px;margin:0 0 4px}p.s{color:var(--tx2);margin:0 0 20px;max-width:760px}
+h2{font-size:17px;margin:28px 0 4px}.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.fig{width:260px}.fig small{display:block;margin-top:6px;color:var(--tx2);font-size:12px}
+.tel{width:260px;height:520px;background:var(--bg);border-radius:22px;border:6px solid #222;position:relative;overflow:hidden;font-size:12px}
+.map{height:100%;background:#E4EAF8;position:relative}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:12px;box-shadow:0 -4px 14px #0003}
+.sheet.alta{top:60px}.grip{width:36px;height:4px;background:#ccc;border-radius:2px;margin:0 auto 8px}
+.t{font-weight:700;font-size:15px}.m{color:var(--tx2)}
+.fila{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)}
+.btn{display:block;text-align:center;border:1.5px solid var(--ac);color:var(--ac);border-radius:10px;padding:9px;margin:8px 0;font-weight:600}
+.btn.p{background:var(--ac);color:#fff}
+.of{background:#FFF6DB;border:1px solid #C99300;border-radius:10px;padding:8px;margin:6px 0}
+.of b{color:var(--of)}.of a{color:var(--ac);font-size:11px;text-decoration:underline;display:block;margin-top:4px}
+.mk{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%)}
+.mk .c{width:42px;height:42px;border-radius:12px;border:2.5px solid #fff;background:#2F5BEA;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 1px 3px #0004}
+.mk.h .c{background:#D6740F}.mk.o .c{background:#1F9D6B}
+.mk .c svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mk .p{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #fff;margin-top:-1px}
+.mk.s{opacity:.7}.mk.s .c{width:32px;height:32px;border-radius:8px;border-width:2px}.mk.s .c svg{width:17px;height:17px}
+.eu{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;background:#FFC93C;color:#13235B;border:2px solid #fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pc{position:absolute;top:-7px;left:-7px;width:18px;height:18px;border-radius:50%;background:#D6334A;color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.cam{border:1px solid var(--bd);border-radius:8px;padding:7px;margin:5px 0;color:var(--tx2)}
+.cam.er{border-color:#C42A40}.er-t{color:#C42A40;font-size:11px}
+.rec{background:var(--avf);border:1px solid var(--avb);color:var(--av);border-radius:8px;padding:6px;margin:6px 0;font-size:11px}
+.opc{background:#fff;border-radius:12px;padding:12px;margin-top:6px;max-width:820px}
+.tag{display:inline-block;background:var(--ac);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;margin-right:6px}
+</style></head><body>
+<h1>Historia 8.4 · Publicar ofertas</h1>
+<p class="s">Primero lo que ve el cliente (igual en las tres opciones). Después las tres formas de que el dueño publique y borre ofertas. Cada oferta lleva texto, precio opcional y fecha de fin.</p>
+
+<h2>Lo que ve el cliente</h2>
+<div class="row">
+ <div class="fig"><div class="tel"><div class="map">
+  <div class="mk h" style="left:70px;top:90px"><div class="c"><svg viewBox="0 0 24 24"><path d="M5 4h14l-2 16H7z"/><path d="M6 9h12"/></svg><div class="pc">%</div><div class="eu">€</div></div><div class="p"></div></div><div class="mk s" style="left:160px;top:150px"><div class="c"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></div><div class="p"></div></div><div class="mk " style="left:100px;top:230px"><div class="c"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><div class="eu">€</div></div><div class="p"></div></div><div class="mk o" style="left:180px;top:300px"><div class="c"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><div class="eu">€</div></div><div class="p"></div></div>
+ </div></div><small>Marcadores reales de la app (42 dp, color por tipo, € amarillo arriba a la derecha, sin precio más pequeño y atenuado). El «%» va arriba a la izquierda porque la derecha ya la ocupa el €: rojo, 18 dp, borde blanco como el €. TalkBack: «…, con oferta».</small></div>
+ <div class="fig"><div class="tel"><div class="map"><div class="sheet" style="top:70px">
+  <div class="grip"></div><div class="t">Bar La Gaviota</div><div class="m">Bar · Calle Ancha 10</div>
+  <div class="fila"><span>Caña</span><b>1,80 €</b></div><div class="fila"><span>Tapa</span><b>2,50 €</b></div>
+  <div class="t" style="margin-top:10px">Ofertas</div>
+  <div class="of"><b>2x1 en cañas</b><br>Por 9,90 € · Hasta el 30/11<a>¿Ya no está vigente?</a></div>
+  <div class="of"><b>Tapa gratis con el menú</b><br>Hasta el 05/12<a>¿Ya no está vigente?</a></div>
+ </div></div></div><small>Bloque «Ofertas» bajo las acciones de la ficha. «¿Ya no está vigente?» solo para clientes: a los 3 avisos la oferta desaparece.</small></div>
+</div>
+
+<h2><span class="tag">A</span>Botón «Publicar oferta» en la ficha (recomendada)</h2>
+<p class="s">Junto a «Editar precios», solo en un local propio verificado. Abre una hoja con el formulario y debajo tus ofertas con «Borrar».</p>
+<div class="row">
+ <div class="fig"><div class="tel"><div class="map"><div class="sheet" style="top:70px">
+  <div class="grip"></div><div class="t">Bar La Gaviota</div><div class="m">Tu local · verificado</div>
+  <div class="btn">Editar precios</div><div class="btn p">Publicar oferta</div>
+  <div class="t" style="margin-top:6px">Ofertas</div><div class="of"><b>2x1 en cañas</b><br>Hasta el 30/11</div>
+ </div></div></div><small>1 · Ficha del dueño</small></div>
+ <div class="fig"><div class="tel"><div class="map"><div class="sheet alta"><div class="grip"></div>
+  <div class="t">Publicar oferta</div>
+  <div class="cam">Texto (5–120)<br><span style="color:var(--tx)">2x1 en cañas</span></div>
+  <div class="cam">Precio (opcional) · 9,90 €</div>
+  <div class="cam er">Fin · 30/11/2026</div><div class="er-t">La fecha de fin no puede ser pasada</div>
+  <div class="btn p">Publicar</div>
+  <div class="t">Mis ofertas</div>
+  <div class="fila"><span>Tapa gratis con el menú</span><a style="color:#C42A40">Borrar</a></div>
+ </div></div></div><small>2 · Hoja: formulario, errores junto al campo y lista con «Borrar»</small></div>
+</div>
+<div class="opc">La lista con «Borrar» se puede reutilizar tal cual en el panel de la 8.5. Un botón más en la ficha.</div>
+
+<h2><span class="tag">B</span>Sección «Ofertas» dentro de «Editar precios»</h2>
+<div class="row">
+ <div class="fig"><div class="tel"><div class="map"><div class="sheet alta"><div class="grip"></div>
+  <div class="t">Editar precios</div>
+  <div class="fila"><span>Caña</span><b>1,80 €</b></div><div class="fila"><span>Tapa</span><b>2,50 €</b></div>
+  <div class="fila"><span>Menú del día</span><b>11 €</b></div><div class="m" style="padding:6px 0">… (la lista sigue)</div>
+  <div class="t">Ofertas</div>
+  <div class="fila"><span>2x1 en cañas</span><a style="color:#C42A40">Borrar</a></div>
+  <div class="btn">+ Nueva oferta</div>
+ </div></div></div><small>Todo en una pantalla; hay que bajar mucho para llegar a las ofertas.</small></div>
+</div>
+
+<h2><span class="tag">C</span>Solo formulario ahora, la lista en la 8.5</h2>
+<div class="row">
+ <div class="fig"><div class="tel"><div class="map"><div class="sheet" style="top:70px"><div class="grip"></div>
+  <div class="t">Bar La Gaviota</div><div class="btn">Editar precios</div><div class="btn p">Publicar oferta</div>
+ </div></div></div><small>Mismo botón que A, pero la hoja solo trae el formulario. No se puede borrar una oferta hasta la 8.5.</small></div>
+</div>
+</body></html>

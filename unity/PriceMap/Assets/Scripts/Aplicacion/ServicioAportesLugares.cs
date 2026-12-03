@@ -17,6 +17,7 @@ namespace PriceMap.Aplicacion
         readonly IAportesPublicos aportes;
         readonly ICatalogoConceptos catalogo;
         readonly ServicioDeclaraciones declaraciones;
+        readonly ServicioOfertas ofertas;
         readonly ServicioLugares servicioLugares;
         readonly Func<string> nombreGasto, unidadGasto;
         readonly Func<DateTime> reloj;
@@ -38,11 +39,14 @@ namespace PriceMap.Aplicacion
         /// Historia 8.3: lo que declara el negocio. Se escucha en los mismos lugares que los aportes y se mezcla antes que ellos
         /// (con el mismo gancho de <see cref="ServicioLugares.UsarAportes"/>); sus cambios también salen por <see cref="Cambiado"/>.
         /// </param>
+        /// <param name="ofertas">Historia 8.4: las ofertas del negocio, que se escuchan en los mismos lugares (sus cambios salen por <see cref="Cambiado"/>).</param>
         public ServicioAportesLugares(IAportesPublicos aportes, ServicioLugares lugares = null, ICatalogoConceptos catalogo = null,
             Func<string> nombreGasto = null, Func<string> unidadGasto = null, Func<DateTime> reloj = null,
-            ServicioDeclaraciones declaraciones = null)
+            ServicioDeclaraciones declaraciones = null, ServicioOfertas ofertas = null)
         {
             this.declaraciones = declaraciones;
+            this.ofertas = ofertas;
+            if (ofertas != null) ofertas.Cambiado += id => Cambiado?.Invoke(id);
             servicioLugares = lugares;
             if (declaraciones != null) declaraciones.Cambiado += id => Cambiado?.Invoke(id);
             this.aportes = aportes ?? throw new ArgumentNullException(nameof(aportes));
@@ -136,6 +140,9 @@ namespace PriceMap.Aplicacion
             // Los mismos lugares, también para lo declarado, salvo los públicos (parques…): nunca tienen declaraciones (8.3)
             if (declaraciones != null)
                 declaraciones.Fijar(servicioLugares == null ? deseados : deseados.FindAll(id => servicioLugares.Buscar(id)?.Publico != true), tiempo);
+            // Las ofertas, en los mismos lugares que lo declarado (8.4)
+            if (ofertas != null)
+                ofertas.Fijar(servicioLugares == null ? deseados : deseados.FindAll(id => servicioLugares.Buscar(id)?.Publico != true), tiempo);
             return true;
         }
 
@@ -182,6 +189,7 @@ namespace PriceMap.Aplicacion
         {
             Revisiones?.Parar();
             declaraciones?.Parar();
+            ofertas?.Parar();
             var ids = new List<string>(escuchas.Keys);
             foreach (var id in ids)
             {

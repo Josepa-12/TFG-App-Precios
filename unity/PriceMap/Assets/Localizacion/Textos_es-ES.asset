@@ -3030,6 +3030,110 @@ MonoBehaviour:
       desde la lista"
     m_Metadata:
       m_Items: []
+  - m_Id: 5822348392390660
+    m_Localized: "Ofertas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390661
+    m_Localized: "Por {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390662
+    m_Localized: "Hasta el {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390663
+    m_Localized: "\xBFYa no est\xE1 vigente?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390664
+    m_Localized: "con oferta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390665
+    m_Localized: "Ofertas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390666
+    m_Localized: "A\xFAn no has publicado ninguna oferta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390667
+    m_Localized: "+ Nueva oferta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390668
+    m_Localized: "Borrar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390669
+    m_Localized: "Nueva oferta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390670
+    m_Localized: "Oferta (por ejemplo, 2x1 en ca\xF1as)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390671
+    m_Localized: "Precio en \u20AC (opcional)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390672
+    m_Localized: "Termina el"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390673
+    m_Localized: "Publicar oferta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390674
+    m_Localized: "Escribe al menos 5 letras."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390675
+    m_Localized: "M\xE1ximo 120 letras."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390676
+    m_Localized: "La fecha de fin no puede ser anterior a hoy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390677
+    m_Localized: "Como mucho, 90 d\xEDas desde hoy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390678
+    m_Localized: "Ya tienes 3 ofertas vigentes. Borra una para publicar otra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390679
+    m_Localized: "Oferta publicada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390680
+    m_Localized: "Oferta guardada: se publicar\xE1 al volver la conexi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390681
+    m_Localized: "Oferta borrada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390682
+    m_Localized: "No se pudo completar. Int\xE9ntalo de nuevo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390683
+    m_Localized: "No se pudo publicar la oferta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390684
+    m_Localized: "Cargando tus ofertas\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390685
+    m_Localized: "No se pudieron cargar tus ofertas."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

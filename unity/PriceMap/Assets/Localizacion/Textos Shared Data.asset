@@ -2987,6 +2987,110 @@ MonoBehaviour:
     m_Key: precios.editor.viejoSinBorrar
     m_Metadata:
       m_Items: []
+  - m_Id: 5822348392390660
+    m_Key: oferta.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390661
+    m_Key: oferta.precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390662
+    m_Key: oferta.hasta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390663
+    m_Key: oferta.avisar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390664
+    m_Key: marcador.anuncio.conoferta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390665
+    m_Key: oferta.editor.seccion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390666
+    m_Key: oferta.editor.sinOfertas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390667
+    m_Key: oferta.editor.nueva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390668
+    m_Key: oferta.editor.borrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390669
+    m_Key: oferta.editor.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390670
+    m_Key: oferta.editor.texto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390671
+    m_Key: oferta.editor.precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390672
+    m_Key: oferta.editor.fin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390673
+    m_Key: oferta.editor.publicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390674
+    m_Key: oferta.editor.errorTextoCorto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390675
+    m_Key: oferta.editor.errorTextoLargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390676
+    m_Key: oferta.editor.errorFinPasado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390677
+    m_Key: oferta.editor.errorFinLejano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390678
+    m_Key: oferta.editor.tope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390679
+    m_Key: oferta.editor.publicada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390680
+    m_Key: oferta.editor.publicadaCola
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390681
+    m_Key: oferta.editor.borrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390682
+    m_Key: oferta.editor.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390683
+    m_Key: oferta.editor.rechazada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390684
+    m_Key: oferta.editor.cargando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390685
+    m_Key: oferta.editor.noCargado
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

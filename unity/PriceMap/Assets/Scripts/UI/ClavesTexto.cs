@@ -1021,6 +1021,33 @@ namespace PriceMap.UI
         public const string EditorBorrado = "precios.editor.borrado";
         public const string EditorError = "precios.editor.error";
         public const string EditorSinPermiso = "precios.editor.sinPermiso";
+        // Ofertas (historia 8.4)
+        public const string OfertaTitulo = "oferta.titulo";
+        public const string OfertaPrecio = "oferta.precio";
+        public const string OfertaHasta = "oferta.hasta";
+        public const string OfertaAvisar = "oferta.avisar";
+        public const string MarcadorConOferta = "marcador.anuncio.conoferta";
+        public const string OfertaEditorSeccion = "oferta.editor.seccion";
+        public const string OfertaEditorSinOfertas = "oferta.editor.sinOfertas";
+        public const string OfertaEditorNueva = "oferta.editor.nueva";
+        public const string OfertaEditorBorrar = "oferta.editor.borrar";
+        public const string OfertaEditorTitulo = "oferta.editor.titulo";
+        public const string OfertaEditorTexto = "oferta.editor.texto";
+        public const string OfertaEditorPrecio = "oferta.editor.precio";
+        public const string OfertaEditorFin = "oferta.editor.fin";
+        public const string OfertaEditorPublicar = "oferta.editor.publicar";
+        public const string OfertaErrorTextoCorto = "oferta.editor.errorTextoCorto";
+        public const string OfertaErrorTextoLargo = "oferta.editor.errorTextoLargo";
+        public const string OfertaErrorFinPasado = "oferta.editor.errorFinPasado";
+        public const string OfertaErrorFinLejano = "oferta.editor.errorFinLejano";
+        public const string OfertaEditorTope = "oferta.editor.tope";
+        public const string OfertaEditorPublicada = "oferta.editor.publicada";
+        public const string OfertaEditorPublicadaCola = "oferta.editor.publicadaCola";
+        public const string OfertaEditorBorrada = "oferta.editor.borrada";
+        public const string OfertaEditorError = "oferta.editor.error";
+        public const string OfertaEditorRechazada = "oferta.editor.rechazada";
+        public const string OfertaEditorCargando = "oferta.editor.cargando";
+        public const string OfertaEditorNoCargado = "oferta.editor.noCargado";
 
         public static readonly string[] Todas =
         {
@@ -1127,6 +1154,7 @@ namespace PriceMap.UI
             RevisionEtiqueta, RevisionExplicacion, RevisionCierre, RevisionAnuncio, RevisionSigue, RevisionOtro,
             VigilanciaBoton, VigilanciaBotonSinPrecio, VigilanciaActivo, VigilanciaDesactivado, VigilanciaLimite, VigilanciaError, VigilanciaNotificacionCambio, VigilanciaNotificacionNuevo, VigilanciaNotificacionTexto, VigilanciaSinPermiso, VigilanciaSinPermisoNuevo, VigilanciaSinPermisoVarios, VigilanciaTitulo, VigilanciaSiCambia, VigilanciaCuandoTenga, VigilanciaDesactivar, VigilanciaAnuncioDesactivar, VigilanciaPunto,
             PreciosEditar, EditorTitulo, EditorCerrar, EditorVolver, EditorDeclarar, EditorEditar, EditorAnadir, EditorSinConceptos, EditorEstadoWeb, EditorEstadoDeclarado, EditorEstadoSinPrecio, EditorConceptoWeb, EditorConceptoNuevo, EditorConceptoDeclarado, EditorNombre, EditorForma, EditorFormaFijo, EditorFormaDesde, EditorFormaRango, EditorFormaConsultar, EditorImporte, EditorMinimo, EditorMaximo, EditorUnidad, EditorVariantes, EditorAnadirVariante, EditorGuardar, EditorGuardarVariante, EditorQuitarVariante, EditorBorrar, EditorBorrarPregunta, EditorBorrarTexto, EditorBorrarConfirmar, EditorCancelar, EditorVarianteNueva, EditorVarianteTitulo, EditorCuando, EditorHorario, EditorDias, EditorCliente, EditorDesde, EditorHasta, EditorHoraMas, EditorHoraMenos, EditorHorasCruza, EditorHorasMismoDia, EditorDiasTitulo, EditorClienteCampo, EditorErrorNombreCorto, EditorErrorNombreLargo, EditorErrorNombreRepetido, EditorErrorUnidad, EditorErrorImporteNoValido, EditorErrorImporteCero, EditorErrorImporteAlto, EditorErrorRango, EditorErrorHoras, EditorErrorDias, EditorErrorCliente, EditorErrorClienteLargo, EditorErrorTope, EditorGuardado, EditorGuardadoCola, EditorCargando, EditorNoCargado, EditorReintentar, EditorRechazado, EditorViejoSinBorrar, EditorBorrado, EditorError, EditorSinPermiso,
+            OfertaTitulo, OfertaPrecio, OfertaHasta, OfertaAvisar, MarcadorConOferta, OfertaEditorSeccion, OfertaEditorSinOfertas, OfertaEditorNueva, OfertaEditorBorrar, OfertaEditorTitulo, OfertaEditorTexto, OfertaEditorPrecio, OfertaEditorFin, OfertaEditorPublicar, OfertaErrorTextoCorto, OfertaErrorTextoLargo, OfertaErrorFinPasado, OfertaErrorFinLejano, OfertaEditorTope, OfertaEditorPublicada, OfertaEditorPublicadaCola, OfertaEditorBorrada, OfertaEditorError, OfertaEditorRechazada, OfertaEditorCargando, OfertaEditorNoCargado,
         };
     }
 }

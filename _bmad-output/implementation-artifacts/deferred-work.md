@@ -558,3 +558,13 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-3-declarar-mis-precios-y-variantes.md`
   summary: Endurecer las declaraciones: tope de conceptos por local, reglas que prohíban claves que no corresponden al tipo de condición y ids de variante repetidos, y que `conceptoId` sea el slug del nombre; texto localizado para las iniciales de los días y «24:00».
   evidence: Revisión de la 8.3 (03/12): solo escribe el dueño verificado; riesgo bajo.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-4-publicar-ofertas.md`
+  summary: Un solo cliente puede quitar una oferta avisando tres días distintos (los avisos públicos no llevan autor).
+  evidence: `ReglaOferta.Caducadas` cuenta avisos y la copia privada es una por usuario y día; sin uid público no se distingue. Decidir si se acepta o se pesa por reputación antes de publicar.
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-4-publicar-ofertas.md`
+  summary: Las ofertas de un local no se borran al borrar la cuenta del dueño o su alta.
+  evidence: `DocumentosDe`/`ServicioAltas.Documentos` solo incluyen `lugares/<id>`; `lugares/<id>/ofertas/*` queda público sin dueño verificado que pueda borrarlo (igual que las declaraciones de la 8.3).
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-4-publicar-ofertas.md`
+  summary: Comprobar en el móvil que el «%» sale en marcadores de altas creadas con la oferta ya cargada.
+  evidence: `PonerOfertaMarcador` solo se llama desde `AlCambiarAportes`; los marcadores persisten, así que probablemente no pasa, pero no se ha demostrado.

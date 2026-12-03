@@ -82,7 +82,19 @@ namespace PriceMap.UI
         public void TocarNegocio() { if (NegocioVisible) PedirReclamar?.Invoke(); }
         /// <summary>La bandera está a la vista: un lugar (no un punto libre) y avisos disponibles.</summary>
         public bool AvisarVisible => Lugar != null && AvisosDisponibles != null && AvisosDisponibles();
-        public void RefrescarAviso() => BotonAvisar.style.display = AvisarVisible ? DisplayStyle.Flex : DisplayStyle.None;
+        public void RefrescarAviso()
+        {
+            BotonAvisar.style.display = AvisarVisible ? DisplayStyle.Flex : DisplayStyle.None;
+            Ofertas?.PonerPuedeAvisar(AvisarVisible); // 8.4: «¿Ya no está vigente?» sigue a la bandera
+        }
+        /// <summary>
+        /// Historia 8.4: las ofertas vigentes de un lugar por su id (<see cref="Aplicacion.ServicioOfertas.Vigentes"/>); null: ninguna.
+        /// </summary>
+        public Func<string, IReadOnlyList<Oferta>> OfertasDe { get; set; }
+        /// <summary>Bloque «Ofertas» de la ficha abierta; null si el lugar no tiene ninguna vigente.</summary>
+        public BloqueOfertas Ofertas { get; private set; }
+        /// <summary>Se pulsó «¿Ya no está vigente?» en una oferta.</summary>
+        public event Action<Oferta> PedirAvisarOferta;
         // «Avísame si cambia» (historia 7.3, maqueta B): botón bajo las acciones, solo con un lugar con precios posibles y un
         // servicio de vigilancia para la sesión (sin cuenta sí sale: pedirá cuenta; con cuenta de negocio no)
         Aplicacion.ServicioVigilancia vigilancia;
@@ -416,6 +428,15 @@ namespace PriceMap.UI
             areas.Clear();
             filas.Clear();
             SinPrecio = null;
+            Ofertas = null;
+
+            // Ofertas vigentes (8.4), lo primero bajo las acciones; un lugar público no las tiene
+            var vigentes = lugar.Publico ? null : OfertasDe?.Invoke(lugar.Id);
+            if (vigentes != null && vigentes.Count > 0)
+            {
+                Ofertas = new BloqueOfertas(vigentes, textos, o => PedirAvisarOferta?.Invoke(o), AvisarVisible);
+                Contenido.Add(Ofertas);
+            }
 
             // La vigente depende de la hora del móvil: "ahora" llega en UTC desde el Arranque (AD-12)
             var horaLocal = ahora.ToLocalTime();
@@ -607,7 +628,8 @@ namespace PriceMap.UI
             if (EstadoNegocio.style.display != DisplayStyle.None) r.Add((EstadoNegocio, EstadoNegocio.Texto.text));
             foreach (var hijo in Contenido.Children())
             {
-                if (hijo is FilaConcepto fila)
+                if (hijo is BloqueOfertas bloque) foreach (var par in bloque.TextosTalkBack) r.Add((par.elemento, par.texto));
+                else if (hijo is FilaConcepto fila)
                 {
                     r.Add((fila, fila.Anuncio));
                     foreach (var v in fila.Variantes) r.Add((v, v.Anuncio));
