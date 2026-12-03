@@ -2,7 +2,7 @@
 title: 'Historia 9.1: montar un plan de tarde'
 type: 'feature'
 created: '2026-11-18'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -62,7 +62,7 @@ context:
 
 ## Code Map
 
-- Nuevos: `Dominio/Plan.cs`, `Dominio/Parada.cs`, `Dominio/ReglaPlan.cs` (añadir, mover, límites, repetido, punto cercano), `Aplicacion/IPlan.cs`, `Aplicacion/ServicioPlan.cs` (`cuentas.Plan`, como `ServicioAjustesNube`/`ServicioFavoritos`), `Adaptadores/Firebase/PlanFirestore.cs`, `UI/TarjetaPlan.cs`, `UI/BotonPlan.cs` (hereda de `BotonRedondo`), parcial `UI/PantallaMapaPlan.cs`.
+- (Reconciliado el 03/12/2026: se añadieron `BotonAnadirPlan`, `IconoPlan` y `PantallaMapaRecorrido`/9.3 amplió el chip.) Nuevos: `Dominio/Plan.cs`, `Dominio/Parada.cs`, `Dominio/ReglaPlan.cs` (añadir, mover, límites, repetido, punto cercano), `Aplicacion/IPlan.cs`, `Aplicacion/ServicioPlan.cs` (`cuentas.Plan`, como `ServicioAjustesNube`/`ServicioFavoritos`), `Adaptadores/Firebase/PlanFirestore.cs`, `UI/TarjetaPlan.cs`, `UI/BotonPlan.cs` (hereda de `BotonRedondo`), parcial `UI/PantallaMapaPlan.cs`.
 - `UI/FilaAcciones.cs` y `UI/FichaLugar.cs` (botón "Añadir al plan", también en punto libre), `UI/CapaMarcadores.cs` (números), `UI/PantallaMapa.cs`, `PantallaMapa.uxml/.uss` (hueco `hueco-plan`), textos `plan.*` en `Textos_es-ES.asset` y `ClavesTexto`.
 - `firebase/firestore.rules`: función `planValido(datos)` llamada desde la creación y la actualización de `usuarios/<uid>`. `personas` entero 1–20; `paradas` lista con `size() <= 8`; sin bucles en las reglas: comprobar cada posición 0–7 con `paradaValida(p)` guardada con `size()`. Cada parada, o `lugarId`+`conceptos`, o `id`+`nombre`+`lat`+`lon`(+`direccion`), con claves exactas y tamaños acotados. Negocio: `!('plan' in datos)`. Pruebas en `firebase/pruebas/plan.test.js`.
 - Tests: `PruebasPlan.cs` (regla y servicio), `PruebasPlanEnPanel.cs` (tarjeta, botón, ficha, TalkBack).

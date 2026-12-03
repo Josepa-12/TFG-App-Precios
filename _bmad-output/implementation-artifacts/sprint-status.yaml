@@ -109,10 +109,10 @@ development_status:
   8-5-mi-panel-de-negocio: review
   epic-8-retrospective: done
 
-  epic-9: in-progress
-  9-1-montar-un-plan-de-tarde: review
-  9-2-gasto-estimado-del-plan: review
-  9-3-recorrer-el-plan-parada-a-parada: review
+  epic-9: done
+  9-1-montar-un-plan-de-tarde: done
+  9-2-gasto-estimado-del-plan: done
+  9-3-recorrer-el-plan-parada-a-parada: done
   epic-9-retrospective: done
 action_items:
   - id: "epic-5-retro-item-1-pasar-la-revisión-de-código-de-bmad-a-la"
@@ -298,14 +298,14 @@ action_items:
       un punto, TalkBack y un recorrido de dos paradas reales cerrando la app entre
       ellas"
     owner: "Usuario"
-    status: open
+    status: open  # aceptado como límite conocido el 03/12 (anotado en la memoria del TFG)
     ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
   - id: "epic-9-retro-item-28-reconciliar-el-texto-congelado-de-spec-9"
     epic: 9
     action: "Reconciliar el texto congelado de spec-9-3 (y notas de 9-1 y 9-2) con
       su Change Log; aplicar solo con el visto bueno del usuario"
     owner: "Claude propone, usuario aprueba"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
   - id: "epic-9-retro-item-29-al-cerrar-una-captura-completa-leer-toda"
     epic: 9
@@ -319,13 +319,13 @@ action_items:
     action: "Incluir PruebasFiltro y Plan_|Recorrido_ en el filtro de la épica y rehacer
       PruebasFiltro BajoElVelo sin posiciones absolutas"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
   - id: "epic-9-retro-item-31-revisar-las-historias-9-1-9-2-y-9-3-y-pa"
     epic: 9
     action: "Revisar las historias 9.1, 9.2 y 9.3 y pasarlas a done"
     owner: "Usuario"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
   - id: "epic-9-retro-item-32-recomendar-modelo-y-esfuerzo-al-abrir-ca"
     epic: 9
@@ -338,11 +338,11 @@ action_items:
     action: "Decidir si la medida 50px del botón del editor de precios se queda o
       pasa a token"
     owner: "Usuario / Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
   - id: "epic-9-retro-item-34-escribir-en-docs-memoria-tfg-md-los-lími"
     epic: 9
     action: "Escribir en docs/memoria-tfg.md los límites de validez de la épica 9"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"

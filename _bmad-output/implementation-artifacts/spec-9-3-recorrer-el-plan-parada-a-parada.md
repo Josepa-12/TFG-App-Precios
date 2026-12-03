@@ -2,7 +2,7 @@
 title: 'Historia 9.3: recorrer el plan parada a parada'
 type: 'feature'
 created: '2026-11-18'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -17,13 +17,13 @@ context:
 
 **Problem:** Con el plan hecho, hay que buscar cada parada a mano (FR56).
 
-**Approach:** "Empezar ruta" en la tarjeta del plan inicia la navegación (2.7) a la primera parada. Al terminar cada una (llegada o "Terminar"), se ofrece la siguiente. Cada parada con precios crea su visita como cualquier ruta (4.2), porque usa el mismo `ServicioNavegacion`.
+**Approach:** "Empezar ruta" en la tarjeta del plan inicia la navegación (2.7) a la primera parada. Al terminar cada una ("Finalizar ruta", 2.9), el plan queda en pausa con un toast; para seguir se toca el chip del plan y «Continuar plan» (reconciliado el 03/12/2026 con el Change Log). Cada parada con precios crea su visita como cualquier ruta (4.2), porque usa el mismo `ServicioNavegacion`.
 
 ## Boundaries & Constraints
 
 **Always:**
 - **Estado del recorrido** (`RecorridoPlan`, Aplicación): parada actual y hechas; en `IPreferencias` para retomar si se cierra la app ("Continuar el plan: parada 2 de 4").
-- **Entre paradas:** tarjeta "Parada 1 hecha" con "Ir a la siguiente: <nombre>" (botón principal, abre su ruta) y "Terminar el plan". Sin pulsar nada se queda ahí (no arranca sola la siguiente).
+- **Entre paradas:** sin tarjeta propia. Toast «Parada 1 hecha» y pausa; en la tarjeta del plan, «Continuar plan» (botón principal con el nombre de la siguiente, abre «Cómo llegar») y «Terminar el plan». Nunca arranca sola la siguiente.
 - **Saltar:** "Saltar esta parada" en la tarjeta del plan durante el recorrido.
 - **Fin:** tras la última, "¡Plan terminado!"; el plan se conserva (el usuario lo vacía si quiere).
 - **Modo de viaje:** el de la fila de acciones (2.6) para todo el recorrido; cambiable entre paradas.
@@ -38,11 +38,11 @@ context:
 | Scenario | Input / State | Expected Output / Behavior |
 |----------|--------------|---------------------------|
 | Empezar | Plan de 3 paradas | Navegación a la 1 |
-| Llegar | "Has llegado" y terminar | Tarjeta "Parada 1 hecha · Ir a la siguiente: Bar Pepe" |
-| Siguiente | Toque | Navegación a la 2 |
+| Llegar | "Has llegado" y «Finalizar ruta» | Toast «Parada 1 hecha»; el chip pasa a «Plan · parada 2 de 3» |
+| Siguiente | «Continuar plan» en la tarjeta | «Cómo llegar» a la 2 |
 | Saltar | "Saltar esta parada" en la 2 | Navegación a la 3 |
 | Última | Termina la 3 | "¡Plan terminado!" |
-| Cerrar app | Cerrada entre paradas | Al abrir: "Continuar el plan: parada 2 de 3" |
+| Cerrar app | Cerrada entre paradas | Al abrir: toast «Continuar el plan: parada 2 de 3» que abre la tarjeta |
 | Visita | Parada con precios, restante ≤ 5 min | Visita creada |
 | Punto sin precio | Parada sin plantilla de precio | Sin visita |
 | Sin conexión | Abrir plan | Último total y ruta aproximada |
@@ -51,7 +51,7 @@ context:
 
 ## Code Map
 
-- Nuevos: `Aplicacion/RecorridoPlan.cs`, `UI/TarjetaEntreParadas.cs`.
+- Nuevos: `Aplicacion/RecorridoPlan.cs`, `UI/PantallaMapaRecorrido.cs`, `UI/HojaPlanTerminado.cs` (sin `TarjetaEntreParadas`).
 - `Aplicacion/ServicioPlan.cs`, `ServicioNavegacion.cs` (`RutaTerminada`), `ServicioVisitas.cs` (sin cambios; prueba de integración).
 - `UI/TarjetaPlan.cs` ("Empezar ruta", "Saltar"), `UI/TarjetaLlegada.cs` (2.9).
 - Tests: `PruebasRecorridoPlan.cs`.

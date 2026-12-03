@@ -324,32 +324,36 @@ namespace PriceMap.Tests.EditMode
             // Solo la explicación del permiso de ubicación (historia 1.7, modal), el perfil (3.5), la cuenta (3.3), el tipo de
             // cuenta (3.4) y la bienvenida (3.1) van encima: tapan la píldora
             var explicacion = arbol.Q("hueco-explicacion");
-            Assert.AreEqual(raiz.childCount - 6, raiz.IndexOf(explicacion), "La explicación de la ubicación, encima de todo lo demás.");
-            Assert.AreEqual(raiz.childCount - 5, raiz.IndexOf(arbol.Q("hueco-perfil")), "El perfil, debajo de la cuenta.");
-            Assert.AreEqual(raiz.childCount - 4, raiz.IndexOf(arbol.Q("hueco-cuenta")), "La cuenta, debajo del tipo de cuenta.");
-            Assert.AreEqual(raiz.childCount - 3, raiz.IndexOf(arbol.Q("hueco-tipo-cuenta")), "El tipo de cuenta, solo debajo de la bienvenida.");
-            Assert.AreEqual(raiz.childCount - 2, raiz.IndexOf(arbol.Q("hueco-bienvenida")), "La bienvenida, debajo de las preguntas.");
-            Assert.AreEqual(raiz.childCount - 1, raiz.IndexOf(arbol.Q("hueco-preguntas")), "Las preguntas (4.3b) son lo último, encima de todo.");
-            // La ficha del lugar (historia 1.8) va encima de la píldora: con ella abierta, su velo tapa también el filtro;
-            // cerrada no se ve (display: none) y no tapa nada
+            // Orden de capas de abajo arriba, comprobado de forma relativa: añadir un hueco nuevo no obliga a tocar esta prueba
             var ficha = arbol.Q("hueco-ficha");
-            // El buscador (historia 2.2) va entre la ficha y la explicación: desplegado tapa los controles; con la
-            // ficha abierta la cápsula se oculta, así que nunca queda encima de ella
             var buscador = arbol.Q("hueco-buscador");
-            Assert.AreEqual(raiz.childCount - 13, raiz.IndexOf(buscador), "El buscador va debajo de la hoja de avisar.");
-            Assert.AreEqual(raiz.childCount - 12, raiz.IndexOf(arbol.Q("hueco-avisar")), "La hoja de avisar (7.1) va justo encima del buscador y debajo de los avisos breves.");
-            Assert.AreEqual(raiz.childCount - 10, raiz.IndexOf(arbol.Q("hueco-negocio")));
-            Assert.AreEqual(raiz.childCount - 9, raiz.IndexOf(arbol.Q("hueco-editar-precios")));
-            Assert.AreEqual(raiz.childCount - 8, raiz.IndexOf(arbol.Q("hueco-plan")), "El plan (9.1) va encima del editor de precios y debajo de los avisos breves.");
-            Assert.AreEqual(raiz.childCount - 11, raiz.IndexOf(arbol.Q("hueco-alta")));
             var avisos = arbol.Q("zona-segura-toast");
-            Assert.AreEqual(raiz.childCount - 7, raiz.IndexOf(avisos), "Entre los dos, los avisos breves, que no recogen toques.");
-            Assert.AreEqual(PickingMode.Ignore, avisos.pickingMode);
-            // «Cómo llegar» (parte 5b), entre los dos: se abre encima de la ficha, que queda tapada
-            Assert.AreEqual(raiz.childCount - 14, raiz.IndexOf(arbol.Q("hueco-como-llegar")), "«Cómo llegar» va justo debajo del buscador.");
-            Assert.AreEqual(raiz.childCount - 15, raiz.IndexOf(ficha), "La ficha va justo debajo de «Cómo llegar».");
+            Assert.AreEqual(PickingMode.Ignore, avisos.pickingMode, "Los avisos breves no recogen toques.");
             Assert.AreEqual(DisplayStyle.None, p.Ficha.style.display.value, "Cerrada, la ficha no tapa la píldora.");
-            Assert.AreEqual(raiz.childCount - 16, raiz.IndexOf(precios), "Nada más va encima de la píldora y el menú.");
+            var capas = new (string nombre, VisualElement capa)[]
+            {
+                ("la píldora y el menú", precios),
+                ("la ficha (1.8)", ficha),
+                ("«Cómo llegar» (5b)", arbol.Q("hueco-como-llegar")),
+                ("el buscador (2.2)", buscador),
+                ("la hoja de avisar (7.1)", arbol.Q("hueco-avisar")),
+                ("el alta (8.2)", arbol.Q("hueco-alta")),
+                ("el negocio (8.1)", arbol.Q("hueco-negocio")),
+                ("el editor de precios (8.3)", arbol.Q("hueco-editar-precios")),
+                ("el plan (9.1)", arbol.Q("hueco-plan")),
+                ("los avisos breves", avisos),
+                ("la explicación de la ubicación (1.7)", explicacion),
+                ("el perfil (3.5)", arbol.Q("hueco-perfil")),
+                ("la cuenta (3.3)", arbol.Q("hueco-cuenta")),
+                ("el tipo de cuenta (3.4)", arbol.Q("hueco-tipo-cuenta")),
+                ("la bienvenida (3.1)", arbol.Q("hueco-bienvenida")),
+                ("las preguntas (4.3b)", arbol.Q("hueco-preguntas")),
+            };
+            for (int i = 0; i < capas.Length; i++)
+                Assert.IsNotNull(capas[i].capa, $"Falta {capas[i].nombre}.");
+            for (int i = 1; i < capas.Length; i++)
+                Assert.Less(raiz.IndexOf(capas[i - 1].capa), raiz.IndexOf(capas[i].capa), $"{capas[i].nombre} va encima de {capas[i - 1].nombre}.");
+            Assert.AreEqual(raiz.childCount - 1, raiz.IndexOf(capas[capas.Length - 1].capa), "Las preguntas (4.3b) son lo último, encima de todo.");
         }
 
         static readonly Dictionary<FiltroPrecios, string> ClaveEsperada = new Dictionary<FiltroPrecios, string>

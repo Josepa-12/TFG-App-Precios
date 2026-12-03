@@ -2,7 +2,7 @@
 title: 'Historia 9.2: gasto estimado del plan'
 type: 'feature'
 created: '2026-11-18'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -54,7 +54,7 @@ context:
 
 ## Open Questions
 
-1. **¿Cómo se sabe que un concepto es "por grupo"?** A) Por su unidad (lista en `ParametrosNegocio`: "pista", "hora de pista", "aparcamiento", "reserva") (recomendado). B) Campo nuevo `porGrupo` en los datos y en las declaraciones.
+1. (Resuelta el 03/12/2026: por la unidad, opción A; ver Change Log.)
 
 ## Code Map
 
