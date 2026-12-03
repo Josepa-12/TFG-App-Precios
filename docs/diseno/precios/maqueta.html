@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editar mis precios · maqueta 8.3</title>
+<style>
+:root{--azul:#2f5de8;--azul-s:#e8f0fe;--tx:#1b2150;--tx2:#5f6670;--bd:#e3e6ea;--ok:#188038;--ok-s:#e6f4ea;--av:#b06000;--av-s:#fef3e0;--rojo:#c5221f;--fondo:#e9ebee;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--fondo);color:var(--tx);padding:24px 16px}
+h1{font-size:20px;margin:0 0 4px}h2.t{font-size:16px;margin:34px 0 4px}
+p.s{color:var(--tx2);margin:0 0 16px;font-size:14px;max-width:700px;line-height:1.45}
+.fila{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.op h3{font-size:14px;margin:0 0 8px}.op small{display:block;color:var(--tx2);font-size:12.5px;max-width:300px;margin-top:8px;line-height:1.4}
+.tel{width:300px;height:560px;background:#cfd8e3;border-radius:22px;position:relative;overflow:hidden;border:6px solid #222}
+.mapa{position:absolute;inset:0;background:linear-gradient(90deg,transparent 48%,#fff 48%,#fff 52%,transparent 52%) 0 0/90px 90px,linear-gradient(0deg,transparent 48%,#fff 48%,#fff 52%,transparent 52%) 0 0/90px 90px,#dfe8d8}
+.hoja{position:absolute;left:0;right:0;bottom:0;top:30px;background:#fff;border-radius:20px 20px 0 0;padding:14px 16px;overflow:hidden}
+.hoja.baja{top:250px}
+.cab{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}.cab b{font-size:17px;display:block}.cab span{font-size:12px;color:var(--tx2)}
+.ic{width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center;font-size:14px;margin-left:4px;flex:none}.ic.r{color:var(--rojo)}
+label{display:block;font-size:12px;font-weight:700;color:var(--tx2);margin:9px 0 4px}
+.campo{height:44px;border:1px solid var(--bd);border-radius:10px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:13.5px;color:var(--tx2)}
+.campo.err{border-color:var(--rojo)}.campo em{font-style:normal;font-size:11.5px;color:var(--tx2)}
+.error{color:var(--rojo);font-size:12px;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{border:1px solid var(--bd);border-radius:8px;padding:7px 10px;font-size:12px}.chip.on{background:var(--azul-s);border-color:var(--azul);color:var(--azul);font-weight:700}
+.b{height:48px;border-radius:12px;display:grid;place-items:center;font-size:14px;font-weight:600;margin-top:10px;border:1px solid var(--bd)}
+.b.p{background:var(--azul);color:#fff;border:0}.b.rj{color:var(--rojo)}
+.cc{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd);font-size:13.5px;min-height:52px}.cc em{font-style:normal;font-weight:700;color:var(--azul)}.cc small{display:block;color:var(--tx2);font-size:11.5px}
+.mini{font-size:12px;color:var(--azul);font-weight:700;border:1px solid var(--azul);border-radius:8px;padding:6px 9px;white-space:nowrap}
+.mini.ok{color:var(--ok);border-color:var(--ok)}
+.var{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-top:6px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}.var small{color:var(--tx2);display:block}
+.hora{display:flex;gap:6px}.hora .campo{flex:1;padding:0 6px}
+.step{display:flex;align-items:center;justify-content:space-between;width:100%}.step i{font-style:normal;width:30px;height:32px;border-radius:8px;background:var(--azul-s);color:var(--azul);display:grid;place-items:center;font-weight:700}.step b{color:var(--tx);font-size:14px}
+.dias{display:flex;gap:4px}.dias div{flex:1;height:40px;border:1px solid var(--bd);border-radius:8px;display:grid;place-items:center;font-size:12px}.dias .on{background:var(--azul-s);border-color:var(--azul);color:var(--azul);font-weight:700}
+.estado{display:flex;gap:8px;align-items:center;background:var(--ok-s);color:var(--ok);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:600;margin:8px 0}
+.acc{display:flex;gap:6px;margin:10px 0}.acc div{flex:1;height:44px;border:1px solid var(--bd);border-radius:12px;display:grid;place-items:center;font-size:12.5px;color:var(--tx2)}
+.acc .ed{background:var(--azul-s);border-color:var(--azul);color:var(--azul);font-weight:700}
+.toast{position:absolute;left:12px;right:12px;bottom:16px;background:#1b2150;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;display:flex;justify-content:space-between}
+.dlg{position:absolute;left:18px;right:18px;top:200px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.3)}.dlg p{font-size:13px;color:var(--tx2);margin:6px 0 0}
+.vel{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.fp{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.fp em{font-style:normal;font-weight:700}.fp small{display:block;color:var(--tx2);font-size:11px}
+</style></head><body>
+<h1>8.3 · Editar mis precios</h1>
+<p class="s">Para el dueño de un local verificado. Se abre con un botón en la ficha, lista los conceptos del local y permite declarar precio (fijo, desde, rango o «a consultar») y variantes por horario, días o tipo de cliente. <b>Una pregunta abierta</b>: cómo se eligen las horas (sección 4, opción A pasos de 30 min o B escribir HH:mm).</p>
+
+<h2 class="t">1 · El botón en la ficha</h2>
+<div class="fila"><div class="op"><h3>Ficha de mi local verificado</h3>
+<div class="tel"><div class="mapa"></div><div class="hoja baja">
+<div class="cab"><div><b>Peluquería Ana</b><span>Peluquería · Calle Ancha 10</span></div><div style="display:flex"><div class="ic">⚑</div><div class="ic r">♥</div><div class="ic">✕</div></div></div>
+<div class="acc"><div>🚗 6 min</div><div>🚶 14 min</div><div class="ed">✎ Editar precios</div></div>
+<div class="fp"><span>Corte de pelo<small>Web · hace 2 meses</small></span><em>10 €</em></div>
+</div></div>
+<small>Solo lo ve el dueño verificado. Con propiedad pendiente no hay botón (la 8.5 lo explicará).</small></div></div>
+
+<h2 class="t">2 · Lista de conceptos y concepto</h2>
+<div class="fila">
+<div class="op"><h3>Lista del editor</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Mis precios</b><span>Peluquería Ana</span></div><div class="ic">✕</div></div>
+<div class="cc"><div>Corte de pelo<small>Web · 10 €</small></div><div class="mini">Declarar mi precio</div></div>
+<div class="cc"><div>Tinte<small>Declarado por ti · 35 €</small></div><div class="mini ok">✓ Editar</div></div>
+<div class="cc"><div>Peinado<small>Sin precio</small></div><div class="mini">Declarar mi precio</div></div>
+<div class="b">＋ Añadir concepto</div>
+</div></div>
+<small>Aparecen los conceptos que ya salen en la ficha (también los de la web). Declarar sobre uno usa su mismo id y manda lo declarado.</small></div>
+
+<div class="op"><h3>Editar un concepto</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Corte de pelo</b><span>Concepto de la web</span></div><div class="ic">✕</div></div>
+<label>Forma del precio</label>
+<div class="chips"><div class="chip on">Fijo</div><div class="chip">Desde</div><div class="chip">Rango</div><div class="chip">A consultar</div></div>
+<label>Importe</label><div class="campo">12,00 € <em>por corte</em></div>
+<label>Unidad</label><div class="campo">por corte</div>
+<label>Variantes</label>
+<div class="var"><div>Con luz · 20:00–24:00<small>24,00 €</small></div><div class="mini">Editar</div></div>
+<div class="b">＋ Añadir variante</div>
+<div class="b p">Guardar</div>
+</div></div>
+<small>Un solo concepto cada vez; «Guardar» publica ese concepto. En «Rango» salen dos importes (mínimo y máximo).</small></div>
+
+<div class="op"><h3>Con errores</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Menú del día</b><span>Concepto nuevo</span></div><div class="ic">✕</div></div>
+<label>Nombre</label><div class="campo err">Me <em>2/60</em></div><div class="error">Escribe al menos 3 letras</div>
+<label>Forma del precio</label>
+<div class="chips"><div class="chip">Fijo</div><div class="chip">Desde</div><div class="chip on">Rango</div><div class="chip">A consultar</div></div>
+<label>Mínimo y máximo</label>
+<div class="hora"><div class="campo err">25,00 €</div><div class="campo err">15,00 €</div></div><div class="error">El máximo tiene que ser mayor que el mínimo</div>
+<label>Importe</label><div class="campo err">0,00 €</div><div class="error">El precio tiene que ser mayor que 0</div>
+<div class="b p">Guardar</div>
+</div></div>
+<small>Errores junto a cada campo y a la vez; no se borra nada.</small></div>
+</div>
+
+<h2 class="t">3 · Variante (horario, días o tipo de cliente)</h2>
+<div class="fila">
+<div class="op"><h3>Horario</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Nueva variante</b><span>Corte de pelo</span></div><div class="ic">✕</div></div>
+<label>Nombre</label><div class="campo">Con luz</div>
+<label>Cuándo se aplica</label>
+<div class="chips"><div class="chip on">Horario</div><div class="chip">Días</div><div class="chip">Tipo de cliente</div></div>
+<label>Precio</label><div class="campo">24,00 €</div>
+<div class="estado" style="background:var(--av-s);color:var(--av)">ⓘ Las horas se eligen abajo (sección 4)</div>
+<div class="b p">Guardar variante</div>
+</div></div>
+<small>Un solo tipo de condición por variante: horario, días de la semana o tipo de cliente.</small></div>
+
+<div class="op"><h3>Días y tipo de cliente</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Nueva variante</b><span>Corte de pelo</span></div><div class="ic">✕</div></div>
+<label>Días de la semana</label>
+<div class="dias"><div class="on">L</div><div class="on">M</div><div class="on">X</div><div class="on">J</div><div class="on">V</div><div>S</div><div>D</div></div>
+<label>Precio</label><div class="campo">9,00 €</div>
+<hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
+<label>Tipo de cliente (otra variante)</label><div class="campo">Jubilados</div>
+<label>Precio</label><div class="campo">8,00 €</div>
+</div></div>
+<small>Los días van en siete botones de 40 dp. El tipo de cliente es texto corto.</small></div>
+</div>
+
+<h2 class="t">4 · Las horas: la pregunta abierta</h2>
+<div class="fila">
+<div class="op"><h3>Opción A: pasos de 30 minutos</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Horario</b><span>Con luz</span></div><div class="ic">✕</div></div>
+<label>Desde</label><div class="campo"><div class="step"><i>−</i><b>20:00</b><i>＋</i></div></div>
+<label>Hasta</label><div class="campo"><div class="step"><i>−</i><b>00:00</b><i>＋</i></div></div>
+<div class="estado" style="background:var(--azul-s);color:var(--azul)">20:00 a 00:00 · puede cruzar la medianoche</div>
+<div class="b p">Guardar variante</div>
+</div></div>
+<small>Sin teclado: − y ＋ de 30 min y un toque largo acelera. Los botones miden 48 dp. Fácil con TalkBack (ajustable).</small></div>
+
+<div class="op"><h3>Opción B: escribir HH:mm</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Horario</b><span>Con luz</span></div><div class="ic">✕</div></div>
+<label>Desde</label><div class="campo">20:00|</div>
+<label>Hasta</label><div class="campo err">25:00</div><div class="error">Escribe una hora válida, por ejemplo 22:30</div>
+<div class="b p">Guardar variante</div>
+</div></div>
+<small>Más libre (cualquier minuto) pero con teclado, que tapa el formulario, y más errores que validar.</small></div>
+
+<div class="op"><h3>Con franja que cruza la medianoche</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Horario</b><span>Entrada discoteca</span></div><div class="ic">✕</div></div>
+<label>Desde</label><div class="campo"><div class="step"><i>−</i><b>22:00</b><i>＋</i></div></div>
+<label>Hasta</label><div class="campo"><div class="step"><i>−</i><b>02:00</b><i>＋</i></div></div>
+<div class="estado">✓ 22:00 a 02:00 · cruza la medianoche</div>
+<label>Si desde = hasta</label><div class="error">Las horas no pueden ser iguales</div>
+</div></div>
+<small>Decidido: 22→02 vale. Solo es error si las dos horas son iguales.</small></div>
+</div>
+
+<h2 class="t">5 · Borrar y resultado</h2>
+<div class="fila">
+<div class="op"><h3>Borrar un concepto declarado</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Tinte</b><span>Declarado por ti</span></div><div class="ic">✕</div></div>
+<div class="b rj">Borrar mi precio</div></div>
+<div class="vel"></div>
+<div class="dlg"><b>¿Borrar «Tinte»?</b><p>Dejará de mostrarse tu precio. Los aportes de clientes siguen.</p><div class="b rj" style="margin-top:12px">Borrar</div><div class="b">Cancelar</div></div></div>
+<small>Confirmación en diálogo. «Borrar mi precio» quita lo declarado; el concepto sigue si viene de la web.</small></div>
+
+<div class="op"><h3>Guardado</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Mis precios</b><span>Peluquería Ana</span></div><div class="ic">✕</div></div>
+<div class="cc"><div>Corte de pelo<small>Declarado por ti · 12 €</small></div><div class="mini ok">✓ Editar</div></div>
+</div><div class="toast"><span>Precio guardado</span></div></div>
+<small>Toast corto y el concepto pasa a «Declarado por ti».</small></div>
+
+<div class="op"><h3>Así lo ve un cliente</h3>
+<div class="tel"><div class="mapa"></div><div class="hoja baja">
+<div class="cab"><div><b>Peluquería Ana</b><span>Peluquería · Calle Ancha 10</span></div><div style="display:flex"><div class="ic">⚑</div><div class="ic r">♥</div><div class="ic">✕</div></div></div>
+<div class="fp"><span>Corte de pelo<small>Declarado por el negocio · 03/12/2026</small></span><em>12 €</em></div>
+<div class="fp"><span>· Con luz (20–24 h)<small>Declarado por el negocio</small></span><em>24 €</em></div>
+</div></div>
+<small>Lo declarado manda sobre la web; si 3 clientes aportan después, sale «Según 3 clientes» (4.10).</small></div>
+</div>
+</body></html>

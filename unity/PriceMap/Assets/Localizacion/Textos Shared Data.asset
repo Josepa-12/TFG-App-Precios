@@ -2703,6 +2703,290 @@ MonoBehaviour:
     m_Key: alta.errorBusqueda
     m_Metadata:
       m_Items: []
+  - m_Id: 5819529702662144
+    m_Key: precios.editar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022272
+    m_Key: precios.editor.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022273
+    m_Key: precios.editor.cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022274
+    m_Key: precios.editor.volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022275
+    m_Key: precios.editor.declarar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022276
+    m_Key: precios.editor.editar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022277
+    m_Key: precios.editor.anadir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022278
+    m_Key: precios.editor.sinConceptos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022279
+    m_Key: precios.editor.estadoWeb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022280
+    m_Key: precios.editor.estadoDeclarado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022281
+    m_Key: precios.editor.estadoSinPrecio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022282
+    m_Key: precios.editor.conceptoWeb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022283
+    m_Key: precios.editor.conceptoNuevo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022284
+    m_Key: precios.editor.conceptoDeclarado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022285
+    m_Key: precios.editor.nombre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022286
+    m_Key: precios.editor.forma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022287
+    m_Key: precios.editor.formaFijo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022288
+    m_Key: precios.editor.formaDesde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022289
+    m_Key: precios.editor.formaRango
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022290
+    m_Key: precios.editor.formaConsultar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022291
+    m_Key: precios.editor.importe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022292
+    m_Key: precios.editor.minimo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022293
+    m_Key: precios.editor.maximo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022294
+    m_Key: precios.editor.unidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022295
+    m_Key: precios.editor.variantes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022296
+    m_Key: precios.editor.anadirVariante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022297
+    m_Key: precios.editor.guardar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022298
+    m_Key: precios.editor.guardarVariante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022299
+    m_Key: precios.editor.quitarVariante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022300
+    m_Key: precios.editor.borrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022301
+    m_Key: precios.editor.borrarPregunta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022302
+    m_Key: precios.editor.borrarTexto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022303
+    m_Key: precios.editor.borrarConfirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022304
+    m_Key: precios.editor.cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022305
+    m_Key: precios.editor.varianteNueva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022306
+    m_Key: precios.editor.varianteTitulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022307
+    m_Key: precios.editor.cuando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022308
+    m_Key: precios.editor.horario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022309
+    m_Key: precios.editor.dias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022310
+    m_Key: precios.editor.cliente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022311
+    m_Key: precios.editor.desde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022312
+    m_Key: precios.editor.hasta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022313
+    m_Key: precios.editor.horaMas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022314
+    m_Key: precios.editor.horaMenos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022315
+    m_Key: precios.editor.horasCruza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022316
+    m_Key: precios.editor.horasMismoDia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022317
+    m_Key: precios.editor.diasTitulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022318
+    m_Key: precios.editor.clienteCampo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022319
+    m_Key: precios.editor.errorNombreCorto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022320
+    m_Key: precios.editor.errorNombreLargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022321
+    m_Key: precios.editor.errorNombreRepetido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022322
+    m_Key: precios.editor.errorUnidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022323
+    m_Key: precios.editor.errorImporteNoValido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022324
+    m_Key: precios.editor.errorImporteCero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022325
+    m_Key: precios.editor.errorImporteAlto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022326
+    m_Key: precios.editor.errorRango
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022327
+    m_Key: precios.editor.errorHoras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022328
+    m_Key: precios.editor.errorDias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022329
+    m_Key: precios.editor.errorCliente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022330
+    m_Key: precios.editor.errorClienteLargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022331
+    m_Key: precios.editor.errorTope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022332
+    m_Key: precios.editor.guardado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022333
+    m_Key: precios.editor.guardadoCola
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022334
+    m_Key: precios.editor.borrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022335
+    m_Key: precios.editor.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022336
+    m_Key: precios.editor.sinPermiso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348363030528
+    m_Key: precios.editor.cargando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390656
+    m_Key: precios.editor.noCargado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390657
+    m_Key: precios.editor.reintentar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390658
+    m_Key: precios.editor.rechazado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390659
+    m_Key: precios.editor.viejoSinBorrar
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

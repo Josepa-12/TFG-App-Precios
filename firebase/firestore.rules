@@ -481,6 +481,64 @@ service cloud.firestore {
       allow delete: if esDueno(resource.data.get('dueno', '')) && !existsAfter(/databases/$(database)/documents/usuarios/$(resource.data.dueno));
     }
 
+    // Declaraciones del negocio (historia 8.3): «lugares/<id>/declaraciones/<conceptoId>», un documento por concepto. Lectura
+    // pública, como los aportes; solo escribe y borra el dueño verificado (propiedad/<lugarId> con su uid y «verificada»).
+    // Siempre llegan las diez claves (las que no valen, en null): Escribir junta campos con los que ya había. Los límites
+    // repiten ReglaDeclaracion (PruebasDeclaraciones lo comprueba): nombre 3–60, unidad 30, tipo de cliente 30, 3 variantes (límite de 1000 expresiones por petición),
+    // importes enteros de 1 a 10.000.000 céntimos, rango con máximo > mínimo, franja con desde ≠ hasta (puede cruzar la medianoche).
+    function duenoVerificado(lugarId) {
+      let propiedad = /databases/$(database)/documents/propiedad/$(lugarId);
+      return esNegocio() && exists(propiedad)
+        && get(propiedad).data.uid == request.auth.uid && get(propiedad).data.estado == 'verificada';
+    }
+    function precioDeclaradoValido(d) {
+      return d.forma in ['fijo', 'desde']
+        ? centimosValidos(d.importeCent) && d.minCent == null && d.maxCent == null
+        : d.forma == 'rango'
+          ? d.importeCent == null && centimosValidos(d.minCent) && centimosValidos(d.maxCent) && d.maxCent > d.minCent
+          : d.forma == 'consultar' && d.importeCent == null && d.minCent == null && d.maxCent == null;
+    }
+    function minutoValido(n) {
+      return n is int && n >= 0 && n < 1440;
+    }
+    // Las claves que no tocan al tipo van en null, [] o '' (la app lo escribe así); aquí solo se exige lo que cuenta, para no
+    // pasar del límite de 1000 expresiones de una petición con varias variantes.
+    function condicionValida(c) {
+      return c is map && c.keys().hasOnly(['tipo', 'desde', 'hasta', 'dias', 'tipoCliente']) && c.size() == 5
+        && c.dias is list && c.tipoCliente is string
+        && (c.tipo == 'horario'
+          ? minutoValido(c.desde) && minutoValido(c.hasta) && c.desde != c.hasta
+          : c.tipo == 'dia'
+            ? c.dias.size() in [1, 2, 3, 4, 5, 6, 7] && c.dias.hasOnly([1, 2, 3, 4, 5, 6, 7])
+            : c.tipo == 'cliente' && c.tipoCliente.trim().size() >= 1 && c.tipoCliente.size() <= 30);
+    }
+    function varianteDeclaradaValida(v) {
+      return v is map && v.keys().hasOnly(['id', 'condicion', 'forma', 'importeCent', 'minCent', 'maxCent']) && v.size() == 6
+        && v.id is string && v.id.matches('^[a-z0-9-]{1,40}$')
+        && condicionValida(v.condicion) && precioDeclaradoValido(v);
+    }
+    function variantesDeclaradasValidas(vs) {
+      return vs is list && vs.size() <= 3
+        && (vs.size() < 1 || varianteDeclaradaValida(vs[0])) && (vs.size() < 2 || varianteDeclaradaValida(vs[1]))
+        && (vs.size() < 3 || varianteDeclaradaValida(vs[2]));
+    }
+    function declaracionValida(d, id) {
+      let claves = ['area', 'nombre', 'unidad', 'forma', 'importeCent', 'minCent', 'maxCent', 'consultar', 'variantes', 'actualizado'];
+      return d.keys().hasAll(claves) && d.keys().hasOnly(claves)
+        && identificadorValido(id)
+        && d.area is string && d.area.size() <= 60
+        && d.nombre is string && d.nombre.trim().size() >= 1 && d.nombre.size() <= 60
+        && d.unidad is string && d.unidad.size() <= 30
+        && precioDeclaradoValido(d) && d.consultar == (d.forma == 'consultar')
+        && variantesDeclaradasValidas(d.variantes)
+        && d.actualizado == request.time;
+    }
+    match /lugares/{lugarId}/declaraciones/{conceptoId} {
+      allow read: if true;
+      allow create, update: if duenoVerificado(lugarId) && declaracionValida(request.resource.data, conceptoId);
+      allow delete: if duenoVerificado(lugarId);
+    }
+
     // Reclamaciones (8.1a): un documento por local, sin consultas de colección.
     function propiedadValida(d, id) {
       return identificadorValido(id)

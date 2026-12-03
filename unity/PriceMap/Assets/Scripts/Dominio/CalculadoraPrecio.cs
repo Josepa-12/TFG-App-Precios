@@ -43,7 +43,10 @@ namespace PriceMap.Dominio
             Declaracion ultima = null;
             // Con la misma fecha gana la que va después en la lista (la última que llegó)
             foreach (var d in fuentes.Declaraciones)
-                if (d != null && d.Valor.EsValido && (ultima == null || Comparable(d.Creado) >= Comparable(ultima.Creado))) ultima = d;
+                if (d != null && d.EsValida && (ultima == null || Comparable(d.Creado) >= Comparable(ultima.Creado))) ultima = d;
+            // «A consultar» declarado (historia 8.3): sin importe, pero con la fecha de la declaración (decide si es más nuevo que los aportes)
+            if (ultima != null && ultima.EsConsultar)
+                return new PrecioMostrado(null, true, Origen.Declarado(), new Frescura(Estado(fuentes.Plantilla, ultima.Creado, ahora), ultima.Creado));
             if (ultima != null)
                 return new PrecioMostrado(ultima.Valor, false, Origen.Declarado(),
                     new Frescura(Estado(fuentes.Plantilla, ultima.Creado, ahora), ultima.Creado));

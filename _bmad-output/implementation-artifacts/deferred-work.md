@@ -550,3 +550,11 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-2b-pantalla-de-alta-de-un-local.md`
   summary: Pruebas de la 8.2b pendientes: búsqueda de direcciones con fallo y sin resultados, prueba sin espera real de 1 s, y rutina de captura `AltaLocal` que deja un alta creada en el almacén de captura; casos raros: alta abierta con una ruta activa, `centrarAlAbrir`/buscador al volver de «Elegir en el mapa», «¿Es tu negocio?» visible en un alta ajena pendiente.
   evidence: Revisión de la 8.2b (03/12): riesgo bajo.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-3-declarar-mis-precios-y-variantes.md`
+  summary: Probar en el móvil sin conexión que un precio declarado en cola se ve al instante (el sello `actualizado` del servidor llega null mientras está pendiente y el lector lo descarta); y añadir una prueba de `Arranque` que compruebe que `cuentas.Declaraciones` queda creado.
+  evidence: Revisión de la 8.3 (03/12): sin evidencia en pruebas; el cableado y el sello pendiente solo se ven en el móvil.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-3-declarar-mis-precios-y-variantes.md`
+  summary: Endurecer las declaraciones: tope de conceptos por local, reglas que prohíban claves que no corresponden al tipo de condición y ids de variante repetidos, y que `conceptoId` sea el slug del nombre; texto localizado para las iniciales de los días y «24:00».
+  evidence: Revisión de la 8.3 (03/12): solo escribe el dueño verificado; riesgo bajo.

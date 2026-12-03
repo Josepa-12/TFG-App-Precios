@@ -342,9 +342,11 @@ namespace PriceMap.Arranque
                     texto: () => Textos.T(ClavesTexto.PreguntaNotificacionTexto), registrar: m => Debug.Log(m));
             var catalogo = new CatalogoConceptosJson();
             // Aportes de los clientes en tiempo real (historia 4.10, parte 2): solo se leen, con o sin sesión
+            // Lo que declara el negocio (historia 8.3) se lee con los mismos lugares que los aportes y se mezcla antes
+            var declaraciones = cuentas?.Almacen == null ? null : new ServicioDeclaraciones(new DeclaracionesFirestore(cuentas.Almacen), cuentas);
             var aportesLugares = cuentas?.Almacen == null ? null
                 : new ServicioAportesLugares(new AportesPublicosAlmacen(cuentas.Almacen), lugares, catalogo,
-                    () => Textos.T(ClavesTexto.FichaGastoPersona), () => Textos.T(ClavesTexto.FichaGastoUnidad));
+                    () => Textos.T(ClavesTexto.FichaGastoPersona), () => Textos.T(ClavesTexto.FichaGastoUnidad), declaraciones: declaraciones);
             // Precios en revisión (historia 7.2): avisos públicos del lugar de la ficha y de la pregunta, solo para leer
             var revision = aportesLugares == null ? null : new ServicioRevision(new AvisosPublicosAlmacen(cuentas.Almacen), aportesLugares);
             // 4.11: con los aportes que ve la app se decide al enviar si es pionero de verdad y si el tramo confirma

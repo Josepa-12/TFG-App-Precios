@@ -899,7 +899,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreSame(pantalla.Ficha.Titulo, Acc.Enfocado);
             CollectionAssert.AreEqual(RecorridoDeLaFicha(), Etiquetas(), "Solo los nodos de ChemaBarber.");
             CollectionAssert.DoesNotContain(Etiquetas(), "Clínica Areas");
-            Assert.AreEqual(controles + RecorridoDeLaFicha().Count, Acc.Controles, "Sin controles de la ficha anterior.");
+            Assert.AreEqual(controles + RecorridoDeLaFicha().Count + 1, Acc.Controles, "Sin controles de la ficha anterior (el botón de editar precios cuenta, oculto).");
 
             pantalla.CerrarFicha();
             Assert.AreSame(chema.Cuerpo, Acc.Enfocado, "El foco va al marcador de la nueva.");

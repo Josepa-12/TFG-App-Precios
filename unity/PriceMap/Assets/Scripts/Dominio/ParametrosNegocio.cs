@@ -261,5 +261,18 @@ namespace PriceMap.Dominio
         public const int VigilanciaMaximo = 20;
         /// <summary>«Avísame si cambia»: minutos mínimos entre dos comprobaciones de los lugares vigilados.</summary>
         public const int VigilanciaMinutosEntreComprobaciones = 15;
+
+        // Declarar mis precios (historia 8.3)
+        /// <summary>Letras mínimas y máximas del nombre de un concepto declarado.</summary>
+        public const int DeclaracionNombreMinimo = 3, DeclaracionNombreMaximo = 60;
+        public const int DeclaracionAreaMaxima = 60;
+        /// <summary>Máximo de letras de la unidad («sesión») y del tipo de cliente («Jubilados») de una variante.</summary>
+        public const int DeclaracionUnidadMaxima = 30, DeclaracionClienteMaximo = 30;
+        /// <summary>Variantes que puede tener un concepto declarado.</summary>
+        public const int DeclaracionVariantesMaximo = 3;
+        /// <summary>Minutos de cada paso de las horas de una variante (botones − y ＋).</summary>
+        public const int DeclaracionHoraPasoMinutos = 30;
+        /// <summary>Segundos que se espera la confirmación del servidor al guardar antes de dar el precio por enviado.</summary>
+        public const int DeclaracionEsperaSegundos = 8;
     }
 }

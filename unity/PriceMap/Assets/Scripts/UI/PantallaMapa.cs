@@ -346,6 +346,7 @@ namespace PriceMap.UI
             CrearVigilancia(); // historia 7.3: «Avísame si cambia» en la ficha y la notificación que abre el lugar
             CrearAportes(aportesLugares, lugares); // con los marcadores y la ficha ya creados
             CrearAltas(lugares); // 8.2a: los locales dados de alta que lleguen después
+            CrearPrecios(lugares); // 8.3: «Editar precios» en la ficha de mi local y la hoja «Mis precios»
 
             // Posición del usuario, encima de lugares y puntos, y la explicación del permiso (modal)
             if (this.ubicacion != null) CrearUbicacion();
@@ -826,7 +827,7 @@ namespace PriceMap.UI
         public bool AvisoAbierto => aviso != null && aviso.Abierta;
 
         /// <summary>True con alguna ventana modal de la ubicación (explicación o aviso), la bienvenida o la cuenta a la vista.</summary>
-        public bool ModalUbicacionAbierta => AltaAbierta || PreguntasAbiertas || NombreFavoritoAbierto || ReclamarAbierta || AvisarAbierta || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
+        public bool ModalUbicacionAbierta => AltaAbierta || EditorPreciosAbierto || PreguntasAbiertas || NombreFavoritoAbierto || ReclamarAbierta || AvisarAbierta || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
             || PerfilAbierto;
 
         /// <summary>
@@ -2073,6 +2074,9 @@ namespace PriceMap.UI
             accesibilidad.Boton(ficha.BotonNegocio, () => ficha.BotonNegocio.text, ficha.TocarNegocio,
                 visible: () => FichaALaVista && ficha.NegocioVisible, enModal: true, grupo: ficha,
                 alEnfocar: () => ficha.DesplazarHasta(ficha.BotonNegocio));
+            // Historia 8.3: «Editar precios», solo en mi local verificado
+            accesibilidad.Boton(ficha.BotonEditarPrecios, () => ficha.BotonEditarPrecios.text, ficha.TocarEditarPrecios,
+                visible: () => FichaALaVista && ficha.EditarPreciosVisible, enModal: true, grupo: ficha);
             // Historia 7.1: la bandera, a la izquierda del corazón; solo con un lugar y si hay avisos para la sesión
             if (cuentas?.Avisos != null)
                 accesibilidad.Boton(ficha.BotonAvisar, () => Textos.T(ClavesTexto.AvisarBoton), ficha.BotonAvisar.Pulsar,
@@ -3578,6 +3582,7 @@ namespace PriceMap.UI
             if (PendientesVista != null) { CerrarPendientes(); return true; }
             if (AltaAbierta && !ExplicacionAbierta && !AvisoAbierto)
             { if (!AltaVista.Ocupada) { if (EligiendoLocal) VolverAlta(false); else CerrarAlta(); } return true; }
+            if (EditorPreciosAbierto) { AtrasEditorPrecios(); return true; } // historia 8.3: del diálogo a la hoja, y de paso en paso
             if (ReclamarAbierta) { CerrarReclamar(); return true; }
             if (AvisarAbierta) { CerrarAvisar(); return true; } // historia 7.1: «¿Qué está mal?» vuelve a la ficha
             if (NombreFavoritoAbierto) { CerrarNombreFavorito(); return true; }
@@ -3624,6 +3629,7 @@ namespace PriceMap.UI
             OlvidarPreguntas();
             OlvidarAlta();
             OlvidarNegocio();
+            OlvidarPrecios();
             OlvidarAvisos();
             OlvidarVigilancia();
             OlvidarAportes();

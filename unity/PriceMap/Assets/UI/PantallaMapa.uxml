@@ -55,6 +55,8 @@
         <ui:VisualElement name="hueco-avisar" class="hueco-explicacion" picking-mode="Ignore" />
         <ui:VisualElement name="hueco-alta" class="hueco-explicacion" picking-mode="Ignore" />
         <ui:VisualElement name="hueco-negocio" class="hueco-explicacion" picking-mode="Ignore" />
+        <!-- Mis precios (EditorPrecios, historia 8.3): hoja con velo para el dueño verificado -->
+        <ui:VisualElement name="hueco-editar-precios" class="hueco-explicacion" picking-mode="Ignore" />
         <!-- Avisos breves (Toast): encima de las hojas y sin capturar toques, en su zona segura (márgenes de PantallaMapa) -->
         <ui:VisualElement name="zona-segura-toast" class="zona-segura" picking-mode="Ignore" />
         <!-- Explicación del permiso de ubicación (ExplicacionUbicacion): ventana modal por encima de todo -->

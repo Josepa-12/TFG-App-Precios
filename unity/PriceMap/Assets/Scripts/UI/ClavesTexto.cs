@@ -949,6 +949,79 @@ namespace PriceMap.UI
         public const string VigilanciaAnuncioDesactivar = "vigilancia.anuncioDesactivar";
         public const string VigilanciaPunto = "vigilancia.punto";
 
+        // Declarar mis precios (historia 8.3)
+        public const string PreciosEditar = "precios.editar";
+        public const string EditorTitulo = "precios.editor.titulo";
+        public const string EditorCerrar = "precios.editor.cerrar";
+        public const string EditorVolver = "precios.editor.volver";
+        public const string EditorDeclarar = "precios.editor.declarar";
+        public const string EditorEditar = "precios.editor.editar";
+        public const string EditorAnadir = "precios.editor.anadir";
+        public const string EditorSinConceptos = "precios.editor.sinConceptos";
+        public const string EditorEstadoWeb = "precios.editor.estadoWeb";
+        public const string EditorEstadoDeclarado = "precios.editor.estadoDeclarado";
+        public const string EditorEstadoSinPrecio = "precios.editor.estadoSinPrecio";
+        public const string EditorConceptoWeb = "precios.editor.conceptoWeb";
+        public const string EditorConceptoNuevo = "precios.editor.conceptoNuevo";
+        public const string EditorConceptoDeclarado = "precios.editor.conceptoDeclarado";
+        public const string EditorNombre = "precios.editor.nombre";
+        public const string EditorForma = "precios.editor.forma";
+        public const string EditorFormaFijo = "precios.editor.formaFijo";
+        public const string EditorFormaDesde = "precios.editor.formaDesde";
+        public const string EditorFormaRango = "precios.editor.formaRango";
+        public const string EditorFormaConsultar = "precios.editor.formaConsultar";
+        public const string EditorImporte = "precios.editor.importe";
+        public const string EditorMinimo = "precios.editor.minimo";
+        public const string EditorMaximo = "precios.editor.maximo";
+        public const string EditorUnidad = "precios.editor.unidad";
+        public const string EditorVariantes = "precios.editor.variantes";
+        public const string EditorAnadirVariante = "precios.editor.anadirVariante";
+        public const string EditorGuardar = "precios.editor.guardar";
+        public const string EditorGuardarVariante = "precios.editor.guardarVariante";
+        public const string EditorQuitarVariante = "precios.editor.quitarVariante";
+        public const string EditorBorrar = "precios.editor.borrar";
+        public const string EditorBorrarPregunta = "precios.editor.borrarPregunta";
+        public const string EditorBorrarTexto = "precios.editor.borrarTexto";
+        public const string EditorBorrarConfirmar = "precios.editor.borrarConfirmar";
+        public const string EditorCancelar = "precios.editor.cancelar";
+        public const string EditorVarianteNueva = "precios.editor.varianteNueva";
+        public const string EditorVarianteTitulo = "precios.editor.varianteTitulo";
+        public const string EditorCuando = "precios.editor.cuando";
+        public const string EditorHorario = "precios.editor.horario";
+        public const string EditorDias = "precios.editor.dias";
+        public const string EditorCliente = "precios.editor.cliente";
+        public const string EditorDesde = "precios.editor.desde";
+        public const string EditorHasta = "precios.editor.hasta";
+        public const string EditorHoraMas = "precios.editor.horaMas";
+        public const string EditorHoraMenos = "precios.editor.horaMenos";
+        public const string EditorHorasCruza = "precios.editor.horasCruza";
+        public const string EditorHorasMismoDia = "precios.editor.horasMismoDia";
+        public const string EditorDiasTitulo = "precios.editor.diasTitulo";
+        public const string EditorClienteCampo = "precios.editor.clienteCampo";
+        public const string EditorErrorNombreCorto = "precios.editor.errorNombreCorto";
+        public const string EditorErrorNombreLargo = "precios.editor.errorNombreLargo";
+        public const string EditorErrorNombreRepetido = "precios.editor.errorNombreRepetido";
+        public const string EditorErrorUnidad = "precios.editor.errorUnidad";
+        public const string EditorErrorImporteNoValido = "precios.editor.errorImporteNoValido";
+        public const string EditorErrorImporteCero = "precios.editor.errorImporteCero";
+        public const string EditorErrorImporteAlto = "precios.editor.errorImporteAlto";
+        public const string EditorErrorRango = "precios.editor.errorRango";
+        public const string EditorErrorHoras = "precios.editor.errorHoras";
+        public const string EditorErrorDias = "precios.editor.errorDias";
+        public const string EditorErrorCliente = "precios.editor.errorCliente";
+        public const string EditorErrorClienteLargo = "precios.editor.errorClienteLargo";
+        public const string EditorErrorTope = "precios.editor.errorTope";
+        public const string EditorGuardado = "precios.editor.guardado";
+        public const string EditorGuardadoCola = "precios.editor.guardadoCola";
+        public const string EditorCargando = "precios.editor.cargando";
+        public const string EditorNoCargado = "precios.editor.noCargado";
+        public const string EditorReintentar = "precios.editor.reintentar";
+        public const string EditorRechazado = "precios.editor.rechazado";
+        public const string EditorViejoSinBorrar = "precios.editor.viejoSinBorrar";
+        public const string EditorBorrado = "precios.editor.borrado";
+        public const string EditorError = "precios.editor.error";
+        public const string EditorSinPermiso = "precios.editor.sinPermiso";
+
         public static readonly string[] Todas =
         {
             EvaluacionParticipar, EvaluacionExplicacion, EvaluacionSi, EvaluacionNo,
@@ -1053,6 +1126,7 @@ namespace PriceMap.UI
             AvisarBoton, AvisarTitulo, AvisarAnonimo, AvisarSobreQue, AvisarTodo, AvisarMotivo, AvisarPrecioCambiado, AvisarNoSeOfrece, AvisarCerrado, AvisarEnviar, AvisarCerrar, AvisarGracias, AvisarYaAvisado, AvisarError,
             RevisionEtiqueta, RevisionExplicacion, RevisionCierre, RevisionAnuncio, RevisionSigue, RevisionOtro,
             VigilanciaBoton, VigilanciaBotonSinPrecio, VigilanciaActivo, VigilanciaDesactivado, VigilanciaLimite, VigilanciaError, VigilanciaNotificacionCambio, VigilanciaNotificacionNuevo, VigilanciaNotificacionTexto, VigilanciaSinPermiso, VigilanciaSinPermisoNuevo, VigilanciaSinPermisoVarios, VigilanciaTitulo, VigilanciaSiCambia, VigilanciaCuandoTenga, VigilanciaDesactivar, VigilanciaAnuncioDesactivar, VigilanciaPunto,
+            PreciosEditar, EditorTitulo, EditorCerrar, EditorVolver, EditorDeclarar, EditorEditar, EditorAnadir, EditorSinConceptos, EditorEstadoWeb, EditorEstadoDeclarado, EditorEstadoSinPrecio, EditorConceptoWeb, EditorConceptoNuevo, EditorConceptoDeclarado, EditorNombre, EditorForma, EditorFormaFijo, EditorFormaDesde, EditorFormaRango, EditorFormaConsultar, EditorImporte, EditorMinimo, EditorMaximo, EditorUnidad, EditorVariantes, EditorAnadirVariante, EditorGuardar, EditorGuardarVariante, EditorQuitarVariante, EditorBorrar, EditorBorrarPregunta, EditorBorrarTexto, EditorBorrarConfirmar, EditorCancelar, EditorVarianteNueva, EditorVarianteTitulo, EditorCuando, EditorHorario, EditorDias, EditorCliente, EditorDesde, EditorHasta, EditorHoraMas, EditorHoraMenos, EditorHorasCruza, EditorHorasMismoDia, EditorDiasTitulo, EditorClienteCampo, EditorErrorNombreCorto, EditorErrorNombreLargo, EditorErrorNombreRepetido, EditorErrorUnidad, EditorErrorImporteNoValido, EditorErrorImporteCero, EditorErrorImporteAlto, EditorErrorRango, EditorErrorHoras, EditorErrorDias, EditorErrorCliente, EditorErrorClienteLargo, EditorErrorTope, EditorGuardado, EditorGuardadoCola, EditorCargando, EditorNoCargado, EditorReintentar, EditorRechazado, EditorViejoSinBorrar, EditorBorrado, EditorError, EditorSinPermiso,
         };
     }
 }

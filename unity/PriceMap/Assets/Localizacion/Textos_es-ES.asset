@@ -2745,6 +2745,291 @@ MonoBehaviour:
     m_Localized: "No se pudo buscar la direcci\xF3n. Vuelve a intentarlo."
     m_Metadata:
       m_Items: []
+  - m_Id: 5819529702662144
+    m_Localized: Editar precios
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022272
+    m_Localized: Mis precios
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022273
+    m_Localized: Cerrar mis precios
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022274
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022275
+    m_Localized: Declarar mi precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022276
+    m_Localized: Editar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022277
+    m_Localized: "A\xF1adir concepto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022278
+    m_Localized: "Este local a\xFAn no tiene conceptos. A\xF1ade el primero"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022279
+    m_Localized: "Web \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022280
+    m_Localized: "Declarado por ti \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022281
+    m_Localized: Sin precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022282
+    m_Localized: Concepto de la web
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022283
+    m_Localized: Concepto nuevo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022284
+    m_Localized: Declarado por ti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022285
+    m_Localized: Nombre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022286
+    m_Localized: Forma del precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022287
+    m_Localized: Fijo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022288
+    m_Localized: Desde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022289
+    m_Localized: Rango
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022290
+    m_Localized: A consultar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022291
+    m_Localized: "Importe (\u20AC)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022292
+    m_Localized: "M\xEDnimo (\u20AC)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022293
+    m_Localized: "M\xE1ximo (\u20AC)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022294
+    m_Localized: "Unidad (por ejemplo, sesi\xF3n)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022295
+    m_Localized: Variantes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022296
+    m_Localized: "A\xF1adir variante"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022297
+    m_Localized: Guardar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022298
+    m_Localized: Guardar variante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022299
+    m_Localized: Quitar variante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022300
+    m_Localized: Borrar mi precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022301
+    m_Localized: "\xBFBorrar \xAB{0}\xBB?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022302
+    m_Localized: "Dejar\xE1 de mostrarse tu precio. Los aportes de clientes siguen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022303
+    m_Localized: Borrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022304
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022305
+    m_Localized: Nueva variante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022306
+    m_Localized: Variante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022307
+    m_Localized: "Cu\xE1ndo se aplica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022308
+    m_Localized: Horario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022309
+    m_Localized: "D\xEDas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022310
+    m_Localized: Tipo de cliente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022311
+    m_Localized: Desde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022312
+    m_Localized: Hasta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022313
+    m_Localized: "Media hora m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022314
+    m_Localized: Media hora menos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022315
+    m_Localized: "De {0} a {1} \xB7 cruza la medianoche"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022316
+    m_Localized: De {0} a {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022317
+    m_Localized: "D\xEDas de la semana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022318
+    m_Localized: Tipo de cliente (por ejemplo, Jubilados)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022319
+    m_Localized: Escribe al menos 3 letras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022320
+    m_Localized: "M\xE1ximo 60 letras"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022321
+    m_Localized: Ya tienes un concepto con ese nombre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022322
+    m_Localized: "M\xE1ximo 30 letras"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022323
+    m_Localized: Escribe un importe, por ejemplo 12,50
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022324
+    m_Localized: El precio tiene que ser mayor que 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022325
+    m_Localized: Ese precio es demasiado alto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022326
+    m_Localized: "El m\xE1ximo tiene que ser mayor que el m\xEDnimo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022327
+    m_Localized: Las horas no pueden ser iguales
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022328
+    m_Localized: "Elige al menos un d\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022329
+    m_Localized: Escribe el tipo de cliente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022330
+    m_Localized: "M\xE1ximo 30 letras"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022331
+    m_Localized: "Como m\xE1ximo 3 variantes por concepto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022332
+    m_Localized: Precio guardado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022333
+    m_Localized: "Se enviar\xE1 cuando haya conexi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022334
+    m_Localized: Precio borrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022335
+    m_Localized: "No se pudo guardar. Int\xE9ntalo de nuevo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5819529732022336
+    m_Localized: Ya no puedes editar los precios de este local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348363030528
+    m_Localized: "Cargando tus precios\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390656
+    m_Localized: "No se pudieron cargar tus precios. Comprueba la conexi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390657
+    m_Localized: Reintentar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390658
+    m_Localized: No se pudo guardar el precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5822348392390659
+    m_Localized: "Precio guardado, pero no se pudo borrar el nombre anterior. B\xF3rralo
+      desde la lista"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

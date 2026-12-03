@@ -54,14 +54,25 @@ namespace PriceMap.UI
         public Button BotonNegocio { get; private set; }
         /// <summary>Pastilla «Tu solicitud está en revisión» (8.1c), oculta salvo con una reclamación pendiente propia.</summary>
         public EtiquetaRevision EstadoNegocio { get; private set; }
-        bool propiedadOculta;
+        bool propiedadOculta, propiedadMia;
+        /// <summary>Se pulsó «Editar precios» (historia 8.3).</summary>
+        public event Action PedirEditarPrecios;
+        /// <summary>«Editar precios» (historia 8.3), bajo las acciones: solo en un local propio con la propiedad verificada.</summary>
+        public Button BotonEditarPrecios { get; private set; }
+        /// <summary>El botón «Editar precios» está a la vista: un lugar no público cuya propiedad verificada es de esta sesión.</summary>
+        public bool EditarPreciosVisible => Lugar != null && !Lugar.Publico && propiedadMia;
+        /// <summary>Pulsa «Editar precios» si está a la vista.</summary>
+        public void TocarEditarPrecios() { if (EditarPreciosVisible) PedirEditarPrecios?.Invoke(); }
         /// <summary>El enlace de reclamar está a la vista: un lugar no público sin propiedad verificada ni pendiente propia.</summary>
         public bool NegocioVisible => Lugar != null && !Lugar.Publico && !propiedadOculta;
         /// <summary>Pone el enlace y la pastilla según la propiedad leída (null: sin propiedad o sin saber) y el uid de la sesión.</summary>
-        public void RefrescarNegocio(Propiedad propiedad = null, string uid = null)
+        public void RefrescarNegocio(Propiedad propiedad = null, string uid = null, string lugarId = null)
         {
             bool pendiente = propiedad != null && propiedad.Estado == EstadoPropiedad.Pendiente && uid != null && propiedad.Uid == uid;
             propiedadOculta = propiedad?.Estado == EstadoPropiedad.Verificada || pendiente;
+            // «Editar precios» solo si la propiedad leída es de este mismo lugar (una lectura tardía de otro no vale)
+            propiedadMia = propiedad?.Estado == EstadoPropiedad.Verificada && uid != null && propiedad.Uid == uid && lugarId != null && lugarId == Lugar?.Id;
+            if (BotonEditarPrecios != null) BotonEditarPrecios.style.display = EditarPreciosVisible ? DisplayStyle.Flex : DisplayStyle.None;
             BotonNegocio.style.display = NegocioVisible ? DisplayStyle.Flex : DisplayStyle.None;
             bool ajena = Lugar != null && ReglaAlta.EsIdAlta(Lugar.Id) && propiedad?.Estado == EstadoPropiedad.Pendiente;
             EstadoNegocio.Texto.text = textos(pendiente ? ClavesTexto.NegocioRevision : ClavesTexto.AltaPendiente);
@@ -262,6 +273,12 @@ namespace PriceMap.UI
             FilaAvisame.Add(Avisame);
             FilaAvisame.style.display = DisplayStyle.None;
             Hoja.Add(FilaAvisame);
+
+            // Historia 8.3: el dueño verificado edita sus precios desde la ficha de su local
+            BotonEditarPrecios = new Button(TocarEditarPrecios) { name = "ficha-editar-precios", text = this.textos(ClavesTexto.PreciosEditar) };
+            BotonEditarPrecios.AddToClassList("ficha__editar-precios"); BotonEditarPrecios.AddToClassList("t-label");
+            BotonEditarPrecios.style.display = DisplayStyle.None;
+            Hoja.Add(BotonEditarPrecios);
 
             // Sin barras de desplazamiento (no hay tema por defecto de Unity que las dibuje): se arrastra con el dedo
             Contenido = new ScrollView(ScrollViewMode.Vertical)

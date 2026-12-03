@@ -336,18 +336,19 @@ namespace PriceMap.Tests.EditMode
             // El buscador (historia 2.2) va entre la ficha y la explicación: desplegado tapa los controles; con la
             // ficha abierta la cápsula se oculta, así que nunca queda encima de ella
             var buscador = arbol.Q("hueco-buscador");
-            Assert.AreEqual(raiz.childCount - 11, raiz.IndexOf(buscador), "El buscador va debajo de la hoja de avisar.");
-            Assert.AreEqual(raiz.childCount - 10, raiz.IndexOf(arbol.Q("hueco-avisar")), "La hoja de avisar (7.1) va justo encima del buscador y debajo de los avisos breves.");
-            Assert.AreEqual(raiz.childCount - 8, raiz.IndexOf(arbol.Q("hueco-negocio")));
-            Assert.AreEqual(raiz.childCount - 9, raiz.IndexOf(arbol.Q("hueco-alta")));
+            Assert.AreEqual(raiz.childCount - 12, raiz.IndexOf(buscador), "El buscador va debajo de la hoja de avisar.");
+            Assert.AreEqual(raiz.childCount - 11, raiz.IndexOf(arbol.Q("hueco-avisar")), "La hoja de avisar (7.1) va justo encima del buscador y debajo de los avisos breves.");
+            Assert.AreEqual(raiz.childCount - 9, raiz.IndexOf(arbol.Q("hueco-negocio")));
+            Assert.AreEqual(raiz.childCount - 8, raiz.IndexOf(arbol.Q("hueco-editar-precios")));
+            Assert.AreEqual(raiz.childCount - 10, raiz.IndexOf(arbol.Q("hueco-alta")));
             var avisos = arbol.Q("zona-segura-toast");
             Assert.AreEqual(raiz.childCount - 7, raiz.IndexOf(avisos), "Entre los dos, los avisos breves, que no recogen toques.");
             Assert.AreEqual(PickingMode.Ignore, avisos.pickingMode);
             // «Cómo llegar» (parte 5b), entre los dos: se abre encima de la ficha, que queda tapada
-            Assert.AreEqual(raiz.childCount - 12, raiz.IndexOf(arbol.Q("hueco-como-llegar")), "«Cómo llegar» va justo debajo del buscador.");
-            Assert.AreEqual(raiz.childCount - 13, raiz.IndexOf(ficha), "La ficha va justo debajo de «Cómo llegar».");
+            Assert.AreEqual(raiz.childCount - 13, raiz.IndexOf(arbol.Q("hueco-como-llegar")), "«Cómo llegar» va justo debajo del buscador.");
+            Assert.AreEqual(raiz.childCount - 14, raiz.IndexOf(ficha), "La ficha va justo debajo de «Cómo llegar».");
             Assert.AreEqual(DisplayStyle.None, p.Ficha.style.display.value, "Cerrada, la ficha no tapa la píldora.");
-            Assert.AreEqual(raiz.childCount - 14, raiz.IndexOf(precios), "Nada más va encima de la píldora y el menú.");
+            Assert.AreEqual(raiz.childCount - 15, raiz.IndexOf(precios), "Nada más va encima de la píldora y el menú.");
         }
 
         static readonly Dictionary<FiltroPrecios, string> ClaveEsperada = new Dictionary<FiltroPrecios, string>

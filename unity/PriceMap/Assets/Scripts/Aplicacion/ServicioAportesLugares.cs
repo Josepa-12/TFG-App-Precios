@@ -16,6 +16,8 @@ namespace PriceMap.Aplicacion
 
         readonly IAportesPublicos aportes;
         readonly ICatalogoConceptos catalogo;
+        readonly ServicioDeclaraciones declaraciones;
+        readonly ServicioLugares servicioLugares;
         readonly Func<string> nombreGasto, unidadGasto;
         readonly Func<DateTime> reloj;
         readonly Dictionary<string, Escucha> escuchas = new Dictionary<string, Escucha>(StringComparer.Ordinal);
@@ -32,9 +34,17 @@ namespace PriceMap.Aplicacion
         /// <param name="nombreGasto">«Gasto por persona» (texto de la UI); sin él, el id del concepto.</param>
         /// <param name="unidadGasto">«persona»; sin él, vacía.</param>
         /// <param name="reloj">"Ahora" en UTC (AD-12) para la ventana de las filas nuevas; por defecto, el del sistema.</param>
+        /// <param name="declaraciones">
+        /// Historia 8.3: lo que declara el negocio. Se escucha en los mismos lugares que los aportes y se mezcla antes que ellos
+        /// (con el mismo gancho de <see cref="ServicioLugares.UsarAportes"/>); sus cambios también salen por <see cref="Cambiado"/>.
+        /// </param>
         public ServicioAportesLugares(IAportesPublicos aportes, ServicioLugares lugares = null, ICatalogoConceptos catalogo = null,
-            Func<string> nombreGasto = null, Func<string> unidadGasto = null, Func<DateTime> reloj = null)
+            Func<string> nombreGasto = null, Func<string> unidadGasto = null, Func<DateTime> reloj = null,
+            ServicioDeclaraciones declaraciones = null)
         {
+            this.declaraciones = declaraciones;
+            servicioLugares = lugares;
+            if (declaraciones != null) declaraciones.Cambiado += id => Cambiado?.Invoke(id);
             this.aportes = aportes ?? throw new ArgumentNullException(nameof(aportes));
             this.catalogo = catalogo;
             this.nombreGasto = nombreGasto ?? (() => TramoGasto.ConceptoGasto);
@@ -67,6 +77,7 @@ namespace PriceMap.Aplicacion
         public Lugar ConAportes(Lugar lugar, IReadOnlyList<AportePrecio> suyos)
         {
             if (lugar == null) return null;
+            lugar = declaraciones?.ConDeclaraciones(lugar) ?? lugar; // lo declarado va antes que los aportes (8.3)
             if (suyos == null || suyos.Count == 0) return lugar;
             IReadOnlyList<ConceptoSugerido> sugeridos = null;
             try { sugeridos = catalogo?.Sugeridos(lugar.Tipo, lugar.Plantilla); }
@@ -122,6 +133,9 @@ namespace PriceMap.Aplicacion
                 if (escuchas.TryGetValue(id, out var e) && !(e.Fallida && tiempo >= e.Reintento)) continue;
                 Empezar(id);
             }
+            // Los mismos lugares, también para lo declarado, salvo los públicos (parques…): nunca tienen declaraciones (8.3)
+            if (declaraciones != null)
+                declaraciones.Fijar(servicioLugares == null ? deseados : deseados.FindAll(id => servicioLugares.Buscar(id)?.Publico != true), tiempo);
             return true;
         }
 
@@ -167,6 +181,7 @@ namespace PriceMap.Aplicacion
         public void Parar()
         {
             Revisiones?.Parar();
+            declaraciones?.Parar();
             var ids = new List<string>(escuchas.Keys);
             foreach (var id in ids)
             {

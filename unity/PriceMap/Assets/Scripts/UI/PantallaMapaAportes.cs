@@ -98,7 +98,8 @@ namespace PriceMap.UI
         }
 
         /// <summary>4.10c: el lugar de la pregunta de llegada abierta se escucha tras la ficha, aunque no se vea en el mapa.</summary>
-        string LugarPreguntaAportes => PreguntaVista?.LugarId;
+        // También el lugar del editor de precios (8.3): su dueño ve lo declarado aunque abra «Mis precios» sin la ficha
+        string LugarPreguntaAportes => PreguntaVista?.LugarId ?? EditorVista?.Lugar.Id;
 
         /// <summary>Centro de la pantalla en dp del panel ((0, 0) sin disposición).</summary>
         internal Vector2 CentroPantallaDp
