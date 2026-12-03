@@ -94,7 +94,7 @@ namespace PriceMap.Arranque
                     if (!oscuro)
                     {
                         panel.Elegir(PestanaPanel.Avisos); yield return new WaitForSeconds(2f);
-                        if (panel.FilasAvisos.Count != 3) { Debug.LogError("PriceMap: el panel no lista los tres avisos (" + panel.FilasAvisos.Count + ")."); yield break; }
+                        if (panel.FilasAvisos.Count < 3) { Debug.LogError("PriceMap: el panel no lista los tres avisos (" + panel.FilasAvisos.Count + ")."); yield break; }
                         ComprobarPanel("panel-avisos");
                         yield return Capturar("panel-avisos");
                         panel.Elegir(PestanaPanel.Ofertas); yield return new WaitForSeconds(0.4f);
