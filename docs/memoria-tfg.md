@@ -4,7 +4,7 @@
 >
 > **Estado de cada apartado:** **[Redactado]** contenido estable · **[Parcial]** falta información · **[Pendiente]** aún no se ha llegado ahí.
 >
-> **Última actualización:** 03/12/2026 (épica 8, historia 8.2b)
+> **Última actualización:** 03/12/2026 (épica 8, historia 8.5)
 
 ---
 
@@ -1124,6 +1124,9 @@ Todo se hizo en la rama `revision`, sin integrarlo en `main` hasta la revisión 
 - **5.5 Gamificación**
 - **5.6 Interfaz**
   - **Alta de un local (8.2b, 03/12/2026) [Parcial].** Formulario A de una sola hoja, abierto desde el perfil de negocio. Conserva los campos al elegir la ubicación por GPS, búsqueda o mapa; muestra los errores juntos y abre la ficha al terminar (final A). El dueño ve su solicitud en revisión y las demás cuentas, «Pendiente de verificar». Se reutilizan los servicios y reglas de 8.2a. Verificación: 152/152 pruebas filtradas y capturas PC en claro, oscuro y 200 % a 360 dp; pendientes teclado, permisos y TalkBack en Android. Sin publicar reglas.
+  - **Declarar mis precios y variantes (8.3, 03/12/2026) [Parcial].** El dueño verificado edita sus precios desde la ficha de su local: por concepto, con hasta tres variantes (por las 1.000 evaluaciones que permiten las reglas de Firestore) y franjas horarias de media hora, que pueden cruzar la medianoche. La declaración se guarda en `lugares/<id>/declaraciones/<concepto>` y se mezcla con lo que dicen los clientes mediante la misma calculadora de la ficha. 388/388 pruebas filtradas y 545/545 de reglas; pendiente probar en el móvil y publicar reglas.
+  - **Publicar ofertas (8.4, 03/12/2026) [Parcial].** Sección «Ofertas» dentro de «Editar precios» (opción B): texto de 5 a 120 caracteres, precio opcional y fin del día local, con tope de 90 días y de tres vigentes. En el mapa, un «%» rojo arriba a la izquierda del marcador (la derecha es del «€»). Una oferta deja de ser vigente al pasar su fin o con tres avisos «oferta caducada» de clientes. 455/455 pruebas filtradas y 570/570 de reglas.
+  - **Mi panel de negocio (8.5, 03/12/2026) [Parcial].** «Mi negocio» en el perfil de la cuenta de negocio abre un panel de tres pestañas (Precios, Avisos y Ofertas, opción B de la maqueta) con chips para cambiar de local, cada uno con su estado. Cada precio muestra el de la ficha y su estado (declarado, según N clientes, publicado en su web, en revisión con sus puntos, sin precio); los avisos salen agrupados por concepto y sin autor, de los últimos seis meses; las ofertas, vigentes y caducadas con «Borrar». Un local pendiente solo explica y reenvía el enlace, y sin local ofrece darlo de alta. Todo se calcula al leer (`ReglaPanelNegocio`, `ReglaRevision.Puntos`) y no se guarda nada nuevo ni cambian las reglas. Revisión con tres lectores independientes: 20 hallazgos, 13 arreglados (estados de carga y error, desplazamiento al repintar, pruebas del camino de fallo), 1 aplazado y el resto descartados con evidencia. 335/335 pruebas filtradas; pendiente probar en el móvil (Firebase real, TalkBack y los editores sobre el panel).
 
 - **5.7 Compilación y despliegue en móvil**
 - **5.8 Problemas encontrados y soluciones**
@@ -1364,3 +1367,9 @@ SM-2 es el número de aportes creados dividido por las visitas verificadas, glob
 - 02/12/2026 (7.3): botón «Avísame si cambia» bajo las acciones (opción B); avisos activos en la pestaña Favoritos de «Tu actividad» (opción B); tope de 20 avisos; notificación también con la app delante; comprobación como mucho cada 15 minutos y solo al abrir o volver.
 
 - 03/12/2026 (8.2b): se implementan las decisiones aprobadas de formulario A y final A; una única hoja desplazable conserva los datos y la ficha confirma visualmente el alta, incluso en cola.
+
+- 03/12/2026 (8.3): hasta tres variantes por concepto por el límite de evaluaciones de las reglas; la franja horaria que cruza la medianoche es válida; horas por pasos de 30 minutos.
+
+- 03/12/2026 (8.4): ofertas dentro de «Editar precios» (opción B); «%» rojo a la izquierda del marcador; tope de tres vigentes y 90 días; una oferta se retira con tres avisos de clientes.
+
+- 03/12/2026 (8.5): panel de negocio con tres pestañas (opción B); un local a la vez con chips que marcan su estado; un local pendiente solo enseña cabecera, explicación y «Reenviar enlace»; «Borrar» una oferta sin confirmación, como en el editor; sin estadísticas de visitas ni respuesta a avisos.
