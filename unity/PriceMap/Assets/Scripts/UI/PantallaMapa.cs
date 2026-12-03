@@ -829,7 +829,7 @@ namespace PriceMap.UI
         public bool AvisoAbierto => aviso != null && aviso.Abierta;
 
         /// <summary>True con alguna ventana modal de la ubicación (explicación o aviso), la bienvenida o la cuenta a la vista.</summary>
-        public bool ModalUbicacionAbierta => PlanAbierto || AltaAbierta || EditorPreciosAbierto || PreguntasAbiertas || NombreFavoritoAbierto || ReclamarAbierta || AvisarAbierta || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
+        public bool ModalUbicacionAbierta => PlanAbierto || PlanTerminadoAbierto || AltaAbierta || EditorPreciosAbierto || PreguntasAbiertas || NombreFavoritoAbierto || ReclamarAbierta || AvisarAbierta || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
             || PerfilAbierto;
 
         /// <summary>
@@ -2408,6 +2408,7 @@ namespace PriceMap.UI
                 hojaComoLlegar.PonerTiempo(modoOpciones, b.Estado, b.Minutos, b.Aproximados);
             }
             modoOpciones = modo;
+            if (comoLlegarDePlan && recorrido != null) recorrido.Modo = modo; // el modo del recorrido es el último elegido (9.3)
             hojaComoLlegar.ElegirModo(modo);
             ficha.Acciones.Elegir(modo);
             PonerCalculandoModo(); // antes del anuncio
@@ -2436,10 +2437,12 @@ namespace PriceMap.UI
             CancelarOpciones();
             QuitarOpciones();
             hojaComoLlegar.Cerrar();
+            comoLlegarDePlan = false;
             raiz.EnableInClassList(ClaseEligiendo, false);
             if (capa != null) capa.FijadoSiempre = false;
             DibujarRutaActiva();
             ColocarControlesRuta();
+            MostrarTerminadoPendiente();
         }
 
         // La línea de la ruta activa: navegando, lo que queda
@@ -2470,6 +2473,7 @@ namespace PriceMap.UI
             if (!EligiendoRuta || opciones == null || indice < 0 || indice >= opciones.Count || !ficha.Posicion.HasValue) return;
             var ruta = opciones[indice];
             TerminarNavegacion(porOtraRuta: true);
+            avisoRecorrido = null; // si la ruta anterior dio una parada por hecha, el aviso ya no toca
             destinoRuta = ficha.Posicion.Value;
             modoRuta = modoOpciones;
             lugarRuta = ficha.Lugar;
@@ -3127,6 +3131,8 @@ namespace PriceMap.UI
             accesibilidad.Reconstruir();
             if (FichaAbierta || ModalUbicacionAbierta) accesibilidad.RecuperarFoco();
             else if (buscador != null) accesibilidad.PedirFoco(buscador);
+            MostrarAvisoRecorrido(); // «Parada N hecha»
+            MostrarTerminadoPendiente(); // «¡Plan terminado!» que esperaba a que acabara esta ruta
         }
 
         /// <summary>
@@ -3586,6 +3592,7 @@ namespace PriceMap.UI
                 return true;
             }
             if (PendientesVista != null) { CerrarPendientes(); return true; }
+            if (PlanTerminadoAbierto) { CerrarPlanTerminado(); return true; } // historia 9.3
             if (PlanAbierto) { CerrarPlan(); return true; } // historia 9.1: «Tu plan» vuelve a la ficha o al mapa
             if (AltaAbierta && !ExplicacionAbierta && !AvisoAbierto)
             { if (!AltaVista.Ocupada) { if (EligiendoLocal) VolverAlta(false); else CerrarAlta(); } return true; }
@@ -3853,6 +3860,7 @@ namespace PriceMap.UI
                 vistaTienda?.Repintar();
                 vistaActividad?.Repintar();
                 vistaPanel?.Repintar();
+                PlanTerminadoVista?.Repintar();
             });
         }
 

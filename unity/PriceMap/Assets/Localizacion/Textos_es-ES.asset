@@ -3564,6 +3564,106 @@ MonoBehaviour:
     m_Localized: Parada {0} de {1}, {2}, {3}
     m_Metadata:
       m_Items: []
+  - m_Id: 5888339583426560
+    m_Localized: Empezar ruta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592384
+    m_Localized: Continuar plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592385
+    m_Localized: 'Continuar plan: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592386
+    m_Localized: 'Siguiente: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592387
+    m_Localized: Saltar esta parada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592388
+    m_Localized: Terminar el plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592389
+    m_Localized: Hecha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592390
+    m_Localized: Ahora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592391
+    m_Localized: Saltada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592392
+    m_Localized: '{0}, hecha'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592393
+    m_Localized: '{0}, ahora'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592394
+    m_Localized: '{0}, saltada'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592395
+    m_Localized: Parada {0} hecha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592396
+    m_Localized: 'Continuar el plan: parada {0} de {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592397
+    m_Localized: "Plan \xB7 parada {0} de {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592398
+    m_Localized: 'Recorrido terminado: el plan se conserva'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592399
+    m_Localized: "Una parada ya no est\xE1 disponible y se ha saltado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592400
+    m_Localized: "Sin conexi\xF3n: la ruta ser\xE1 aproximada, por las calles guardadas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592401
+    m_Localized: "C\xF3mo vas a ir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592402
+    m_Localized: "\xA1Plan terminado!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592403
+    m_Localized: Has recorrido {0} paradas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592404
+    m_Localized: Has recorrido 1 parada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592405
+    m_Localized: "{0} \xB7 gasto estimado {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592406
+    m_Localized: "El plan se conserva hasta que lo vac\xEDes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592407
+    m_Localized: Cerrar
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

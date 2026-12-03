@@ -14,6 +14,8 @@ namespace PriceMap.UI
         public IconoPlan Icono { get; }
         public Label Texto { get; }
         public int Paradas { get; private set; }
+        /// <summary>Número de la parada que toca durante el recorrido (9.3); 0 sin recorrido.</summary>
+        public int Actual { get; private set; }
 
         public BotonPlan(Action alPulsar, Func<string, string> textos = null)
         {
@@ -41,14 +43,17 @@ namespace PriceMap.UI
         public void Pulsar() => alPulsar?.Invoke();
 
         /// <summary>Número de paradas: «Plan · 1 parada», «Plan · 3 paradas».</summary>
-        public void Poner(int paradas)
+        public void Poner(int paradas, int actual = 0)
         {
-            if (Paradas == paradas && Texto.text.Length > 0) return;
+            if (Paradas == paradas && Actual == actual && Texto.text.Length > 0) return;
             Paradas = paradas;
+            Actual = actual;
             Texto.text = Anuncio;
         }
 
-        public string Anuncio => Paradas == 1 ? textos(ClavesTexto.PlanBotonUna) : Textos.Formatear(textos(ClavesTexto.PlanBoton), Paradas);
+        /// <summary>«Plan · parada 2 de 3» durante el recorrido; si no, «Plan · 3 paradas».</summary>
+        public string Anuncio => Actual > 0 ? Textos.Formatear(textos(ClavesTexto.PlanBotonRecorrido), Actual, Paradas)
+            : Paradas == 1 ? textos(ClavesTexto.PlanBotonUna) : Textos.Formatear(textos(ClavesTexto.PlanBoton), Paradas);
 
         public bool Visible => style.display.value != DisplayStyle.None;
         public void Mostrar(bool ver) => style.display = ver ? DisplayStyle.Flex : DisplayStyle.None;

@@ -46,6 +46,8 @@ namespace PriceMap.Aplicacion
 
         /// <summary>Hay sesión de cliente y se está siguiendo su documento.</summary>
         public bool Activo => uid != null;
+        /// <summary>Ya llegó la primera lectura del documento (hasta entonces el plan está vacío aunque haya paradas guardadas).</summary>
+        public bool Leido => leido;
         public bool Hay => Plan.Cuenta > 0;
         public int Cuenta => Plan.Cuenta;
         public bool EsDeLugar(string lugarId) => ReglaPlan.IndiceDeLugar(Plan, lugarId) >= 0;

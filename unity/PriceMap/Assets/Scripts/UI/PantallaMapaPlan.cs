@@ -18,7 +18,12 @@ namespace PriceMap.UI
         /// <summary>Clave local (nunca en la nube) del último total mostrado de «Tu plan», para la 9.3 sin conexión.</summary>
         public const string ClaveUltimoTotalPlan = "plan.ultimoTotal";
         /// <summary>Preferencias del móvil donde se guarda el último total (lo pone Arranque); null: no se guarda.</summary>
-        public IPreferencias PreferenciasPlan { get; set; }
+        public IPreferencias PreferenciasPlan
+        {
+            get => preferenciasPlan;
+            set { preferenciasPlan = value; recorrido?.UsarPreferencias(value); }
+        }
+        IPreferencias preferenciasPlan;
         ServicioPlan servicioPlan;
         BotonPlan botonPlan;
         object exclusivoAntesPlan;
@@ -41,6 +46,7 @@ namespace PriceMap.UI
             ficha.PlanDisponible = () => PlanDisponible;
             ficha.VincularPlan(servicioPlan);
             ficha.PedirPlan += TocarPlanFicha;
+            CrearRecorrido(); // antes que AlCambiarPlan: lo que el plan cambie, el recorrido ya lo sabe al pintar
             servicioPlan.Cambiado += AlCambiarPlan;
             servicioPlan.Fallo += AlFallarPlan;
             cuentas.SesionCambiada += AlCambiarSesionPlan;
@@ -67,6 +73,7 @@ namespace PriceMap.UI
                 cuentas.SesionCambiada -= AlCambiarSesionPlan;
                 cuentas.TipoCambiado -= AlCambiarSesionPlan;
             }
+            OlvidarRecorrido();
             if (servicioPlan == null) return;
             servicioPlan.Cambiado -= AlCambiarPlan;
             servicioPlan.Fallo -= AlFallarPlan;
@@ -74,13 +81,13 @@ namespace PriceMap.UI
 
         /// <summary>Muestra el botón «Plan» si hay paradas y no se elige ni se navega una ruta (ni hay menú, buscador o tarjeta delante).</summary>
         public bool BotonPlanDebeVerse => servicioPlan != null && PlanDisponible && servicioPlan.Hay && !rutaActiva && !EligiendoRuta
-            && !MenuAbierto && !BuscadorAbierto && !PlanAbierto;
+            && !MenuAbierto && !BuscadorAbierto && !PlanAbierto && !PlanTerminadoAbierto;
 
         internal void ActualizarBotonPlan()
         {
             if (botonPlan == null) return;
             bool ver = BotonPlanDebeVerse;
-            botonPlan.Poner(servicioPlan.Cuenta);
+            botonPlan.Poner(servicioPlan.Cuenta, recorrido != null && recorrido.Activo ? recorrido.NumeroSiguiente : 0);
             if (botonPlan.Visible == ver) return;
             botonPlan.Mostrar(ver);
             accesibilidad?.Reconstruir();
@@ -113,6 +120,7 @@ namespace PriceMap.UI
         void PintarPlan()
         {
             var gasto = GastoActual();
+            PonerRecorridoEnTarjeta();
             PlanVista.Poner(servicioPlan.Plan, DatosPlan, gasto);
             GuardarTotalPlan(gasto);
         }
@@ -254,7 +262,7 @@ namespace PriceMap.UI
         /// <summary>Abre «Tu plan» (con paradas o vacío); sin plan o con la cuenta de negocio, nada.</summary>
         public void AbrirPlan()
         {
-            if (PlanVista != null || !PlanDisponible || accesibilidad == null) return;
+            if (PlanVista != null || PlanTerminadoAbierto || !PlanDisponible || accesibilidad == null) return;
             var hueco = raiz.Q("hueco-plan") ?? raiz.Q("zona-segura-toast")?.parent ?? raiz;
             exclusivoAntesPlan = accesibilidad.Exclusivo;
             toast?.Ocultar();
@@ -270,6 +278,7 @@ namespace PriceMap.UI
             vista.PedirMover += (de, a) => { var id = IdDe(de); if (id != null) servicioPlan.Mover(id, a); };
             vista.PedirConcepto += (i, c) => { var id = IdDe(i); if (id != null) servicioPlan.AlternarConcepto(id, c); };
             vista.PedirRenombrar += (i, n) => { var id = IdDe(i); if (id != null) servicioPlan.Renombrar(id, n); };
+            ConectarRecorrido(vista);
             vista.PedirVaciar += () => { servicioPlan.Vaciar(); CerrarPlan(); MostrarToast(Textos.T(ClavesTexto.PlanVaciado)); };
             SoltarLugaresPlan();
             lugaresPlan = lugaresPreguntas;
@@ -389,6 +398,7 @@ namespace PriceMap.UI
                 accesibilidad.Texto(vista.TotalImporte, () => vista.TotalMostrado.HasValue ? FormatoGasto.TotalHablado(vista.TotalMostrado.Value) : "",
                     enModal: true, grupo: vista, alEnfocar: () => { if (vista.panel != null) vista.Lista.ScrollTo(vista.CajaTotal); });
             foreach (var aviso in vista.Avisos) Texto(aviso);
+            DeclararRecorrido(vista);
             if (vista.Plan.Cuenta > 0)
             {
                 accesibilidad.Boton(vista.Vaciar, () => vista.Vaciar.text, vista.PreguntarVaciar, enModal: true, grupo: vista,

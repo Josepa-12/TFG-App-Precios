@@ -2,7 +2,7 @@
 title: 'Historia 9.3: recorrer el plan parada a parada'
 type: 'feature'
 created: '2026-11-18'
-status: 'draft'
+status: 'in-review'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -69,7 +69,11 @@ context:
 
 ## Spec Change Log
 
+- 03/12/2026: maqueta https://claude.ai/artifact/4zUaHVC5ZjD6i5daWgWioZ (`docs/diseno/plan/maqueta-recorrido.html`). Decisiones del usuario: «Empezar ruta»/«Continuar plan» abren «Cómo llegar» (como «Ir»); puntos libres se navegan a su coordenada y no crean visita; el chip dice «Plan · parada N de M» durante el recorrido. **Renegociado por el usuario (anula la fila «Llegar» y la regla «Entre paradas» de la parte congelada):** al llegar a una parada NO se ofrece la siguiente de inmediato (la persona va a comer, etc.): tras «Finalizar ruta» (2.9) solo sale un toast «Parada 1 hecha» y el plan queda en pausa; para seguir, se toca el chip «Plan · parada 2 de 3» y en la tarjeta del plan se pulsa **«Continuar plan»** (botón principal con el nombre de la siguiente, abre «Cómo llegar»). Sin tarjeta `TarjetaEntreParadas` ni hoja entre paradas (se descarta del Code Map). La tarjeta del plan en recorrido: hecha en verde con check, «Ahora» con borde azul, «Saltar esta parada» y «Terminar el plan». Al terminar la última: «¡Plan terminado!» (hoja con resumen, «Cerrar» y «Vaciar plan»; el plan se conserva). Al abrir la app a mitad: toast «Continuar el plan: parada 2 de 3» que abre la tarjeta; no navega solo.
+
 ## Review Triage Log
+
+- 03/12/2026, una ronda (Opus): 7 arreglos (toast de parada hecha tras el cierre automático; «¡Plan terminado!» diferido si se empieza otra ruta; quitar a mano lo pendiente no termina el plan con 0 hechas; huérfanas solo cuando los lugares han cargado; prueba de sin conexión con el total; icono del check al cambiar de tema; foco de TalkBack tras «Terminar el plan») y 9 pruebas nuevas. Aceptado: «llegado» solo en memoria si Android mata la app antes de «Finalizar». 839/839 filtradas, sin reglas nuevas.
 
 ## Verification
 

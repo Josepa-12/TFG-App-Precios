@@ -5554,3 +5554,42 @@
 .plan-boton.plan-boton--peligro, .plan-boton.plan-boton--peligro:hover, .plan-boton.plan-boton--peligro:active, .plan-boton.plan-boton--peligro:focus {
     border-width: 0; background-color: var(--color-danger); color: var(--color-accent-ink);
 }
+
+/* Recorrer el plan parada a parada (historia 9.3): estados de las filas, modo de viaje, botones de ruta, aviso sin conexión y «¡Plan terminado!» */
+.plan-parada.plan-parada--ahora { border-width: 2px; border-color: var(--color-accent); }
+.plan-parada.plan-parada--hecha .plan-parada__numero { background-color: var(--color-success); color: var(--color-success-ink); align-items: center; justify-content: center; }
+.plan-parada.plan-parada--hecha .plan-parada__nombre { color: var(--color-muted); }
+.plan-parada.plan-parada--saltada .plan-parada__nombre { color: var(--color-muted); text-decoration: line-through; }
+.plan-parada__marca { width: 16px; height: 16px; color: var(--color-success-ink); }
+.plan-parada__etiqueta { flex-shrink: 0; margin: 0 var(--espacio-1) 0 var(--espacio-2); padding: 2px var(--espacio-2); border-radius: var(--radio-sm); color: var(--color-success); -unity-font-style: bold; }
+.plan-parada__etiqueta--ahora { background-color: var(--color-accent); color: var(--color-accent-ink); }
+.plan-parada__etiqueta--debajo { margin: var(--espacio-1) 0 0 0; align-self: flex-start; }
+.plan-conexion { flex-shrink: 0; flex-direction: row; align-items: flex-start; margin-top: var(--espacio-3); padding: var(--espacio-2) var(--espacio-3); border-width: 1px; border-radius: var(--radio-md); border-color: var(--color-aviso-borde); background-color: var(--color-aviso-fondo); }
+.plan-conexion__icono { width: 18px; height: 18px; flex-shrink: 0; margin: 1px var(--espacio-2) 0 0; color: var(--color-aviso); }
+.plan-conexion__texto { flex-shrink: 1; flex-grow: 1; min-width: 0; margin: 0; padding: 0; white-space: normal; color: var(--color-aviso); }
+.plan-modo { flex-shrink: 0; margin-top: var(--espacio-3); }
+.plan-modo__rotulo { margin: 0 0 var(--espacio-1) 0; padding: 0; color: var(--color-muted); }
+.plan-modo__botones { flex-direction: row; }
+.plan-modo__boton { margin-right: var(--espacio-2); }
+.plan-siguiente { flex-shrink: 0; margin: var(--espacio-3) 0 0 0; padding: 0; white-space: normal; color: var(--color-text); }
+.plan-boton-ruta, .plan-boton-ruta:hover, .plan-boton-ruta:active, .plan-boton-ruta:focus {
+    flex-shrink: 0; min-height: 52px; margin: var(--espacio-2) 0 0 0; padding: var(--espacio-1) var(--espacio-4);
+    align-items: center; justify-content: center; white-space: normal; -unity-text-align: middle-center;
+    border-width: 1px; border-radius: var(--radio-md); border-color: var(--color-border); background-color: var(--color-surface-2); color: var(--color-text);
+}
+.plan-boton-ruta:focus { border-width: 2px; border-color: var(--color-focus); }
+.plan-boton-ruta.plan-boton-ruta--principal, .plan-boton-ruta.plan-boton-ruta--principal:hover, .plan-boton-ruta.plan-boton-ruta--principal:active, .plan-boton-ruta.plan-boton-ruta--principal:focus {
+    border-width: 0; background-color: var(--color-accent); color: var(--color-accent-ink);
+}
+.plan-boton-ruta.plan-boton-ruta--fantasma, .plan-boton-ruta.plan-boton-ruta--fantasma:hover, .plan-boton-ruta.plan-boton-ruta--fantasma:active, .plan-boton-ruta.plan-boton-ruta--fantasma:focus {
+    min-height: 48px; border-width: 0; background-color: transparent; color: var(--color-muted);
+}
+.plan-terminado { align-items: stretch; }
+.plan-terminado__marca { width: 64px; height: 64px; align-self: center; align-items: center; justify-content: center; border-radius: 32px; background-color: var(--color-success); }
+.plan-terminado__icono { width: 34px; height: 34px; color: var(--color-success-ink); }
+.plan-terminado__titulo { margin: var(--espacio-3) 0 0 0; -unity-text-align: middle-center; white-space: normal; }
+.plan-terminado__resumen { margin: var(--espacio-2) 0 var(--espacio-3) 0; -unity-text-align: middle-center; white-space: normal; color: var(--color-muted); }
+.plan-terminado__botones { flex-direction: row; }
+.plan-terminado__botones > .plan-boton-ruta { flex-grow: 1; flex-basis: 0; margin-right: var(--espacio-2); }
+.plan-terminado__botones > .plan-boton-ruta:last-child { margin-right: 0; }
+.plan-terminado__nota { margin: var(--espacio-3) 0 0 0; -unity-text-align: middle-center; white-space: normal; color: var(--color-muted); }

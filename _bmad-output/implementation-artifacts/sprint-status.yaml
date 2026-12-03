@@ -112,7 +112,7 @@ development_status:
   epic-9: in-progress
   9-1-montar-un-plan-de-tarde: review
   9-2-gasto-estimado-del-plan: review
-  9-3-recorrer-el-plan-parada-a-parada: ready-for-dev
+  9-3-recorrer-el-plan-parada-a-parada: review
   epic-9-retrospective: optional
 action_items:
   - id: "epic-5-retro-item-1-pasar-la-revisión-de-código-de-bmad-a-la"

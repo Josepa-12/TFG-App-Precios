@@ -635,6 +635,372 @@ namespace PriceMap.Tests.EditMode
             Assert.IsNull(prefs.Leer(PantallaMapa.ClaveUltimoTotalPlan));
         }
 
+        // ───────────────────────── Recorrer el plan (9.3) ─────────────────────────
+
+        static readonly Lugar OtroBar = new Lugar("otro-bar", "Otro Bar", "Bar", Plantilla.Hosteleria, new Coordenada(36.7795, -6.3540), "Calle Real, 1");
+
+        /// <summary>La app con rutas y navegación, el plan con esas paradas (bar-pepe y otro-bar existen) y la cuenta de Ana.</summary>
+        ServicioPlan AbrirRecorrido(params object[] paradas)
+        {
+            ClientePlan(plan: MapaPlan(2, paradas.Length > 0 ? paradas : new object[] { ParadaLugar("bar-pepe"), ParadaLugar("otro-bar") }));
+            var servicio = NuevoPlan();
+            google.Poner(CuentasFalsas.Ana);
+            Abrir(conRutas: true);
+            lugaresPantalla.PonerAltas(new[] { OtroBar });
+            pantalla.PreferenciasPlan = prefs;
+            return servicio;
+        }
+
+        /// <summary>«Empezar ruta», «Iniciar», llega y «Finalizar ruta» de «Has llegado»: la parada de ahora queda hecha.</summary>
+        void RecorrerLaActual(Lugar lugar)
+        {
+            pantalla.AbrirPlan();
+            if (pantalla.Recorrido.Activo) pantalla.PlanVista.PulsarContinuar(); else pantalla.PlanVista.PulsarEmpezar();
+            pantalla.Iniciar();
+            gps.Mover(lugar.Posicion);
+            Assert.IsTrue(pantalla.HaLlegado);
+            pantalla.HojaLlegada.PulsarFinalizar();
+        }
+
+        [Test]
+        public void Recorrido_Tarjeta_SinRecorrido_ModoYEmpezarRuta()
+        {
+            using var plan = AbrirRecorrido();
+            pantalla.AbrirPlan();
+            var t = pantalla.PlanVista;
+            Assert.IsTrue(SeVe(t.Empezar));
+            Assert.AreEqual("Empezar ruta", t.Empezar.text);
+            Assert.IsTrue(SeVe(t.CajaModo));
+            Assert.IsTrue(t.ModoCoche.Elegido);
+            Assert.IsFalse(t.ModoAPie.Elegido);
+            Assert.IsFalse(SeVe(t.Continuar));
+            Assert.IsFalse(SeVe(t.Saltar));
+            Assert.IsFalse(SeVe(t.Terminar));
+            Assert.IsFalse(SeVe(t.CajaConexion), "Con conexión no hay aviso.");
+            Assert.IsTrue(t.Filas.All(f => f.Estado == EstadoParada.Pendiente));
+        }
+
+        [Test]
+        public void Recorrido_Tarjeta_SinServicioDeRutas_NoOfreceRuta()
+        {
+            using var plan = AbrirConPlan(plan: MapaPlan(1, ParadaLugar("bar-pepe")));
+            pantalla.AbrirPlan();
+            var t = pantalla.PlanVista;
+            Assert.IsFalse(SeVe(t.Empezar));
+            Assert.IsFalse(SeVe(t.CajaModo));
+        }
+
+        [Test]
+        public void Recorrido_Empezar_AbreComoLlegarALaPrimera_ConElModoDelRecorrido()
+        {
+            using var plan = AbrirRecorrido();
+            pantalla.AbrirPlan();
+            pantalla.PlanVista.ModoAPie.Pulsar();
+            Assert.AreEqual(ModoViaje.APie, pantalla.Recorrido.Modo);
+            Assert.IsTrue(pantalla.PlanVista.ModoAPie.Elegido);
+            pantalla.PlanVista.PulsarEmpezar();
+            Assert.IsTrue(pantalla.Recorrido.Activo);
+            Assert.IsFalse(pantalla.PlanAbierto, "Se cierra la tarjeta.");
+            Assert.IsTrue(pantalla.EligiendoRuta);
+            Assert.AreEqual("bar-pepe", pantalla.Ficha.Lugar.Id);
+            Assert.AreEqual(ModoViaje.APie, pantalla.Ficha.Acciones.Elegido);
+            pantalla.CambiarModoRuta(ModoViaje.Coche); // se cambia en el propio «Cómo llegar»
+            Assert.AreEqual(ModoViaje.Coche, pantalla.Recorrido.Modo);
+            Assert.AreEqual("coche", prefs.Leer(RecorridoPlan.ClaveModo));
+        }
+
+        [Test]
+        public void Recorrido_Llegar_ToastParadaHecha_ElPlanQuedaEnPausa_YElChipLoDice()
+        {
+            using var plan = AbrirRecorrido();
+            RecorrerLaActual(BarPepe);
+            Assert.IsFalse(pantalla.Navegando);
+            Assert.IsFalse(pantalla.EligiendoRuta, "No se ofrece la siguiente.");
+            Assert.IsTrue(pantalla.Toast.Visible);
+            Assert.AreEqual("Parada 1 hecha", pantalla.Toast.Texto.text);
+            pantalla.ActualizarBotonPlan(); // Update lo hace en cada fotograma
+            Assert.IsTrue(pantalla.BotonPlanMapa.Visible);
+            Assert.AreEqual("Plan · parada 2 de 2", pantalla.BotonPlanMapa.Texto.text);
+            Assert.AreEqual("otro-bar", pantalla.Recorrido.Siguiente.Id);
+        }
+
+        [Test]
+        public void Recorrido_Tarjeta_EnRecorrido_FilasConEstado_Continuar_Saltar_Terminar()
+        {
+            using var plan = AbrirRecorrido(ParadaLugar("bar-pepe"), ParadaLugar("otro-bar"), ParadaLugar("no-existe"));
+            RecorrerLaActual(BarPepe);
+            pantalla.AbrirPlan();
+            var t = pantalla.PlanVista;
+            Assert.AreEqual(EstadoParada.Hecha, t.Filas[0].Estado);
+            Assert.AreEqual("Hecha", t.Filas[0].Etiqueta.text);
+            Assert.IsTrue(t.Filas[0].Raiz.ClassListContains(TarjetaPlan.ClaseHecha));
+            Assert.AreEqual(EstadoParada.Ahora, t.Filas[1].Estado);
+            Assert.AreEqual("Ahora", t.Filas[1].Etiqueta.text);
+            Assert.IsTrue(t.Filas[1].Raiz.ClassListContains(TarjetaPlan.ClaseAhora));
+            Assert.AreEqual(EstadoParada.Pendiente, t.Filas[2].Estado);
+            Assert.IsNull(t.Filas[2].Etiqueta);
+            Assert.IsFalse(SeVe(t.Empezar));
+            Assert.IsFalse(SeVe(t.CajaModo), "El modo se cambia en cada «Cómo llegar».");
+            Assert.IsTrue(SeVe(t.Continuar));
+            Assert.IsTrue(SeVe(t.Saltar));
+            Assert.IsTrue(SeVe(t.Terminar));
+            Assert.AreEqual("Siguiente: Otro Bar", t.Siguiente.text);
+            t.PulsarSaltar();
+            Assert.AreEqual(EstadoParada.Saltada, pantalla.PlanVista.Filas[1].Estado);
+            Assert.AreEqual("Saltada", pantalla.PlanVista.Filas[1].Etiqueta.text);
+            Assert.AreEqual("Plan · parada 3 de 3", pantalla.BotonPlanMapa.Texto.text);
+            Assert.IsFalse(SeVe(pantalla.PlanVista.Saltar), "Solo queda la última.");
+            pantalla.PlanVista.PulsarTerminar();
+            Assert.IsFalse(pantalla.Recorrido.Activo);
+            Assert.AreEqual(3, plan.Cuenta, "El plan se conserva.");
+            Assert.IsTrue(SeVe(pantalla.PlanVista.Empezar));
+            Assert.AreEqual("Plan · 3 paradas", pantalla.BotonPlanMapa.Texto.text);
+        }
+
+        [Test]
+        public void Recorrido_Continuar_AbreComoLlegarALaSiguiente()
+        {
+            using var plan = AbrirRecorrido();
+            RecorrerLaActual(BarPepe);
+            pantalla.AbrirPlan();
+            pantalla.PlanVista.PulsarContinuar();
+            Assert.IsFalse(pantalla.PlanAbierto);
+            Assert.IsTrue(pantalla.EligiendoRuta);
+            Assert.AreEqual("otro-bar", pantalla.Ficha.Lugar.Id);
+        }
+
+        [Test]
+        public void Recorrido_Ultima_PlanTerminado_ConResumen_CerrarConserva_VaciarVacia()
+        {
+            using var plan = AbrirRecorrido();
+            RecorrerLaActual(BarPepe);
+            RecorrerLaActual(OtroBar);
+            Assert.IsFalse(pantalla.Recorrido.Activo);
+            Assert.IsTrue(pantalla.PlanTerminadoAbierto);
+            var h = pantalla.PlanTerminadoVista;
+            Assert.AreEqual("¡Plan terminado!", h.Titulo.text);
+            Assert.AreEqual("Has recorrido 2 paradas", h.Resumen.text);
+            Assert.IsFalse(pantalla.BotonPlanDebeVerse, "Con la hoja delante no sale el chip.");
+            pantalla.CerrarPlanTerminado();
+            Assert.IsFalse(pantalla.PlanTerminadoAbierto);
+            Assert.AreEqual(2, plan.Cuenta, "Cerrar conserva el plan.");
+            RecorrerPlanTerminadoOtraVez(plan);
+        }
+
+        void RecorrerPlanTerminadoOtraVez(ServicioPlan plan)
+        {
+            pantalla.AbrirPlan();
+            pantalla.PlanVista.PulsarEmpezar();
+            pantalla.CerrarComoLlegar();
+            pantalla.Recorrido.Terminar();
+            pantalla.MostrarPlanTerminado(1);
+            Assert.AreEqual("Has recorrido 1 parada", pantalla.PlanTerminadoVista.Resumen.text);
+            pantalla.PlanTerminadoVista.PulsarVaciar();
+            Assert.AreEqual(0, plan.Cuenta);
+            Assert.IsFalse(pantalla.PlanTerminadoAbierto);
+            Assert.AreEqual("Plan vaciado", pantalla.Toast.Texto.text);
+        }
+
+        [Test]
+        public void Recorrido_PlanTerminado_AtrasLoCierra()
+        {
+            using var plan = AbrirRecorrido();
+            pantalla.MostrarPlanTerminado(2);
+            Assert.IsTrue(pantalla.ModalUbicacionAbierta);
+            pantalla.Atras();
+            Assert.IsFalse(pantalla.PlanTerminadoAbierto);
+            Assert.AreEqual(2, plan.Cuenta);
+        }
+
+        [Test]
+        public void Recorrido_ParadaDePunto_NavegaASuCoordenada_SinVisita()
+        {
+            var punto = new Dictionary<string, object> { ["id"] = new string('x', 20), ["nombre"] = "Plaza", ["lat"] = 36.7780, ["lon"] = -6.3520, ["direccion"] = "" };
+            using var plan = AbrirRecorrido(punto, ParadaLugar("bar-pepe"));
+            pantalla.AbrirPlan();
+            pantalla.PlanVista.PulsarEmpezar();
+            Assert.IsTrue(pantalla.EligiendoRuta);
+            Assert.IsNull(pantalla.Ficha.Lugar);
+            Assert.AreEqual(PlazaPlan, pantalla.Ficha.Punto);
+            pantalla.Iniciar();
+            Assert.AreEqual(PlazaPlan, pantalla.Navegacion.PuntoDestino);
+            Assert.IsNull(pantalla.Navegacion.LugarDestino, "Sin lugar: ServicioVisitas no crea visita.");
+            gps.Mover(PlazaPlan);
+            pantalla.HojaLlegada.PulsarFinalizar();
+            Assert.AreEqual("Parada 1 hecha", pantalla.Toast.Texto.text);
+            Assert.AreEqual("bar-pepe", pantalla.Recorrido.Siguiente.Id);
+        }
+
+        [Test]
+        public void Recorrido_ParadaHuerfana_SeSaltaSolaConAviso()
+        {
+            using var plan = AbrirRecorrido(ParadaLugar("no-existe"), ParadaLugar("bar-pepe"));
+            pantalla.AbrirPlan();
+            pantalla.PlanVista.PulsarEmpezar();
+            Assert.AreEqual(EstadoParada.Saltada, pantalla.Recorrido.EstadoDe("no-existe"));
+            Assert.AreEqual("bar-pepe", pantalla.Ficha.Lugar.Id);
+            Assert.IsTrue(pantalla.EligiendoRuta);
+            Assert.AreEqual("Una parada ya no está disponible y se ha saltado", pantalla.Toast.Texto.text);
+        }
+
+        [Test]
+        public void Recorrido_TodasHuerfanas_TerminaSinPlanTerminado()
+        {
+            using var plan = AbrirRecorrido(ParadaLugar("no-existe"), ParadaLugar("tampoco"));
+            pantalla.AbrirPlan();
+            pantalla.PlanVista.PulsarEmpezar();
+            Assert.IsFalse(pantalla.Recorrido.Activo);
+            Assert.IsFalse(pantalla.PlanTerminadoAbierto, "Sin ninguna hecha no hay «¡Plan terminado!».");
+            Assert.IsFalse(pantalla.EligiendoRuta);
+        }
+
+        [Test]
+        public void Recorrido_AlAbrirLaApp_ToastContinuarElPlan_QueAbreLaTarjeta_SinNavegar()
+        {
+            ClientePlan(plan: MapaPlan(2, ParadaLugar("bar-pepe"), ParadaLugar("otro-bar")));
+            var guardado = "1|falsa|bar-pepe|";
+            prefs.Guardar(RecorridoPlan.Clave, guardado);
+            using var plan = NuevoPlan();
+            google.Poner(CuentasFalsas.Ana);
+            Abrir(conRutas: true);
+            lugaresPantalla.PonerAltas(new[] { OtroBar });
+            pantalla.PreferenciasPlan = prefs;
+            Assert.IsTrue(pantalla.Recorrido.Activo);
+            Assert.AreEqual("Continuar el plan: parada 2 de 2", pantalla.Toast.Texto.text);
+            Assert.AreEqual("Ver plan", pantalla.Toast.Accion.text);
+            Assert.AreEqual("Plan · parada 2 de 2", pantalla.BotonPlanMapa.Texto.text);
+            Assert.IsFalse(pantalla.Navegando);
+            Assert.IsFalse(pantalla.EligiendoRuta);
+            pantalla.Toast.PulsarAccion();
+            Assert.IsTrue(pantalla.PlanAbierto);
+            Assert.IsTrue(SeVe(pantalla.PlanVista.Continuar));
+        }
+
+        [Test]
+        public void Recorrido_SinConexion_AvisaDeLaRutaAproximada_YElUltimoTotalSigueAhi()
+        {
+            using var plan = AbrirRecorrido(ParadaLugar("pistas"), ParadaLugar("otro-bar"));
+            lugaresPantalla.PonerAltas(new[] { OtroBar, PistasGasto });
+            pantalla.SinConexionPlan = () => true;
+            pantalla.AbrirPlan();
+            var t = pantalla.PlanVista;
+            Assert.AreEqual("20\u00A0€", t.TotalImporte.text, "La tarjeta enseña el total de siempre.");
+            Assert.AreEqual(new TotalPlan(2000, 2000, false, 1, 2).ACadena(), prefs.Leer(PantallaMapa.ClaveUltimoTotalPlan), "Y lo guarda en el móvil.");
+            Assert.IsTrue(SeVe(t.CajaConexion));
+            Assert.AreEqual("Sin conexión: la ruta será aproximada, por las calles guardadas.", t.AvisoConexion.text);
+            Assert.IsTrue(SeVe(t.Empezar), "Empezar ruta sigue disponible: usa la ruta aproximada.");
+            t.PulsarEmpezar();
+            Assert.IsTrue(pantalla.EligiendoRuta);
+        }
+
+        [Test]
+        public void Recorrido_CierreAutomatico_ElToastSeMuestraUnaVez_YNoReapareceEnOtraRuta()
+        {
+            using var plan = AbrirRecorrido(ParadaLugar("bar-pepe"), ParadaLugar("otro-bar"), ParadaLugar("pistas"));
+            lugaresPantalla.PonerAltas(new[] { OtroBar, PistasGasto });
+            pantalla.AbrirPlan();
+            pantalla.PlanVista.PulsarEmpezar();
+            pantalla.Iniciar();
+            gps.Mover(BarPepe.Posicion);
+            Assert.IsTrue(pantalla.HaLlegado);
+            pantalla.Navegacion.Terminar(MotivoFinRuta.Automatico); // el cierre al minuto de llegar
+            Assert.AreEqual("Parada 1 hecha", pantalla.Toast.Texto.text);
+            Assert.IsTrue(pantalla.Toast.Visible);
+            // Otra ruta que se quita antes de llegar: QuitarRuta oculta el toast y no vuelve «Parada 1 hecha»
+            pantalla.AbrirPlan();
+            pantalla.PlanVista.PulsarContinuar();
+            pantalla.Iniciar();
+            pantalla.QuitarRuta();
+            Assert.IsFalse(pantalla.Toast.Visible, pantalla.Toast.Texto.text);
+        }
+
+        [Test]
+        public void Recorrido_PlanTerminado_NoSeAbreAMitadDeEmpezarOtraRuta_EsperaAQueAcabe()
+        {
+            using var plan = AbrirRecorrido();
+            RecorrerLaActual(BarPepe);
+            pantalla.AbrirPlan();
+            pantalla.PlanVista.PulsarContinuar();
+            pantalla.Iniciar();
+            gps.Mover(OtroBar.Posicion);
+            Assert.IsTrue(pantalla.HaLlegado);
+            // Sin pulsar «Finalizar ruta», se elige y se inicia otra ruta: eso termina la anterior (ya había llegado)
+            pantalla.AbrirFicha(BarPepe);
+            pantalla.Ir();
+            Assert.IsTrue(pantalla.EligiendoRuta);
+            pantalla.Iniciar();
+            Assert.IsFalse(pantalla.Recorrido.Activo);
+            Assert.IsFalse(pantalla.PlanTerminadoAbierto, "No se abre a mitad de empezar la otra ruta.");
+            pantalla.QuitarRuta();
+            Assert.IsTrue(pantalla.PlanTerminadoAbierto, "Sale cuando esa ruta termina.");
+            Assert.AreEqual("Has recorrido 2 paradas", pantalla.PlanTerminadoVista.Resumen.text);
+        }
+
+        sealed class AltasSinLeer : IAltas
+        {
+            public System.Action<Resultado<IReadOnlyList<LugarAlta>>> Aviso;
+            public System.Threading.Tasks.Task<Resultado<bool>> Crear(string uid, LugarAlta alta, string correo) =>
+                System.Threading.Tasks.Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.Desconocido));
+            public System.IDisposable Escuchar(System.Action<Resultado<IReadOnlyList<LugarAlta>>> alCambiar) { Aviso = alCambiar; return new Nada(); }
+            sealed class Nada : System.IDisposable { public void Dispose() { } }
+        }
+
+        [Test]
+        public void Recorrido_MientrasLosLugaresCargan_NoSeSaltaComoHuerfana()
+        {
+            using var plan = AbrirRecorrido(ParadaLugar("llega-despues"), ParadaLugar("bar-pepe"));
+            var falso = new AltasSinLeer();
+            using var altas = new ServicioAltas(cuentas, falso, lugaresPantalla);
+            Assert.IsFalse(altas.EsperarLectura().IsCompleted);
+            pantalla.AbrirPlan();
+            pantalla.PlanVista.PulsarEmpezar();
+            Assert.AreEqual(EstadoParada.Ahora, pantalla.Recorrido.EstadoDe("llega-despues"), "No se salta: aún puede llegar.");
+            Assert.IsFalse(pantalla.EligiendoRuta);
+            Assert.IsTrue(pantalla.PlanAbierto, "No pasa nada: se vuelve a pulsar cuando carguen.");
+            Assert.IsNotNull(falso.Aviso, "El servicio de altas escucha.");
+            falso.Aviso(Resultado<IReadOnlyList<LugarAlta>>.Exito(new LugarAlta[0])); // terminó de cargar: ya no está
+            pantalla.PlanVista.PulsarContinuar();
+            Assert.AreEqual(EstadoParada.Saltada, pantalla.Recorrido.EstadoDe("llega-despues"));
+            Assert.AreEqual("bar-pepe", pantalla.Ficha.Lugar.Id);
+        }
+
+        [Test]
+        public void Recorrido_TalkBack_FilasConEstado_Y_BotonesDeRuta()
+        {
+            AccesibilidadPantalla.LectorForzado = () => true;
+            using var plan = AbrirRecorrido();
+            pantalla.SinConexionPlan = () => true;
+            pantalla.AbrirPlan();
+            var r = pantalla.Accesibilidad.Recorrido();
+            CollectionAssert.Contains(r, "Empezar ruta");
+            CollectionAssert.Contains(r, "Sin conexión: la ruta será aproximada, por las calles guardadas.");
+            CollectionAssert.Contains(r, "Coche");
+            CollectionAssert.Contains(r, "A pie");
+            pantalla.CerrarPlan();
+            RecorrerLaActual(BarPepe);
+            AccesibilidadPantalla.LectorForzado = () => true;
+            pantalla.AbrirPlan();
+            r = pantalla.Accesibilidad.Recorrido();
+            Assert.IsTrue(r.Any(x => x.StartsWith("Parada 1 de 2, Bar Pepe") && x.EndsWith(", hecha")), string.Join(" | ", r));
+            Assert.IsTrue(r.Any(x => x.StartsWith("Parada 2 de 2, Otro Bar") && x.EndsWith(", ahora")));
+            CollectionAssert.Contains(r, "Continuar plan: Otro Bar");
+            CollectionAssert.Contains(r, "Terminar el plan");
+            CollectionAssert.Contains(r, "Siguiente: Otro Bar");
+        }
+
+        [Test]
+        public void Recorrido_FuenteAl200_EnRecorrido_NoSeSolapan()
+        {
+            EscalaFuente.Forzada = () => 2f;
+            using var plan = AbrirRecorrido();
+            RecorrerLaActual(BarPepe);
+            pantalla.AbrirPlan();
+            var t = pantalla.PlanVista;
+            Assert.IsTrue(t.Filas[0].Etiqueta.ClassListContains("plan-parada__etiqueta--debajo"), "Con letra grande la etiqueta pasa debajo.");
+            Assert.IsTrue(SeVe(t.Continuar));
+            Assert.AreEqual(2, t.Filas.Count);
+        }
+
         AlmacenEnMemoria almacenPlan() => (AlmacenEnMemoria)cuentas.Almacen;
     }
 }

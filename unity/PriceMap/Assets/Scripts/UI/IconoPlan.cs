@@ -80,6 +80,10 @@ namespace PriceMap.UI
                 case GlifoPlan.Quitar:
                     Linea(18, 6, 6, 18); Linea(6, 6, 18, 18);
                     break;
+                case GlifoPlan.Info:
+                    p.BeginPath(); p.Arc(V(12, 12), 9f * s, 0f, 360f); p.ClosePath(); p.Stroke();
+                    Linea(12, 11, 12, 16); Punto(12, 8, 1.2f);
+                    break;
             }
         }
     }

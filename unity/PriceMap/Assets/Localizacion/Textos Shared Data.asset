@@ -3519,6 +3519,106 @@ MonoBehaviour:
     m_Key: plan.paradaAnuncioCoste
     m_Metadata:
       m_Items: []
+  - m_Id: 5888339583426560
+    m_Key: plan.empezar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592384
+    m_Key: plan.continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592385
+    m_Key: plan.continuarA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592386
+    m_Key: plan.siguiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592387
+    m_Key: plan.saltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592388
+    m_Key: plan.terminar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592389
+    m_Key: plan.etiquetaHecha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592390
+    m_Key: plan.etiquetaAhora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592391
+    m_Key: plan.etiquetaSaltada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592392
+    m_Key: plan.anuncioHecha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592393
+    m_Key: plan.anuncioAhora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592394
+    m_Key: plan.anuncioSaltada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592395
+    m_Key: plan.paradaHecha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592396
+    m_Key: plan.retomar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592397
+    m_Key: plan.botonRecorrido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592398
+    m_Key: plan.recorridoTerminado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592399
+    m_Key: plan.saltadaHuerfana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592400
+    m_Key: plan.sinConexionAviso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592401
+    m_Key: plan.modoViaje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592402
+    m_Key: plan.terminadoTitulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592403
+    m_Key: plan.terminadoResumen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592404
+    m_Key: plan.terminadoResumenUna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592405
+    m_Key: plan.terminadoGasto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592406
+    m_Key: plan.terminadoNota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5888339608592407
+    m_Key: plan.terminadoCerrar
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

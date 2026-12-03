@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PriceMap.Aplicacion;
 using PriceMap.Dominio;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -35,6 +36,10 @@ namespace PriceMap.UI
         public Button Subir, Bajar, Quitar, QuitarLinea;
         public TextField Campo;
         public Label Contador, TituloUsar;
+        /// <summary>Estado en el recorrido (9.3): Pendiente sin recorrido.</summary>
+        public EstadoParada Estado;
+        /// <summary>«Hecha», «Ahora» o «Saltada» (null si no hay).</summary>
+        public Label Etiqueta;
         public List<(string id, string nombre, Button boton)> Casillas = new List<(string, string, Button)>();
         public string Anuncio;
     }
@@ -53,6 +58,9 @@ namespace PriceMap.UI
         public const string ClasePunto = "plan-parada--punto";
         public const string ClaseArrastrando = "plan-parada--arrastrando";
         public const string ClaseMarcada = "plan-casilla--marcada";
+        public const string ClaseHecha = "plan-parada--hecha";
+        public const string ClaseAhora = "plan-parada--ahora";
+        public const string ClaseSaltada = "plan-parada--saltada";
 
         readonly Func<string, string> textos;
         readonly Action cerrar;
@@ -76,6 +84,25 @@ namespace PriceMap.UI
         /// <summary>Textos de los avisos que se ven debajo del total.</summary>
         public IReadOnlyList<Label> Avisos => avisos;
         readonly List<Label> avisos = new List<Label>();
+        /// <summary>Recorrido del plan (9.3): lo que pinta la tarjeta; null si quien la usa no lo tiene.</summary>
+        public RecorridoPlan Recorrido { get; private set; }
+        /// <summary>Sin conexión: avisa de que la ruta será aproximada.</summary>
+        public bool SinConexion { get; private set; }
+        /// <summary>Nombre de la parada que toca ahora (vacío si no hay recorrido).</summary>
+        public string SiguienteNombre { get; private set; } = "";
+        /// <summary>Hay servicio de rutas: sin él no hay modo de viaje ni botones de ruta.</summary>
+        public bool PuedeNavegar { get; private set; }
+        public VisualElement CajaConexion { get; }
+        public Label AvisoConexion { get; }
+        public VisualElement CajaModo { get; }
+        public Label RotuloModo { get; }
+        public BotonModo ModoCoche { get; }
+        public BotonModo ModoAPie { get; }
+        public Label Siguiente { get; }
+        public Button Empezar { get; }
+        public Button Continuar { get; }
+        public Button Saltar { get; }
+        public Button Terminar { get; }
         public Button Vaciar { get; }
         public Label PreguntaVaciar { get; }
         public Button VaciarSi { get; }
@@ -98,6 +125,8 @@ namespace PriceMap.UI
         public event Action<int, string> PedirConcepto;
         public event Action<int, string> PedirRenombrar;
         public event Action PedirVaciar;
+        public event Action PedirEmpezar, PedirContinuar, PedirSaltar, PedirTerminar;
+        public event Action<ModoViaje> PedirModo;
         /// <summary>Se ha repintado o ha cambiado lo abierto (TalkBack vuelve a declarar los controles).</summary>
         public event Action Cambiado;
 
@@ -141,6 +170,23 @@ namespace PriceMap.UI
             CajaTotal.RegisterCallback<GeometryChangedEvent>(_ => CajaTotal.EnableInClassList("plan-total--apilada", EscalaFuente.Sistema >= 1.3f));
             ContenedorAvisos = new VisualElement { name = "plan-avisos" }; ContenedorAvisos.AddToClassList("plan-avisos"); Lista.Add(ContenedorAvisos);
 
+            // Recorrido (9.3): aviso sin conexión, modo de viaje, siguiente parada y los botones de ruta
+            CajaConexion = new VisualElement { name = "plan-conexion" }; CajaConexion.AddToClassList("plan-conexion"); Lista.Add(CajaConexion);
+            var iconoConexion = new IconoPlan(GlifoPlan.Info); iconoConexion.AddToClassList("plan-conexion__icono"); CajaConexion.Add(iconoConexion);
+            AvisoConexion = HojaPregunta.Texto(this.textos(ClavesTexto.PlanSinConexionAviso), "t-caption"); AvisoConexion.AddToClassList("plan-conexion__texto"); CajaConexion.Add(AvisoConexion);
+            CajaModo = new VisualElement { name = "plan-modo" }; CajaModo.AddToClassList("plan-modo"); Lista.Add(CajaModo);
+            RotuloModo = HojaPregunta.Texto(this.textos(ClavesTexto.PlanModoViaje), "t-caption"); RotuloModo.AddToClassList("plan-modo__rotulo"); CajaModo.Add(RotuloModo);
+            var modos = new VisualElement(); modos.AddToClassList("plan-modo__botones"); CajaModo.Add(modos);
+            ModoCoche = new BotonModo(ModoViaje.Coche, this.textos(ClavesTexto.FichaModoCoche), () => PedirModo?.Invoke(ModoViaje.Coche)) { name = "plan-modo-coche" };
+            ModoAPie = new BotonModo(ModoViaje.APie, this.textos(ClavesTexto.FichaModoPie), () => PedirModo?.Invoke(ModoViaje.APie)) { name = "plan-modo-pie" };
+            foreach (var m in new[] { ModoCoche, ModoAPie }) { m.Tiempo.style.display = DisplayStyle.None; m.AddToClassList("plan-modo__boton"); modos.Add(m); }
+            Siguiente = HojaPregunta.Texto("", "t-label"); Siguiente.name = "plan-siguiente"; Siguiente.AddToClassList("plan-siguiente"); Lista.Add(Siguiente);
+            Empezar = Principal("plan-empezar", ClavesTexto.PlanEmpezar, () => PedirEmpezar?.Invoke());
+            Continuar = Principal("plan-continuar", ClavesTexto.PlanContinuar, () => PedirContinuar?.Invoke());
+            Saltar = Secundario("plan-saltar", ClavesTexto.PlanSaltar, () => PedirSaltar?.Invoke());
+            Terminar = Secundario("plan-terminar", ClavesTexto.PlanTerminar, () => PedirTerminar?.Invoke());
+            Terminar.AddToClassList("plan-boton-ruta--fantasma");
+
             Vaciar = new Button(PreguntarVaciar) { name = "plan-vaciar", text = this.textos(ClavesTexto.PlanVaciar) };
             Vaciar.AddToClassList("plan-vaciar"); Vaciar.AddToClassList("t-label");
             Lista.Add(Vaciar);
@@ -160,6 +206,37 @@ namespace PriceMap.UI
             }).Every(200);
             Actualizar();
         }
+
+        Button Principal(string nombre, string clave, Action alPulsar)
+        {
+            var b = new Button(alPulsar) { name = nombre, text = textos(clave) };
+            b.AddToClassList("plan-boton-ruta"); b.AddToClassList("plan-boton-ruta--principal"); b.AddToClassList("t-label");
+            Lista.Add(b);
+            return b;
+        }
+
+        Button Secundario(string nombre, string clave, Action alPulsar)
+        {
+            var b = new Button(alPulsar) { name = nombre, text = textos(clave) };
+            b.AddToClassList("plan-boton-ruta"); b.AddToClassList("t-label");
+            Lista.Add(b);
+            return b;
+        }
+
+        /// <summary>
+        /// Recorrido del plan (9.3): lo que cambia la tarjeta (filas con su estado, «Empezar ruta» o «Continuar plan», «Saltar» y
+        /// «Terminar el plan»). Se pone antes de <see cref="Poner"/>; no repinta por sí solo.
+        /// </summary>
+        public void PonerRecorrido(RecorridoPlan recorrido, bool sinConexion, string siguienteNombre, bool puedeNavegar)
+        {
+            Recorrido = recorrido;
+            SinConexion = sinConexion;
+            SiguienteNombre = siguienteNombre ?? "";
+            PuedeNavegar = puedeNavegar;
+        }
+
+        /// <summary>Hay un recorrido en marcha.</summary>
+        public bool EnRecorrido => Recorrido != null && Recorrido.Activo;
 
         Button Paso(string nombre, GlifoPlan glifo, Action alPulsar)
         {
@@ -203,8 +280,29 @@ namespace PriceMap.UI
             for (int i = 0; i < Plan.Cuenta; i++) filas.Add(CrearFila(i, Plan.Paradas[i]));
             foreach (var f in filas) contenedorFilas.Add(f.Raiz);
             PintarTotal();
+            PintarRecorrido();
             Cambiado?.Invoke();
         }
+
+        void PintarRecorrido()
+        {
+            bool hay = Plan.Cuenta > 0;
+            bool activo = hay && EnRecorrido;
+            Mostrar(CajaConexion, hay && SinConexion && PuedeNavegar);
+            Mostrar(CajaModo, hay && PuedeNavegar && !activo);
+            var modo = Recorrido?.Modo ?? ModoViaje.Coche;
+            ModoCoche.Elegido = modo == ModoViaje.Coche;
+            ModoAPie.Elegido = modo == ModoViaje.APie;
+            Mostrar(Siguiente, activo && SiguienteNombre.Length > 0);
+            Siguiente.text = Textos.Formatear(textos(ClavesTexto.PlanSiguiente), SiguienteNombre);
+            Mostrar(Empezar, hay && PuedeNavegar && !activo);
+            Mostrar(Continuar, activo && PuedeNavegar);
+            Continuar.text = textos(ClavesTexto.PlanContinuar);
+            Mostrar(Saltar, activo && Recorrido.HayMasPendientes);
+            Mostrar(Terminar, activo);
+        }
+
+        static void Mostrar(VisualElement e, bool ver) => e.style.display = ver ? DisplayStyle.Flex : DisplayStyle.None;
 
         /// <summary>Total que se ve (para el guardado local y TalkBack); null si no hay precio que sumar.</summary>
         public TotalPlan? TotalMostrado => Gasto != null && Gasto.HayPrecio ? Gasto.Total : (TotalPlan?)null;
@@ -236,17 +334,24 @@ namespace PriceMap.UI
         {
             var d = datos(parada) ?? new DatosParada();
             var f = new FilaParadaPlan { Indice = i, Parada = parada, Datos = d, Abierta = !d.Huerfana && parada.Id == Abierta };
+            f.Estado = Recorrido != null && Recorrido.Activo ? Recorrido.EstadoDe(parada.Id) : EstadoParada.Pendiente;
             var raiz = f.Raiz = new VisualElement { name = "plan-parada-" + (i + 1) };
             raiz.AddToClassList("plan-parada");
             raiz.EnableInClassList(ClaseAbierta, f.Abierta);
             raiz.EnableInClassList(ClaseHuerfana, d.Huerfana);
             raiz.EnableInClassList(ClasePunto, parada.EsPunto);
+            raiz.EnableInClassList(ClaseHecha, f.Estado == EstadoParada.Hecha);
+            raiz.EnableInClassList(ClaseAhora, f.Estado == EstadoParada.Ahora);
+            raiz.EnableInClassList(ClaseSaltada, f.Estado == EstadoParada.Saltada);
             var gastoParada = Gasto != null && i < Gasto.Paradas.Count ? Gasto.Paradas[i] : null;
             f.Anuncio = d.Huerfana
                 ? Textos.Formatear(textos(ClavesTexto.PlanParadaHuerfana), i + 1, Plan.Cuenta)
                 : gastoParada != null
                     ? Textos.Formatear(textos(ClavesTexto.PlanParadaAnuncioCoste), i + 1, Plan.Cuenta, d.Nombre, FormatoGasto.Hablado(gastoParada, textos))
                     : Textos.Formatear(textos(ClavesTexto.PlanParadaAnuncio), i + 1, Plan.Cuenta, d.Nombre);
+            if (!d.Huerfana && f.Estado != EstadoParada.Pendiente)
+                f.Anuncio = Textos.Formatear(textos(f.Estado == EstadoParada.Hecha ? ClavesTexto.PlanAnuncioHecha
+                    : f.Estado == EstadoParada.Ahora ? ClavesTexto.PlanAnuncioAhora : ClavesTexto.PlanAnuncioSaltada), f.Anuncio);
 
             var linea = f.Linea = new VisualElement { name = "plan-linea-" + (i + 1) };
             linea.AddToClassList("plan-parada__linea");
@@ -256,6 +361,11 @@ namespace PriceMap.UI
             f.Numero = HojaPregunta.Texto((i + 1).ToString(), "t-caption");
             f.Numero.AddToClassList("plan-parada__numero"); f.Numero.AddToClassList(EscalaFuente.ClaseFija);
             f.Numero.pickingMode = PickingMode.Ignore;
+            if (f.Estado == EstadoParada.Hecha)
+            {
+                f.Numero.text = "";
+                var marca = new IconoPlan(GlifoPlan.Check); marca.AddToClassList("plan-parada__marca"); f.Numero.Add(marca);
+            }
             linea.Add(f.Numero);
             var info = new VisualElement { pickingMode = PickingMode.Ignore }; info.AddToClassList("plan-parada__info"); linea.Add(info);
             f.Nombre = HojaPregunta.Texto(d.Nombre, "t-label"); f.Nombre.AddToClassList("plan-parada__nombre"); f.Nombre.pickingMode = PickingMode.Ignore; info.Add(f.Nombre);
@@ -289,6 +399,16 @@ namespace PriceMap.UI
                 if (debajo) info.Add(coste); else linea.Add(coste);
             }
 
+            if (f.Estado != EstadoParada.Pendiente)
+            {
+                f.Etiqueta = HojaPregunta.Texto(textos(f.Estado == EstadoParada.Hecha ? ClavesTexto.PlanEtiquetaHecha
+                    : f.Estado == EstadoParada.Ahora ? ClavesTexto.PlanEtiquetaAhora : ClavesTexto.PlanEtiquetaSaltada), "t-caption");
+                f.Etiqueta.AddToClassList("plan-parada__etiqueta"); f.Etiqueta.pickingMode = PickingMode.Ignore;
+                f.Etiqueta.EnableInClassList("plan-parada__etiqueta--ahora", f.Estado == EstadoParada.Ahora);
+                if (EscalaFuente.Sistema >= 1.3f) { f.Etiqueta.AddToClassList("plan-parada__etiqueta--debajo"); info.Add(f.Etiqueta); }
+                else linea.Add(f.Etiqueta);
+            }
+
             var asa = f.Asa = new VisualElement { name = "plan-asa-" + (i + 1) };
             asa.AddToClassList("plan-parada__asa");
             var icono = new IconoPlan(GlifoPlan.Asa); icono.AddToClassList("plan-parada__asa-icono"); asa.Add(icono);
@@ -315,6 +435,12 @@ namespace PriceMap.UI
             }
             return f;
         }
+
+        /// <summary>Los botones de ruta, también para TalkBack y las pruebas.</summary>
+        public void PulsarEmpezar() => PedirEmpezar?.Invoke();
+        public void PulsarContinuar() => PedirContinuar?.Invoke();
+        public void PulsarSaltar() => PedirSaltar?.Invoke();
+        public void PulsarTerminar() => PedirTerminar?.Invoke();
 
         /// <summary>Si devuelve true, Subir/Bajar/Quitar salen en todas las filas (lector de pantalla activo).</summary>
         public Func<bool> OperacionesSiempre { get; set; }
