@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-17-2026 10:00
-last_updated: 12-03-2026 15:10
+last_updated: 12-03-2026 19:40
 project: TFG-App-Precios
 project_key: NOKEY
 tracking_system: file-system
@@ -113,7 +113,7 @@ development_status:
   9-1-montar-un-plan-de-tarde: review
   9-2-gasto-estimado-del-plan: review
   9-3-recorrer-el-plan-parada-a-parada: review
-  epic-9-retrospective: optional
+  epic-9-retrospective: done
 action_items:
   - id: "epic-5-retro-item-1-pasar-la-revisión-de-código-de-bmad-a-la"
     epic: 5
@@ -292,3 +292,57 @@ action_items:
     owner: "Claude"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-03.md"
+  - id: "epic-9-retro-item-27-probar-en-un-móvil-9-1-9-3-arrastre-y-su"
+    epic: 9
+    action: "Probar en un móvil 9.1–9.3: arrastre y Subir/Bajar, teclado al renombrar
+      un punto, TalkBack y un recorrido de dos paradas reales cerrando la app entre
+      ellas"
+    owner: "Usuario"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
+  - id: "epic-9-retro-item-28-reconciliar-el-texto-congelado-de-spec-9"
+    epic: 9
+    action: "Reconciliar el texto congelado de spec-9-3 (y notas de 9-1 y 9-2) con
+      su Change Log; aplicar solo con el visto bueno del usuario"
+    owner: "Claude propone, usuario aprueba"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
+  - id: "epic-9-retro-item-29-al-cerrar-una-captura-completa-leer-toda"
+    epic: 9
+    action: "Al cerrar una captura completa, leer TODAS las líneas mal [1-9] y tiene
+      N fallos del Player.log y mirar cada imagen nueva antes de decir que está limpia"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
+  - id: "epic-9-retro-item-30-incluir-pruebasfiltro-y-plan_-recorrido_"
+    epic: 9
+    action: "Incluir PruebasFiltro y Plan_|Recorrido_ en el filtro de la épica y rehacer
+      PruebasFiltro BajoElVelo sin posiciones absolutas"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
+  - id: "epic-9-retro-item-31-revisar-las-historias-9-1-9-2-y-9-3-y-pa"
+    epic: 9
+    action: "Revisar las historias 9.1, 9.2 y 9.3 y pasarlas a done"
+    owner: "Usuario"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
+  - id: "epic-9-retro-item-32-recomendar-modelo-y-esfuerzo-al-abrir-ca"
+    epic: 9
+    action: "Recomendar modelo y esfuerzo al abrir cada historia y cada fase"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
+  - id: "epic-9-retro-item-33-decidir-si-la-medida-50px-del-botón-del"
+    epic: 9
+    action: "Decidir si la medida 50px del botón del editor de precios se queda o
+      pasa a token"
+    owner: "Usuario / Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
+  - id: "epic-9-retro-item-34-escribir-en-docs-memoria-tfg-md-los-lími"
+    epic: 9
+    action: "Escribir en docs/memoria-tfg.md los límites de validez de la épica 9"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-03.md"
