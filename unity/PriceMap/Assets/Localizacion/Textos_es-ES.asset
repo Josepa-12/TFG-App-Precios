@@ -2342,147 +2342,407 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099100
-    m_Localized: '¿Es tu negocio? Reclámalo'
+    m_Localized: "\xBFEs tu negocio? Recl\xE1malo"
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099101
-    m_Localized: 'Tu solicitud está en revisión'
+    m_Localized: "Tu solicitud est\xE1 en revisi\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099102
-    m_Localized: 'Reclamar {0}'
+    m_Localized: Reclamar {0}
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099103
-    m_Localized: 'Comprobaremos que tu correo {0} es el del local. Si no coincide, lo revisamos a mano.'
+    m_Localized: Comprobaremos que tu correo {0} es el del local. Si no coincide,
+      lo revisamos a mano.
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099104
-    m_Localized: 'Reclamar este local'
+    m_Localized: Reclamar este local
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099105
-    m_Localized: 'Ahora no'
+    m_Localized: Ahora no
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099106
-    m_Localized: 'Hace falta una cuenta de negocio'
+    m_Localized: Hace falta una cuenta de negocio
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099107
-    m_Localized: 'Tu cuenta es de cliente y no se puede cambiar. Cierra sesión y crea otra para tu negocio.'
+    m_Localized: "Tu cuenta es de cliente y no se puede cambiar. Cierra sesi\xF3n
+      y crea otra para tu negocio."
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099108
-    m_Localized: 'Cerrar sesión'
+    m_Localized: "Cerrar sesi\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099109
-    m_Localized: '¡Listo!'
+    m_Localized: "\xA1Listo!"
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099110
-    m_Localized: 'Ya puedes gestionar {0}.'
+    m_Localized: Ya puedes gestionar {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099111
-    m_Localized: 'Entendido'
+    m_Localized: Entendido
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099112
-    m_Localized: 'Tu correo no coincide'
+    m_Localized: Tu correo no coincide
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099113
-    m_Localized: 'El del local es {0}. Usa ese correo o espera la revisión manual.'
+    m_Localized: "El del local es {0}. Usa ese correo o espera la revisi\xF3n manual."
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099114
-    m_Localized: 'Usar otro correo'
+    m_Localized: Usar otro correo
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099115
-    m_Localized: 'Esperar la revisión'
+    m_Localized: "Esperar la revisi\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099116
-    m_Localized: 'Solicitud enviada'
+    m_Localized: Solicitud enviada
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099117
-    m_Localized: 'Revisaremos tu solicitud a mano en unos días.'
+    m_Localized: "Revisaremos tu solicitud a mano en unos d\xEDas."
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099118
-    m_Localized: 'Confirma tu correo'
+    m_Localized: Confirma tu correo
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099119
-    m_Localized: 'Te hemos enviado un enlace a {0}. Ábrelo y vuelve aquí.'
+    m_Localized: "Te hemos enviado un enlace a {0}. \xC1brelo y vuelve aqu\xED."
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099120
-    m_Localized: 'Ya lo he verificado'
+    m_Localized: Ya lo he verificado
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099121
-    m_Localized: 'Reenviar enlace'
+    m_Localized: Reenviar enlace
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099122
-    m_Localized: 'Otro correo'
+    m_Localized: Otro correo
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099123
-    m_Localized: 'Te enviaremos un enlace para confirmarlo. Tu cuenta cambiará a ese correo al abrirlo.'
+    m_Localized: "Te enviaremos un enlace para confirmarlo. Tu cuenta cambiar\xE1
+      a ese correo al abrirlo."
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099124
-    m_Localized: 'Correo electrónico'
+    m_Localized: "Correo electr\xF3nico"
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099125
-    m_Localized: 'Enviar enlace'
+    m_Localized: Enviar enlace
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099126
-    m_Localized: 'Cancelar'
+    m_Localized: Cancelar
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099127
-    m_Localized: 'Este local ya está reclamado'
+    m_Localized: "Este local ya est\xE1 reclamado"
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099128
-    m_Localized: 'Si es tuyo, escríbenos y lo revisamos.'
+    m_Localized: "Si es tuyo, escr\xEDbenos y lo revisamos."
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099129
-    m_Localized: 'Sin conexión'
+    m_Localized: "Sin conexi\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099130
-    m_Localized: 'Reclamar necesita internet para comprobar el local. Inténtalo de nuevo cuando vuelva.'
+    m_Localized: "Reclamar necesita internet para comprobar el local. Int\xE9ntalo
+      de nuevo cuando vuelva."
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099131
-    m_Localized: 'Reintentar'
+    m_Localized: Reintentar
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099132
-    m_Localized: 'Cerrar'
+    m_Localized: Cerrar
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099133
-    m_Localized: 'No se pudo completar la solicitud. Inténtalo de nuevo.'
+    m_Localized: "No se pudo completar la solicitud. Int\xE9ntalo de nuevo."
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099134
-    m_Localized: 'Por seguridad, vuelve a entrar con tu cuenta y repite este paso.'
+    m_Localized: Por seguridad, vuelve a entrar con tu cuenta y repite este paso.
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099135
-    m_Localized: 'Escribe un correo válido.'
+    m_Localized: "Escribe un correo v\xE1lido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740614791168
+    m_Localized: "Barber\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151296
+    m_Localized: Centro de belleza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151297
+    m_Localized: "Cl\xEDnica dental"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151298
+    m_Localized: "Cl\xEDnica m\xE9dica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151299
+    m_Localized: "Cl\xEDnica privada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151300
+    m_Localized: Fisioterapia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151301
+    m_Localized: "Lavander\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151302
+    m_Localized: "Peluquer\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151303
+    m_Localized: Taller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151304
+    m_Localized: Veterinario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151305
+    m_Localized: Bar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151306
+    m_Localized: "Cafeter\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151307
+    m_Localized: "Comida r\xE1pida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151308
+    m_Localized: Discoteca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151309
+    m_Localized: "Helader\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151310
+    m_Localized: Pub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151311
+    m_Localized: Restaurante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151312
+    m_Localized: Taberna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151313
+    m_Localized: Aparcamiento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151314
+    m_Localized: "Campo de f\xFAtbol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151315
+    m_Localized: Centro deportivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151316
+    m_Localized: Cine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151317
+    m_Localized: Club de golf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151318
+    m_Localized: "Club n\xE1utico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151319
+    m_Localized: Monumento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151320
+    m_Localized: Piscina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151321
+    m_Localized: "Pista de p\xE1del"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151322
+    m_Localized: Recinto deportivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151323
+    m_Localized: "Visita tur\xEDstica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151324
+    m_Localized: Dar de alta mi local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151325
+    m_Localized: Tu negocio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151326
+    m_Localized: "Aparecer\xE1 en el mapa de todos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151327
+    m_Localized: Nombre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151328
+    m_Localized: Tipo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151329
+    m_Localized: "Hosteler\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151330
+    m_Localized: Servicio local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151331
+    m_Localized: Ocio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151332
+    m_Localized: Ver los 21 tipos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151333
+    m_Localized: "Ubicaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151334
+    m_Localized: "Usar mi posici\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151335
+    m_Localized: "Buscar direcci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151336
+    m_Localized: Elegir en el mapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151337
+    m_Localized: "Direcci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151338
+    m_Localized: Correo del local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151339
+    m_Localized: Dar de alta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151340
+    m_Localized: Cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151341
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151342
+    m_Localized: "Confirmar ubicaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151343
+    m_Localized: Toca el mapa para marcar tu local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151344
+    m_Localized: "Ubicaci\xF3n fijada \xB7 {0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151345
+    m_Localized: '{0}/60'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151346
+    m_Localized: Escribe al menos 3 letras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151347
+    m_Localized: El nombre no puede superar 60 caracteres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151348
+    m_Localized: Elige un tipo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151349
+    m_Localized: "La ubicaci\xF3n tiene que estar en Sanl\xFAcar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151350
+    m_Localized: "Elige la ubicaci\xF3n del local"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151351
+    m_Localized: "La direcci\xF3n no puede superar 200 caracteres"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151352
+    m_Localized: "Escribe un correo v\xE1lido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151353
+    m_Localized: Ya diste de alta un local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151354
+    m_Localized: No se pudo dar de alta el local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151355
+    m_Localized: Reintentar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151356
+    m_Localized: Pendiente de verificar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151357
+    m_Localized: No se encontraron direcciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151358
+    m_Localized: "No se pudo buscar la direcci\xF3n. Vuelve a intentarlo."
     m_Metadata:
       m_Items: []
   references:

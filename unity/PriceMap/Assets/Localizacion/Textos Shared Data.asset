@@ -2304,147 +2304,403 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099100
-    m_Key: 'negocio.enlace'
+    m_Key: negocio.enlace
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099101
-    m_Key: 'negocio.revision'
+    m_Key: negocio.revision
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099102
-    m_Key: 'negocio.titulo'
+    m_Key: negocio.titulo
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099103
-    m_Key: 'negocio.detalle'
+    m_Key: negocio.detalle
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099104
-    m_Key: 'negocio.reclamar'
+    m_Key: negocio.reclamar
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099105
-    m_Key: 'negocio.ahoraNo'
+    m_Key: negocio.ahoraNo
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099106
-    m_Key: 'negocio.cliente'
+    m_Key: negocio.cliente
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099107
-    m_Key: 'negocio.clienteDetalle'
+    m_Key: negocio.clienteDetalle
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099108
-    m_Key: 'negocio.salir'
+    m_Key: negocio.salir
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099109
-    m_Key: 'negocio.listo'
+    m_Key: negocio.listo
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099110
-    m_Key: 'negocio.listoDetalle'
+    m_Key: negocio.listoDetalle
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099111
-    m_Key: 'negocio.entendido'
+    m_Key: negocio.entendido
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099112
-    m_Key: 'negocio.distinto'
+    m_Key: negocio.distinto
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099113
-    m_Key: 'negocio.distintoDetalle'
+    m_Key: negocio.distintoDetalle
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099114
-    m_Key: 'negocio.otro'
+    m_Key: negocio.otro
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099115
-    m_Key: 'negocio.esperar'
+    m_Key: negocio.esperar
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099116
-    m_Key: 'negocio.enviada'
+    m_Key: negocio.enviada
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099117
-    m_Key: 'negocio.enviadaDetalle'
+    m_Key: negocio.enviadaDetalle
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099118
-    m_Key: 'negocio.confirmar'
+    m_Key: negocio.confirmar
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099119
-    m_Key: 'negocio.confirmarDetalle'
+    m_Key: negocio.confirmarDetalle
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099120
-    m_Key: 'negocio.verificado'
+    m_Key: negocio.verificado
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099121
-    m_Key: 'negocio.reenviar'
+    m_Key: negocio.reenviar
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099122
-    m_Key: 'negocio.correoTitulo'
+    m_Key: negocio.correoTitulo
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099123
-    m_Key: 'negocio.correoDetalle'
+    m_Key: negocio.correoDetalle
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099124
-    m_Key: 'negocio.correo'
+    m_Key: negocio.correo
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099125
-    m_Key: 'negocio.enviar'
+    m_Key: negocio.enviar
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099126
-    m_Key: 'negocio.cancelar'
+    m_Key: negocio.cancelar
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099127
-    m_Key: 'negocio.reclamado'
+    m_Key: negocio.reclamado
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099128
-    m_Key: 'negocio.reclamadoDetalle'
+    m_Key: negocio.reclamadoDetalle
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099129
-    m_Key: 'negocio.sinConexion'
+    m_Key: negocio.sinConexion
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099130
-    m_Key: 'negocio.sinConexionDetalle'
+    m_Key: negocio.sinConexionDetalle
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099131
-    m_Key: 'negocio.reintentar'
+    m_Key: negocio.reintentar
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099132
-    m_Key: 'negocio.cerrar'
+    m_Key: negocio.cerrar
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099133
-    m_Key: 'negocio.error'
+    m_Key: negocio.error
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099134
-    m_Key: 'negocio.inicioReciente'
+    m_Key: negocio.inicioReciente
     m_Metadata:
       m_Items: []
   - m_Id: 5585911508099135
-    m_Key: 'negocio.correoInvalido'
+    m_Key: negocio.correoInvalido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740614791168
+    m_Key: alta.tipo.Barberia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151296
+    m_Key: alta.tipo.CentroDeBelleza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151297
+    m_Key: alta.tipo.ClinicaDental
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151298
+    m_Key: alta.tipo.ClinicaMedica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151299
+    m_Key: alta.tipo.ClinicaPrivada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151300
+    m_Key: alta.tipo.Fisioterapia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151301
+    m_Key: alta.tipo.Lavanderia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151302
+    m_Key: alta.tipo.Peluqueria
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151303
+    m_Key: alta.tipo.Taller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151304
+    m_Key: alta.tipo.Veterinario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151305
+    m_Key: alta.tipo.Bar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151306
+    m_Key: alta.tipo.Cafeteria
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151307
+    m_Key: alta.tipo.ComidaRapida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151308
+    m_Key: alta.tipo.Discoteca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151309
+    m_Key: alta.tipo.Heladeria
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151310
+    m_Key: alta.tipo.Pub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151311
+    m_Key: alta.tipo.Restaurante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151312
+    m_Key: alta.tipo.Taberna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151313
+    m_Key: alta.tipo.Aparcamiento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151314
+    m_Key: alta.tipo.CampoDeFutbol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151315
+    m_Key: alta.tipo.CentroDeportivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151316
+    m_Key: alta.tipo.Cine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151317
+    m_Key: alta.tipo.ClubDeGolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151318
+    m_Key: alta.tipo.ClubNautico
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151319
+    m_Key: alta.tipo.Monumento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151320
+    m_Key: alta.tipo.Piscina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151321
+    m_Key: alta.tipo.PistaDePadel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151322
+    m_Key: alta.tipo.RecintoDeportivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151323
+    m_Key: alta.tipo.VisitaTuristica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151324
+    m_Key: alta.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151325
+    m_Key: alta.seccion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151326
+    m_Key: alta.detalle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151327
+    m_Key: alta.nombre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151328
+    m_Key: alta.tipo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151329
+    m_Key: alta.hosteleria
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151330
+    m_Key: alta.servicio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151331
+    m_Key: alta.ocio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151332
+    m_Key: alta.otrosTipos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151333
+    m_Key: alta.ubicacion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151334
+    m_Key: alta.posicion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151335
+    m_Key: alta.buscar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151336
+    m_Key: alta.mapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151337
+    m_Key: alta.direccion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151338
+    m_Key: alta.correo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151339
+    m_Key: alta.crear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151340
+    m_Key: alta.cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151341
+    m_Key: alta.cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151342
+    m_Key: alta.confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151343
+    m_Key: alta.elegir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151344
+    m_Key: alta.fijada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151345
+    m_Key: alta.contador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151346
+    m_Key: alta.nombreCorto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151347
+    m_Key: alta.nombreLargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151348
+    m_Key: alta.tipoNoValido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151349
+    m_Key: alta.fueraDeZona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151350
+    m_Key: alta.sinUbicacion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151351
+    m_Key: alta.direccionLarga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151352
+    m_Key: alta.correoNoValido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151353
+    m_Key: alta.tope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151354
+    m_Key: alta.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151355
+    m_Key: alta.reintentar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151356
+    m_Key: alta.pendiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151357
+    m_Key: alta.sinResultados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5808740644151358
+    m_Key: alta.errorBusqueda
     m_Metadata:
       m_Items: []
   m_Metadata:

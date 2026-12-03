@@ -4930,3 +4930,16 @@
 .negocio-correo .unity-text-field__label { color: var(--color-text); margin-bottom: 8px; }
 .negocio-correo .unity-text-field__input { min-height: 48px; padding: 12px; background-color: var(--color-surface-2); color: var(--color-text); border-width: 1px; border-color: var(--color-border); border-radius: 12px; }
 .negocio-error { color: var(--color-error); white-space: normal; }
+/* Alta de un local: una sola hoja desplazable, también al 200 %. */
+.alta-hoja { max-height: 92%; }
+.alta-hoja .t-body, .alta-hoja .t-meta { white-space: normal; flex-shrink: 0; }
+.alta-hoja .pregunta-boton, .alta-selector .pregunta-boton { min-height: 48px; }
+.alta-hoja .preguntas-cabecera > .t-title { flex-grow: 1; flex-shrink: 1; white-space: normal; }
+.alta-cerrar { flex-shrink: 0; margin-left: 8px; }
+.alta-tipos { flex-direction: row; flex-wrap: wrap; }
+.alta-tipo { margin-right: 4px; max-width: 100%; }
+.alta-tipo--elegido { background-color: var(--color-accent); color: var(--color-accent-ink); }
+.alta-selector { position: absolute; top: 0; right: 0; bottom: 0; left: 0; justify-content: space-between; padding: 24px 16px; }
+.alta-instruccion { background-color: var(--color-surface); color: var(--color-text); border-radius: 16px; padding: 16px; white-space: normal; }
+.alta-pie { background-color: var(--color-surface); border-radius: 16px; padding: 8px; }
+.pm-raiz.eligiendo-local .hueco-precios, .pm-raiz.eligiendo-local .pila-derecha { display: none; }

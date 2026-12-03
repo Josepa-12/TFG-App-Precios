@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dar de alta mi local · maqueta 8.2b</title>
+<style>
+/* Misma gama que la maqueta de reclamar: azul PriceMap sobre grises fríos. */
+:root{--azul:#2f5de8;--azul-s:#e8f0fe;--tx:#1b2150;--tx2:#5f6670;--bd:#e3e6ea;--ok:#188038;--ok-s:#e6f4ea;--av:#b06000;--av-s:#fef3e0;--rojo:#c5221f;--rojo-s:#fce8e6;--fondo:#e9ebee;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--fondo);color:var(--tx);padding:24px 16px}
+h1{font-size:20px;margin:0 0 4px}h2.t{font-size:16px;margin:34px 0 4px}
+p.s{color:var(--tx2);margin:0 0 16px;font-size:14px;max-width:700px;line-height:1.45}
+.fila{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.op h3{font-size:14px;margin:0 0 8px}.op small{display:block;color:var(--tx2);font-size:12.5px;max-width:300px;margin-top:8px;line-height:1.4}
+.tel{width:300px;height:560px;background:#cfd8e3;border-radius:22px;position:relative;overflow:hidden;border:6px solid #222}
+.mapa{position:absolute;inset:0;background:
+ linear-gradient(90deg,transparent 48%,#fff 48%,#fff 52%,transparent 52%) 0 0/90px 90px,
+ linear-gradient(0deg,transparent 48%,#fff 48%,#fff 52%,transparent 52%) 0 0/90px 90px,#dfe8d8}
+.hoja{position:absolute;left:0;right:0;bottom:0;top:40px;background:#fff;border-radius:20px 20px 0 0;padding:14px 16px;overflow:hidden}
+.vel{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.cab{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}.cab b{font-size:18px;display:block}.cab span{font-size:12.5px;color:var(--tx2)}
+.ic{width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center;font-size:14px;margin-left:4px}.ic.r{color:var(--rojo)}
+label{display:block;font-size:12px;font-weight:700;color:var(--tx2);margin:10px 0 4px}
+.campo{height:44px;border:1px solid var(--bd);border-radius:10px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:13.5px;color:var(--tx2)}
+.campo.err{border-color:var(--rojo)}.campo em{font-style:normal;font-size:11.5px;color:var(--tx2)}
+.error{color:var(--rojo);font-size:12px;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{border:1px solid var(--bd);border-radius:8px;padding:6px 9px;font-size:12px}.chip.on{background:var(--azul-s);border-color:var(--azul);color:var(--azul);font-weight:700}
+.grupo{font-size:11.5px;color:var(--tx2);margin:6px 0 3px;font-weight:600}
+.vias{display:flex;gap:5px}.vias div{flex:1;height:44px;border:1px solid var(--bd);border-radius:10px;display:grid;place-items:center;font-size:11.5px;text-align:center;line-height:1.15}
+.vias .on{background:var(--azul-s);border-color:var(--azul);color:var(--azul);font-weight:700}
+.b{height:48px;border-radius:12px;display:grid;place-items:center;font-size:14px;font-weight:600;margin-top:10px;border:1px solid var(--bd)}
+.b.p{background:var(--azul);color:#fff;border:0}.b.off{background:#c9d4f7;color:#fff;border:0}
+.pasos{display:flex;gap:4px;margin:6px 0 4px}.pasos i{flex:1;height:4px;border-radius:2px;background:var(--bd)}.pasos i.on{background:var(--azul)}
+.barra{position:absolute;top:10px;left:10px;right:10px;background:#fff;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.barra small{display:block;font-weight:400;color:var(--tx2);font-size:12px;margin-top:2px}
+.pie{position:absolute;left:10px;right:10px;bottom:12px;display:flex;gap:6px}.pie .b{margin:0;flex:1;background:#fff}.pie .b.p{background:var(--azul)}
+.pin{position:absolute;left:50%;top:48%;width:26px;height:26px;margin:-26px 0 0 -13px;background:var(--rojo);border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff}
+.toast{position:absolute;left:12px;right:12px;bottom:16px;background:#1b2150;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px}
+.estado{display:flex;gap:8px;align-items:center;background:var(--av-s);color:var(--av);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:600;margin:8px 0}
+.acc{display:flex;gap:6px;margin:10px 0}.acc div{flex:1;height:44px;border:1px solid var(--bd);border-radius:12px;display:grid;place-items:center;font-size:12.5px;color:var(--tx2)}
+.fila-perfil{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--bd);font-size:14px}.fila-perfil .g{width:36px;height:36px;border-radius:10px;background:var(--azul-s);color:var(--azul);display:grid;place-items:center}
+.fila-perfil.nueva{background:var(--azul-s);margin:0 -16px;padding:0 16px}
+.sec{font-size:11.5px;font-weight:700;color:var(--tx2);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+.lista{border:1px solid var(--bd);border-radius:10px;margin-top:4px;font-size:12.5px}.lista div{padding:9px 12px;border-bottom:1px solid var(--bd)}.lista div:last-child{border:0}.lista small{display:block;color:var(--tx2)}
+.ok{background:var(--ok-s);color:var(--ok);border-radius:10px;padding:8px 10px;font-size:12.5px;margin-top:6px}
+</style></head><body>
+<h1>8.2b · Dar de alta mi local</h1>
+<p class="s">Solo cuentas de negocio, desde el perfil. Hay dos preguntas abiertas: cómo es el formulario (A una hoja con desplazamiento, B tres pasos) y qué pasa al terminar (A abre la ficha del local, B solo un toast). Los textos y la ubicación (tres vías) son comunes.</p>
+
+<h2 class="t">1 · Entrada en el perfil</h2>
+<div class="fila"><div class="op"><h3>Fila nueva «Dar de alta mi local»</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Tu perfil</b><span>Negocio · Ana</span></div><div class="ic">✕</div></div>
+<div class="sec">Tu negocio</div>
+<div class="fila-perfil nueva"><div class="g">＋</div>Dar de alta mi local</div>
+<div class="sec">Cuenta</div>
+<div class="fila-perfil"><div class="g">⚙</div>Ajustes</div>
+<div class="fila-perfil"><div class="g">↪</div>Cerrar sesión</div>
+</div></div>
+<small>Solo se ve a cuentas de negocio sin local dado de alta. Si ya lo diste de alta, la fila desaparece (tope de uno).</small></div></div>
+
+<h2 class="t">2 · El formulario</h2>
+<div class="fila">
+<div class="op"><h3>Opción A: una hoja con desplazamiento</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Dar de alta mi local</b><span>Aparecerá en el mapa de todos</span></div><div class="ic">✕</div></div>
+<label>Nombre</label><div class="campo">Bar Pepe <em>8/60</em></div>
+<label>Tipo</label>
+<div class="grupo">Hostelería</div><div class="chips"><div class="chip on">Bar</div><div class="chip">Cafetería</div><div class="chip">Restaurante</div><div class="chip">+5</div></div>
+<div class="grupo">Servicio local · Ocio</div><div class="chips"><div class="chip">Ver los 21 tipos</div></div>
+<label>Ubicación</label>
+<div class="vias"><div class="on">📍 Mi posición</div><div>🔍 Buscar dirección</div><div>🗺 Elegir en el mapa</div></div>
+<label>Dirección</label><div class="campo">Calle Ancha 10 <em>editable</em></div>
+<label>Correo del local</label><div class="campo">pepe@barpepe.es</div>
+<div class="b p">Dar de alta</div>
+</div></div>
+<small>Todo a la vista y un solo botón. Los tipos se agrupan en tres filas de chips; «Ver los 21 tipos» despliega los otros dos grupos. Al 200 % se desplaza.</small></div>
+
+<div class="op"><h3>Opción B: tres pasos</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>¿Qué local es?</b><span>Paso 1 de 3</span></div><div class="ic">✕</div></div>
+<div class="pasos"><i class="on"></i><i></i><i></i></div>
+<label>Nombre</label><div class="campo">Bar Pepe <em>8/60</em></div>
+<label>Tipo</label>
+<div class="grupo">Hostelería</div><div class="chips"><div class="chip on">Bar</div><div class="chip">Cafetería</div><div class="chip">Restaurante</div><div class="chip">+5</div></div>
+<div class="grupo">Servicio local</div><div class="chips"><div class="chip">Peluquería</div><div class="chip">Taller</div><div class="chip">+8</div></div>
+<div class="grupo">Ocio</div><div class="chips"><div class="chip">Cine</div><div class="chip">Piscina</div><div class="chip">+9</div></div>
+<div class="b p">Siguiente</div>
+</div></div>
+<small>Menos denso, pero dos pantallas más (Dónde, Contacto), «Atrás» entre pasos y más estados que probar. Los errores de un paso anterior obligan a volver.</small></div>
+
+<div class="op"><h3>Con errores (opción A)</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Dar de alta mi local</b><span>Aparecerá en el mapa de todos</span></div><div class="ic">✕</div></div>
+<label>Nombre</label><div class="campo err">Ba <em>2/60</em></div><div class="error">Escribe al menos 3 letras</div>
+<label>Tipo</label><div class="chips"><div class="chip">Bar</div><div class="chip">Cafetería</div><div class="chip">…</div></div><div class="error">Elige un tipo</div>
+<label>Ubicación</label>
+<div class="vias"><div>📍 Mi posición</div><div>🔍 Buscar dirección</div><div>🗺 Elegir en el mapa</div></div><div class="error">La ubicación tiene que estar en Sanlúcar</div>
+<label>Correo del local</label><div class="campo err">pepe@</div><div class="error">Escribe un correo válido</div>
+<div class="b p">Dar de alta</div>
+</div></div>
+<small>Todos los errores a la vez, junto a cada campo; no se borra nada. El mismo patrón sirve a la opción B por paso.</small></div>
+</div>
+
+<h2 class="t">3 · Ubicación: las tres vías</h2>
+<div class="fila">
+<div class="op"><h3>Buscar dirección</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Dar de alta mi local</b></div><div class="ic">✕</div></div>
+<label>Ubicación</label>
+<div class="vias"><div>📍 Mi posición</div><div class="on">🔍 Buscar dirección</div><div>🗺 Elegir en el mapa</div></div>
+<div class="campo" style="margin-top:6px">calle ancha 1|</div>
+<div class="lista"><div>Calle Ancha 10<small>Sanlúcar de Barrameda</small></div><div>Calle Ancha 12<small>Sanlúcar de Barrameda</small></div><div>Calle Ancha 14<small>Sanlúcar de Barrameda</small></div></div>
+</div></div>
+<small>Lista propia con el mismo buscador del mapa (Photon). Al elegir, rellena la dirección y fija el punto.</small></div>
+
+<div class="op"><h3>Elegir en el mapa</h3>
+<div class="tel"><div class="mapa"></div>
+<div class="barra">Toca el mapa para marcar tu local<small>La hoja se guarda y vuelves a ella al confirmar</small></div>
+<div class="pin"></div>
+<div class="pie"><div class="b">Cancelar</div><div class="b p">Confirmar ubicación</div></div></div>
+<small>Como «Cómo llegar»: la hoja se oculta sin perder lo escrito. Un toque pone la chincheta; la dirección se rellena sola con la búsqueda inversa y se puede cambiar.</small></div>
+
+<div class="op"><h3>Mi posición (ya elegida)</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Dar de alta mi local</b></div><div class="ic">✕</div></div>
+<label>Ubicación</label>
+<div class="vias"><div class="on">📍 Mi posición</div><div>🔍 Buscar dirección</div><div>🗺 Elegir en el mapa</div></div>
+<div class="ok">✓ Ubicación fijada · 36,7783 · −6,3517</div>
+<label>Dirección</label><div class="campo">Calle Ancha 10 <em>editable</em></div>
+<div class="error" style="color:var(--tx2)">Sin permiso de ubicación se explica y se puede pedir; las otras dos vías siguen disponibles.</div>
+</div></div>
+<small>«Usar mi posición» solo vale si estás en el local; por eso la dirección es editable y el punto se puede cambiar.</small></div>
+</div>
+
+<h2 class="t">4 · Al terminar</h2>
+<div class="fila">
+<div class="op"><h3>Opción A: abre la ficha del local</h3>
+<div class="tel"><div class="mapa"></div><div class="pin" style="top:30%"></div><div class="hoja" style="top:230px">
+<div class="cab"><div><b>Bar Pepe</b><span>Bar · Calle Ancha 10</span></div><div style="display:flex"><div class="ic">⚑</div><div class="ic r">♥</div><div class="ic">✕</div></div></div>
+<div class="estado">⏳ Tu solicitud está en revisión</div>
+<div class="acc"><div>🚗 6 min</div><div>🚶 14 min</div><div style="background:var(--azul);color:#fff;border:0;font-weight:600">Ir</div></div>
+</div></div>
+<small>El mapa se mueve al local y abre su ficha con la etiqueta que ya existe desde la 8.1c. Se ve enseguida que existe y qué falta (verificarlo).</small></div>
+
+<div class="op"><h3>Opción B: solo un toast</h3>
+<div class="tel"><div class="mapa"></div><div class="vel"></div><div class="hoja">
+<div class="cab"><div><b>Tu perfil</b><span>Negocio · Ana</span></div><div class="ic">✕</div></div>
+<div class="sec">Cuenta</div>
+<div class="fila-perfil"><div class="g">⚙</div>Ajustes</div>
+<div class="fila-perfil"><div class="g">↪</div>Cerrar sesión</div>
+</div><div class="toast">Local dado de alta. Estará visible para todos.</div></div>
+<small>Más simple, pero el usuario no ve su local y tiene que buscarlo en el mapa.</small></div>
+
+<div class="op"><h3>Ficha de un alta ajena</h3>
+<div class="tel"><div class="mapa"></div><div class="hoja" style="top:230px">
+<div class="cab"><div><b>Bar Pepe</b><span>Bar · Calle Ancha 10</span></div><div style="display:flex"><div class="ic">⚑</div><div class="ic r">♥</div><div class="ic">✕</div></div></div>
+<div class="estado" style="background:var(--azul-s);color:var(--azul)">ⓘ Pendiente de verificar</div>
+<div class="acc"><div>🚗 6 min</div><div>🚶 14 min</div><div style="background:var(--azul);color:#fff;border:0;font-weight:600">Ir</div></div>
+</div></div>
+<small>Para los demás clientes: sin precios y con esta etiqueta mientras la propiedad esté pendiente. El dueño ve «Tu solicitud está en revisión».</small></div>
+</div>
+</body></html>

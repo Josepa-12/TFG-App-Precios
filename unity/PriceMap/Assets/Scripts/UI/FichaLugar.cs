@@ -63,7 +63,9 @@ namespace PriceMap.UI
             bool pendiente = propiedad != null && propiedad.Estado == EstadoPropiedad.Pendiente && uid != null && propiedad.Uid == uid;
             propiedadOculta = propiedad?.Estado == EstadoPropiedad.Verificada || pendiente;
             BotonNegocio.style.display = NegocioVisible ? DisplayStyle.Flex : DisplayStyle.None;
-            EstadoNegocio.style.display = Lugar != null && !Lugar.Publico && pendiente ? DisplayStyle.Flex : DisplayStyle.None;
+            bool ajena = Lugar != null && ReglaAlta.EsIdAlta(Lugar.Id) && propiedad?.Estado == EstadoPropiedad.Pendiente;
+            EstadoNegocio.Texto.text = textos(pendiente ? ClavesTexto.NegocioRevision : ClavesTexto.AltaPendiente);
+            EstadoNegocio.style.display = Lugar != null && !Lugar.Publico && (pendiente || ajena) ? DisplayStyle.Flex : DisplayStyle.None;
         }
         /// <summary>Pulsa el enlace de reclamar si está a la vista.</summary>
         public void TocarNegocio() { if (NegocioVisible) PedirReclamar?.Invoke(); }

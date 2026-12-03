@@ -50,7 +50,10 @@ namespace PriceMap.UI
             try { r = await cuentas.Negocio.De(lugar.Id); }
             catch { r = default; }
             if (lectura != lecturaNegocio || ficha?.Lugar != lugar || !FichaAbierta) return;
-            ficha.RefrescarNegocio(r.Ok ? r.Valor : null, cuentas.Usuario?.Uid);
+            var propiedad = r.Ok ? r.Valor : null;
+            if (propiedad == null && lugar.Id == idAltaEnviada && cuentas.Usuario?.Uid == uidAltaEnviada)
+                propiedad = new Propiedad(uidAltaEnviada, EstadoPropiedad.Pendiente);
+            ficha.RefrescarNegocio(propiedad, cuentas.Usuario?.Uid);
             DeclararFichaEnTalkBack(); accesibilidad.Reconstruir();
         }
         void TocarReclamar()

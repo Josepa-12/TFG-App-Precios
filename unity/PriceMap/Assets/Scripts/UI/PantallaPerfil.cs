@@ -37,11 +37,11 @@ namespace PriceMap.UI
         /// <param name="soloCliente">Solo con una cuenta de cliente (la tienda, historia 5.1b): ni sin sesión, ni sin tipo, ni con negocio.</param>
         /// <param name="punto">Si se da y devuelve true, la fila lleva un punto de aviso (historia 7.3) y TalkBack añade <paramref name="clavePunto"/>.</param>
         public EntradaPerfil(string claveSeccion, int orden, GlifoBienvenida icono, string claveTexto, Action<PantallaPerfil> accion,
-            bool peligro = false, bool sinCuenta = false, bool soloCliente = false, Func<bool> punto = null, string clavePunto = null)
+            bool peligro = false, bool sinCuenta = false, bool soloCliente = false, Func<bool> punto = null, string clavePunto = null, bool soloNegocio = false, Func<bool> disponible = null)
         {
             Punto = punto;
             ClavePunto = clavePunto;
-            SoloCliente = soloCliente;
+            SoloCliente = soloCliente; SoloNegocio = soloNegocio; Disponible = disponible;
             ClaveSeccion = claveSeccion ?? throw new ArgumentNullException(nameof(claveSeccion));
             ClaveTexto = claveTexto ?? throw new ArgumentNullException(nameof(claveTexto));
             Accion = accion ?? throw new ArgumentNullException(nameof(accion));
@@ -59,6 +59,8 @@ namespace PriceMap.UI
         public bool Peligro { get; }
         public bool SinCuenta { get; }
         public bool SoloCliente { get; }
+        public bool SoloNegocio { get; }
+        public Func<bool> Disponible { get; }
         /// <summary>Si da true, la fila lleva un punto de aviso; null: nunca.</summary>
         public Func<bool> Punto { get; }
         /// <summary>Texto que TalkBack añade cuando hay punto.</summary>
@@ -618,7 +620,7 @@ namespace PriceMap.UI
             bool cliente = conCuenta && servicio.EsCliente;
             foreach (var (entrada, fila) in filas)
             {
-                fila.style.display = PantallaBienvenida.Ver(entrada.SoloCliente ? cliente : entrada.SinCuenta || conCuenta);
+                fila.style.display = PantallaBienvenida.Ver((entrada.Disponible?.Invoke() ?? true) && (entrada.SoloNegocio ? conCuenta && servicio.Tipo == TipoCuenta.Negocio : entrada.SoloCliente ? cliente : entrada.SinCuenta || conCuenta));
                 fila.PonerPunto(entrada.Punto?.Invoke() == true, entrada.ClavePunto == null ? null : textos(entrada.ClavePunto));
             }
             foreach (var (titulo, lista, deLaSeccion) in secciones)

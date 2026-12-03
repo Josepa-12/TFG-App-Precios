@@ -4,7 +4,7 @@
 >
 > **Estado de cada apartado:** **[Redactado]** contenido estable · **[Parcial]** falta información · **[Pendiente]** aún no se ha llegado ahí.
 >
-> **Última actualización:** 03/12/2026 (épica 8, historia 8.1)
+> **Última actualización:** 03/12/2026 (épica 8, historia 8.2b)
 
 ---
 
@@ -1123,6 +1123,8 @@ Todo se hizo en la rama `revision`, sin integrarlo en `main` hasta la revisión 
 - **5.4 Lógica de precios:** implementación de 4.6 y simulación.
 - **5.5 Gamificación**
 - **5.6 Interfaz**
+  - **Alta de un local (8.2b, 03/12/2026) [Parcial].** Formulario A de una sola hoja, abierto desde el perfil de negocio. Conserva los campos al elegir la ubicación por GPS, búsqueda o mapa; muestra los errores juntos y abre la ficha al terminar (final A). El dueño ve su solicitud en revisión y las demás cuentas, «Pendiente de verificar». Se reutilizan los servicios y reglas de 8.2a. Verificación: 152/152 pruebas filtradas y capturas PC en claro, oscuro y 200 % a 360 dp; pendientes teclado, permisos y TalkBack en Android. Sin publicar reglas.
+
 - **5.7 Compilación y despliegue en móvil**
 - **5.8 Problemas encontrados y soluciones**
 
@@ -1360,3 +1362,5 @@ SM-2 es el número de aportes creados dividido por las visitas verificadas, glob
 - 02/12/2026 (7.2): precio «en revisión» con 3 puntos de aviso posteriores al último aporte, calculado al leer y nunca guardado; etiqueta en el sitio de «Al día» (opción A); «¿Sigue costando X €?» solo con precio fijo; ventana de seis meses; «no se ofrece» cuenta como «ha cambiado».
 
 - 02/12/2026 (7.3): botón «Avísame si cambia» bajo las acciones (opción B); avisos activos en la pestaña Favoritos de «Tu actividad» (opción B); tope de 20 avisos; notificación también con la app delante; comprobación como mucho cada 15 minutos y solo al abrir o volver.
+
+- 03/12/2026 (8.2b): se implementan las decisiones aprobadas de formulario A y final A; una única hoja desplazable conserva los datos y la ficha confirma visualmente el alta, incluso en cola.

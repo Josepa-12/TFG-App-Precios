@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace PriceMap.UI
 {
     /// <summary>Bolsa (cliente), Tienda (negocio) e Info: tipo de cuenta (historia 3.4, parte 2; maqueta A del 25/11/2026).</summary>
-    public enum GlifoBienvenida { Mapa, Personas, Navegar, Pin, Flecha, Persona, Campana, Hecho, Atras, Bolsa, Tienda, Info, Salir, Papelera, Aviso }
+    public enum GlifoBienvenida { Mapa, Personas, Navegar, Pin, Flecha, Persona, Campana, Hecho, Atras, Bolsa, Tienda, Info, Salir, Papelera, Aviso, Alta }
 
     /// <summary>
     /// Iconos de la bienvenida (historia 3.1; maqueta A del 23/11/2026), dibujados con vectores en su caja (viewBox de 24)
@@ -57,6 +57,10 @@ namespace PriceMap.UI
 
             switch (Glifo)
             {
+                case GlifoBienvenida.Alta:
+                    Linea(false, V(12, 4), V(12, 20));
+                    Linea(false, V(4, 12), V(20, 12));
+                    break;
                 case GlifoBienvenida.Mapa:
                     Linea(true, V(3, 6), V(9, 4), V(15, 6), V(21, 4), V(21, 18), V(15, 20), V(9, 18), V(3, 20));
                     Linea(false, V(9, 4), V(9, 18));

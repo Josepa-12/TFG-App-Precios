@@ -2,7 +2,7 @@
 title: 'Historia 8.2: dar de alta un local nuevo'
 type: 'feature'
 created: '2026-11-18'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'd66b5e9738e49aee01e093b1101f6a2c0b3b61cb'
 review_loop_iteration: 1

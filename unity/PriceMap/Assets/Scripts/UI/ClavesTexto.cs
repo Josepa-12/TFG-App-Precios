@@ -778,6 +778,103 @@ namespace PriceMap.UI
         public const string ActividadTramoHablado = "actividad.tramoHablado";
         public const string ActividadTramoAbiertoHablado = "actividad.tramoAbiertoHablado";
         public const string AvisarBoton = "avisar.boton";
+        public const string AltaTipoBarberia = "alta.tipo.Barberia";
+        public const string AltaTipoCentroDeBelleza = "alta.tipo.CentroDeBelleza";
+        public const string AltaTipoClinicaDental = "alta.tipo.ClinicaDental";
+        public const string AltaTipoClinicaMedica = "alta.tipo.ClinicaMedica";
+        public const string AltaTipoClinicaPrivada = "alta.tipo.ClinicaPrivada";
+        public const string AltaTipoFisioterapia = "alta.tipo.Fisioterapia";
+        public const string AltaTipoLavanderia = "alta.tipo.Lavanderia";
+        public const string AltaTipoPeluqueria = "alta.tipo.Peluqueria";
+        public const string AltaTipoTaller = "alta.tipo.Taller";
+        public const string AltaTipoVeterinario = "alta.tipo.Veterinario";
+        public const string AltaTipoBar = "alta.tipo.Bar";
+        public const string AltaTipoCafeteria = "alta.tipo.Cafeteria";
+        public const string AltaTipoComidaRapida = "alta.tipo.ComidaRapida";
+        public const string AltaTipoDiscoteca = "alta.tipo.Discoteca";
+        public const string AltaTipoHeladeria = "alta.tipo.Heladeria";
+        public const string AltaTipoPub = "alta.tipo.Pub";
+        public const string AltaTipoRestaurante = "alta.tipo.Restaurante";
+        public const string AltaTipoTaberna = "alta.tipo.Taberna";
+        public const string AltaTipoAparcamiento = "alta.tipo.Aparcamiento";
+        public const string AltaTipoCampoDeFutbol = "alta.tipo.CampoDeFutbol";
+        public const string AltaTipoCentroDeportivo = "alta.tipo.CentroDeportivo";
+        public const string AltaTipoCine = "alta.tipo.Cine";
+        public const string AltaTipoClubDeGolf = "alta.tipo.ClubDeGolf";
+        public const string AltaTipoClubNautico = "alta.tipo.ClubNautico";
+        public const string AltaTipoMonumento = "alta.tipo.Monumento";
+        public const string AltaTipoPiscina = "alta.tipo.Piscina";
+        public const string AltaTipoPistaDePadel = "alta.tipo.PistaDePadel";
+        public const string AltaTipoRecintoDeportivo = "alta.tipo.RecintoDeportivo";
+        public const string AltaTipoVisitaTuristica = "alta.tipo.VisitaTuristica";
+        public static readonly System.Collections.Generic.Dictionary<string, string> TiposAlta = new System.Collections.Generic.Dictionary<string, string>
+        {
+            ["Barbería"] = AltaTipoBarberia,
+            ["Centro de belleza"] = AltaTipoCentroDeBelleza,
+            ["Clínica dental"] = AltaTipoClinicaDental,
+            ["Clínica médica"] = AltaTipoClinicaMedica,
+            ["Clínica privada"] = AltaTipoClinicaPrivada,
+            ["Fisioterapia"] = AltaTipoFisioterapia,
+            ["Lavandería"] = AltaTipoLavanderia,
+            ["Peluquería"] = AltaTipoPeluqueria,
+            ["Taller"] = AltaTipoTaller,
+            ["Veterinario"] = AltaTipoVeterinario,
+            ["Bar"] = AltaTipoBar,
+            ["Cafetería"] = AltaTipoCafeteria,
+            ["Comida rápida"] = AltaTipoComidaRapida,
+            ["Discoteca"] = AltaTipoDiscoteca,
+            ["Heladería"] = AltaTipoHeladeria,
+            ["Pub"] = AltaTipoPub,
+            ["Restaurante"] = AltaTipoRestaurante,
+            ["Taberna"] = AltaTipoTaberna,
+            ["Aparcamiento"] = AltaTipoAparcamiento,
+            ["Campo de fútbol"] = AltaTipoCampoDeFutbol,
+            ["Centro deportivo"] = AltaTipoCentroDeportivo,
+            ["Cine"] = AltaTipoCine,
+            ["Club de golf"] = AltaTipoClubDeGolf,
+            ["Club náutico"] = AltaTipoClubNautico,
+            ["Monumento"] = AltaTipoMonumento,
+            ["Piscina"] = AltaTipoPiscina,
+            ["Pista de pádel"] = AltaTipoPistaDePadel,
+            ["Recinto deportivo"] = AltaTipoRecintoDeportivo,
+            ["Visita turística"] = AltaTipoVisitaTuristica,
+        };
+        public const string AltaTitulo = "alta.titulo";
+        public const string AltaSeccion = "alta.seccion";
+        public const string AltaDetalle = "alta.detalle";
+        public const string AltaNombre = "alta.nombre";
+        public const string AltaTipo = "alta.tipo";
+        public const string AltaHosteleria = "alta.hosteleria";
+        public const string AltaServicio = "alta.servicio";
+        public const string AltaOcio = "alta.ocio";
+        public const string AltaOtrosTipos = "alta.otrosTipos";
+        public const string AltaUbicacion = "alta.ubicacion";
+        public const string AltaPosicion = "alta.posicion";
+        public const string AltaBuscar = "alta.buscar";
+        public const string AltaMapa = "alta.mapa";
+        public const string AltaDireccion = "alta.direccion";
+        public const string AltaCorreo = "alta.correo";
+        public const string AltaCrear = "alta.crear";
+        public const string AltaCerrar = "alta.cerrar";
+        public const string AltaCancelar = "alta.cancelar";
+        public const string AltaConfirmar = "alta.confirmar";
+        public const string AltaElegir = "alta.elegir";
+        public const string AltaFijada = "alta.fijada";
+        public const string AltaContador = "alta.contador";
+        public const string AltaNombreCorto = "alta.nombreCorto";
+        public const string AltaNombreLargo = "alta.nombreLargo";
+        public const string AltaTipoNoValido = "alta.tipoNoValido";
+        public const string AltaFueraDeZona = "alta.fueraDeZona";
+        public const string AltaSinUbicacion = "alta.sinUbicacion";
+        public const string AltaDireccionLarga = "alta.direccionLarga";
+        public const string AltaCorreoNoValido = "alta.correoNoValido";
+        public const string AltaTope = "alta.tope";
+        public const string AltaError = "alta.error";
+        public const string AltaReintentar = "alta.reintentar";
+        public const string AltaPendiente = "alta.pendiente";
+        public const string AltaSinResultados = "alta.sinResultados";
+        public const string AltaErrorBusqueda = "alta.errorBusqueda";
+
         public const string NegocioEnlace = "negocio.enlace";
         public const string NegocioRevision = "negocio.revision";
         public const string NegocioTitulo = "negocio.titulo";
@@ -950,6 +1047,8 @@ namespace PriceMap.UI
             PoiParking, PoiHoteles, PoiFarmacia, PoiSalud, PoiDeporte, PoiParques, PoiCultura, PoiBancos,
             PoiBelleza, PoiTalleres, PoiTransporte, PoiEducacion, PoiPublico, PoiCulto,
             ActividadSeccion, ActividadFila, ActividadTitulo, ActividadPendientes, ActividadAportes, ActividadFavoritos, ActividadPendientesN, ActividadResponder, ActividadAnuncioPendiente, ActividadVacioPendientes, ActividadVacioAportes, ActividadVacioFavoritos, ActividadVerMas, ActividadTipoConfirmacion, ActividadTipoDistinto, ActividadTipoPionero, ActividadPorEnviar, ActividadValorPorUnidad, ActividadTramoHablado, ActividadTramoAbiertoHablado,
+            AltaTipoBarberia, AltaTipoCentroDeBelleza, AltaTipoClinicaDental, AltaTipoClinicaMedica, AltaTipoClinicaPrivada, AltaTipoFisioterapia, AltaTipoLavanderia, AltaTipoPeluqueria, AltaTipoTaller, AltaTipoVeterinario, AltaTipoBar, AltaTipoCafeteria, AltaTipoComidaRapida, AltaTipoDiscoteca, AltaTipoHeladeria, AltaTipoPub, AltaTipoRestaurante, AltaTipoTaberna, AltaTipoAparcamiento, AltaTipoCampoDeFutbol, AltaTipoCentroDeportivo, AltaTipoCine, AltaTipoClubDeGolf, AltaTipoClubNautico, AltaTipoMonumento, AltaTipoPiscina, AltaTipoPistaDePadel, AltaTipoRecintoDeportivo, AltaTipoVisitaTuristica,
+            AltaTitulo, AltaSeccion, AltaDetalle, AltaNombre, AltaTipo, AltaHosteleria, AltaServicio, AltaOcio, AltaOtrosTipos, AltaUbicacion, AltaPosicion, AltaBuscar, AltaMapa, AltaDireccion, AltaCorreo, AltaCrear, AltaCerrar, AltaCancelar, AltaConfirmar, AltaElegir, AltaFijada, AltaContador, AltaNombreCorto, AltaNombreLargo, AltaTipoNoValido, AltaFueraDeZona, AltaSinUbicacion, AltaDireccionLarga, AltaCorreoNoValido, AltaTope, AltaError, AltaReintentar, AltaPendiente, AltaSinResultados, AltaErrorBusqueda,
             NegocioEnlace, NegocioRevision, NegocioTitulo, NegocioDetalle, NegocioReclamar, NegocioAhoraNo, NegocioCliente, NegocioClienteDetalle, NegocioSalir, NegocioListo, NegocioListoDetalle, NegocioEntendido, NegocioDistinto, NegocioDistintoDetalle, NegocioOtro, NegocioEsperar, NegocioEnviada, NegocioEnviadaDetalle, NegocioConfirmar, NegocioConfirmarDetalle, NegocioVerificado, NegocioReenviar, NegocioCorreoTitulo, NegocioCorreoDetalle, NegocioCorreo, NegocioEnviar, NegocioCancelar, NegocioReclamado, NegocioReclamadoDetalle, NegocioSinConexion, NegocioSinConexionDetalle, NegocioReintentar, NegocioCerrar, NegocioError, NegocioInicioReciente, NegocioCorreoInvalido,
             AvisarBoton, AvisarTitulo, AvisarAnonimo, AvisarSobreQue, AvisarTodo, AvisarMotivo, AvisarPrecioCambiado, AvisarNoSeOfrece, AvisarCerrado, AvisarEnviar, AvisarCerrar, AvisarGracias, AvisarYaAvisado, AvisarError,
             RevisionEtiqueta, RevisionExplicacion, RevisionCierre, RevisionAnuncio, RevisionSigue, RevisionOtro,

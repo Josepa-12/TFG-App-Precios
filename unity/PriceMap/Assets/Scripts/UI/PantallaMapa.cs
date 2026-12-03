@@ -341,6 +341,7 @@ namespace PriceMap.UI
             CrearFavoritos(cuentas?.Favoritos, lugares);
             CrearPreguntas(lugares);
             CrearNegocio();
+            CrearAlta();
             CrearAvisos(); // historia 7.1: la bandera de la ficha y la hoja «¿Qué está mal?»
             CrearVigilancia(); // historia 7.3: «Avísame si cambia» en la ficha y la notificación que abre el lugar
             CrearAportes(aportesLugares, lugares); // con los marcadores y la ficha ya creados
@@ -456,6 +457,7 @@ namespace PriceMap.UI
             accesibilidad.Modal = false; // reconstruye: vuelven los botones y los marcadores
             accesibilidad.PedirFoco(botonUbicacion);
             cuentas?.Ofrecer(); // «Crea tu cuenta», una sola vez; al cerrarla, el foco también va ahí
+            RestaurarModalAlta();
             AjustarTipoCuenta(); // una cuenta sin tipo que esperaba a que se cerrara
         }
 
@@ -824,7 +826,7 @@ namespace PriceMap.UI
         public bool AvisoAbierto => aviso != null && aviso.Abierta;
 
         /// <summary>True con alguna ventana modal de la ubicación (explicación o aviso), la bienvenida o la cuenta a la vista.</summary>
-        public bool ModalUbicacionAbierta => PreguntasAbiertas || NombreFavoritoAbierto || ReclamarAbierta || AvisarAbierta || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
+        public bool ModalUbicacionAbierta => AltaAbierta || PreguntasAbiertas || NombreFavoritoAbierto || ReclamarAbierta || AvisarAbierta || ExplicacionAbierta || AvisoAbierto || BienvenidaAbierta || CuentaAbierta || TipoCuentaAbierta
             || PerfilAbierto;
 
         /// <summary>
@@ -948,6 +950,7 @@ namespace PriceMap.UI
             accesibilidad.Modal = false; // reconstruye: vuelven los botones y los marcadores
             if (LlegadaVisible) EnfocarLlegada(); // ha llegado con el aviso delante
             else if (botonUbicacion != null) accesibilidad.PedirFoco(botonUbicacion);
+            RestaurarModalAlta();
             AjustarTipoCuenta(); // una cuenta sin tipo que esperaba a que se cerrara (historia 3.4)
         }
 
@@ -980,6 +983,7 @@ namespace PriceMap.UI
             accesibilidad.Modal = false; // reconstruye: vuelven los botones y los marcadores
             if (LlegadaVisible) EnfocarLlegada();
             else if (botonUbicacion != null) accesibilidad.PedirFoco(botonUbicacion);
+            RestaurarModalAlta();
             AjustarTipoCuenta(); // una cuenta sin tipo que esperaba a que se cerrara (historia 3.4)
         }
 
@@ -1835,6 +1839,7 @@ namespace PriceMap.UI
         /// </summary>
         public bool TocarMapa(PuntoPantalla punto, float escala)
         {
+            if (EligiendoLocal) { ElegirPuntoLocal(mapa.Desproyectar(punto)); return false; }
             if (ModalUbicacionAbierta) return false;
             if (EligiendoRuta) { TocarOpciones(punto, escala); return false; } // solo se eligen sus líneas (parte 5b)
             if (FilaVozAbierta) { CerrarFilaVoz(); return false; } // historia 2.8: el toque solo cierra la fila
@@ -1960,7 +1965,7 @@ namespace PriceMap.UI
         public Coordenada? PuntoAbierto => FichaAbierta ? ficha.Punto : null;
 
         /// <summary>Dónde va la chincheta: el punto de la ficha abierta o, con la ficha cerrada, el destino de la ruta.</summary>
-        internal Coordenada? PuntoChincheta => FichaAbierta ? ficha.Punto : rutaActiva ? puntoRuta : null;
+        internal Coordenada? PuntoChincheta => EligiendoLocal ? puntoLocal : FichaAbierta ? ficha.Punto : rutaActiva ? puntoRuta : null;
 
         void ActualizarChincheta()
         {
@@ -3571,6 +3576,8 @@ namespace PriceMap.UI
                 return true;
             }
             if (PendientesVista != null) { CerrarPendientes(); return true; }
+            if (AltaAbierta && !ExplicacionAbierta && !AvisoAbierto)
+            { if (!AltaVista.Ocupada) { if (EligiendoLocal) VolverAlta(false); else CerrarAlta(); } return true; }
             if (ReclamarAbierta) { CerrarReclamar(); return true; }
             if (AvisarAbierta) { CerrarAvisar(); return true; } // historia 7.1: «¿Qué está mal?» vuelve a la ficha
             if (NombreFavoritoAbierto) { CerrarNombreFavorito(); return true; }
@@ -3615,6 +3622,7 @@ namespace PriceMap.UI
         {
             if (tema != null) tema.Cambiado -= AlCambiarTema;
             OlvidarPreguntas();
+            OlvidarAlta();
             OlvidarNegocio();
             OlvidarAvisos();
             OlvidarVigilancia();
@@ -3696,7 +3704,7 @@ namespace PriceMap.UI
         public bool TapaPunto(Vector2 pantalla)
         {
             // Con «Cómo llegar» encima de la ficha, el mapa se puede mover y tocar fuera de la hoja
-            if (MenuAbierto || ModalUbicacionAbierta || FichaALaVista) return true;
+            if (!EligiendoLocal && (MenuAbierto || ModalUbicacionAbierta || FichaALaVista)) return true;
             if (buscador != null && buscador.Visible && (buscador.Arrastrando || buscador.AbiertaDelTodo)) return true;
             if (raiz?.panel == null) return false;
             var p = RuntimePanelUtils.ScreenToPanel(raiz.panel, new Vector2(pantalla.x, Screen.height - pantalla.y));
@@ -3965,6 +3973,7 @@ namespace PriceMap.UI
                     flecha, flecha ? RumboCamara : null, Navegando && navegacion.SinSenal);
             }
             // La chincheta del punto libre sigue a su coordenada mientras su ficha está abierta (o es el destino de la ruta)
+            ActualizarPosicionAlta();
             if (chincheta != null && escala > 0f) chincheta.Actualizar(mapa, PuntoChincheta, escala);
             if (escala > 0f) ultimaEscala = escala;
             // La posición pasa a Activa con la ficha abierta: se piden sus tiempos (historia 2.6)

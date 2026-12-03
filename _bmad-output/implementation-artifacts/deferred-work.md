@@ -542,3 +542,11 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-2-dar-de-alta-un-local-nuevo.md`
   summary: Un alta en cola rechazada tras cerrar la app no avisa (como 4.9b, `EscucharPendientes`), y al borrar un local quedan favoritos y vigilados de otros apuntando a su id.
   evidence: Revisión de la 8.2a, ronda 2 (03/12): se resuelve con el toast de la 8.2b.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-2b-pantalla-de-alta-de-un-local.md`
+  summary: Revisar en TalkBack real la hoja de alta: etiqueta repetida entre el campo de búsqueda y el botón «Buscar dirección», campos de dirección y búsqueda sin pista; y `esperandoPosicionAlta` que sigue activo si se rechaza el permiso de ubicación.
+  evidence: Revisión de la 8.2b (03/12): sin daño demostrado, solo comprobable en el móvil.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-2b-pantalla-de-alta-de-un-local.md`
+  summary: Pruebas de la 8.2b pendientes: búsqueda de direcciones con fallo y sin resultados, prueba sin espera real de 1 s, y rutina de captura `AltaLocal` que deja un alta creada en el almacén de captura; casos raros: alta abierta con una ruta activa, `centrarAlAbrir`/buscador al volver de «Elegir en el mapa», «¿Es tu negocio?» visible en un alta ajena pendiente.
+  evidence: Revisión de la 8.2b (03/12): riesgo bajo.
