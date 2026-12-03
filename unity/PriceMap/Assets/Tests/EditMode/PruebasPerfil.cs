@@ -724,11 +724,12 @@ namespace PriceMap.Tests.EditMode
             pantalla.RegistrarEntradaPerfil(new EntradaPerfil(ClavesTexto.PerfilTitulo, 10, GlifoBienvenida.Mapa, ClavesTexto.PerfilEntrar, _ => tocadas++));
             Assert.Throws<ArgumentNullException>(() => pantalla.RegistrarEntradaPerfil(null));
             pantalla.TocarAvatar();
-            var secciones = Perfil.Query<Label>(className: "perfil__seccion").ToList().Select(l => l.text).ToList();
+            // Solo las que se ven: «Tu negocio» existe pero oculta para un cliente (8.5)
+            var secciones = Perfil.Query<Label>(className: "perfil__seccion").ToList().Where(l => l.style.display != DisplayStyle.None).Select(l => l.text).ToList();
             CollectionAssert.AreEqual(new[] { "PERFIL", "CUENTA" }, secciones, "Por el orden más bajo de sus filas: la de la cuenta, al final.");
             Perfil.FilaDe(ClavesTexto.PerfilEntrar).Pulsar();
             Assert.AreEqual(1, tocadas);
-            Assert.AreEqual(3, pantalla.EntradasPerfil.Count);
+            Assert.AreEqual(4, pantalla.EntradasPerfil.Count); // con «Mi negocio» (8.5), oculta para un cliente
         }
 
         // ───────────────────────── TalkBack ─────────────────────────
