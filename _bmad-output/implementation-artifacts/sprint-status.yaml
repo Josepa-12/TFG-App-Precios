@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-17-2026 10:00
-last_updated: 12-03-2026 15:00
+last_updated: 12-03-2026 15:10
 project: TFG-App-Precios
 project_key: NOKEY
 tracking_system: file-system
@@ -185,7 +185,7 @@ action_items:
     action: "Pasar la suite entera al cerrar cada épica o quitar pruebas que lean
       el texto de Arranque.cs"
     owner: "Claude / Codex"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-02.md"
   - id: "epic-6-retro-item-12-escribir-en-la-memoria-el-límite-de-vali"
     epic: 6
@@ -219,7 +219,7 @@ action_items:
     action: "Escribir en la memoria del TFG el capítulo de la épica 7 y los límites
       de validez"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-02.md"
   - id: "epic-7-retro-item-17-cambiar-la-prueba-unsolocamino_soloaport"
     epic: 7
@@ -234,14 +234,14 @@ action_items:
     action: "Actualizar CLAUDE.md: tamaño real de PantallaMapa.cs y estado de la épica
       7"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-02.md"
   - id: "epic-7-retro-item-19-los-subagentes-de-revisión-no-commitean"
     epic: 7
     action: "Los subagentes de revisión no commitean archivos de build (link.xml,
       addressables_content_state.bin)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-02.md"
   - id: "epic-7-retro-item-20-decidir-si-la-pregunta-de-llegada-calcul"
     epic: 7
