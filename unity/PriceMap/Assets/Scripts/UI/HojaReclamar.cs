@@ -63,11 +63,23 @@ namespace PriceMap.UI
             ErrorCorreo.text = Textos.T(ClavesTexto.NegocioCorreoInvalido); ErrorCorreo.style.display = DisplayStyle.Flex;
             Cambiado?.Invoke();
         }
+        /// <summary>
+        /// Un correo es una sola «palabra» y no se parte: con la letra grande desbordaba la hoja. Se le pone un espacio de ancho cero
+        /// (U+200B, que TalkBack no lee) tras «@», «.» y «-» para que pueda pasar a otra línea.
+        /// </summary>
+        public static string PermitirSaltos(string texto)
+        {
+            if (string.IsNullOrEmpty(texto)) return texto;
+            var sb = new System.Text.StringBuilder(texto.Length + 8);
+            foreach (char c in texto) { sb.Append(c); if (c == '@' || c == '.' || c == '-') sb.Append('​'); }
+            return sb.ToString();
+        }
+
         public void Mostrar(PasoReclamar paso, string correo = null, string contacto = null)
         {
             Paso = paso;
             string titulo, detalle, primero = ClavesTexto.NegocioEntendido, segundo = null;
-            object dato = correo;
+            object dato = PermitirSaltos(correo);
             switch (paso)
             {
                 case PasoReclamar.Cliente:
@@ -76,7 +88,7 @@ namespace PriceMap.UI
                 case PasoReclamar.Verificada:
                     titulo = ClavesTexto.NegocioListo; detalle = ClavesTexto.NegocioListoDetalle; dato = Lugar.Nombre; break;
                 case PasoReclamar.Distinto:
-                    titulo = ClavesTexto.NegocioDistinto; detalle = ClavesTexto.NegocioDistintoDetalle; dato = contacto;
+                    titulo = ClavesTexto.NegocioDistinto; detalle = ClavesTexto.NegocioDistintoDetalle; dato = PermitirSaltos(contacto);
                     primero = ClavesTexto.NegocioOtro; segundo = ClavesTexto.NegocioEsperar; break;
                 case PasoReclamar.SinContacto:
                     titulo = ClavesTexto.NegocioEnviada; detalle = ClavesTexto.NegocioEnviadaDetalle; break;

@@ -612,6 +612,14 @@ namespace PriceMap.Tests.EditMode
             CollectionAssert.DoesNotContain(lista, "Guardar");
         }
 
+        [Test] public void Cerrar_ConLaLetraNormalYAl200_TieneZonaTactilDe44()
+        {
+            Montar(); var e = Abrir(); Disponer();
+            Assert.GreaterOrEqual(e.Cerrar.worldBound.width, 43.9f); Assert.GreaterOrEqual(e.Cerrar.worldBound.height, 43.9f);
+            EscalaFuente.Forzada = () => 2f; EscalaFuente.Aplicar(raiz, 2f); Disponer();
+            Assert.GreaterOrEqual(e.Cerrar.worldBound.width, 43.9f); Assert.GreaterOrEqual(e.Cerrar.worldBound.height, 43.9f);
+        }
+
         [Test] public void Fuente200_BotonesDeLasHoras_ConZonaTactil()
         {
             Montar(); EscalaFuente.Forzada = () => 2f;

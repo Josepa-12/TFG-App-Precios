@@ -989,6 +989,20 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
+        public void Plan_Gasto_FuenteAl200_ElCostePasaDebajoDelNombreAunqueLaEscalaCambieConLaTarjetaAbierta()
+        {
+            var lugares = new[] { BarGasto };
+            var plan = new Plan(2, new[] { Parada.DeLugar("bar-gasto") });
+            var t = new TarjetaPlan(() => { }, T);
+            t.Poner(plan, p => DatosGasto(p, lugares), GastoDe(plan, lugares));
+            Assert.IsFalse(t.Filas[0].Coste.parent.ClassListContains("plan-parada__coste--debajo"), "Con letra normal el coste va a la derecha.");
+            EscalaFuente.Forzada = () => 2f;
+            t.AjustarEscala();
+            Assert.IsTrue(t.Filas[0].Coste.parent.ClassListContains("plan-parada__coste--debajo"), "Con la letra al 200 % el coste pasa debajo del nombre y no le quita ancho.");
+            Assert.AreSame(t.Filas[0].Nombre.parent, t.Filas[0].Coste.parent.parent);
+        }
+
+        [Test]
         public void Recorrido_FuenteAl200_EnRecorrido_NoSeSolapan()
         {
             EscalaFuente.Forzada = () => 2f;

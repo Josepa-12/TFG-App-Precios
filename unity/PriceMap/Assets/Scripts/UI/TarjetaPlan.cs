@@ -168,6 +168,7 @@ namespace PriceMap.UI
             TotalImporte = HojaPregunta.Texto("", "t-title"); TotalImporte.name = "plan-total-importe"; TotalImporte.AddToClassList("plan-total__importe"); CajaTotal.Add(TotalImporte);
             // Con la letra muy grande el importe no cabe junto al título: la caja se apila (título arriba, importe debajo)
             CajaTotal.RegisterCallback<GeometryChangedEvent>(_ => CajaTotal.EnableInClassList("plan-total--apilada", EscalaFuente.Sistema >= 1.3f));
+            RegisterCallback<GeometryChangedEvent>(_ => AjustarEscala());
             ContenedorAvisos = new VisualElement { name = "plan-avisos" }; ContenedorAvisos.AddToClassList("plan-avisos"); Lista.Add(ContenedorAvisos);
 
             // Recorrido (9.3): aviso sin conexión, modo de viaje, siguiente parada y los botones de ruta
@@ -267,6 +268,17 @@ namespace PriceMap.UI
             Actualizar();
         }
 
+        // La letra grande de las filas (coste y etiqueta debajo del nombre): si la escala cambia con la tarjeta abierta, se rehacen
+        bool filasGrandes;
+
+        /// <summary>Rehace las filas si la escala de letra cruzó el umbral desde que se pintaron (se llama al cambiar la geometría).</summary>
+        public void AjustarEscala()
+        {
+            if (Arrastrando >= 0 || filasGrandes == (EscalaFuente.Sistema >= 1.3f)) return;
+            Actualizar();
+            EscalaFuente.Aplicar(this, EscalaFuente.Sistema);
+        }
+
         void Actualizar()
         {
             Personas.text = Plan.Personas.ToString();
@@ -277,6 +289,7 @@ namespace PriceMap.UI
             confirmar.style.display = Plan.Cuenta > 0 && ConfirmandoVaciar ? DisplayStyle.Flex : DisplayStyle.None;
             contenedorFilas.Clear();
             filas.Clear();
+            filasGrandes = EscalaFuente.Sistema >= 1.3f;
             for (int i = 0; i < Plan.Cuenta; i++) filas.Add(CrearFila(i, Plan.Paradas[i]));
             foreach (var f in filas) contenedorFilas.Add(f.Raiz);
             PintarTotal();
@@ -394,7 +407,7 @@ namespace PriceMap.UI
                     coste.Add(f.CosteNota);
                 }
                 // Con la letra muy grande no cabe junto al nombre: pasa debajo, en la columna de texto
-                bool debajo = EscalaFuente.Sistema >= 1.3f;
+                bool debajo = filasGrandes;
                 coste.EnableInClassList("plan-parada__coste--debajo", debajo);
                 if (debajo) info.Add(coste); else linea.Add(coste);
             }
@@ -405,7 +418,7 @@ namespace PriceMap.UI
                     : f.Estado == EstadoParada.Ahora ? ClavesTexto.PlanEtiquetaAhora : ClavesTexto.PlanEtiquetaSaltada), "t-caption");
                 f.Etiqueta.AddToClassList("plan-parada__etiqueta"); f.Etiqueta.pickingMode = PickingMode.Ignore;
                 f.Etiqueta.EnableInClassList("plan-parada__etiqueta--ahora", f.Estado == EstadoParada.Ahora);
-                if (EscalaFuente.Sistema >= 1.3f) { f.Etiqueta.AddToClassList("plan-parada__etiqueta--debajo"); info.Add(f.Etiqueta); }
+                if (filasGrandes) { f.Etiqueta.AddToClassList("plan-parada__etiqueta--debajo"); info.Add(f.Etiqueta); }
                 else linea.Add(f.Etiqueta);
             }
 

@@ -190,7 +190,7 @@ namespace PriceMap.Tests.EditMode
         {
             Montar(); almacen.Poner("contactosLugares/bar-la-plaza", new Dictionary<string, object> { ["email"] = "contacto@local.es" });
             var h = AbrirHoja(); h.PulsarPrincipal();
-            Assert.AreEqual(PasoReclamar.Distinto, h.Paso); StringAssert.Contains("c***@local.es", h.Detalle.text);
+            Assert.AreEqual(PasoReclamar.Distinto, h.Paso); StringAssert.Contains("c***@local.es", h.Detalle.text.Replace("​", ""));
             Assert.IsFalse(pantalla.Ficha.NegocioVisible); h.PulsarSecundario();
             Assert.IsNull(pantalla.ReclamarVista); Assert.IsTrue(pantalla.FichaAbierta);
         }
@@ -228,7 +228,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("Por seguridad, vuelve a entrar con tu cuenta y repite este paso.", pantalla.Toast.Texto.text);
             string enviado = null;
             auth.ResponderVerificacion = (correo, _) => { enviado = correo; return Task.FromResult(Resultado<bool>.Exito(true)); };
-            h.PulsarPrincipal(); Assert.AreEqual(PasoReclamar.Confirmar, h.Paso); StringAssert.Contains("nuevo@local.es", h.Detalle.text);
+            h.PulsarPrincipal(); Assert.AreEqual(PasoReclamar.Confirmar, h.Paso); StringAssert.Contains("nuevo@local.es", h.Detalle.text.Replace("​", ""));
             h.PulsarSecundario(); Assert.AreEqual("nuevo@local.es", enviado); Assert.AreEqual("CambiarCorreo", auth.Ultima);
             auth.AlRecargar = u => new UsuarioCuenta(u.Uid, null, "nuevo@local.es", correoVerificado: true);
             h.PulsarPrincipal(); Assert.AreEqual(PasoReclamar.Verificada, h.Paso);
@@ -330,6 +330,13 @@ namespace PriceMap.Tests.EditMode
             pantalla.Atras(); Disponer();
             Assert.AreEqual(DisplayStyle.Flex, pantalla.Ficha.EstadoNegocio.style.display.value);
             Assert.LessOrEqual(pantalla.Ficha.EstadoNegocio.worldBound.yMax, pantalla.Ficha.Contenido.worldBound.yMin + 1);
+        }
+        [Test] public void Correo_PermiteSaltosDeLineaYNoCambiaLoQueSeLee()
+        {
+            var t = HojaReclamar.PermitirSaltos("i***@local-de-prueba.es");
+            StringAssert.Contains("@​", t); StringAssert.Contains("-​", t);
+            Assert.AreEqual("i***@local-de-prueba.es", t.Replace("​", ""));
+            Assert.IsNull(HojaReclamar.PermitirSaltos(null));
         }
         HojaReclamar AbrirHoja()
         {
