@@ -1,0 +1,571 @@
+Mono path[0] = 'C:/Users/guape/Documents/TFG-App-Precios/unity/PriceMap/Builds/PC/PriceMap_Data/Managed'
+Mono config path = 'C:/Users/guape/Documents/TFG-App-Precios/unity/PriceMap/Builds/PC/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.3.28f1 (8f082d2fe476)
+[Subsystems] Discovering subsystems at path C:/Users/guape/Documents/TFG-App-Precios/unity/PriceMap/Builds/PC/PriceMap_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 5060 Ti
+[D3D12 Device Filter] Driver Version: 32.0.16.1088
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 16050 MB
+[D3D12 Device Filter] Processor Count: 16
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 5060 Ti (ID=0x2d04)
+    Vendor:          NVIDIA
+    VRAM:            16050 MB
+    App VRAM Budget: 15282 MB
+    Driver:          32.0.16.1088
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.245 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+<RI> Input initialized.
+Unknown pseudo class "last-child" in StyleSheet PantallaMapa
+UnloadTime: 0.236400 ms
+PriceMap: 124 lugares cargados.
+PriceMap: sin Firebase en esta plataforma; la app sigue sin cuenta ni servidor.
+PriceMap: app compuesta (mapa → pantalla del mapa), tema Claro, filtro Ninguno, ubicación Activa.
+PriceMap: tesela vectorial 14/7902/6389 construida en 51 ms
+PriceMap: tesela vectorial 14/7902/6388 construida en 1 ms
+PriceMap: tesela vectorial 14/7901/6389 construida en 3 ms
+PriceMap: tesela vectorial 14/7903/6389 construida en 14 ms
+PriceMap: tesela vectorial 14/7902/6390 construida en 21 ms
+PriceMap: tesela vectorial 14/7901/6388 construida en 0 ms
+PriceMap: tesela vectorial 14/7903/6388 construida en 6 ms
+PriceMap: tesela vectorial 14/7901/6390 construida en 4 ms
+PriceMap: tesela vectorial 14/7903/6390 construida en 9 ms
+PriceMap: panel de la captura de 412,0 dp de ancho (pantalla 360x800 px, escala 1,1444 dp/px)
+PriceMap: panel (x:0.00, y:0.00, width:412.00, height:915.56) pantalla 360x800 dpi 96
+PriceMap:   Pantalla del mapa-container [unity-ui-document__root] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   raiz [pm-raiz] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   capa-puntos [capa-puntos] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   capa-marcadores [capa-marcadores] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   marcador-bar-cachon [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bar-hermanos-orcha-valle [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bar-los-arcos-pena-cadista-los-arcos [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bar-nuevo-lario [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-barbiana [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-cafe-bar-azabache-tapas [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-cafe-bar-manhattan [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-chiringuito-alfonsito [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-chiringuito-inesperado [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-chiringuito-la-orilla [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-chiringuito-v-centenario [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-chiringuito-y-punto [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-el-arquillo [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-el-botero [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-el-nino-de-oro [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-el-panadero [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-el-pili [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-la-chucha [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-la-desembocadura-del-rio [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-ni-idea [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-partido-comunista [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-pena-madridista-guadalquivir [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-trascuesta [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bar-el-canal-2 [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bar-ramiro [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bar-trigo [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-cafe-bar-la-jaula [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-cafeteria-bar-el-canal-1 [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-cafeteria-los-helechos [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-cafeteria-orcha-valle [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-cafeteria-puerto-duquesa [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-el-campana [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-el-esquinazo [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-la-cremeria-ibense [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-las-delicias [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-macario [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-malandar [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-burger-king [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-domino-s [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-mcdonald-s [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-restoranto [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-salaero [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-helados-artesanos-toni [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-la-cremeria-ibense-2 [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bar-las-palmeras [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bar-rociero [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-la-januela [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-pablo-tapas [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-taberna-la-campana [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bar-restaurante-avenida [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bar-restaurante-la-campana [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bar-restaurante-el-corolao [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-canalerma [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-casa-balbino [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-casa-ballen [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-casa-bigote [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-casa-gaspar [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-casa-juan [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-casa-perico [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-chiringuito-macario [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-chiringuito-ramiro-3 [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-dona-calma-gastrobar [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-el-bodegon-de-lola [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-el-espejo-gastrobar [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-el-gallego [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-el-rancho [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-hangar-costa-vintage [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-joselito-huerta [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-la-casa-del-kebab [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-la-gitana [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-las-caballerizas-de-montpensier [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-los-caracoles [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-los-corrales [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-mirador-de-donana [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-mosto-la-abuela-encarna [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-paco-secundino [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-pizza-kebab-el-pino [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-pizza-kebab-picacho [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-pizzeria-me-gusta-sanlucar [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-restaurante-avante-claro [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-restaurante-casa-sallago [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-restaurante-nuevo-bar-buchon [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-taberna-cabildo [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-taberna-der-guerrita [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-va-sushi [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-venta-el-menuito [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-venta-floreal [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-veranillo-de-santa-ana [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-taberna-santo-domingo [marcador marcador--hosteleria marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-aparcamiento-centro-comercial-sanlucar-luz [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-aparcamiento-mercadona [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-mercadona [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-plaza-del-muelle [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-campo-de-futbol-las-palmeras [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-pabellon-de-sanlucar [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-padel-la-jara [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-piscina-municipal [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-multicines-al-andalus [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-sanlucar-club-de-golf [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-club-nautico-de-sanlucar-de-barrameda [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-baluarte-de-san-salvador [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-castillo-de-santiago [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-castillo-del-espiritu-santo [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-pistas-deportivas-el-picacho [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-plaza-de-toros-de-sanlucar [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bodega-la-gitana [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-bodegon-de-arte-a-contratiempo [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-palacio-ducal-de-medina-sidonia [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-parada-safari-donana-ferry [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-torre-de-san-jacinto [marcador marcador--ocio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-cari-gomez [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-albores [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-cleardent [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-clinica-dental-los-cisnes [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-clinica-dental-miguel-angel-rodriguez [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-policinica-sanlucar [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-lavanderia-rapida-puerto-duquesa [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-gabriel-bornes-peluquero [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-iredan-peluqueria-unisex [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-taller-millan [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-clinica-veterinaria-reina-del-mar [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-clinica-areas [marcador marcador--servicio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-fisiosanlucar [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   marcador-chemabarber [marcador marcador--servicio marcador--sin-precio] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   capa-posicion [capa-posicion] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   marcador-posicion [marcador-posicion] (x:206.00, y:457.78, width:0.00, height:0.00) display=Flex
+PriceMap:   marcador-posicion-cono [marcador-posicion__cono] (x:137.99, y:389.77, width:136.01, height:136.01) display=Flex
+PriceMap:   marcador-posicion-halo [marcador-posicion__halo] (x:206.00, y:457.78, width:0.00, height:0.00) display=None
+PriceMap:   marcador-posicion-punto [marcador-posicion__punto] (x:193.98, y:445.76, width:24.03, height:24.03) display=Flex
+PriceMap:   marcador-posicion-disco [marcador-posicion__disco sombra-suave] (x:206.00, y:457.78, width:0.00, height:0.00) display=None
+PriceMap:   marcador-posicion-flecha [marcador-posicion__flecha] (x:206.00, y:457.78, width:0.00, height:0.00) display=None
+PriceMap:   capa-chincheta [capa-chincheta] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   chincheta-punto [chincheta] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   chincheta-sombra [chincheta__sombra] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   chincheta-gota [chincheta__gota] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   capa-minutos-ruta [capa-minutos-ruta] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   zona-segura [zona-segura] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   pila-derecha [pila-derecha] (x:352.49, y:16.02, width:48.07, height:96.13) display=Flex
+PriceMap:   columna-controles [columna-controles sombra-suave] (x:352.49, y:16.02, width:48.07, height:96.13) display=Flex
+PriceMap:   hueco-voz [hueco-voz] (x:352.49, y:16.02, width:0.00, height:0.00) display=None
+PriceMap:   boton-voz [boton-redondo boton-redondo--columna boton-redondo--arriba] (x:352.49, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:   fila-voz [fila-voz sombra-suave] (x:352.49, y:16.02, width:0.00, height:0.00) display=None
+PriceMap:   fila-voz-todo [boton-redondo boton-redondo--columna fila-voz__opcion fila-voz__opcion--elegida] (x:352.49, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:   fila-voz-importante [boton-redondo boton-redondo--columna fila-voz__opcion fila-voz__opcion--siguiente] (x:352.49, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:   fila-voz-nada [boton-redondo boton-redondo--columna fila-voz__opcion fila-voz__opcion--siguiente] (x:352.49, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:   hueco-tema [] (x:352.49, y:16.02, width:48.07, height:48.07) display=Flex
+PriceMap:   boton-tema [boton-redondo boton-redondo--columna boton-redondo--arriba] (x:352.49, y:16.02, width:48.07, height:48.07) display=Flex
+PriceMap:   hueco-ubicacion [] (x:352.49, y:64.09, width:48.07, height:48.07) display=Flex
+PriceMap:   boton-ubicacion [boton-redondo boton-redondo--columna boton-redondo--abajo boton-redondo--separado] (x:352.49, y:64.09, width:48.07, height:48.07) display=Flex
+PriceMap:   zoom [columna-controles zoom sombra-suave] (x:352.49, y:16.02, width:0.00, height:0.00) display=None
+PriceMap:   boton-acercar [boton-redondo boton-redondo--columna boton-redondo--arriba] (x:352.49, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:   boton-alejar [boton-redondo boton-redondo--columna boton-redondo--abajo boton-redondo--separado] (x:352.49, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:   atribucion [unity-text-element unity-label atribucion t-caption] (x:69.81, y:795.39, width:334.18, height:36.62) display=Flex texto="OpenFreeMap © OpenMapTiles · Datos © colaboradores de OpenStreetMap" tamaño=12 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   boton-pendientes [boton-redondo boton-pendientes unity-disabled] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:    [unity-text-element unity-label boton-pendientes__numero] (x:0.00, y:0.00, width:0.00, height:0.00) display=None texto="0" tamaño=12 fuente=NunitoSans-Regular def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   zona-segura-ruta [zona-segura] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   tarjeta-maniobra [tarjeta-maniobra] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   tarjeta-maniobra-fila [tarjeta-maniobra__fila] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-maniobra-icono [tarjeta-maniobra__icono] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-maniobra-textos [tarjeta-maniobra__textos] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-maniobra-distancia [unity-text-element unity-label tarjeta-maniobra__distancia t-label] (x:0.00, y:0.00, width:0.00, height:0.00) display=None texto="" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   tarjeta-maniobra-principal [unity-text-element unity-label tarjeta-maniobra__principal t-maniobra] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Calculando la ruta…" tamaño=20 fuente=NunitoSans-ExtraBold def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   tarjeta-maniobra-siguiente-fila [tarjeta-maniobra__fila tarjeta-maniobra__fila--siguiente] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   tarjeta-maniobra-icono-siguiente [tarjeta-maniobra__icono-siguiente] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-maniobra-siguiente [unity-text-element unity-label tarjeta-maniobra__siguiente t-label] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.722, 0.769, 0.918, 1.000)
+PriceMap:   tarjeta-llegada [tarjeta-maniobra tarjeta-llegada] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   tarjeta-llegada-marca [tarjeta-llegada__marca] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-llegada-textos [tarjeta-llegada__textos] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-llegada-titulo [unity-text-element unity-label tarjeta-llegada__titulo t-maniobra] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Has llegado" tamaño=20 fuente=NunitoSans-ExtraBold def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   tarjeta-llegada-destino [unity-text-element unity-label tarjeta-llegada__destino t-llegada] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=15 fuente=NunitoSans-SemiBold def=- color=RGBA(0.722, 0.769, 0.918, 1.000)
+PriceMap:   pastilla-senal [pastilla-senal] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   pastilla-senal-texto [unity-text-element unity-label pastilla-senal__texto t-caption] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=12 fuente=NunitoSans-SemiBold def=- color=RGBA(0.953, 0.961, 0.984, 1.000)
+PriceMap:   hueco-ruta [hueco-ruta] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   tarjeta-ruta [tarjeta-ruta] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   tarjeta-ruta-cabecera [tarjeta-ruta__cabecera] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-ruta-asa [tarjeta-ruta__asa] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-ruta-fila [tarjeta-ruta__fila] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-ruta-cuerpo [tarjeta-ruta__cuerpo] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-ruta-llegada [tarjeta-ruta__columna] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-ruta-llegada-valor [unity-text-element unity-label tarjeta-ruta__valor t-price] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="…" tamaño=22 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   tarjeta-ruta-llegada-rotulo [unity-text-element unity-label tarjeta-ruta__rotulo t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Llegada" tamaño=13 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   tarjeta-ruta-minutos [tarjeta-ruta__columna] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-ruta-minutos-valor [unity-text-element unity-label tarjeta-ruta__valor t-price] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="…" tamaño=22 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   tarjeta-ruta-minutos-rotulo [unity-text-element unity-label tarjeta-ruta__rotulo t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="min" tamaño=13 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   tarjeta-ruta-distancia [tarjeta-ruta__columna] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-ruta-distancia-valor [unity-text-element unity-label tarjeta-ruta__valor t-price] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="…" tamaño=22 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   tarjeta-ruta-distancia-rotulo [unity-text-element unity-label tarjeta-ruta__rotulo t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="km" tamaño=13 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   tarjeta-ruta-desplegable [tarjeta-ruta__desplegable] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   tarjeta-ruta-destino [tarjeta-ruta__destino] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-ruta-destino-icono [tarjeta-ruta__destino-icono] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-ruta-destino-glifo [tarjeta-ruta__destino-glifo] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-ruta-destino-textos [tarjeta-ruta__destino-textos] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-ruta-destino-nombre [unity-text-element unity-label tarjeta-ruta__destino-nombre t-label] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   tarjeta-ruta-destino-detalle [unity-text-element unity-label tarjeta-ruta__destino-detalle t-caption] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=12 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   tarjeta-ruta-finalizar [tarjeta-ruta__finalizar] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   tarjeta-ruta-finalizar-texto [unity-text-element unity-label tarjeta-ruta__finalizar-texto t-heading] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Quitar ruta" tamaño=17 fuente=VarelaRound-Regular def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   hoja-llegada [hoja-llegada] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   hoja-llegada-finalizar [hoja-llegada__finalizar] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   hoja-llegada-finalizar-texto [unity-text-element unity-label hoja-llegada__finalizar-texto t-heading] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Finalizar ruta" tamaño=17 fuente=VarelaRound-Regular def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   hoja-llegada-aviso [unity-text-element unity-label hoja-llegada__aviso t-llegada] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="La ruta se cerrará en 1 minuto" tamaño=15 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   velo-menu [velo-menu] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   zona-segura-precios [zona-segura] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   hueco-precios [hueco-precios] (x:11.44, y:16.02, width:144.20, height:48.07) display=Flex
+PriceMap:   pildora-precios [pildora-precios sombra-suave pildora-precios--ninguno] (x:11.44, y:16.02, width:144.20, height:48.07) display=Flex
+PriceMap:    [punto-precios punto-precios--ninguno] (x:24.03, y:34.33, width:12.59, height:11.44) display=Flex
+PriceMap:   pildora-precios-icono [buscador__chip-icono pildora-precios__icono] (x:11.44, y:16.02, width:0.00, height:0.00) display=None
+PriceMap:   pildora-precios-glifo [buscador__chip-glifo] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:   pildora-precios-texto [unity-text-element unity-label pildora-precios__texto t-label] (x:44.63, y:29.76, width:74.39, height:19.46) display=Flex texto="Ver precios" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:    [pildora-precios__flecha] (x:127.03, y:35.48, width:11.44, height:8.01) display=Flex
+PriceMap:   pildora-precios-quitar [pildora-precios__quitar] (x:11.44, y:16.02, width:0.00, height:0.00) display=None
+PriceMap:   menu-precios [menu-precios sombra-suave] (x:11.44, y:16.02, width:0.00, height:0.00) display=None
+PriceMap:    [unity-text-element unity-label menu-precios__titulo t-titulo-menu] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex texto="MOSTRAR PRECIOS EN EL MAPA" tamaño=11 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   opcion-precios-ninguno [opcion-precios opcion-precios--elegida] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:    [punto-precios punto-precios--ninguno] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-text-element unity-label opcion-precios__texto t-label] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex texto="Ninguno" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   opcion-precios-todos [opcion-precios] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:    [punto-precios punto-precios--todos] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-text-element unity-label opcion-precios__texto t-label] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex texto="Todos" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   opcion-precios-servicios-locales [opcion-precios] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:    [punto-precios punto-precios--servicio] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-text-element unity-label opcion-precios__texto t-label] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex texto="Servicios locales" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   opcion-precios-hosteleria [opcion-precios] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:    [punto-precios punto-precios--hosteleria] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-text-element unity-label opcion-precios__texto t-label] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex texto="Hostelería" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   opcion-precios-ocio [opcion-precios] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:    [punto-precios punto-precios--ocio] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-text-element unity-label opcion-precios__texto t-label] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex texto="Ocio" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   boton-plan [boton-plan sombra-suave] (x:11.44, y:16.02, width:0.00, height:0.00) display=None
+PriceMap:    [icono-plan boton-plan__icono] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex
+PriceMap:   boton-plan-texto [unity-text-element unity-label boton-plan__texto t-label] (x:11.44, y:16.02, width:0.00, height:0.00) display=Flex texto="Plan · 0 paradas" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   hueco-ficha [hueco-ficha] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   ficha [ficha] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   ficha-velo [ficha__velo] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-hoja [ficha__hoja] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-cabecera [ficha__cabecera] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-cabecera-textos [ficha__cabecera-textos] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-titulo [unity-text-element unity-label ficha__titulo t-title] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=20 fuente=VarelaRound-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   ficha-linea-tipo [ficha__linea-tipo] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-muestra [ficha__muestra] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-gota [ficha__gota] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   ficha-gota-cuerpo [ficha__gota-cuerpo] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-tipo [unity-text-element unity-label ficha__tipo t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=13 fuente=NunitoSans-SemiBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   ficha-direccion [unity-text-element unity-label ficha__direccion t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=13 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   ficha-avisar [boton-redondo ficha__avisar] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   ficha-favorito [boton-redondo ficha__favorito] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   ficha-cerrar [boton-redondo ficha__cerrar] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-fila-cierre [ficha__fila-cierre] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-cierre [unity-text-element unity-button etiqueta-revision etiqueta-revision--fija ficha__cierre] (x:0.00, y:0.00, width:0.00, height:0.00) display=None texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   etiqueta-revision-pastilla [etiqueta-revision__pastilla] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   icono-aviso [icono-aviso etiqueta-revision__icono] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   etiqueta-revision-texto [unity-text-element unity-label etiqueta-revision__texto t-meta-fuerte] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Puede que haya cerrado" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.541, 0.290, 0.000, 1.000)
+PriceMap:   ficha-negocio-estado [unity-text-element unity-button etiqueta-revision etiqueta-revision--fija ficha__cierre] (x:0.00, y:0.00, width:0.00, height:0.00) display=None texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   etiqueta-revision-pastilla [etiqueta-revision__pastilla] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   icono-aviso [icono-aviso etiqueta-revision__icono] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   etiqueta-revision-texto [unity-text-element unity-label etiqueta-revision__texto t-meta-fuerte] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Pendiente de verificar" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.541, 0.290, 0.000, 1.000)
+PriceMap:   fila-acciones [ficha__acciones] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones [acciones] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-coche [acciones__modo acciones__modo--elegido] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-modo-linea [acciones__modo-linea] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-modo-icono [acciones__modo-icono] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-modo-nombre [unity-text-element unity-label acciones__modo-nombre t-meta-fuerte] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Coche" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.184, 0.357, 0.918, 1.000)
+PriceMap:   acciones-modo-tiempo [unity-text-element unity-label acciones__modo-tiempo t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="—" tamaño=13 fuente=NunitoSans-SemiBold def=- color=RGBA(0.184, 0.357, 0.918, 1.000)
+PriceMap:   acciones-pie [acciones__modo] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-modo-linea [acciones__modo-linea] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-modo-icono [acciones__modo-icono] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-modo-nombre [unity-text-element unity-label acciones__modo-nombre t-meta-fuerte] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="A pie" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   acciones-modo-tiempo [unity-text-element unity-label acciones__modo-tiempo t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="—" tamaño=13 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   acciones-ir [acciones__ir] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-ir-texto [unity-text-element unity-label acciones__ir-texto t-label] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Ir" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   fila-plan [ficha__plan] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   ficha-plan [plan-fila] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:    [icono-plan plan-fila__icono] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:    [plan-fila__textos] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-plan-titulo [unity-text-element unity-label t-label] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Añadir al plan" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   ficha-plan-ayuda [unity-text-element unity-label t-caption plan-fila__ayuda] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Junta varios sitios en una salida" tamaño=12 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:    [icono-plan plan-fila__fin] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   fila-avisame [ficha__avisame] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   ficha-avisame [avisame] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-avisame-campana [avisame__icono] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-avisame-texto [unity-text-element unity-label avisame__texto t-meta-fuerte] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Avísame si cambia" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.184, 0.357, 0.918, 1.000)
+PriceMap:   ficha-editar-precios [unity-text-element unity-button ficha__editar-precios t-label] (x:0.00, y:0.00, width:0.00, height:0.00) display=None texto="Editar precios" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   ficha-contenido [unity-scroll-view unity-scroll-view--scroll unity-scroll-view--vertical ficha__contenido] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-content-and-vertical-scroll-container [unity-scroll-view__content-and-vertical-scroll-container] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-content-viewport [unity-scroll-view__content-viewport unity-scroll-view__content-viewport--vertical] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-content-container [unity-scroll-view__content-container unity-scroll-view__content-container--vertical] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-scroller unity-scroller--vertical unity-scroll-view__vertical-scroller unity-disabled] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   unity-low-button [unity-text-element unity-repeat-button unity-scroller__low-button] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   unity-high-button [unity-text-element unity-repeat-button unity-scroller__high-button] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   unity-slider [unity-base-field unity-base-field--no-label unity-base-slider unity-base-slider--vertical unity-slider unity-scroller__slider] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-base-field__input unity-base-slider__input unity-slider__input] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-drag-container [unity-base-slider__drag-container] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-tracker [unity-base-slider__tracker] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-dragger-border [unity-base-slider__dragger-border] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-dragger [unity-base-slider__dragger] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-scroller unity-scroller--horizontal unity-scroll-view__horizontal-scroller unity-disabled] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   unity-low-button [unity-text-element unity-repeat-button unity-scroller__low-button] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   unity-high-button [unity-text-element unity-repeat-button unity-scroller__high-button] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   unity-slider [unity-base-field unity-base-field--no-label unity-base-slider unity-base-slider--horizontal unity-slider unity-scroller__slider] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-base-field__input unity-base-slider__input unity-slider__input] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-drag-container [unity-base-slider__drag-container] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-tracker [unity-base-slider__tracker] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-dragger-border [unity-base-slider__dragger-border] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-dragger [unity-base-slider__dragger] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   ficha-hueco-inferior [ficha__hueco-inferior] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   hueco-como-llegar [hueco-como-llegar] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   como-llegar [como-llegar] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   como-llegar-asa [como-llegar__asa] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-cabecera [como-llegar__cabecera] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-textos [como-llegar__textos] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-titulo [unity-text-element unity-label como-llegar__titulo t-title] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Cómo llegar" tamaño=20 fuente=VarelaRound-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   como-llegar-destino [unity-text-element unity-label como-llegar__destino t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=13 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   como-llegar-cerrar [boton-redondo como-llegar__cerrar] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-modos [como-llegar__modos] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-coche [acciones__modo] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-modo-linea [acciones__modo-linea] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-modo-icono [acciones__modo-icono] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-modo-nombre [unity-text-element unity-label acciones__modo-nombre t-meta-fuerte] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Coche" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   como-llegar-punto [unity-text-element unity-label acciones__modo-tiempo t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="·" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   acciones-modo-tiempo [unity-text-element unity-label acciones__modo-tiempo t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="—" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   como-llegar-pie [acciones__modo] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-modo-linea [acciones__modo-linea] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-modo-icono [acciones__modo-icono] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   acciones-modo-nombre [unity-text-element unity-label acciones__modo-nombre t-meta-fuerte] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="A pie" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   como-llegar-punto [unity-text-element unity-label acciones__modo-tiempo t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="·" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   acciones-modo-tiempo [unity-text-element unity-label acciones__modo-tiempo t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="—" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   como-llegar-lista [unity-scroll-view unity-scroll-view--scroll unity-scroll-view--vertical como-llegar__lista] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-content-and-vertical-scroll-container [unity-scroll-view__content-and-vertical-scroll-container] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-content-viewport [unity-scroll-view__content-viewport unity-scroll-view__content-viewport--vertical] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-content-container [unity-scroll-view__content-container unity-scroll-view__content-container--vertical] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-estado [unity-text-element unity-label como-llegar__estado t-body] (x:0.00, y:0.00, width:0.00, height:0.00) display=None texto="" tamaño=16 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   como-llegar-detalle-estado [unity-text-element unity-label como-llegar__detalle-estado t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=None texto="" tamaño=13 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   como-llegar-ruta [como-llegar__ruta] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   como-llegar-ruta-textos [como-llegar__ruta-textos] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-ruta-minutos [unity-text-element unity-label como-llegar__ruta-minutos t-title] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=20 fuente=VarelaRound-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   como-llegar-ruta-detalle [unity-text-element unity-label como-llegar__ruta-detalle t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=13 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   como-llegar-iniciar [como-llegar__iniciar] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-iniciar-texto [unity-text-element unity-label como-llegar__iniciar-texto t-heading] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Iniciar" tamaño=17 fuente=VarelaRound-Regular def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   como-llegar-ruta [como-llegar__ruta] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   como-llegar-ruta-textos [como-llegar__ruta-textos] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-ruta-minutos [unity-text-element unity-label como-llegar__ruta-minutos t-title] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=20 fuente=VarelaRound-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   como-llegar-ruta-detalle [unity-text-element unity-label como-llegar__ruta-detalle t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=13 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   como-llegar-iniciar [como-llegar__iniciar] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-iniciar-texto [unity-text-element unity-label como-llegar__iniciar-texto t-heading] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Iniciar" tamaño=17 fuente=VarelaRound-Regular def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   como-llegar-ruta [como-llegar__ruta] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   como-llegar-ruta-textos [como-llegar__ruta-textos] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-ruta-minutos [unity-text-element unity-label como-llegar__ruta-minutos t-title] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=20 fuente=VarelaRound-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   como-llegar-ruta-detalle [unity-text-element unity-label como-llegar__ruta-detalle t-meta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=13 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   como-llegar-iniciar [como-llegar__iniciar] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-iniciar-texto [unity-text-element unity-label como-llegar__iniciar-texto t-heading] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Iniciar" tamaño=17 fuente=VarelaRound-Regular def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:    [unity-scroller unity-scroller--vertical unity-scroll-view__vertical-scroller unity-disabled] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   unity-low-button [unity-text-element unity-repeat-button unity-scroller__low-button] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   unity-high-button [unity-text-element unity-repeat-button unity-scroller__high-button] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   unity-slider [unity-base-field unity-base-field--no-label unity-base-slider unity-base-slider--vertical unity-slider unity-scroller__slider] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-base-field__input unity-base-slider__input unity-slider__input] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-drag-container [unity-base-slider__drag-container] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-tracker [unity-base-slider__tracker] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-dragger-border [unity-base-slider__dragger-border] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-dragger [unity-base-slider__dragger] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-scroller unity-scroller--horizontal unity-scroll-view__horizontal-scroller unity-disabled] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   unity-low-button [unity-text-element unity-repeat-button unity-scroller__low-button] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   unity-high-button [unity-text-element unity-repeat-button unity-scroller__high-button] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   unity-slider [unity-base-field unity-base-field--no-label unity-base-slider unity-base-slider--horizontal unity-slider unity-scroller__slider] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-base-field__input unity-base-slider__input unity-slider__input] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-drag-container [unity-base-slider__drag-container] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-tracker [unity-base-slider__tracker] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-dragger-border [unity-base-slider__dragger-border] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-dragger [unity-base-slider__dragger] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   como-llegar-hueco [como-llegar__hueco] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   hueco-buscador [hueco-buscador] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   buscador [buscador sombra-suave] (x:11.44, y:840.02, width:389.11, height:56.08) display=Flex
+PriceMap:   buscador-interior [buscador__interior] (x:16.02, y:844.60, width:379.96, height:46.92) display=Flex
+PriceMap:   buscador-linea [buscador__linea] (x:16.02, y:844.60, width:379.96, height:45.78) display=Flex
+PriceMap:   buscador-caja-campo [buscador__campo] (x:16.02, y:844.60, width:331.89, height:45.78) display=Flex
+PriceMap:   buscador-lupa [buscador__lupa] (x:29.76, y:858.33, width:18.31, height:18.31) display=Flex
+PriceMap:   buscador-campo [unity-base-field unity-base-field--no-label unity-base-text-field unity-text-field buscador__texto t-body] (x:56.08, y:856.04, width:278.10, height:22.89) display=Flex
+PriceMap:   unity-text-input [unity-base-text-field__input unity-base-text-field__input--single-line unity-base-field__input unity-text-field__input unity-base-text-field__input--placeholder] (x:56.08, y:856.04, width:278.10, height:22.89) display=Flex
+PriceMap:    [unity-text-element unity-text-element__selectable unity-text-element--inner-input-field-component] (x:56.08, y:856.04, width:278.10, height:22.89) display=Flex texto="" tamaño=16 fuente=NunitoSans-Regular def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   buscador-borrar [buscador__borrar] (x:16.02, y:844.60, width:0.00, height:0.00) display=None
+PriceMap:   buscador-borrar-glifo [buscador__borrar-glifo] (x:16.02, y:844.60, width:0.00, height:0.00) display=Flex
+PriceMap:   buscador-avatar [buscador__avatar] (x:355.92, y:846.89, width:40.06, height:40.06) display=Flex
+PriceMap:   buscador-avatar-anillo [anillo-nivel buscador__avatar-anillo] (x:355.92, y:846.89, width:0.00, height:0.00) display=None
+PriceMap:   buscador-avatar-disco [buscador__avatar-disco] (x:355.92, y:846.89, width:0.00, height:0.00) display=None
+PriceMap:   buscador-avatar-glifo [buscador__avatar-glifo] (x:363.93, y:856.04, width:22.89, height:21.74) display=Flex
+PriceMap:   buscador-avatar-inicial [unity-text-element unity-label buscador__avatar-inicial t-heading] (x:355.92, y:846.89, width:0.00, height:0.00) display=None texto="" tamaño=17 fuente=VarelaRound-Regular def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   buscador-avatar-foto [buscador__avatar-foto] (x:355.92, y:846.89, width:0.00, height:0.00) display=None
+PriceMap:   buscador-avatar-insignia [unity-text-element unity-label buscador__avatar-insignia insignia-nivel escala-fija] (x:355.92, y:846.89, width:0.00, height:0.00) display=None texto="" tamaño=10 fuente=NunitoSans-ExtraBold def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   buscador-avatar-zona [buscador__avatar-zona] (x:351.34, y:843.46, width:48.07, height:46.92) display=Flex
+PriceMap:   buscador-panel [unity-scroll-view unity-scroll-view--scroll unity-scroll-view--vertical buscador__panel] (x:16.02, y:893.81, width:379.96, height:0.00) display=Flex
+PriceMap:   unity-content-and-vertical-scroll-container [unity-scroll-view__content-and-vertical-scroll-container] (x:16.02, y:893.81, width:379.96, height:0.00) display=Flex
+PriceMap:   unity-content-viewport [unity-scroll-view__content-viewport unity-scroll-view__content-viewport--vertical] (x:16.02, y:893.81, width:379.96, height:0.00) display=Flex
+PriceMap:   unity-content-container [unity-scroll-view__content-container unity-scroll-view__content-container--vertical] (x:16.02, y:893.81, width:379.96, height:35.48) display=Flex
+PriceMap:   favoritos [] (x:16.02, y:893.81, width:0.00, height:0.00) display=None
+PriceMap:    [favoritos__cabecera] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-text-element unity-label t-label buscador__titulo-cerca] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex texto="Favoritos" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:    [unity-text-element unity-button favoritos__todos t-label] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.184, 0.357, 0.918, 1.000)
+PriceMap:    [] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   buscador-chips [buscador__chips] (x:18.31, y:905.26, width:375.38, height:0.00) display=Flex
+PriceMap:   buscador-chip [buscador__chip] (x:18.31, y:905.26, width:131.61, height:40.06) display=Flex
+PriceMap:   buscador-chip-icono [buscador__chip-icono buscador__chip-icono--comer] (x:25.18, y:913.27, width:24.03, height:24.03) display=Flex
+PriceMap:   buscador-chip-glifo [buscador__chip-glifo] (x:30.90, y:918.99, width:13.73, height:12.59) display=Flex
+PriceMap:   buscador-chip-texto [unity-text-element unity-label buscador__chip-texto t-meta-fuerte] (x:57.22, y:915.56, width:80.11, height:18.31) display=Flex texto="Restaurantes" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   buscador-chip [buscador__chip] (x:157.93, y:905.26, width:85.83, height:40.06) display=Flex
+PriceMap:   buscador-chip-icono [buscador__chip-icono buscador__chip-icono--bares] (x:164.80, y:913.27, width:24.03, height:24.03) display=Flex
+PriceMap:   buscador-chip-glifo [buscador__chip-glifo] (x:170.52, y:918.99, width:13.73, height:12.59) display=Flex
+PriceMap:   buscador-chip-texto [unity-text-element unity-label buscador__chip-texto t-meta-fuerte] (x:196.84, y:915.56, width:34.33, height:18.31) display=Flex texto="Bares" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   buscador-chip [buscador__chip] (x:18.31, y:953.32, width:145.34, height:40.06) display=Flex
+PriceMap:   buscador-chip-icono [buscador__chip-icono buscador__chip-icono--super] (x:25.18, y:961.33, width:24.03, height:24.03) display=Flex
+PriceMap:   buscador-chip-glifo [buscador__chip-glifo] (x:30.90, y:967.06, width:13.73, height:12.59) display=Flex
+PriceMap:   buscador-chip-texto [unity-text-element unity-label buscador__chip-texto t-meta-fuerte] (x:57.22, y:963.62, width:93.84, height:18.31) display=Flex texto="Supermercados" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   buscador-chip [buscador__chip] (x:171.67, y:953.32, width:112.16, height:40.06) display=Flex
+PriceMap:   buscador-chip-icono [buscador__chip-icono buscador__chip-icono--farmacia] (x:178.53, y:961.33, width:24.03, height:24.03) display=Flex
+PriceMap:   buscador-chip-glifo [buscador__chip-glifo] (x:184.26, y:967.06, width:13.73, height:12.59) display=Flex
+PriceMap:   buscador-chip-texto [unity-text-element unity-label buscador__chip-texto t-meta-fuerte] (x:210.58, y:963.62, width:60.66, height:18.31) display=Flex texto="Farmacias" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   buscador-chip [buscador__chip] (x:18.31, y:1001.39, width:122.46, height:40.06) display=Flex
+PriceMap:   buscador-chip-icono [buscador__chip-icono buscador__chip-icono--gasolina] (x:25.18, y:1009.40, width:24.03, height:24.03) display=Flex
+PriceMap:   buscador-chip-glifo [buscador__chip-glifo] (x:30.90, y:1013.98, width:13.73, height:13.73) display=Flex
+PriceMap:   buscador-chip-texto [unity-text-element unity-label buscador__chip-texto t-meta-fuerte] (x:57.22, y:1011.69, width:70.96, height:18.31) display=Flex texto="Gasolineras" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   buscador-chip [buscador__chip] (x:148.78, y:1001.39, width:100.71, height:40.06) display=Flex
+PriceMap:   buscador-chip-icono [buscador__chip-icono buscador__chip-icono--deporte] (x:155.64, y:1009.40, width:24.03, height:24.03) display=Flex
+PriceMap:   buscador-chip-glifo [buscador__chip-glifo] (x:161.37, y:1013.98, width:13.73, height:13.73) display=Flex
+PriceMap:   buscador-chip-texto [unity-text-element unity-label buscador__chip-texto t-meta-fuerte] (x:187.69, y:1011.69, width:49.21, height:18.31) display=Flex texto="Deporte" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   buscador-chip [buscador__chip] (x:257.50, y:1001.39, width:86.98, height:40.06) display=Flex
+PriceMap:   buscador-chip-icono [buscador__chip-icono buscador__chip-icono--salud] (x:264.37, y:1009.40, width:24.03, height:24.03) display=Flex
+PriceMap:   buscador-chip-glifo [buscador__chip-glifo] (x:270.09, y:1013.98, width:13.73, height:13.73) display=Flex
+PriceMap:   buscador-chip-texto [unity-text-element unity-label buscador__chip-texto t-meta-fuerte] (x:296.41, y:1011.69, width:35.48, height:18.31) display=Flex texto="Salud" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   buscador-chip [buscador__chip] (x:18.31, y:1049.46, width:97.28, height:40.06) display=Flex
+PriceMap:   buscador-chip-icono [buscador__chip-icono buscador__chip-icono--cultura] (x:25.18, y:1057.47, width:24.03, height:24.03) display=Flex
+PriceMap:   buscador-chip-glifo [buscador__chip-glifo] (x:30.90, y:1062.04, width:13.73, height:13.73) display=Flex
+PriceMap:   buscador-chip-texto [unity-text-element unity-label buscador__chip-texto t-meta-fuerte] (x:57.22, y:1059.76, width:45.78, height:18.31) display=Flex texto="Cultura" tamaño=13 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   buscador-cerca [buscador__cerca] (x:18.31, y:913.27, width:375.38, height:51.50) display=Flex
+PriceMap:   buscador-cerca-glifo [buscador__cerca-glifo] (x:34.33, y:928.14, width:22.89, height:21.74) display=Flex
+PriceMap:   buscador-cerca-texto [unity-text-element unity-label buscador__cerca-texto t-label] (x:68.67, y:929.29, width:104.14, height:19.46) display=Flex texto="Encuentra cerca" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   buscador-cabecera-cerca [buscador__cabecera-cerca] (x:16.02, y:893.81, width:0.00, height:0.00) display=None
+PriceMap:   buscador-cabecera-cerca-textos [buscador__cabecera-cerca-textos] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   buscador-titulo-cerca [unity-text-element unity-label buscador__titulo-cerca t-label] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   buscador-desde-centro [unity-text-element unity-label buscador__desde-centro t-caption] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex texto="desde el centro del mapa" tamaño=12 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   buscador-quitar-categoria [buscador__quitar-categoria] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   buscador-quitar-categoria-glifo [buscador__quitar-categoria-glifo] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   buscador-resultados [buscador__resultados] (x:16.02, y:893.81, width:0.00, height:0.00) display=None
+PriceMap:   buscador-fila-sin-resultados [buscador__fila-sin-resultados] (x:16.02, y:893.81, width:0.00, height:0.00) display=None
+PriceMap:   buscador-sin-resultados [unity-text-element unity-label buscador__sin-resultados t-body] (x:16.02, y:893.81, width:0.00, height:0.00) display=None texto="No hay resultados" tamaño=16 fuente=NunitoSans-Regular def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:   buscador-buscar-direccion [buscador__buscar-direccion] (x:16.02, y:893.81, width:0.00, height:0.00) display=None
+PriceMap:   buscador-buscar-direccion-texto [unity-text-element unity-label buscador__buscar-direccion-texto t-label] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex texto="Buscar como dirección" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.184, 0.357, 0.918, 1.000)
+PriceMap:   buscador-aviso-direcciones [unity-text-element unity-label buscador__aviso-direcciones t-caption] (x:16.02, y:893.81, width:0.00, height:0.00) display=None texto="Las direcciones necesitan conexión" tamaño=12 fuente=NunitoSans-SemiBold def=- color=RGBA(0.294, 0.345, 0.471, 1.000)
+PriceMap:    [unity-scroller unity-scroller--vertical unity-scroll-view__vertical-scroller] (x:16.02, y:893.81, width:0.00, height:0.00) display=None
+PriceMap:   unity-low-button [unity-text-element unity-repeat-button unity-scroller__low-button] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   unity-high-button [unity-text-element unity-repeat-button unity-scroller__high-button] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   unity-slider [unity-base-field unity-base-field--no-label unity-base-slider unity-base-slider--vertical unity-slider unity-scroller__slider] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-base-field__input unity-base-slider__input unity-slider__input] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-drag-container [unity-base-slider__drag-container] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-tracker [unity-base-slider__tracker] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-dragger-border [unity-base-slider__dragger-border] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-dragger [unity-base-slider__dragger] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-scroller unity-scroller--horizontal unity-scroll-view__horizontal-scroller unity-disabled] (x:16.02, y:893.81, width:0.00, height:0.00) display=None
+PriceMap:   unity-low-button [unity-text-element unity-repeat-button unity-scroller__low-button] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   unity-high-button [unity-text-element unity-repeat-button unity-scroller__high-button] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   unity-slider [unity-base-field unity-base-field--no-label unity-base-slider unity-base-slider--horizontal unity-slider unity-scroller__slider] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:    [unity-base-field__input unity-base-slider__input unity-slider__input] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-drag-container [unity-base-slider__drag-container] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-tracker [unity-base-slider__tracker] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-dragger-border [unity-base-slider__dragger-border] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   unity-dragger [unity-base-slider__dragger] (x:16.02, y:893.81, width:0.00, height:0.00) display=Flex
+PriceMap:   buscador-asa-zona [buscador__asa-zona] (x:11.44, y:840.02, width:389.11, height:4.58) display=Flex
+PriceMap:   buscador-asa [buscador__asa] (x:187.69, y:841.17, width:36.62, height:2.29) display=Flex
+PriceMap:   buscador-expandir [buscador__solo-lector buscador__expandir] (x:11.44, y:840.02, width:194.56, height:24.03) display=Flex
+PriceMap:   buscador-contraer [buscador__solo-lector buscador__contraer] (x:206.00, y:840.02, width:194.56, height:24.03) display=Flex
+PriceMap:   hueco-avisar [hueco-explicacion] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   hueco-alta [hueco-explicacion] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   hueco-negocio [hueco-explicacion] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   hueco-editar-precios [hueco-explicacion] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   hueco-plan [hueco-explicacion] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   zona-segura-toast [zona-segura] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   toast [toast] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   toast-texto [unity-text-element unity-label toast__texto t-label] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.953, 0.961, 0.984, 1.000)
+PriceMap:    [toast__pastilla] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   toast-accion [unity-text-element unity-button toast__accion t-label] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.616, 0.714, 1.000, 1.000)
+PriceMap:   hueco-explicacion [hueco-explicacion] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   explicacion-ubicacion [explicacion-ubicacion] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   explicacion-ubicacion-tarjeta [explicacion-ubicacion__tarjeta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   explicacion-ubicacion-texto [unity-text-element unity-label explicacion-ubicacion__texto t-body] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="PriceMap usa tu ubicación con la app abierta y durante una ruta, para verte en el mapa y guiarte. No guarda por dónde vas." tamaño=16 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:    [explicacion-ubicacion__botones] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   explicacion-ubicacion-ahora-no [unity-text-element unity-button explicacion-ubicacion__boton explicacion-ubicacion__boton--secundario t-label] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Ahora no" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   explicacion-ubicacion-permitir [unity-text-element unity-button explicacion-ubicacion__boton explicacion-ubicacion__boton--principal t-label] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Permitir" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   aviso-ubicacion [explicacion-ubicacion] (x:0.00, y:0.00, width:0.00, height:0.00) display=None
+PriceMap:   aviso-ubicacion-tarjeta [explicacion-ubicacion__tarjeta] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   aviso-ubicacion-texto [unity-text-element unity-label explicacion-ubicacion__texto t-body] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="La ubicación está desactivada. Puedes activarla en Ajustes > Aplicaciones > PriceMap > Permisos." tamaño=16 fuente=NunitoSans-Regular def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:    [explicacion-ubicacion__botones] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex
+PriceMap:   aviso-ubicacion-cerrar [unity-text-element unity-button explicacion-ubicacion__boton explicacion-ubicacion__boton--secundario t-label] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Cerrar" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(0.075, 0.137, 0.357, 1.000)
+PriceMap:   aviso-ubicacion-abrir-ajustes [unity-text-element unity-button explicacion-ubicacion__boton explicacion-ubicacion__boton--principal t-label] (x:0.00, y:0.00, width:0.00, height:0.00) display=Flex texto="Abrir Ajustes" tamaño=14 fuente=NunitoSans-ExtraBold def=- color=RGBA(1.000, 1.000, 1.000, 1.000)
+PriceMap:   hueco-perfil [hueco-explicacion] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   hueco-cuenta [hueco-explicacion] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   hueco-tipo-cuenta [hueco-explicacion] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   hueco-bienvenida [hueco-explicacion] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap:   hueco-preguntas [hueco-explicacion] (x:0.00, y:0.00, width:412.00, height:915.56) display=Flex
+PriceMap: columna de controles de 48,1 × 96,1 dp en (x:352.49, y:16.02, width:48.07, height:96.13) (panel)
+PriceMap: botón de ubicación (x:352.49, y:64.09, width:48.07, height:48.07) en la columna de controles True, debajo del de tema True; círculo visible True, cono True a 60,0° (giro del mapa -15,0°); explicación abierta False
+PriceMap: filtro al arrancar Ninguno; píldora "Ver precios"; marcadores visibles 0
+PriceMap: sombra de la píldora en tema Claro: RGBA(0.075, 0.137, 0.357, 0.160)
+PriceMap: sombra de el menú en tema Claro: RGBA(0.075, 0.137, 0.357, 0.160)
+PriceMap: sombra de la columna en tema Claro: RGBA(0.075, 0.137, 0.357, 0.160); borde de cristal RGBA(1.000, 1.000, 1.000, 0.900)
+PriceMap: sombra de la píldora en tema Oscuro: RGBA(0.000, 0.000, 0.000, 0.450)
+PriceMap: sombra de el menú en tema Oscuro: RGBA(0.000, 0.000, 0.000, 0.450)
+PriceMap: sombra de la columna en tema Oscuro: RGBA(0.000, 0.000, 0.000, 0.450); borde de cristal RGBA(0.298, 0.490, 1.000, 0.280)
+PriceMap: el tipo de negocio "Ocio" no tiene logo; se usa el genérico.
+PriceMap: el tipo de negocio "Pista" no tiene logo; se usa el genérico.
+PriceMap: el tipo de negocio "Gimnasio" no tiene logo; se usa el genérico.
+PriceMap: PlanGasto (mezcla): 30 textos; mal 0 (-); total Entre 92 y 132 €; avisos 0; TalkBack: Tu plan | Cerrar el plan | Tus paradas en orden. Arrastra el asa o usa Subir y Bajar. | Personas | Una persona menos | Una persona más | Parada 1 de 3, Bar Pepe, 40 a 80 euros | Parada 2 de 3, Cueva de los Bandidos, 32 euros | 8 € × 4 personas · 32 € | Entrada · 8 € | Visita guiada · 12 € | Subir Cueva de los Bandidos | Bajar Cueva de los Bandidos | Quitar Cueva de los Bandidos del plan | Parada 3 de 3, Pistas Sanlúcar, 20 euros, por grupo | Gasto estimado entre 92 y 132 euros, para 4 personas | Vaciar plan
+PriceMap: PlanGasto (avisos): 28 textos; mal 0 (-); total Entre 100 y 140 €; avisos 2; TalkBack: Tu plan | Cerrar el plan | Tus paradas en orden. Arrastra el asa o usa Subir y Bajar. | Personas | Una persona menos | Una persona más | Parada 1 de 4, Bar Pepe, 40 a 80 euros | Parada 2 de 4, Mirador del Barrio Alto, sin precio | Parada 3 de 4, Gimnasio Fit, desde 60 euros | Parada 4 de 4, Bar Pepe 2, sin precio | Gasto estimado entre 100 y 140 euros, para 4 personas | No incluye 2 paradas sin precio | Algunos precios son «desde»: el gasto real puede ser mayor. | Vaciar plan
+PriceMap: PlanGasto (abierto): 19 textos; mal 0 (-); total 120 € o más; avisos 1; TalkBack: Tu plan | Cerrar el plan | Tus paradas en orden. Arrastra el asa o usa Subir y Bajar. | Personas | Una persona menos | Una persona más | Parada 1 de 2, Marisquería La Playa, 100 euros o más | Parada 2 de 2, Pistas Sanlúcar, 20 euros, por grupo | Gasto estimado 120 euros o más, para 2 personas | Un precio es «más de»: el gasto real puede ser mayor. | Vaciar plan
+PriceMap: PlanGasto (200): 28 textos; mal 0 (-); total Entre 100 y 140 €; avisos 2; TalkBack: Tu plan | Cerrar el plan | Tus paradas en orden. Arrastra el asa o usa Subir y Bajar. | Personas | Una persona menos | Una persona más | Parada 1 de 4, Bar Pepe, 40 a 80 euros | Parada 2 de 4, Mirador del Barrio Alto, sin precio | Parada 3 de 4, Gimnasio Fit, desde 60 euros | Parada 4 de 4, Bar Pepe 2, sin precio | Gasto estimado entre 100 y 140 euros, para 4 personas | No incluye 2 paradas sin precio | Algunos precios son «desde»: el gasto real puede ser mayor. | Vaciar plan
+PriceMap: capturas guardadas en C:/Users/guape/Documents/TFG-App-Precios/unity/PriceMap/.scratch/g92/cap (solo PlanGasto)
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.

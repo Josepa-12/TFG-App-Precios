@@ -336,7 +336,7 @@ namespace PriceMap.Tests.EditMode
             using var plan = AbrirConPlan(plan: MapaPlan(1, ParadaLugar("bar-pepe"), ParadaLugar("otro")));
             pantalla.AbrirPlan();
             var r = pantalla.Accesibilidad.Recorrido();
-            CollectionAssert.Contains(r, "Parada 1 de 2, Bar Pepe");
+            CollectionAssert.Contains(r, "Parada 1 de 2, Bar Pepe, sin precio");
             CollectionAssert.Contains(r, "Bajar Bar Pepe");
             CollectionAssert.Contains(r, "Quitar Bar Pepe del plan");
             Assert.IsFalse(r.Contains("Subir Bar Pepe"), "La primera no sube.");
@@ -475,6 +475,164 @@ namespace PriceMap.Tests.EditMode
             Assert.IsEmpty(almacen.Escrituras);
             plan.Bajar("bar-pepe");
             CollectionAssert.AreEqual(new[] { "b", "bar-pepe" }, plan.Plan.Paradas.Select(p => p.Id).ToArray());
+        }
+
+        // ───────────────────────── Gasto estimado (9.2) ─────────────────────────
+
+        static Concepto ConceptoGasto(string id, string nombre, string unidad, ValorPrecio valor, Plantilla plantilla) =>
+            new Concepto(id, "Area", nombre, unidad, new FuentesPrecio(plantilla, new PrecioWeb(valor, "https://ejemplo.es", Ahora.AddDays(-2))));
+
+        static readonly Lugar CuevaGasto = new Lugar("cueva", "Cueva", "Ocio", Plantilla.Ocio, Usuario, conceptos: new[]
+        {
+            ConceptoGasto("cueva/entrada", "Entrada", "persona", ValorPrecio.Fijo(800), Plantilla.Ocio),
+            ConceptoGasto("cueva/guiada", "Visita guiada", "visita", ValorPrecio.Fijo(1200), Plantilla.Ocio),
+        });
+        static readonly Lugar PistasGasto = new Lugar("pistas", "Pistas", "Ocio", Plantilla.Ocio, Usuario, conceptos: new[]
+            { ConceptoGasto("pistas/pista", "Pista", "hora de pista", ValorPrecio.Fijo(2000), Plantilla.Ocio) });
+        static readonly Lugar BarGasto = new Lugar("bar-gasto", "Bar Gasto", "Bar", Plantilla.Hosteleria, Usuario, conceptos: new[]
+            { ConceptoGasto("bar-gasto/gasto-persona", "Gasto por persona", "persona", ValorPrecio.Rango(1000, 2000), Plantilla.Hosteleria) });
+
+        static GastoPlan GastoDe(Plan plan, params Lugar[] lugares) =>
+            CalculadoraPlan.Calcular(plan, id => lugares.FirstOrDefault(l => l.Id == id), Ahora, Ahora);
+
+        static DatosParada DatosGasto(Parada p, params Lugar[] lugares)
+        {
+            var l = lugares.FirstOrDefault(x => x.Id == p.Id);
+            if (l == null) return new DatosParada { Nombre = p.Nombre };
+            return new DatosParada
+            {
+                Nombre = l.Nombre,
+                Conceptos = l.Conceptos.Select(c => (c.Id, c.Nombre, "")).ToList(),
+            };
+        }
+
+        [Test]
+        public void Plan_Gasto_Tarjeta_CosteDeCadaParada_TotalYRecalculoAlCambiarPersonas()
+        {
+            var lugares = new[] { BarGasto, CuevaGasto, PistasGasto };
+            var plan = new Plan(4, new[] { Parada.DeLugar("bar-gasto"), Parada.DeLugar("cueva", new[] { "cueva/entrada" }), Parada.DeLugar("pistas") });
+            var t = new TarjetaPlan(() => { }, T);
+            t.Poner(plan, p => DatosGasto(p, lugares), GastoDe(plan, lugares));
+            var e = "\u00A0€";
+            Assert.AreEqual("40–80" + e, t.Filas[0].Coste.text);
+            Assert.AreEqual("×4", t.Filas[0].CosteNota.text);
+            Assert.AreEqual("32" + e, t.Filas[1].Coste.text);
+            Assert.AreEqual("20" + e, t.Filas[2].Coste.text);
+            Assert.AreEqual("por grupo", t.Filas[2].CosteNota.text);
+            Assert.AreEqual("Entre 92 y 132" + e, t.TotalImporte.text);
+            Assert.AreEqual("para 4 personas", t.TotalPara.text);
+            Assert.AreEqual(DisplayStyle.Flex, t.CajaTotal.style.display.value);
+            Assert.IsEmpty(t.Avisos);
+            Assert.AreEqual("Parada 1 de 3, Bar Gasto, 40 a 80 euros", t.Filas[0].Anuncio);
+            Assert.AreEqual("Parada 3 de 3, Pistas, 20 euros, por grupo", t.Filas[2].Anuncio);
+            t.TocarFila(2);
+            Assert.AreEqual("8" + e + " × 4 personas · 32" + e, t.Filas[1].Desgloses.Single().text);
+            // Dos personas: el total se recalcula
+            var dos = ReglaPlan.Personas(plan, 2);
+            t.Poner(dos, p => DatosGasto(p, lugares), GastoDe(dos, lugares));
+            Assert.AreEqual("Entre 56 y 76" + e, t.TotalImporte.text);
+            Assert.AreEqual("para 2 personas", t.TotalPara.text);
+            Assert.AreEqual("20" + e, t.Filas[2].Coste.text, "Por grupo no cambia con las personas.");
+        }
+
+        [Test]
+        public void Plan_Gasto_Tarjeta_Avisos_SinPrecioYDesde()
+        {
+            var gim = new Lugar("gim", "Gimnasio", "Gimnasio", Plantilla.ServicioLocal, Usuario, conceptos: new[]
+                { ConceptoGasto("gim/cuota", "Cuota", "persona", ValorPrecio.Desde(1500), Plantilla.ServicioLocal) });
+            var punto = Parada.DePunto(ReglaPlan.NuevoIdPunto(), "Mirador", Usuario);
+            var plan = new Plan(4, new[] { Parada.DeLugar("bar-gasto"), punto, Parada.DeLugar("gim"), Parada.DeLugar("vacio") });
+            var lugares = new[] { BarGasto, gim, new Lugar("vacio", "Bar vacío", "Bar", Plantilla.Hosteleria, Usuario) };
+            var t = new TarjetaPlan(() => { }, T);
+            t.Poner(plan, p => DatosGasto(p, lugares), GastoDe(plan, lugares));
+            Assert.AreEqual("Sin precio", t.Filas[1].Coste.text);
+            Assert.AreEqual("desde 60\u00A0€", t.Filas[2].Coste.text);
+            Assert.AreEqual("Entre 100 y 140\u00A0€", t.TotalImporte.text);
+            CollectionAssert.AreEqual(new[] { "No incluye 2 paradas sin precio", "Algunos precios son «desde»: el gasto real puede ser mayor." },
+                t.Avisos.Select(a => a.text).ToArray());
+            Assert.AreEqual("Parada 2 de 4, Mirador, sin precio", t.Filas[1].Anuncio);
+        }
+
+        [Test]
+        public void Plan_Gasto_Tarjeta_TramoAbierto_OMas()
+        {
+            var m = new Lugar("m", "Marisquería", "Bar", Plantilla.Hosteleria, Usuario, conceptos: new[]
+                { ConceptoGasto("m/gasto-persona", "Gasto", "persona", ValorPrecio.Rango(5000, null), Plantilla.Hosteleria) });
+            var plan = new Plan(2, new[] { Parada.DeLugar("m"), Parada.DeLugar("pistas") });
+            var t = new TarjetaPlan(() => { }, T);
+            t.Poner(plan, p => DatosGasto(p, m, PistasGasto), GastoDe(plan, m, PistasGasto));
+            Assert.AreEqual("120\u00A0€ o más", t.TotalImporte.text);
+            CollectionAssert.AreEqual(new[] { "Un precio es «más de»: el gasto real puede ser mayor." }, t.Avisos.Select(a => a.text).ToArray());
+        }
+
+        [Test]
+        public void Plan_Gasto_Tarjeta_SinGastoCalculado_NoHayCajaNiCoste()
+        {
+            var t = new TarjetaPlan(() => { }, T);
+            t.Poner(new Plan(2, new[] { Parada.DeLugar("bar-gasto") }), p => DatosGasto(p, BarGasto));
+            Assert.AreEqual(DisplayStyle.None, t.CajaTotal.style.display.value);
+            Assert.IsNull(t.Filas[0].Coste);
+            Assert.IsFalse(t.TotalMostrado.HasValue);
+        }
+
+        [Test]
+        public void Plan_Gasto_Pantalla_ConPrecio_PintaTotal_GuardaElUltimoEnElMovil_YBorraAlVaciar()
+        {
+            using var plan = AbrirConPlan(plan: MapaPlan(4, ParadaLugar("bar-pepe"), ParadaLugar("pistas")));
+            pantalla.PreferenciasPlan = prefs;
+            pantalla.AbrirPlan();
+            var t = pantalla.PlanVista;
+            Assert.AreEqual(DisplayStyle.None, t.CajaTotal.style.display.value, "Sin ningún precio no hay caja.");
+            CollectionAssert.AreEqual(new[] { "No incluye 1 parada sin precio" }, t.Avisos.Select(a => a.text).ToArray(), "La huérfana no cuenta.");
+            Assert.IsNull(prefs.Leer(PantallaMapa.ClaveUltimoTotalPlan));
+            lugaresPantalla.PonerAltas(new[] { PistasGasto }); // llega el lugar (y su precio): la tarjeta se recalcula
+            t = pantalla.PlanVista;
+            Assert.AreEqual("20\u00A0€", t.TotalImporte.text);
+            CollectionAssert.AreEqual(new[] { "No incluye 1 parada sin precio" }, t.Avisos.Select(a => a.text).ToArray());
+            Assert.AreEqual(new TotalPlan(2000, 2000, false, 1, 4).ACadena(), prefs.Leer(PantallaMapa.ClaveUltimoTotalPlan));
+            // TalkBack: el total y el aviso se leen
+            AccesibilidadPantalla.LectorForzado = () => true;
+            pantalla.Accesibilidad.Reconstruir();
+            var r = pantalla.Accesibilidad.Recorrido();
+            CollectionAssert.Contains(r, "Gasto estimado 20 euros, para 4 personas");
+            CollectionAssert.Contains(r, "No incluye 1 parada sin precio");
+            // Vaciar el plan borra el total guardado
+            plan.Vaciar();
+            Assert.IsNull(prefs.Leer(PantallaMapa.ClaveUltimoTotalPlan));
+        }
+
+        [Test]
+        public void Plan_Gasto_UltimoTotal_SoloEscribeSiCambia_YSeBorraSinPreciosAlVaciarOAlCerrarSesion()
+        {
+            using var plan = AbrirConPlan(plan: MapaPlan(4, ParadaLugar("pistas")));
+            pantalla.PreferenciasPlan = prefs;
+            lugaresPantalla.PonerAltas(new[] { PistasGasto });
+            pantalla.AbrirPlan();
+            Assert.AreEqual(new TotalPlan(2000, 2000, false, 0, 4).ACadena(), prefs.Leer(PantallaMapa.ClaveUltimoTotalPlan));
+            // Repintar con el mismo total no vuelve a escribir
+            prefs.Guardar(PantallaMapa.ClaveUltimoTotalPlan, "marca");
+            pantalla.ServicioPlan.Cambiado += () => { };
+            lugaresPantalla.PonerAltas(new[] { PistasGasto, CuevaGasto }); // repinta la tarjeta, el total sigue igual
+            Assert.AreEqual("marca", prefs.Leer(PantallaMapa.ClaveUltimoTotalPlan), "El mismo total no se reescribe.");
+            plan.Personas(2); // cambia: se escribe
+            Assert.AreEqual(new TotalPlan(2000, 2000, false, 0, 2).ACadena(), prefs.Leer(PantallaMapa.ClaveUltimoTotalPlan));
+            // Sin ningún precio que sumar (el lugar desaparece como alta pero queda un punto): se borra
+            plan.Anadir(Parada.DePunto(ReglaPlan.NuevoIdPunto(), "Mirador", Usuario));
+            lugaresPantalla.PonerAltas(null);
+            plan.Quitar("pistas");
+            Assert.IsNull(prefs.Leer(PantallaMapa.ClaveUltimoTotalPlan), "Sin precios no hay total guardado.");
+        }
+
+        [Test]
+        public void Plan_Gasto_UltimoTotal_SeBorraAlCerrarSesion()
+        {
+            using var plan = AbrirConPlan(plan: MapaPlan(4, ParadaLugar("pistas")));
+            pantalla.PreferenciasPlan = prefs;
+            lugaresPantalla.PonerAltas(new[] { PistasGasto });
+            pantalla.AbrirPlan();
+            Assert.IsNotNull(prefs.Leer(PantallaMapa.ClaveUltimoTotalPlan));
+            google.Poner(null);
+            Assert.IsNull(prefs.Leer(PantallaMapa.ClaveUltimoTotalPlan));
         }
 
         AlmacenEnMemoria almacenPlan() => (AlmacenEnMemoria)cuentas.Almacen;

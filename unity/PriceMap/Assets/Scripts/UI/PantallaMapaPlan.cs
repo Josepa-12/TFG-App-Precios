@@ -15,6 +15,10 @@ namespace PriceMap.UI
     /// </summary>
     public partial class PantallaMapa
     {
+        /// <summary>Clave local (nunca en la nube) del último total mostrado de «Tu plan», para la 9.3 sin conexión.</summary>
+        public const string ClaveUltimoTotalPlan = "plan.ultimoTotal";
+        /// <summary>Preferencias del móvil donde se guarda el último total (lo pone Arranque); null: no se guarda.</summary>
+        public IPreferencias PreferenciasPlan { get; set; }
         ServicioPlan servicioPlan;
         BotonPlan botonPlan;
         object exclusivoAntesPlan;
@@ -85,6 +89,7 @@ namespace PriceMap.UI
         void AlCambiarSesionPlan()
         {
             ficha?.RefrescarPlan();
+            if (cuentas?.Usuario == null) BorrarTotalPlan(); // el total es de quien tenía la sesión
             if (PlanAbierto && (cuentas?.Usuario == null || !PlanDisponible)) CerrarPlan(); // sin sesión no hay plan que enseñar
             ActualizarBotonPlan();
             if (FichaAbierta) accesibilidad?.Reconstruir();
@@ -96,8 +101,54 @@ namespace PriceMap.UI
         void RepintarPlanPorLugares()
         {
             if (PlanVista == null || servicioPlan == null) return;
-            PlanVista.Poner(servicioPlan.Plan, DatosPlan);
+            PintarPlan();
             NumerarPlan();
+        }
+
+        /// <summary>Gasto estimado del plan con los lugares y aportes de ahora (historia 9.2); nada se guarda en la nube.</summary>
+        internal GastoPlan GastoActual() =>
+            CalculadoraPlan.Calcular(servicioPlan.Plan, id => lugaresPreguntas?.BuscarConAportes(id), ahora, ahora.ToLocalTime());
+
+        // Pinta la tarjeta con el plan, los datos de cada parada y su gasto; guarda en el móvil el último total mostrado
+        void PintarPlan()
+        {
+            var gasto = GastoActual();
+            PlanVista.Poner(servicioPlan.Plan, DatosPlan, gasto);
+            GuardarTotalPlan(gasto);
+        }
+
+        string totalGuardadoPlan; // lo último escrito: no se vuelve a escribir lo mismo en cada repintado
+
+        void GuardarTotalPlan(GastoPlan gasto)
+        {
+            if (PreferenciasPlan == null) return;
+            if (!gasto.HayPrecio) { BorrarTotalPlan(); return; }
+            string cadena = gasto.Total.ACadena();
+            if (cadena == totalGuardadoPlan) return;
+            totalGuardadoPlan = cadena;
+            PreferenciasPlan.Guardar(ClaveUltimoTotalPlan, cadena);
+        }
+
+        void BorrarTotalPlan()
+        {
+            if (totalGuardadoPlan == "") return; // ya borrado
+            totalGuardadoPlan = "";
+            PreferenciasPlan?.Borrar(ClaveUltimoTotalPlan);
+        }
+
+        // Con lector de pantalla, al cambiar las personas se dice el total nuevo
+        void AnunciarTotalPlan()
+        {
+            if (!AccesibilidadPantalla.LectorActivo || servicioPlan == null) return;
+            var gasto = GastoActual();
+            if (gasto.HayPrecio) AccesibilidadPantalla.Anunciar(FormatoGasto.TotalHablado(gasto.Total));
+        }
+
+        // Un aporte que llega de un lugar del plan cambia su precio: la tarjeta abierta se recalcula
+        void RepintarPlanPorAportes(string lugarId)
+        {
+            if (PlanVista == null || servicioPlan == null || ReglaPlan.IndiceDeLugar(servicioPlan.Plan, lugarId) < 0) return;
+            PintarPlan();
         }
 
         void SoltarLugaresPlan()
@@ -112,9 +163,10 @@ namespace PriceMap.UI
             ficha?.RefrescarPlan();
             if (FichaAbierta && ficha.PlanVisible && accesibilidad != null) accesibilidad.RefrescarEtiqueta(ficha.AnadirPlan);
             ActualizarBotonPlan();
+            if (servicioPlan.Plan.EstaVacio) BorrarTotalPlan();
             if (PlanVista != null)
             {
-                PlanVista.Poner(servicioPlan.Plan, DatosPlan);
+                PintarPlan();
                 NumerarPlan();
             }
         }
@@ -209,7 +261,7 @@ namespace PriceMap.UI
             var vista = PlanVista = new TarjetaPlan(() => CerrarPlan()) { OperacionesSiempre = () => AccesibilidadPantalla.LectorActivo };
             vista.RegisterCallback<GeometryChangedEvent>(_ => EscalaFuente.Aplicar(vista, EscalaFuente.Sistema));
             hueco.Add(vista);
-            vista.PedirPersonas += n => servicioPlan.Personas(n);
+            vista.PedirPersonas += n => { servicioPlan.Personas(n); AnunciarTotalPlan(); };
             // La tarjeta habla de posiciones de lo que ella enseña; el servicio, de ids (un cambio remoto no mueve otra parada)
             string IdDe(int i) => i >= 0 && i < vista.Plan.Cuenta ? vista.Plan.Paradas[i].Id : null;
             vista.PedirSubir += i => { var id = IdDe(i); if (id != null) servicioPlan.Subir(id); };
@@ -222,7 +274,7 @@ namespace PriceMap.UI
             SoltarLugaresPlan();
             lugaresPlan = lugaresPreguntas;
             if (lugaresPlan != null) lugaresPlan.AltasCambiadas += RepintarPlanPorLugares;
-            vista.Poner(servicioPlan.Plan, DatosPlan);
+            PintarPlan();
             vista.Cambiado += () => DeclararPlan(vista);
             accesibilidad.Exclusivo = vista; ModalNuevo();
             DeclararPlan(vista);
@@ -314,6 +366,7 @@ namespace PriceMap.UI
                         accesibilidad.Boton(f.Campo, () => Textos.T(ClavesTexto.PlanNombreCampo), () => { if (f.Campo.enabledInHierarchy) f.Campo.Focus(); },
                             valor: () => f.Campo.value, enModal: true, grupo: vista,
                             alEnfocar: () => { if (vista.panel != null) vista.Lista.ScrollTo(f.Campo); });
+                    foreach (var d in f.Desgloses) Texto(d);
                     foreach (var c in f.Casillas)
                     {
                         var casilla = c;
@@ -331,6 +384,11 @@ namespace PriceMap.UI
                     Boton(f.Quitar, () => Textos.Formatear(Textos.T(ClavesTexto.PlanQuitarAnuncio), nombre), () => vista.Quitar(i));
                 }
             }
+            // Gasto estimado: el total se lee entero («Gasto estimado entre 60 y 100 euros, para 4 personas») y cada aviso
+            if (vista.TotalMostrado.HasValue)
+                accesibilidad.Texto(vista.TotalImporte, () => vista.TotalMostrado.HasValue ? FormatoGasto.TotalHablado(vista.TotalMostrado.Value) : "",
+                    enModal: true, grupo: vista, alEnfocar: () => { if (vista.panel != null) vista.Lista.ScrollTo(vista.CajaTotal); });
+            foreach (var aviso in vista.Avisos) Texto(aviso);
             if (vista.Plan.Cuenta > 0)
             {
                 accesibilidad.Boton(vista.Vaciar, () => vista.Vaciar.text, vista.PreguntarVaciar, enModal: true, grupo: vista,

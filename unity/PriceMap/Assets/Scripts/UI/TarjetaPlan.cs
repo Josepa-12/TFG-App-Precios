@@ -28,6 +28,10 @@ namespace PriceMap.UI
         public bool Abierta;
         public VisualElement Raiz, Linea, Asa;
         public Label Numero, Nombre, Detalle;
+        /// <summary>Coste de la parada a la derecha (historia 9.2): importe y nota («×4», «por grupo»).</summary>
+        public Label Coste, CosteNota;
+        /// <summary>Desglose de cada concepto usado, en la fila abierta.</summary>
+        public List<Label> Desgloses = new List<Label>();
         public Button Subir, Bajar, Quitar, QuitarLinea;
         public TextField Campo;
         public Label Contador, TituloUsar;
@@ -63,6 +67,15 @@ namespace PriceMap.UI
         public Label Personas { get; }
         public Button Menos { get; }
         public Button Mas { get; }
+        /// <summary>Caja del total («Gasto estimado», importe y «para N personas»), historia 9.2.</summary>
+        public VisualElement CajaTotal { get; }
+        public Label TotalTitulo { get; }
+        public Label TotalPara { get; }
+        public Label TotalImporte { get; }
+        public VisualElement ContenedorAvisos { get; }
+        /// <summary>Textos de los avisos que se ven debajo del total.</summary>
+        public IReadOnlyList<Label> Avisos => avisos;
+        readonly List<Label> avisos = new List<Label>();
         public Button Vaciar { get; }
         public Label PreguntaVaciar { get; }
         public Button VaciarSi { get; }
@@ -72,6 +85,8 @@ namespace PriceMap.UI
         public IReadOnlyList<FilaParadaPlan> Filas => filas;
 
         public Plan Plan { get; private set; } = Plan.Vacio;
+        /// <summary>Gasto estimado que se pinta (historia 9.2); null si quien la usa no lo calcula.</summary>
+        public GastoPlan Gasto { get; private set; }
         /// <summary>Id de la parada abierta (la tocada); null si todas están cerradas.</summary>
         public string Abierta { get; private set; }
         public bool ConfirmandoVaciar { get; private set; }
@@ -88,6 +103,7 @@ namespace PriceMap.UI
 
         Func<Parada, DatosParada> datos = _ => new DatosParada();
         Plan pendiente; // un Poner que llegó arrastrando
+        GastoPlan gastoPendiente;
 
         public TarjetaPlan(Action cerrar, Func<string, string> textos = null)
         {
@@ -114,6 +130,16 @@ namespace PriceMap.UI
 
             Vacio = HojaPregunta.Texto(this.textos(ClavesTexto.PlanVacio), "t-body"); Vacio.AddToClassList("plan-vacio"); Lista.Add(Vacio);
             contenedorFilas = new VisualElement { name = "plan-filas" }; contenedorFilas.AddToClassList("plan-filas"); Lista.Add(contenedorFilas);
+
+            // Gasto estimado (9.2): caja amarilla con el total, tras la lista y antes de «Vaciar plan», y los avisos debajo
+            CajaTotal = new VisualElement { name = "plan-total" }; CajaTotal.AddToClassList("plan-total"); Lista.Add(CajaTotal);
+            var izquierda = new VisualElement(); izquierda.AddToClassList("plan-total__texto"); CajaTotal.Add(izquierda);
+            TotalTitulo = HojaPregunta.Texto(this.textos(ClavesTexto.PlanGastoTitulo), "t-label"); TotalTitulo.AddToClassList("plan-total__titulo"); izquierda.Add(TotalTitulo);
+            TotalPara = HojaPregunta.Texto("", "t-caption"); TotalPara.AddToClassList("plan-total__para"); izquierda.Add(TotalPara);
+            TotalImporte = HojaPregunta.Texto("", "t-title"); TotalImporte.name = "plan-total-importe"; TotalImporte.AddToClassList("plan-total__importe"); CajaTotal.Add(TotalImporte);
+            // Con la letra muy grande el importe no cabe junto al título: la caja se apila (título arriba, importe debajo)
+            CajaTotal.RegisterCallback<GeometryChangedEvent>(_ => CajaTotal.EnableInClassList("plan-total--apilada", EscalaFuente.Sistema >= 1.3f));
+            ContenedorAvisos = new VisualElement { name = "plan-avisos" }; ContenedorAvisos.AddToClassList("plan-avisos"); Lista.Add(ContenedorAvisos);
 
             Vaciar = new Button(PreguntarVaciar) { name = "plan-vaciar", text = this.textos(ClavesTexto.PlanVaciar) };
             Vaciar.AddToClassList("plan-vaciar"); Vaciar.AddToClassList("t-label");
@@ -153,11 +179,12 @@ namespace PriceMap.UI
         // ───────────────────────── Pintar ─────────────────────────
 
         /// <summary>Pinta el plan con los datos de cada parada; sin cambiar lo abierto (salvo que la parada ya no esté).</summary>
-        public void Poner(Plan plan, Func<Parada, DatosParada> datos)
+        public void Poner(Plan plan, Func<Parada, DatosParada> datos, GastoPlan gasto = null)
         {
             if (datos != null) this.datos = datos;
-            if (Arrastrando >= 0) { pendiente = plan ?? Plan.Vacio; return; } // se aplica al soltar
+            if (Arrastrando >= 0) { pendiente = plan ?? Plan.Vacio; gastoPendiente = gasto; return; } // se aplica al soltar
             Plan = plan ?? Plan.Vacio;
+            Gasto = gasto != null && gasto.Paradas.Count == Plan.Cuenta ? gasto : null;
             if (Abierta != null && !Plan.Paradas.Any(p => p.Id == Abierta)) Abierta = null;
             if (Plan.Cuenta == 0) ConfirmandoVaciar = false;
             Actualizar();
@@ -175,7 +202,34 @@ namespace PriceMap.UI
             filas.Clear();
             for (int i = 0; i < Plan.Cuenta; i++) filas.Add(CrearFila(i, Plan.Paradas[i]));
             foreach (var f in filas) contenedorFilas.Add(f.Raiz);
+            PintarTotal();
             Cambiado?.Invoke();
+        }
+
+        /// <summary>Total que se ve (para el guardado local y TalkBack); null si no hay precio que sumar.</summary>
+        public TotalPlan? TotalMostrado => Gasto != null && Gasto.HayPrecio ? Gasto.Total : (TotalPlan?)null;
+
+        void PintarTotal()
+        {
+            var total = TotalMostrado;
+            CajaTotal.style.display = total.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
+            if (total.HasValue)
+            {
+                TotalImporte.text = FormatoGasto.Total(total.Value, textos);
+                TotalPara.text = FormatoGasto.Para(Plan.Personas, textos);
+            }
+            ContenedorAvisos.Clear();
+            avisos.Clear();
+            if (Gasto == null || Plan.Cuenta == 0) { ContenedorAvisos.style.display = DisplayStyle.None; return; }
+            foreach (var texto in FormatoGasto.Avisos(Gasto.Total, textos))
+            {
+                var linea = new VisualElement(); linea.AddToClassList("plan-aviso");
+                var icono = new IconoPlan(GlifoPlan.Info); icono.AddToClassList("plan-aviso__icono"); linea.Add(icono);
+                var t = HojaPregunta.Texto(texto, "t-caption"); t.AddToClassList("plan-aviso__texto"); linea.Add(t);
+                ContenedorAvisos.Add(linea);
+                avisos.Add(t);
+            }
+            ContenedorAvisos.style.display = avisos.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         FilaParadaPlan CrearFila(int i, Parada parada)
@@ -187,9 +241,12 @@ namespace PriceMap.UI
             raiz.EnableInClassList(ClaseAbierta, f.Abierta);
             raiz.EnableInClassList(ClaseHuerfana, d.Huerfana);
             raiz.EnableInClassList(ClasePunto, parada.EsPunto);
+            var gastoParada = Gasto != null && i < Gasto.Paradas.Count ? Gasto.Paradas[i] : null;
             f.Anuncio = d.Huerfana
                 ? Textos.Formatear(textos(ClavesTexto.PlanParadaHuerfana), i + 1, Plan.Cuenta)
-                : Textos.Formatear(textos(ClavesTexto.PlanParadaAnuncio), i + 1, Plan.Cuenta, d.Nombre);
+                : gastoParada != null
+                    ? Textos.Formatear(textos(ClavesTexto.PlanParadaAnuncioCoste), i + 1, Plan.Cuenta, d.Nombre, FormatoGasto.Hablado(gastoParada, textos))
+                    : Textos.Formatear(textos(ClavesTexto.PlanParadaAnuncio), i + 1, Plan.Cuenta, d.Nombre);
 
             var linea = f.Linea = new VisualElement { name = "plan-linea-" + (i + 1) };
             linea.AddToClassList("plan-parada__linea");
@@ -212,6 +269,24 @@ namespace PriceMap.UI
                 f.QuitarLinea.AddToClassList("plan-quitar-linea"); f.QuitarLinea.AddToClassList("t-label");
                 linea.Add(f.QuitarLinea);
                 return f;
+            }
+
+            if (gastoParada != null)
+            {
+                var (importe, nota) = FormatoGasto.Coste(gastoParada, textos);
+                var coste = new VisualElement { name = "plan-coste-" + (i + 1), pickingMode = PickingMode.Ignore }; coste.AddToClassList("plan-parada__coste");
+                f.Coste = HojaPregunta.Texto(importe, "t-label"); f.Coste.AddToClassList("plan-parada__importe"); f.Coste.pickingMode = PickingMode.Ignore;
+                f.Coste.EnableInClassList("plan-parada__importe--sin", !gastoParada.TienePrecio);
+                coste.Add(f.Coste);
+                if (nota.Length > 0)
+                {
+                    f.CosteNota = HojaPregunta.Texto(nota, "t-caption"); f.CosteNota.AddToClassList("plan-parada__nota"); f.CosteNota.pickingMode = PickingMode.Ignore;
+                    coste.Add(f.CosteNota);
+                }
+                // Con la letra muy grande no cabe junto al nombre: pasa debajo, en la columna de texto
+                bool debajo = EscalaFuente.Sistema >= 1.3f;
+                coste.EnableInClassList("plan-parada__coste--debajo", debajo);
+                if (debajo) info.Add(coste); else linea.Add(coste);
             }
 
             var asa = f.Asa = new VisualElement { name = "plan-asa-" + (i + 1) };
@@ -317,6 +392,16 @@ namespace PriceMap.UI
                 caja.Add(b);
                 f.Casillas.Add((id, texto, b));
             }
+            // Desglose de lo que se suma en esta parada («8 € × 4 personas · 32 €»)
+            var gasto = Gasto != null && f.Indice < Gasto.Paradas.Count ? Gasto.Paradas[f.Indice] : null;
+            if (gasto != null && gasto.TienePrecio)
+                foreach (var linea in gasto.Lineas)
+                {
+                    var d = HojaPregunta.Texto(FormatoGasto.Desglose(linea, textos), "t-caption");
+                    d.AddToClassList("plan-desglose"); d.pickingMode = PickingMode.Ignore;
+                    caja.Add(d);
+                    f.Desgloses.Add(d);
+                }
         }
 
         // ───────────────────────── Abrir / cerrar una fila ─────────────────────────
@@ -401,7 +486,7 @@ namespace PriceMap.UI
             Arrastrando = -1;
             f.Raiz.style.translate = new Translate(0f, 0f);
             f.Raiz.RemoveFromClassList(ClaseArrastrando);
-            if (pendiente != null) { var p = pendiente; pendiente = null; Poner(p, null); }
+            if (pendiente != null) { var p = pendiente; var g = gastoPendiente; pendiente = null; gastoPendiente = null; Poner(p, null, g); }
         }
 
         /// <summary>

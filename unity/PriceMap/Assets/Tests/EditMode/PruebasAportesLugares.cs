@@ -66,6 +66,18 @@ namespace PriceMap.Tests.EditMode
 
         void Escuchar(params string[] ids) => servicio.Actualizar(null, () => ids, 0);
 
+        [Test]
+        public void ParadasDelPlan_SeEscuchanAunqueNoSeanFichaNiVisibles_YElGastoUsaLosClientes()
+        {
+            for (int i = 0; i < 3; i++) Fijo("clinica", "fisio/sesion", 3000);
+            servicio.Actualizar(null, () => new[] { "otro" }, 0, null, new[] { "clinica" });
+            var lugar = servicio.ConAportes(Clinica());
+            Assert.AreEqual(3, lugar.Conceptos.Single().Fuentes.Aportes.Count);
+            var gasto = CalculadoraPlan.Calcular(new Plan(2, new[] { Parada.DeLugar("clinica") }), _ => lugar, Ahora, Ahora);
+            Assert.AreEqual(6000, gasto.MinCent, "30 € de los clientes × 2 personas, no el «desde 40 €» de la web.");
+            Assert.AreEqual(6000, gasto.MaxCent);
+        }
+
         // ── Mezcla ──
 
         [Test]

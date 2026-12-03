@@ -3419,6 +3419,106 @@ MonoBehaviour:
     m_Key: plan.vaciarNo
     m_Metadata:
       m_Items: []
+  - m_Id: 5881994847182848
+    m_Key: plan.gastoTitulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348672
+    m_Key: plan.gastoPara
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348673
+    m_Key: plan.gastoParaUna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348674
+    m_Key: plan.gastoEntre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348675
+    m_Key: plan.gastoOMas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348676
+    m_Key: plan.gastoDesde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348677
+    m_Key: plan.gastoPorPersona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348678
+    m_Key: plan.gastoPorGrupo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348679
+    m_Key: plan.gastoSinPrecio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348680
+    m_Key: plan.avisoSinPrecio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348681
+    m_Key: plan.avisoSinPrecioVarias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348682
+    m_Key: plan.avisoDesde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348683
+    m_Key: plan.avisoMas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348684
+    m_Key: plan.gastoDesglosePersona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348685
+    m_Key: plan.gastoDesglosePersonas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348686
+    m_Key: plan.gastoDesgloseGrupo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348687
+    m_Key: plan.gastoHabladoRango
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348688
+    m_Key: plan.gastoHabladoDesde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348689
+    m_Key: plan.gastoHabladoOMas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348690
+    m_Key: plan.gastoHabladoGrupo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348691
+    m_Key: plan.gastoHabladoSin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348692
+    m_Key: plan.gastoHabladoEntre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348693
+    m_Key: plan.gastoAnuncio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348694
+    m_Key: plan.gastoAnuncioUna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348695
+    m_Key: plan.paradaAnuncioCoste
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

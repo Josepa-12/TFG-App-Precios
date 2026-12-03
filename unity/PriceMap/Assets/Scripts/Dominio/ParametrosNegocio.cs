@@ -284,5 +284,9 @@ namespace PriceMap.Dominio
         public const int PlanNombreMaximo = 40;
         /// <summary>Un punto a menos de estos metros de otro del plan se trata como el mismo.</summary>
         public const double PlanPuntoRepetidoMetros = 5.0;
+
+        // Gasto estimado del plan (historia 9.2)
+        /// <summary>Unidades que se cobran una vez para todo el grupo (no se multiplican por las personas); se comparan sin mayúsculas ni tildes.</summary>
+        public static readonly string[] PlanUnidadesPorGrupo = { "pista", "hora de pista", "aparcamiento", "reserva" };
     }
 }

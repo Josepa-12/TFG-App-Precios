@@ -99,7 +99,8 @@ namespace PriceMap.Aplicacion
         /// Lugar de la pregunta de llegada abierta (historia 4.10, parte 3): se escucha tras la ficha y antes de los
         /// visibles, aunque no se vea en el mapa; al cambiarlo, la lista se rehace al momento, como con la ficha.
         /// </param>
-        public bool Actualizar(string fichaId, Func<IEnumerable<string>> visiblesPorCercania, double tiempo, string preguntaId = null)
+        public bool Actualizar(string fichaId, Func<IEnumerable<string>> visiblesPorCercania, double tiempo, string preguntaId = null,
+            IEnumerable<string> extra = null)
         {
             ultimoTiempo = tiempo;
             if (string.Equals(fichaId, fichaActual, StringComparison.Ordinal)
@@ -112,6 +113,8 @@ namespace PriceMap.Aplicacion
             enLista.Clear();
             Anadir(fichaId);
             Anadir(preguntaId);
+            // Lugares que se necesitan aunque no se vean (paradas del plan, 9.2)
+            if (extra != null) foreach (var id in extra) Anadir(id);
             if (visiblesPorCercania != null)
                 foreach (var id in visiblesPorCercania())
                 {

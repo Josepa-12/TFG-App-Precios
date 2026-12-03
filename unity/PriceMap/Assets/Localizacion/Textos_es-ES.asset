@@ -3464,6 +3464,106 @@ MonoBehaviour:
     m_Localized: Cancelar
     m_Metadata:
       m_Items: []
+  - m_Id: 5881994847182848
+    m_Localized: Gasto estimado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348672
+    m_Localized: para {0} personas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348673
+    m_Localized: para 1 persona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348674
+    m_Localized: Entre {0} y {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348675
+    m_Localized: "{0} o m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348676
+    m_Localized: desde {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348677
+    m_Localized: "\xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348678
+    m_Localized: por grupo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348679
+    m_Localized: Sin precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348680
+    m_Localized: No incluye 1 parada sin precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348681
+    m_Localized: No incluye {0} paradas sin precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348682
+    m_Localized: "Algunos precios son \xABdesde\xBB: el gasto real puede ser mayor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348683
+    m_Localized: "Un precio es \xABm\xE1s de\xBB: el gasto real puede ser mayor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348684
+    m_Localized: "{0} \xD7 1 persona \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348685
+    m_Localized: "{0} \xD7 {1} personas \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348686
+    m_Localized: "{0} \xB7 una vez para el grupo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348687
+    m_Localized: '{0} a {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348688
+    m_Localized: desde {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348689
+    m_Localized: "{0} o m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348690
+    m_Localized: '{0}, por grupo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348691
+    m_Localized: sin precio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348692
+    m_Localized: entre {0} y {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348693
+    m_Localized: Gasto estimado {0}, para {1} personas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348694
+    m_Localized: Gasto estimado {0}, para 1 persona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5881994872348695
+    m_Localized: Parada {0} de {1}, {2}, {3}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

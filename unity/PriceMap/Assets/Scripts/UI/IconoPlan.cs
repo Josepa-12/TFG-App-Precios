@@ -3,11 +3,11 @@ using UnityEngine.UIElements;
 
 namespace PriceMap.UI
 {
-    public enum GlifoPlan { Lista, Asa, Check, Mas, Menos, Arriba, Abajo, Lapiz, Quitar }
+    public enum GlifoPlan { Lista, Asa, Check, Mas, Menos, Arriba, Abajo, Lapiz, Quitar, Info }
 
     /// <summary>
     /// Iconos del plan de tarde (historia 9.1; viewBox de 24 con trazo 2, Painter2D, nunca emojis): lista de paradas, asa de
-    /// arrastre, marca, «+», flechas de subir y bajar, lápiz y aspa. Usan el color (USS color) del elemento y su tamaño.
+    /// arrastre, marca, «+», flechas de subir y bajar, lápiz, aspa e información (9.2). Usan el color (USS color) del elemento y su tamaño.
     /// </summary>
     public sealed class IconoPlan : VisualElement
     {

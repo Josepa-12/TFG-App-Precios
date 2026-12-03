@@ -2,7 +2,7 @@
 title: 'Historia 9.2: gasto estimado del plan'
 type: 'feature'
 created: '2026-11-18'
-status: 'draft'
+status: 'in-review'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -73,7 +73,11 @@ context:
 
 ## Spec Change Log
 
+- 03/12/2026: pregunta 1 resuelta con el usuario: **por grupo por la unidad** (lista en `ParametrosNegocio`), sin campo nuevo. Maqueta https://claude.ai/artifact/MCv21foYQedzcrzyaFSyWk (`docs/diseno/plan/maqueta-gasto.html`, del prototipo): caja amarilla de recompensa con el total abajo en la tarjeta, coste por parada a la derecha de cada fila («×N» por persona, «por grupo», «desde», «Sin precio»), desglose en la fila abierta, avisos; **chip del mapa opción A** (sigue «Plan · N paradas», sin total). Aclaraciones de Claude por lo hecho en la 9.1: las paradas de punto no tienen precio (cuentan como «sin precio»); una parada de lugar sin conceptos marcados usa el resumen del lugar (primer concepto con precio, o el rango en hostelería); la huérfana no suma ni cuenta como sin precio.
+
 ## Review Triage Log
+
+- 03/12/2026, una ronda (subagente): 4 arreglos (lugares del plan añadidos a la escucha de aportes —el total podía salir sin aportes de clientes—; último total guardado solo si cambia; borrado con todas las paradas sin precio; 8 pruebas nuevas). Pendiente aceptado: sin prueba del cableado `IdsPlanAportes` en `PantallaMapa`; un cambio en el plan rehace la escucha como mucho al segundo. 698/698 filtradas; sin reglas nuevas.
 
 ## Verification
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using PriceMap.Aplicacion;
 using PriceMap.Dominio;
 using UnityEngine;
@@ -79,16 +80,20 @@ namespace PriceMap.UI
         void ActualizarAportes()
         {
             string fichaId = ficha != null && ficha.Abierta ? ficha.Lugar?.Id : null;
-            aportesLugares?.Actualizar(fichaId, VisiblesPorCercania, RelojAportes, LugarPreguntaAportes);
+            aportesLugares?.Actualizar(fichaId, VisiblesPorCercania, RelojAportes, LugarPreguntaAportes, IdsPlanAportes());
             ActualizarRevisiones(fichaId);
         }
 
         /// <summary>Al abrir la ficha de un lugar, su escucha empieza ya (no espera al siguiente fotograma).</summary>
         void EscucharAportesDe(Lugar lugar)
         {
-            aportesLugares?.Actualizar(lugar?.Id, VisiblesPorCercania, RelojAportes, LugarPreguntaAportes);
+            aportesLugares?.Actualizar(lugar?.Id, VisiblesPorCercania, RelojAportes, LugarPreguntaAportes, IdsPlanAportes());
             ActualizarRevisiones(lugar?.Id);
         }
+
+        // 9.2: las paradas de lugar del plan se escuchan siempre, para que su gasto use el precio de los clientes
+        IEnumerable<string> IdsPlanAportes() =>
+            servicioPlan == null ? null : servicioPlan.Plan.Paradas.Where(p => !p.EsPunto).Select(p => p.Id);
 
         /// <summary>7.2: los avisos solo se escuchan para la ficha abierta y la pregunta abierta (no para los marcadores).</summary>
         void ActualizarRevisiones(string fichaId)
@@ -138,6 +143,7 @@ namespace PriceMap.UI
                         PonerOfertaMarcador(m); // 8.4: «%» con una oferta vigente
                         accesibilidad?.RefrescarEtiqueta(m.Cuerpo); // TalkBack lee ya el «desde» nuevo
                     }
+            RepintarPlanPorAportes(lugarId); // 9.2: el gasto del plan abierto usa el precio nuevo
             RefrescarPastillasPregunta(lugarId); // 4.10c: la hoja de la pregunta tapa la ficha, pero sus pastillas siguen vivas
             if (ficha == null || !ficha.Abierta || ficha.Lugar?.Id != lugarId) return;
             // TalkBack: si estaba en una fila de precio, se vuelve a la misma fila (ya con su precio nuevo)

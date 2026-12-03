@@ -1133,6 +1133,31 @@ namespace PriceMap.UI
         public const string PlanVaciarPregunta = "plan.vaciarPregunta";
         public const string PlanVaciarSi = "plan.vaciarSi";
         public const string PlanVaciarNo = "plan.vaciarNo";
+        public const string PlanGastoTitulo = "plan.gastoTitulo";
+        public const string PlanGastoPara = "plan.gastoPara";
+        public const string PlanGastoParaUna = "plan.gastoParaUna";
+        public const string PlanGastoEntre = "plan.gastoEntre";
+        public const string PlanGastoOMas = "plan.gastoOMas";
+        public const string PlanGastoDesde = "plan.gastoDesde";
+        public const string PlanGastoPorPersona = "plan.gastoPorPersona";
+        public const string PlanGastoPorGrupo = "plan.gastoPorGrupo";
+        public const string PlanGastoSinPrecio = "plan.gastoSinPrecio";
+        public const string PlanAvisoSinPrecio = "plan.avisoSinPrecio";
+        public const string PlanAvisoSinPrecioVarias = "plan.avisoSinPrecioVarias";
+        public const string PlanAvisoDesde = "plan.avisoDesde";
+        public const string PlanAvisoMas = "plan.avisoMas";
+        public const string PlanGastoDesglosePersona = "plan.gastoDesglosePersona";
+        public const string PlanGastoDesglosePersonas = "plan.gastoDesglosePersonas";
+        public const string PlanGastoDesgloseGrupo = "plan.gastoDesgloseGrupo";
+        public const string PlanGastoHabladoRango = "plan.gastoHabladoRango";
+        public const string PlanGastoHabladoDesde = "plan.gastoHabladoDesde";
+        public const string PlanGastoHabladoOMas = "plan.gastoHabladoOMas";
+        public const string PlanGastoHabladoGrupo = "plan.gastoHabladoGrupo";
+        public const string PlanGastoHabladoSin = "plan.gastoHabladoSin";
+        public const string PlanGastoHabladoEntre = "plan.gastoHabladoEntre";
+        public const string PlanGastoAnuncio = "plan.gastoAnuncio";
+        public const string PlanGastoAnuncioUna = "plan.gastoAnuncioUna";
+        public const string PlanParadaAnuncioCoste = "plan.paradaAnuncioCoste";
 
         public static readonly string[] Todas =
         {
@@ -1241,7 +1266,7 @@ namespace PriceMap.UI
             PreciosEditar, EditorTitulo, EditorCerrar, EditorVolver, EditorDeclarar, EditorEditar, EditorAnadir, EditorSinConceptos, EditorEstadoWeb, EditorEstadoDeclarado, EditorEstadoSinPrecio, EditorConceptoWeb, EditorConceptoNuevo, EditorConceptoDeclarado, EditorNombre, EditorForma, EditorFormaFijo, EditorFormaDesde, EditorFormaRango, EditorFormaConsultar, EditorImporte, EditorMinimo, EditorMaximo, EditorUnidad, EditorVariantes, EditorAnadirVariante, EditorGuardar, EditorGuardarVariante, EditorQuitarVariante, EditorBorrar, EditorBorrarPregunta, EditorBorrarTexto, EditorBorrarConfirmar, EditorCancelar, EditorVarianteNueva, EditorVarianteTitulo, EditorCuando, EditorHorario, EditorDias, EditorCliente, EditorDesde, EditorHasta, EditorHoraMas, EditorHoraMenos, EditorHorasCruza, EditorHorasMismoDia, EditorDiasTitulo, EditorClienteCampo, EditorErrorNombreCorto, EditorErrorNombreLargo, EditorErrorNombreRepetido, EditorErrorUnidad, EditorErrorImporteNoValido, EditorErrorImporteCero, EditorErrorImporteAlto, EditorErrorRango, EditorErrorHoras, EditorErrorDias, EditorErrorCliente, EditorErrorClienteLargo, EditorErrorTope, EditorGuardado, EditorGuardadoCola, EditorCargando, EditorNoCargado, EditorReintentar, EditorRechazado, EditorViejoSinBorrar, EditorBorrado, EditorError, EditorSinPermiso,
             OfertaTitulo, OfertaPrecio, OfertaHasta, OfertaAvisar, MarcadorConOferta, OfertaEditorSeccion, OfertaEditorSinOfertas, OfertaEditorNueva, OfertaEditorBorrar, OfertaEditorTitulo, OfertaEditorTexto, OfertaEditorPrecio, OfertaEditorFin, OfertaEditorPublicar, OfertaErrorTextoCorto, OfertaErrorTextoLargo, OfertaErrorFinPasado, OfertaErrorFinLejano, OfertaEditorTope, OfertaEditorPublicada, OfertaEditorPublicadaCola, OfertaEditorBorrada, OfertaEditorError, OfertaEditorRechazada, OfertaEditorCargando, OfertaEditorNoCargado,
             PanelFila, PanelTitulo, PanelVerificado, PanelPendiente, PanelPestanaPrecios, PanelPestanaAvisos, PanelPestanaOfertas, PanelPestanaN, PanelExplicacion, PanelReenviar, PanelSinLocalTitulo, PanelSinLocalDetalle, PanelAlta, PanelCargando, PanelError, PanelReintentar, PanelPreciosVacio, PanelPrecioDeclarado, PanelPrecioClientes, PanelPrecioWeb, PanelPrecioRevision, PanelPrecioRevisionUno, PanelPrecioSin, PanelAvisosVacio, PanelAvisosNegocio, PanelAvisosOferta, PanelAvisoPrecio, PanelAvisoNoSeOfrece, PanelAvisoCerrado, PanelAvisoOferta, PanelAvisoLinea, PanelCuandoHoy, PanelCuandoAyer, PanelCuandoDias, PanelCuandoMes, PanelCuandoMeses, PanelOfertaPublicar, PanelOfertaCaducada, PanelOfertaRetirada, PanelOfertaBorrarAnuncio, PanelLocalVerificado, PanelLocalPendiente,
-            PlanBoton, PlanBotonUna, PlanFichaAnadir, PlanFichaAnadirAyuda, PlanFichaEnPlan, PlanFichaEnPlanAyuda, PlanAnadido, PlanVer, PlanQuitado, PlanLleno, PlanError, PlanVaciado, PlanTitulo, PlanAyuda, PlanCerrar, PlanPersonas, PlanPersonasMenos, PlanPersonasMas, PlanVacio, PlanPuntoNombre, PlanPuntoDetalle, PlanDetalleConPrecio, PlanDetalleSinPrecio, PlanHuerfana, PlanParadaAnuncio, PlanParadaHuerfana, PlanMarcadorParada, PlanSubir, PlanBajar, PlanQuitar, PlanSubirAnuncio, PlanBajarAnuncio, PlanQuitarAnuncio, PlanQueUsaras, PlanSinConceptos, PlanNombreCampo, PlanVaciar, PlanVaciarPregunta, PlanVaciarSi, PlanVaciarNo,
+            PlanBoton, PlanBotonUna, PlanFichaAnadir, PlanFichaAnadirAyuda, PlanFichaEnPlan, PlanFichaEnPlanAyuda, PlanAnadido, PlanVer, PlanQuitado, PlanLleno, PlanError, PlanVaciado, PlanTitulo, PlanAyuda, PlanCerrar, PlanPersonas, PlanPersonasMenos, PlanPersonasMas, PlanVacio, PlanPuntoNombre, PlanPuntoDetalle, PlanDetalleConPrecio, PlanDetalleSinPrecio, PlanHuerfana, PlanParadaAnuncio, PlanParadaHuerfana, PlanMarcadorParada, PlanSubir, PlanBajar, PlanQuitar, PlanSubirAnuncio, PlanBajarAnuncio, PlanQuitarAnuncio, PlanQueUsaras, PlanSinConceptos, PlanNombreCampo, PlanVaciar, PlanVaciarPregunta, PlanVaciarSi, PlanVaciarNo, PlanGastoTitulo, PlanGastoPara, PlanGastoParaUna, PlanGastoEntre, PlanGastoOMas, PlanGastoDesde, PlanGastoPorPersona, PlanGastoPorGrupo, PlanGastoSinPrecio, PlanAvisoSinPrecio, PlanAvisoSinPrecioVarias, PlanAvisoDesde, PlanAvisoMas, PlanGastoDesglosePersona, PlanGastoDesglosePersonas, PlanGastoDesgloseGrupo, PlanGastoHabladoRango, PlanGastoHabladoDesde, PlanGastoHabladoOMas, PlanGastoHabladoGrupo, PlanGastoHabladoSin, PlanGastoHabladoEntre, PlanGastoAnuncio, PlanGastoAnuncioUna, PlanParadaAnuncioCoste,
         };
     }
 }

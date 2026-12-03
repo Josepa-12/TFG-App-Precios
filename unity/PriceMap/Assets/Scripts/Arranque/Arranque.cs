@@ -379,6 +379,7 @@ namespace PriceMap.Arranque
             // «Tu actividad» del perfil (historia 6.1): pendientes, aportes y favoritos, solo para leer
             if (cuentas?.Almacen != null && cuentas.Actividad == null)
                 _ = new ServicioActividad(cuentas, new AportesFirestore(cuentas.Almacen), lugares.Buscar, catalogo);
+            pantallaMapa.PreferenciasPlan = preferenciasVisitas; // último total del plan (9.2), solo en el móvil
             if (preferenciasVisitas != null)
                 pantallaMapa.Evaluacion = new ServicioEvaluacion(preferenciasVisitas, registroEventos,
                     cuentas?.Visitas, cuentas?.Aportes, cuentas?.Progreso, lugares.Buscar);

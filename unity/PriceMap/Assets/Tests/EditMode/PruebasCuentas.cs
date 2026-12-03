@@ -131,6 +131,7 @@ namespace PriceMap.Tests.EditMode
         readonly List<string> anuncios = new List<string>();
         SynchronizationContext contextoAntes;
         PreferenciasFalsas prefs;
+        ServicioLugares lugaresPantalla; // los de la última pantalla abierta (9.2: se les suman lugares con precio)
         CuentasFalsas google;
         ServidorFalso servidor;
         TaskCompletionSource<bool> espera; // la del servidor
@@ -190,6 +191,7 @@ namespace PriceMap.Tests.EditMode
             var filtro = new ServicioFiltro(prefs);
             var lugares = new ServicioLugares(new Repositorio());
             lugares.Cargar();
+            lugaresPantalla = lugares;
             var mapa = new MapaFalso();
             gps = new UbicacionFalsa();
             if (conRutas) gps.Mover(Sur);
