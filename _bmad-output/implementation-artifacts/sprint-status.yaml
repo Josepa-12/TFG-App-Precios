@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-17-2026 10:00
-last_updated: 2026-12-03
+last_updated: 12-03-2026 15:00
 project: TFG-App-Precios
 project_key: NOKEY
 tracking_system: file-system
@@ -107,7 +107,7 @@ development_status:
   8-3-declarar-mis-precios-y-variantes: review
   8-4-publicar-ofertas: review
   8-5-mi-panel-de-negocio: review
-  epic-8-retrospective: optional
+  epic-8-retrospective: done
 
   epic-9: backlog
   9-1-montar-un-plan-de-tarde: ready-for-dev
@@ -250,3 +250,45 @@ action_items:
     owner: "Usuario"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-02.md"
+  - id: "epic-8-retro-item-21-probar-en-un-móvil-reclamar-y-verificar"
+    epic: 8
+    action: "Probar en un móvil: reclamar y verificar (8.1), alta (8.2), editar precios
+      (8.3), ofertas (8.4) y el panel con TalkBack (8.5)"
+    owner: "Usuario"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-03.md"
+  - id: "epic-8-retro-item-22-rellenar-firebase-sembrar-contactos-json"
+    epic: 8
+    action: "Rellenar firebase/sembrar/contactos.json y ejecutar el sembrado, o aceptar
+      que reclamar acabe en revisión manual"
+    owner: "Usuario"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-03.md"
+  - id: "epic-8-retro-item-23-añadir-a-la-plantilla-de-cada-spec-de-pa"
+    epic: 8
+    action: "Añadir a la plantilla de cada spec de pantalla los estados cargando y
+      error con reintentar, y pasar PruebasPerfil cuando se registre una entrada del
+      perfil"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-03.md"
+  - id: "epic-8-retro-item-24-completar-en-docs-memoria-tfg-md-los-lím"
+    epic: 8
+    action: "Completar en docs/memoria-tfg.md los límites de validez de la épica 8"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-03.md"
+  - id: "epic-8-retro-item-25-decidir-qué-pasa-con-las-ofertas-y-decla"
+    epic: 8
+    action: "Decidir qué pasa con las ofertas y declaraciones públicas al borrar la
+      cuenta del dueño"
+    owner: "Usuario"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-03.md"
+  - id: "epic-8-retro-item-26-al-cerrar-una-captura-completa-buscar-en"
+    epic: 8
+    action: "Al cerrar una captura completa, buscar en el log los errores propios
+      de cada rutina además de solapes y desbordados"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-03.md"
