@@ -518,3 +518,27 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-1c-hoja-de-reclamar-mi-local.md`
   summary: Comprobaciones de solapes al 200 % del paso «Correo» (con error) y del enlace al pie solo viven en la rutina de captura `Negocio`; valorar pasarlas a EditMode.
   evidence: Revisión de la 8.1c (03/12).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-2-dar-de-alta-un-local-nuevo.md`
+  summary: Historia 8.2b (pantalla): formulario de alta (nombre, tipo por plantilla, ubicación con buscador 2.3 / «Usar mi posición» / punto libre 2.5, dirección, correo; errores junto a cada campo), entrada «Dar de alta mi local» en el perfil solo para negocio, etiqueta «Pendiente de verificar» en la ficha y marcador con el logo de su tipo; maqueta antes y captura `Alta`.
+  evidence: Partida por el usuario el 03/12: la 8.2a es solo lógica (`ReglaAlta`, reglas con tope 1, `ServicioAltas`/`LugaresFirestore`, mezcla en `ServicioLugares`).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-2-dar-de-alta-un-local-nuevo.md`
+  summary: En la 8.2b, mostrar un toast cuando `ServicioAltas.Rechazada` salte (alta en cola rechazada) y distinguir `SinPermiso` de «Ya diste de alta un local» (hoy todo SinPermiso sale como `TopeAlcanzado`).
+  evidence: Revisión de la 8.2a (03/12): nadie escucha `Rechazada` en pantalla.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-2-dar-de-alta-un-local-nuevo.md`
+  summary: Antes de publicar la app: moderación de altas (el lugar se ve a todos desde el primer momento, aunque la propiedad esté pendiente) y decidir si el correo del alta debe coincidir con el verificado de la cuenta.
+  evidence: Revisión de la 8.2a (03/12): lo fija el spec; riesgo de abuso aceptado para el TFG.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-2-dar-de-alta-un-local-nuevo.md`
+  summary: Ficha, favoritos o vigilancia abiertos de un alta que se quita (rechazo tardío o cierre de sesión) no se cierran; y `Reglas_IgualQueReglaAlta` no compara la regex del correo ni la del id.
+  evidence: Revisión de la 8.2a (03/12): casos raros, sin daño demostrado.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-2-dar-de-alta-un-local-nuevo.md`
+  summary: Si falla el borrado del local al borrar la cuenta, `Restaurar` no repone `altas`/`altaId` y esa cuenta podría dar otra alta (resquicio de rehacer la cuenta, aceptado como en la 4.1); además, probar que `SincronizarAltas` cuando las altas ya están cargadas antes de crear la capa no duplica marcadores, y que un alta cuyos datos cambian refresca su marcador.
+  evidence: Revisión de la 8.2a, ronda 2 (03/12): casos raros, sin daño demostrado.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-8-2-dar-de-alta-un-local-nuevo.md`
+  summary: Un alta en cola rechazada tras cerrar la app no avisa (como 4.9b, `EscucharPendientes`), y al borrar un local quedan favoritos y vigilados de otros apuntando a su id.
+  evidence: Revisión de la 8.2a, ronda 2 (03/12): se resuelve con el toast de la 8.2b.

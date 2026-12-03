@@ -23,22 +23,59 @@ namespace PriceMap.Aplicacion
             this.repositorio = repositorio ?? throw new ArgumentNullException(nameof(repositorio));
         }
 
+        readonly List<Lugar> baseLista = new List<Lugar>();
+        readonly List<Lugar> altas = new List<Lugar>();
+        readonly List<Lugar> altasVistas = new List<Lugar>();
+
+        /// <summary>Los locales dados de alta por sus dueños (historia 8.2) que se suman a los empaquetados (sin los de id repetido).</summary>
+        public IReadOnlyList<Lugar> Altas => altasVistas;
+
+        /// <summary>Avisa cuando cambian los locales dados de alta (los marcadores se rehacen).</summary>
+        public event Action AltasCambiadas;
+
         /// <summary>Lee los lugares del repositorio. Si falla, la lista queda vacía y se devuelve el error.</summary>
         public Resultado<IReadOnlyList<Lugar>> Cargar()
         {
             var r = repositorio.Cargar();
-            porId.Clear();
+            baseLista.Clear();
             if (!r.Ok || r.Valor == null)
             {
-                Lugares = Ninguno;
+                Reconstruir();
                 return Resultado<IReadOnlyList<Lugar>>.Fallo(string.IsNullOrEmpty(r.Error) ? "El repositorio no devolvió lugares." : r.Error, Ninguno);
             }
-            // Lugares y Buscar ven lo mismo: sin nulos y con la primera aparición de cada id
-            var filtrados = new List<Lugar>(r.Valor.Count);
-            foreach (var l in r.Valor)
-                if (l != null && !porId.ContainsKey(l.Id)) { porId.Add(l.Id, l); filtrados.Add(l); }
-            Lugares = filtrados.AsReadOnly();
+            foreach (var l in r.Valor) if (l != null) baseLista.Add(l);
+            Reconstruir();
             return Resultado<IReadOnlyList<Lugar>>.Exito(Lugares);
+        }
+
+        /// <summary>
+        /// Historia 8.2: sustituye los locales dados de alta que se suman a los empaquetados (los de los datos ganan si un id
+        /// se repite). Avisa con <see cref="AltasCambiadas"/> si cambia alguno.
+        /// </summary>
+        public void PonerAltas(IEnumerable<Lugar> nuevos)
+        {
+            var lista = new List<Lugar>();
+            if (nuevos != null) foreach (var l in nuevos) if (l != null) lista.Add(l);
+            bool igual = lista.Count == altas.Count;
+            for (int i = 0; igual && i < lista.Count; i++) igual = ReferenceEquals(lista[i], altas[i]) || Igual(lista[i], altas[i]);
+            if (igual) return;
+            altas.Clear(); altas.AddRange(lista);
+            Reconstruir();
+            AltasCambiadas?.Invoke();
+        }
+
+        static bool Igual(Lugar a, Lugar b) => a.Id == b.Id && a.Nombre == b.Nombre && a.Tipo == b.Tipo && a.Plantilla == b.Plantilla
+            && a.Posicion == b.Posicion && a.Direccion == b.Direccion;
+
+        void Reconstruir()
+        {
+            // Lugares y Buscar ven lo mismo: sin nulos y con la primera aparición de cada id (primero los empaquetados)
+            porId.Clear();
+            var filtrados = new List<Lugar>(baseLista.Count + altas.Count);
+            foreach (var l in baseLista) if (!porId.ContainsKey(l.Id)) { porId.Add(l.Id, l); filtrados.Add(l); }
+            altasVistas.Clear();
+            foreach (var l in altas) if (!porId.ContainsKey(l.Id)) { porId.Add(l.Id, l); filtrados.Add(l); altasVistas.Add(l); }
+            Lugares = filtrados.Count == 0 ? Ninguno : filtrados.AsReadOnly();
         }
 
         /// <summary>El lugar con ese id (tal como se cargó, sin aportes), o null si no existe.</summary>

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using PriceMap.Aplicacion;
 using PriceMap.Dominio;
@@ -75,6 +76,31 @@ namespace PriceMap.UI
                 marcadores.Add(m);
                 contenedor.Add(m);
             }
+        }
+
+        /// <summary>Suma el marcador de un lugar que llega después de crear la capa (historia 8.2: locales dados de alta).</summary>
+        public MarcadorLugar Agregar(Lugar lugar, ResumenLugar resumen, Func<string, string> textos = null)
+        {
+            if (lugar == null) return null;
+            int indice = marcadores.Count == 0 ? 0 : marcadores.Max(x => x.Indice) + 1;
+            var m = new MarcadorLugar(lugar, resumen, indice, textos);
+            marcadores.Add(m);
+            contenedor.Add(m);
+            filtroCambiado = true;
+            return m;
+        }
+
+        /// <summary>Quita el marcador de ese lugar (un alta rechazada); devuelve el que se quitó, o null.</summary>
+        public MarcadorLugar Quitar(string lugarId)
+        {
+            int i = marcadores.FindIndex(x => x.Lugar.Id == lugarId);
+            if (i < 0) return null;
+            var m = marcadores[i];
+            marcadores.RemoveAt(i);
+            m.RemoveFromHierarchy();
+            if (Fijado == m) Fijado = null;
+            filtroCambiado = true;
+            return m;
         }
 
         /// <summary>Recoloca los marcadores con el tamaño de la pantalla actual.</summary>

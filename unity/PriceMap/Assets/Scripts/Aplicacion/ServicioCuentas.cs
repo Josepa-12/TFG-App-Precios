@@ -62,6 +62,8 @@ namespace PriceMap.Aplicacion
         /// <summary>Lugares vigilados, «Avísame si cambia» (historia 7.3); null hasta que lo cree Arranque.</summary>
         public ServicioVigilancia Vigilancia { get; internal set; }
         public ServicioNegocio Negocio { get; internal set; }
+        /// <summary>Alta de un local nuevo (historia 8.2); lo enlaza el propio servicio.</summary>
+        public ServicioAltas Altas { get; internal set; }
         /// <summary>Los ajustes del móvil tal como van a la nube (ServicioAjustesNube, historia 3.6); null si no viajan.</summary>
         internal Func<IReadOnlyDictionary<string, object>> AjustesDelMovil { get; set; }
         /// <summary>Ya hay un ServicioAjustesNube sobre estas cuentas.</summary>
@@ -455,10 +457,10 @@ namespace PriceMap.Aplicacion
         /// <summary>
         /// Los documentos que se borran con la cuenta: «usuarios/&lt;uid&gt;» y los de sus subcolecciones conocidas
         /// (favoritos, vigilados y visitas, incluidos los documentos mal formados). Los favoritos y los vigilados van antes que
-        /// el documento del usuario (los borra su dueño); las visitas, después (solo se borran sin él).
+        /// el documento del usuario (los borra su dueño); las visitas y el local dado de alta, después (solo se borran sin él).
         /// </summary>
         public static IReadOnlyList<string> DocumentosDe(string uid, IReadOnlyList<string> favoritos = null,
-            IReadOnlyList<string> visitas = null, IReadOnlyList<string> vigilados = null, IReadOnlyList<string> locales = null)
+            IReadOnlyList<string> visitas = null, IReadOnlyList<string> vigilados = null, IReadOnlyList<string> locales = null, IReadOnlyList<string> altas = null)
         {
             var rutas = new List<string>();
             if (favoritos != null) foreach (var f in favoritos) rutas.Add(ServicioFavoritos.Coleccion(uid) + "/" + f);
@@ -470,6 +472,8 @@ namespace PriceMap.Aplicacion
             }
             rutas.Add(RutaUsuario(uid));
             if (visitas != null) foreach (var v in visitas) rutas.Add(ServicioVisitas.Coleccion(uid) + "/" + v);
+            // El local dado de alta (historia 8.2): solo se borra sin «usuarios/<uid>», como las visitas
+            if (altas != null) rutas.AddRange(altas);
             return rutas;
         }
 
@@ -585,6 +589,12 @@ namespace PriceMap.Aplicacion
                 if (ct.IsCancellationRequested || Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
                 if (!lectura.Ok) return DeServidor(lectura.Error);
             }
+            if (Altas != null && Tipo == TipoCuenta.Negocio)
+            {
+                var lectura = await ConPlazo(Altas.EsperarLectura());
+                if (ct.IsCancellationRequested || Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
+                if (!lectura.Ok) return DeServidor(lectura.Error);
+            }
             if (Visitas != null)
             {
                 var lectura = await ConPlazo(Visitas.EsperarLectura());
@@ -598,7 +608,7 @@ namespace PriceMap.Aplicacion
             {
                 // 2. Sus documentos, antes que la cuenta: sin ella, las reglas ya no dejarían borrarlos
                 if (almacen != null)
-                    foreach (var ruta in DocumentosDe(usuario.Uid, Favoritos?.Documentos, Visitas?.Documentos, Vigilancia?.Documentos, Negocio?.Documentos))
+                    foreach (var ruta in DocumentosDe(usuario.Uid, Favoritos?.Documentos, Visitas?.Documentos, Vigilancia?.Documentos, Negocio?.Documentos, Altas?.Documentos))
                     {
                         if (Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
                         var r = await ConPlazo(almacen.Borrar(ruta));

@@ -33,7 +33,7 @@ service cloud.firestore {
         && (datos.tipo == 'cliente'
               ? datos.get('monedas', 0) == 0 && datos.get('xp', 0) == 0 && datos.get('aportes', 0) == 0
               : !('monedas' in datos) && !('xp' in datos) && !('aportes' in datos))
-        && !('compras' in datos) && !('equipados' in datos)
+        && !('compras' in datos) && !('equipados' in datos) && !('altas' in datos) && !('altaId' in datos)
         && ajustesValidos(datos);
     }
 
@@ -67,7 +67,21 @@ service cloud.firestore {
                  || premioValido(uid))
                 && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['compras'])))
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['equipados'])
-            || equipadosValidos());
+            || equipadosValidos())
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['altas', 'altaId'])
+            || altaValida());
+    }
+
+    // Contador de altas (historia 8.2): solo un negocio, solo de 0 a 1 (un local nuevo por cuenta), con el «altaId» del
+    // lugar que nace en el mismo lote (la regla de lugares/{id} exige que sea el suyo) y sin tocar nada más.
+    function altaValida() {
+      let antes = resource.data;
+      let d = request.resource.data;
+      return antes.get('tipo', null) == 'negocio'
+        && d.diff(antes).affectedKeys().hasOnly(['altas', 'altaId'])
+        && d.get('altas', 0) is int && d.altas == 1
+        && d.get('altaId', null) is string && d.altaId.matches('^alta-[a-z0-9]{20}$')
+        && antes.get('altas', 0) == 0;
     }
 
     // Compra en la tienda (historia 5.1): un cliente cambia solo «monedas» y una clave nueva de
@@ -417,12 +431,54 @@ service cloud.firestore {
       allow create: if esDueno(uid) && esNegocio()
         && identificadorValido(lugarId)
         && request.resource.data.keys().hasAll(['lugarId', 'creado'])
-        && request.resource.data.keys().hasOnly(['lugarId', 'creado'])
+        && request.resource.data.keys().hasOnly(['lugarId', 'creado', 'email'])
+        && (!('email' in request.resource.data) || correoValido(request.resource.data.email))
         && request.resource.data.lugarId == lugarId
         && request.resource.data.creado == request.time
         && existsAfter(/databases/$(database)/documents/propiedad/$(lugarId))
         && getAfter(/databases/$(database)/documents/propiedad/$(lugarId)).data.uid == uid;
       allow update: if false;
+    }
+
+    // Locales nuevos dados de alta por su dueño (historia 8.2a): «lugares/alta-<20 [a-z0-9]>». Los lugares de los datos base
+    // no están aquí (van empaquetados). Lectura con sesión; solo un negocio crea, una vez (altas 0 → 1 en el mismo lote), con
+    // su propiedad pendiente y su espejo en locales; nunca se edita ni se borra desde la app. La plantilla repite ReglaAlta
+    // (PruebasAlta.Reglas_IgualQueReglaAlta lo comprueba), igual que el rectángulo de Sanlúcar con margen.
+    function plantillaDeTipo(tipo, plantilla) {
+      return (plantilla == 'servicio' && tipo in ['Barbería', 'Centro de belleza', 'Clínica dental', 'Clínica médica', 'Clínica privada', 'Fisioterapia', 'Lavandería', 'Peluquería', 'Taller', 'Veterinario'])
+        || (plantilla == 'hosteleria' && tipo in ['Bar', 'Cafetería', 'Comida rápida', 'Discoteca', 'Heladería', 'Pub', 'Restaurante', 'Taberna'])
+        || (plantilla == 'ocio' && tipo in ['Aparcamiento', 'Campo de fútbol', 'Centro deportivo', 'Cine', 'Club de golf', 'Club náutico', 'Monumento', 'Piscina', 'Pista de pádel', 'Recinto deportivo', 'Visita turística']);
+    }
+    // El correo del local solo vive en el espejo usuarios/<uid>/locales/<id> (lo lee solo su dueño)
+    function correoValido(e) {
+      return e is string && e.size() <= 120 && e.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]+$');
+    }
+    function lugarAltaValido(d, id) {
+      let campos = ['nombre', 'tipo', 'plantilla', 'lat', 'lon', 'direccion', 'dueno', 'creado'];
+      return d.keys().hasAll(campos) && d.keys().hasOnly(campos)
+        && id.matches('^alta-[a-z0-9]{20}$')
+        && d.nombre is string && d.nombre.trim().size() >= 3 && d.nombre.size() <= 60
+        && d.tipo is string && d.plantilla is string && plantillaDeTipo(d.tipo, d.plantilla)
+        && d.lat is number && d.lat >= 36.70 && d.lat <= 36.86
+        && d.lon is number && d.lon >= -6.46 && d.lon <= -6.25
+        && d.direccion is string && d.direccion.size() <= 200
+        && d.dueno == request.auth.uid
+        && d.creado == request.time;
+    }
+    match /lugares/{lugarId} {
+      allow read: if request.auth != null;
+      allow create: if esNegocio() && lugarAltaValido(request.resource.data, lugarId)
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('altas', 0) == 0
+        && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('altas', 0) == 1
+        && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('altaId', null) == lugarId
+        && existsAfter(/databases/$(database)/documents/propiedad/$(lugarId))
+        && getAfter(/databases/$(database)/documents/propiedad/$(lugarId)).data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/propiedad/$(lugarId)).data.estado == 'pendiente'
+        && existsAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/locales/$(lugarId))
+        && correoValido(getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/locales/$(lugarId)).data.get('email', null));
+      allow update: if false;
+      // Se borra con la cuenta de su dueño (RGPD, historia 3.5): solo si ya no existe «usuarios/<uid>», como las visitas
+      allow delete: if esDueno(resource.data.get('dueno', '')) && !existsAfter(/databases/$(database)/documents/usuarios/$(resource.data.dueno));
     }
 
     // Reclamaciones (8.1a): un documento por local, sin consultas de colección.

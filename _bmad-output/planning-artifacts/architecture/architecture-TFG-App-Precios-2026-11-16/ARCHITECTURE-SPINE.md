@@ -132,7 +132,7 @@ flowchart LR
 
 - **Binds:** FR-11, FR-44, FR-60
 - **Prevents:** dos formatos de id para el mismo lugar y referencias rotas entre datos empaquetados y Firestore.
-- **Rule:** lugar base `osm:<tipo>:<id>` o slug manual (`clinica-areas`, `chemabarber`); lugar dado de alta `alta:<autoId>`; concepto y variante con slug único dentro de su lugar (`fisioterapia/sesion`, `superinductiva@con-bono`). Los documentos de Firestore usan estos ids como clave. Un id de lugar base nunca se reutiliza ni se borra: si el lugar desaparece en una versión nueva de los datos, se marca como cerrado.
+- **Rule:** lugar base `osm:<tipo>:<id>` o slug manual (`clinica-areas`, `chemabarber`); lugar dado de alta `alta-<20 caracteres [a-z0-9]>` (las reglas de toda la app aceptan solo `[a-z0-9-]{1,60}`; un autoId de Firestore con mayúsculas o `:` no vale); concepto y variante con slug único dentro de su lugar (`fisioterapia/sesion`, `superinductiva@con-bono`). Los documentos de Firestore usan estos ids como clave. Un id de lugar base nunca se reutiliza ni se borra: si el lugar desaparece en una versión nueva de los datos, se marca como cerrado.
 
 ### AD-12 — Tiempo del servidor para los datos
 

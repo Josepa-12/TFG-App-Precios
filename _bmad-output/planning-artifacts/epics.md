@@ -104,7 +104,7 @@ NFR8: El servidor solo permite a un cliente crear aportes, avisos y visitas a su
 - AD-8: caché de Firestore como único almacén local; caché propia solo para teselas.
 - AD-9: `ServicioVisitas` es el único que crea visitas, programa la notificación de +1 h y gestiona pendientes.
 - AD-10: importes en céntimos enteros; tramos `[minCent, maxCent]`.
-- AD-11: ids en texto (`osm:<tipo>:<id>`, slug manual, `alta:<autoId>`, `concepto@variante`); nunca se reutilizan.
+- AD-11: ids en texto (`osm:<tipo>:<id>`, slug manual, `alta-<20 [a-z0-9]>`, `concepto@variante`); nunca se reutilizan.
 - AD-12: `creado = ServerTimestamp`; el Dominio recibe "ahora" como parámetro (hora del servidor estimada).
 - AD-13: el mapa solo a través del puerto `IMapa`; lat/lon `double` fuera del adaptador.
 - AD-14: parámetros de negocio solo en `ParametrosNegocio`.
@@ -1190,7 +1190,7 @@ para que los clientes lo encuentren.
 
 **Dado** mi cuenta de negocio y un local que no está en la app
 **Cuando** lo doy de alta con nombre, tipo (agrupado por plantilla), ubicación (dirección o mi posición actual) y correo del local
-**Entonces** se crea `lugares/alta:<autoId>` como su dueño y aparece en el mapa con el logo de su tipo (FR44, AD-11)
+**Entonces** se crea `lugares/alta-<20 [a-z0-9]>` como su dueño y aparece en el mapa con el logo de su tipo (FR44, AD-11)
 **Y** queda pendiente de verificación como en la Historia 8.1
 
 ### Historia 8.3: Declarar mis precios y variantes

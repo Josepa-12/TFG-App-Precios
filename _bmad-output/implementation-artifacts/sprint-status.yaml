@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-17-2026 10:00
-last_updated: 03-12-2026 01:30
+last_updated: 2026-12-03
 project: TFG-App-Precios
 project_key: NOKEY
 tracking_system: file-system
@@ -103,7 +103,7 @@ development_status:
 
   epic-8: in-progress
   8-1-reclamar-y-verificar-mi-local: review  # partida: 8.1a servidor, 8.1b lógica, 8.1c pantalla (las tres hechas)
-  8-2-dar-de-alta-un-local-nuevo: ready-for-dev
+  8-2-dar-de-alta-un-local-nuevo: in-progress  # partida: 8.2a lógica, 8.2b pantalla
   8-3-declarar-mis-precios-y-variantes: ready-for-dev
   8-4-publicar-ofertas: ready-for-dev
   8-5-mi-panel-de-negocio: ready-for-dev

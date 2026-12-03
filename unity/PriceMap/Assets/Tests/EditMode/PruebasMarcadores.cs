@@ -259,6 +259,17 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(1, capa.Marcadores.Count);
         }
 
+        [Test] public void Capa_AgregaYQuitaUnLocalDadoDeAlta()
+        {
+            var capa = new CapaMarcadores(new VisualElement(), new MapaFalso(), new[] { (Real("clinica-areas"), ReglaResumen.Resumir(Real("clinica-areas"), Ahora)) }, TextosEs);
+            var alta = new Lugar("alta-aaaaaaaaaaaaaaaaaaaa", "Bar Nuevo", "Bar", Plantilla.Hosteleria, new Coordenada(36.78, -6.35));
+            var m = capa.Agregar(alta, ReglaResumen.Resumir(alta, Ahora), TextosEs);
+            Assert.AreEqual(2, capa.Marcadores.Count); Assert.AreSame(m, capa.Marcadores[1]); Assert.AreSame(capa.Contenedor, m.parent);
+            Assert.IsFalse(m.TienePrecio);
+            Assert.AreSame(m, capa.Quitar(alta.Id));
+            Assert.AreEqual(1, capa.Marcadores.Count); Assert.IsNull(m.parent); Assert.IsNull(capa.Quitar(alta.Id));
+        }
+
         [Test]
         public void SinLugaresLaCapaQuedaVaciaYLaPantallaFunciona()
         {

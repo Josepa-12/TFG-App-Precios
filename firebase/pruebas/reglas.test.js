@@ -282,8 +282,14 @@ for (const sub of SUBCOLECCIONES) {
 
 for (const col of OTRAS_COLECCIONES) {
   test(`otra colección (${col}): denegado`, async () => {
-    for (const db of [de('A'), sinSesion()]) {
-      await todoDenegado(db, `${col}/x`);
+    for (const [db, anonimo] of [[de('A'), false], [sinSesion(), true]]) {
+      // lugares/<id> se abre en la 8.2a (lectura con sesión, alta solo con lote): aquí solo se comprueba que no se escribe
+      if (col == 'lugares') {
+        await (anonimo ? assertFails : assertSucceeds)(db.doc(`${col}/x`).get()); // con sesión se lee; sin ella, no
+        if (anonimo) await assertFails(db.collection(col).get());
+        await assertFails(db.doc(`${col}/x`).set({ nombre: 'Intruso' }));
+        await assertFails(db.doc(`${col}/x`).delete());
+      } else await todoDenegado(db, `${col}/x`);
       if (col == 'lugares') {
         const ref = db.doc(`${col}/x/aportes/y`);
         await assertSucceeds(ref.get());

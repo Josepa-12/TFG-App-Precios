@@ -358,6 +358,8 @@ namespace PriceMap.Arranque
             if (cuentas?.Almacen != null && cuentas.Progreso == null) _ = new ServicioProgreso(cuentas);
             // Avisos de que un precio está mal (historia 7.1): el peso sale de los aportes de ServicioProgreso
             if (cuentas?.Almacen != null && cuentas.Negocio == null) _ = new ServicioNegocio(cuentas, new NegocioFirestore(cuentas.Almacen));
+            // Locales dados de alta por sus dueños (historia 8.2a): se suman a los lugares empaquetados
+            if (cuentas?.Almacen != null && cuentas.Altas == null) _ = new ServicioAltas(cuentas, new LugaresFirestore(cuentas.Almacen), lugares);
             if (cuentas?.Almacen != null && cuentas.Avisos == null) _ = new ServicioAvisos(cuentas, new AvisosFirestore(cuentas.Almacen));
             // «Avísame si cambia» (historia 7.3): huellas de los lugares vigilados; la comprobación va al abrir y al volver; antes
             // que «Tu actividad», que la lista

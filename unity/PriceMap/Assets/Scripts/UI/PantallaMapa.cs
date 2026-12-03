@@ -344,6 +344,7 @@ namespace PriceMap.UI
             CrearAvisos(); // historia 7.1: la bandera de la ficha y la hoja «¿Qué está mal?»
             CrearVigilancia(); // historia 7.3: «Avísame si cambia» en la ficha y la notificación que abre el lugar
             CrearAportes(aportesLugares, lugares); // con los marcadores y la ficha ya creados
+            CrearAltas(lugares); // 8.2a: los locales dados de alta que lleguen después
 
             // Posición del usuario, encima de lugares y puntos, y la explicación del permiso (modal)
             if (this.ubicacion != null) CrearUbicacion();
@@ -3618,6 +3619,7 @@ namespace PriceMap.UI
             OlvidarAvisos();
             OlvidarVigilancia();
             OlvidarAportes();
+            OlvidarAltas();
             OlvidarFavoritos();
             OlvidarAjustes();
             Evaluacion?.Dispose();
