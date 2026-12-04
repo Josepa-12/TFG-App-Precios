@@ -33,6 +33,12 @@ namespace PriceMap.Adaptadores.Rutas
             this.esperar = esperar;
         }
 
+        /// <summary>
+        /// En coche, sin la poda de jerarquías de Valhalla (<c>disable_hierarchy_pruning</c>): calcula la ruta realmente
+        /// óptima y no una aproximada que se salta calles pequeñas (decisión del 04/12/2026). A pie ya viene apagada.
+        /// </summary>
+        static string SinPoda(ModoViaje modo) => modo == ModoViaje.APie ? "" : ",\"disable_hierarchy_pruning\":true";
+
         public static string Costing(ModoViaje modo) => modo == ModoViaje.APie ? "pedestrian" : "auto";
 
         /// <summary>
@@ -49,7 +55,7 @@ namespace PriceMap.Adaptadores.Rutas
                    + "{\"lat\":" + PeticionRutas.Origen(origen.Latitud) + ",\"lon\":" + PeticionRutas.Origen(origen.Longitud) + "},"
                    + "{\"lat\":" + PeticionRutas.Destino(destino.Latitud) + ",\"lon\":" + PeticionRutas.Destino(destino.Longitud) + "}],"
                    + "\"costing\":\"" + c + "\","
-                   + "\"costing_options\":{\"" + c + "\":{\"shortest\":" + corta + "}},"
+                   + "\"costing_options\":{\"" + c + "\":{\"shortest\":" + corta + SinPoda(modo) + "}},"
                    + (alternativas > 0 ? "\"alternates\":" + alternativas + "," : "")
                    + "\"language\":\"es-ES\","
                    + "\"directions_type\":\"instructions\","

@@ -312,7 +312,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("https://valhalla1.openstreetmap.de/route", RutasValhalla.Url);
             Assert.AreEqual(
                 "{\"locations\":[{\"lat\":36.77791,\"lon\":-6.35281},{\"lat\":36.778141,\"lon\":-6.351481}]," +
-                "\"costing\":\"auto\",\"costing_options\":{\"auto\":{\"shortest\":false}},\"language\":\"es-ES\"," +
+                "\"costing\":\"auto\",\"costing_options\":{\"auto\":{\"shortest\":false,\"disable_hierarchy_pruning\":true}},\"language\":\"es-ES\"," +
                 "\"directions_type\":\"instructions\",\"units\":\"kilometers\"}",
                 RutasValhalla.Cuerpo(OrigenExacto, DestinoExacto, ModoViaje.Coche),
                 "Origen con 5 decimales y destino con 6.");
@@ -323,7 +323,7 @@ namespace PriceMap.Tests.EditMode
             var varias = RutasValhalla.Cuerpo(OrigenExacto, DestinoExacto, ModoViaje.Coche, 2);
             StringAssert.Contains("\"shortest\":false", varias);
             StringAssert.Contains("\"alternates\":2,", varias);
-            StringAssert.Contains("\"costing_options\":{\"auto\":{\"shortest\":true}}",
+            StringAssert.Contains("\"costing_options\":{\"auto\":{\"shortest\":true,\"disable_hierarchy_pruning\":true}}",
                 RutasValhalla.Cuerpo(OrigenExacto, DestinoExacto, ModoViaje.Coche, laMasCorta: true));
         }
 
