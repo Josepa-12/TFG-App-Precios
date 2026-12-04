@@ -2,7 +2,7 @@
 title: 'Arreglo 3: el giro del mapa con dos dedos va al contrario de los dedos'
 type: 'bugfix'
 created: '2026-12-04'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context: []

@@ -2,7 +2,7 @@
 title: 'Arreglo 5: la hoja del buscador se anima al soltarla (ya no «se teletransporta»)'
 type: 'bugfix'
 created: '2026-12-04'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context: []

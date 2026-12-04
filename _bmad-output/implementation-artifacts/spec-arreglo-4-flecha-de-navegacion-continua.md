@@ -2,7 +2,7 @@
 title: 'Arreglo 4: la flecha de navegación se mueve de forma continua, sin teletransportarse'
 type: 'bugfix'
 created: '2026-12-04'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context: []

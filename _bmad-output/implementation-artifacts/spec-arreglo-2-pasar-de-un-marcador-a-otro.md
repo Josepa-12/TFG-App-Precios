@@ -2,7 +2,7 @@
 title: 'Arreglo 2: con la ficha abierta, tocar otro marcador abre su ficha sin cerrar antes'
 type: 'bugfix'
 created: '2026-12-04'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context: []

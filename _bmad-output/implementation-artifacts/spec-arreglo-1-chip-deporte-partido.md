@@ -2,7 +2,7 @@
 title: 'Arreglo 1: el chip «Deporte» del buscador no debe partirse en dos líneas'
 type: 'bugfix'
 created: '2026-12-04'
-status: 'in-review'
+status: 'done'
 route: 'oneshot'
 review_loop_iteration: 0
 context: []
