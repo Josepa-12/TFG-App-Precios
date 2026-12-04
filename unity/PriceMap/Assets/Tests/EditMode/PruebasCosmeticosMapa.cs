@@ -335,6 +335,22 @@ namespace PriceMap.Tests.EditMode
         static List<Vector3> Mundo(IEnumerable<Coordenada> puntos) => puntos.Select(c => Geo.ALocal(c.Latitud, c.Longitud)).ToList();
 
         [Test]
+        public void RutaContinua_UnionesYExtremosConDiscosDe32Lados()
+        {
+            var real = MapaReal();
+            ((IMapa)real).MostrarRuta(Linea);
+            var malla = Malla(real, "Borde de la ruta");
+            int puntos = Mundo(Linea).Count;
+            int tramos = puntos - 1;
+            // Una cinta de 4 vértices por tramo y un disco (centro + 32) en cada punto
+            Assert.AreEqual(4 * tramos + 33 * puntos, malla.vertexCount, "Discos de 32 lados en la ruta.");
+            var v = malla.vertices;
+            float r = real.AnchoRuta / 2f;
+            for (int i = 1; i <= MapaVectorial.LadosDiscoRuta; i++)
+                Assert.AreEqual(r, Vector3.Distance(v[0], v[i]), r * 0.01f, "Cada vértice del primer disco a ancho/2.");
+        }
+
+        [Test]
         public void RutaDorada_LineaDoradaConBordeDoradoOscuro_SinRehacerla()
         {
             var real = MapaReal();
@@ -377,9 +393,9 @@ namespace PriceMap.Tests.EditMode
             float fase = Mathf.Repeat(total - MapaVectorial.TrazoRuta * ancho, periodo); // contados desde el final
             var bordes = MapaVectorial.Trozos(puntos, periodo, fase, MapaVectorial.TrazoRuta * ancho);
             Assert.Greater(bordes.Count, 25, "550 m en trazos de 18 m.");
-            // Cada tramo de un trazo, una cinta de 4 vértices; solo las uniones de dentro (las esquinas) llevan disco (9):
+            // Cada tramo de un trazo, una cinta de 4 vértices; solo las uniones de dentro (las esquinas) llevan disco (33: 32 lados y el centro):
             // los extremos son de corte recto
-            int esperados = bordes.Sum(t => 4 * (t.Count - 1) + 9 * (t.Count - 2));
+            int esperados = bordes.Sum(t => 4 * (t.Count - 1) + 33 * (t.Count - 2));
             Assert.AreEqual(1, bordes.Count(t => t.Count > 2), "Un trazo dobla la esquina.");
             Assert.AreEqual(esperados, Malla(real, "Borde de la ruta").vertexCount, "Sin extremos redondos en los trazos.");
             var penultimo = bordes[bordes.Count - 2];
@@ -443,7 +459,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(continua, Malla(real, "Borde de la ruta").vertexCount, "La aproximada, continua como hoy.");
             puerto.MostrarRuta(Linea, aproximada: true); // dibujada ya con la discontinua puesta
             Assert.AreEqual(continua, Malla(real, "Borde de la ruta").vertexCount, "Continua también al dibujarla.");
-            Assert.AreEqual(4 * 2 + 9 * 3, continua, "Una cinta con extremos y esquina redondos.");
+            Assert.AreEqual(4 * 2 + (1 + MapaVectorial.LadosDiscoRuta) * 3, continua, "Una cinta con extremos y esquina redondos.");
         }
 
         [Test]

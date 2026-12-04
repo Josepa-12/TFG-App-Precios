@@ -332,6 +332,9 @@ namespace PriceMap.Vectorial
 
         // ───────────────────────── Ruta (historia 2.6, parte 2a) ─────────────────────────
 
+        /// <summary>Lados del disco de las uniones y extremos: calles del mapa y ruta (la ruta es ancha en pantalla y con 8 se ve el polígono).</summary>
+        internal const int LadosDiscoCalle = 8, LadosDiscoRuta = 32;
+
         /// <summary>Parte del ancho de la línea que es relleno: el resto es su borde, algo más oscuro, por los dos lados.</summary>
         public const float ProporcionRellenoRuta = ConstantesCosmeticos.RellenoRuta;
 
@@ -448,8 +451,8 @@ namespace PriceMap.Vectorial
             var relleno = new Malla();
             foreach (var puntos in alternativas)
             {
-                Linea(borde, puntos, ancho);
-                Linea(relleno, puntos, ancho * ProporcionRellenoRuta);
+                Linea(borde, puntos, ancho, lados: LadosDiscoRuta);
+                Linea(relleno, puntos, ancho * ProporcionRellenoRuta, lados: LadosDiscoRuta);
             }
             objetoAlternativas = new GameObject("Rutas alternativas");
             objetoAlternativas.transform.SetParent(transform, false);
@@ -540,14 +543,14 @@ namespace PriceMap.Vectorial
                 for (int i = 1; i < puntosRuta.Count; i++) total += Vector3.Distance(puntosRuta[i - 1], puntosRuta[i]);
                 float fase = Mathf.Repeat(total - largoTrazo, periodo);
                 foreach (var t in Trozos(puntosRuta, periodo, fase, largoTrazo))
-                    Linea(borde, t, anchoRuta, extremosRedondos: false);
+                    Linea(borde, t, anchoRuta, extremosRedondos: false, lados: LadosDiscoRuta);
                 foreach (var t in Trozos(puntosRuta, periodo, fase + margen, largoTrazo - 2f * margen))
-                    Linea(relleno, t, anchoRuta * ProporcionRellenoRuta, extremosRedondos: false);
+                    Linea(relleno, t, anchoRuta * ProporcionRellenoRuta, extremosRedondos: false, lados: LadosDiscoRuta);
             }
             else
             {
-                Linea(borde, puntosRuta, anchoRuta);
-                Linea(relleno, puntosRuta, anchoRuta * ProporcionRellenoRuta);
+                Linea(borde, puntosRuta, anchoRuta, lados: LadosDiscoRuta);
+                Linea(relleno, puntosRuta, anchoRuta * ProporcionRellenoRuta, lados: LadosDiscoRuta);
             }
             objetoRuta = new GameObject("Ruta");
             objetoRuta.transform.SetParent(transform, false);
@@ -872,12 +875,12 @@ namespace PriceMap.Vectorial
 
         // La misma cinta por puntos del mundo (calles de una tesela o la ruta); sin extremos redondos (trazos de la
         // discontinua), de corte recto en el primer y el último punto, con las uniones de dentro redondas
-        static void Linea(Malla m, IList<Vector3> puntos, float ancho, bool extremosRedondos = true)
+        static void Linea(Malla m, IList<Vector3> puntos, float ancho, bool extremosRedondos = true, int lados = LadosDiscoCalle)
         {
             if (puntos == null || puntos.Count < 2) return;
             float r = ancho / 2f;
             Vector3 prev = puntos[0];
-            if (extremosRedondos) Disco(m, prev, r);
+            if (extremosRedondos) Disco(m, prev, r, lados);
             for (int i = 1; i < puntos.Count; i++)
             {
                 Vector3 p = puntos[i];
@@ -889,7 +892,7 @@ namespace PriceMap.Vectorial
                 int b = m.v.Count;
                 m.v.Add(prev + n); m.v.Add(prev - n); m.v.Add(p - n); m.v.Add(p + n);
                 m.t.Add(b); m.t.Add(b + 1); m.t.Add(b + 2); m.t.Add(b); m.t.Add(b + 2); m.t.Add(b + 3);
-                if (extremosRedondos || !ultimo) Disco(m, p, r);
+                if (extremosRedondos || !ultimo) Disco(m, p, r, lados);
                 prev = p;
             }
         }
@@ -934,9 +937,8 @@ namespace PriceMap.Vectorial
             return r;
         }
 
-        static void Disco(Malla m, Vector3 c, float r)
+        static void Disco(Malla m, Vector3 c, float r, int lados)
         {
-            const int lados = 8;
             int b = m.v.Count;
             m.v.Add(c);
             for (int i = 0; i < lados; i++)
