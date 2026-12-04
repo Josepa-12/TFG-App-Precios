@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using PriceMap.Aplicacion;
 using PriceMap.Dominio;
@@ -29,6 +31,32 @@ namespace PriceMap.Tests.EditMode
             Object.DestroyImmediate(objMapa);
             Object.DestroyImmediate(objCamara);
             Geo.LatitudOrigen = latOrigen; Geo.LongitudOrigen = lonOrigen;
+        }
+
+        [Test]
+        public void ElNivelPredeterminadoDeAndroidTieneAlMenosMsaa4()
+        {
+            // Leer la configuración guardada sin cambiar el nivel activo del editor.
+            var ruta = Path.Combine(Application.dataPath, "..", "ProjectSettings", "QualitySettings.asset");
+            var contenido = File.ReadAllText(ruta);
+            var plataformas = Regex.Match(contenido,
+                @"(?ms)^  m_PerPlatformDefaultQuality:\r?\n(?<valores>.*?)(?=^  \S|\z)");
+            Assert.IsTrue(plataformas.Success, "Falta la configuración de calidad por plataforma.");
+            var android = Regex.Match(plataformas.Groups["valores"].Value,
+                @"(?m)^    Android: (?<indice>-?\d+)\r?$");
+            Assert.IsTrue(android.Success, "Android debe tener un nivel de calidad predeterminado explícito.");
+            int indice = int.Parse(android.Groups["indice"].Value);
+
+            var niveles = Regex.Match(contenido,
+                @"(?ms)^  m_QualitySettings:\r?\n(?<valores>.*?)(?=^  m_|\z)");
+            Assert.IsTrue(niveles.Success, "Falta la lista de niveles de calidad.");
+            var bloques = Regex.Split(niveles.Groups["valores"].Value, @"(?m)^  - serializedVersion:");
+            Assert.That(indice, Is.InRange(0, bloques.Length - 2),
+                "El nivel predeterminado de Android debe apuntar a un nivel existente.");
+            var msaa = Regex.Match(bloques[indice + 1], @"(?m)^    antiAliasing: (?<muestras>\d+)\r?$");
+            Assert.IsTrue(msaa.Success, "Falta antiAliasing en el nivel predeterminado de Android.");
+            Assert.That(int.Parse(msaa.Groups["muestras"].Value), Is.GreaterThanOrEqualTo(4),
+                "Android necesita MSAA ×4 o superior para suavizar la ruta y las calles.");
         }
 
         [Test]
