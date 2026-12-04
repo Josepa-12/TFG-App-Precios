@@ -1852,8 +1852,9 @@ namespace PriceMap.UI
         /// <summary>
         /// Toque en el mapa (px de pantalla, origen arriba a la izquierda) con la escala px → dp dada. Con el menú
         /// "Precios" abierto solo lo cierra y con una ventana de ubicación no hace nada; con «Cómo llegar» abierta solo
-        /// elige la ruta de la línea tocada; con la ficha abierta cambia a otro marcador o la cierra. Si no, abre la ficha del marcador visible más cercano a menos de 24 dp (tocar un punto de
-        /// interés en el mapa no abre nada: su ficha se abre desde el buscador). Devuelve true si ha abierto una ficha.
+        /// elige la ruta de la línea tocada; con la ficha abierta cambia a otro marcador o punto, o la cierra.
+        /// Abre la ficha del marcador visible a menos de 24 dp; sin marcador, prueba los puntos de interés
+        /// visibles con el mismo margen del icono. Devuelve true si ha abierto una ficha.
         /// </summary>
         public bool TocarMapa(PuntoPantalla punto, float escala)
         {
@@ -1863,9 +1864,9 @@ namespace PriceMap.UI
             if (FilaVozAbierta) { CerrarFilaVoz(); return false; } // historia 2.8: el toque solo cierra la fila
             if (MenuAbierto) { CerrarMenu(); return false; }
             if (FichaAbierta) return TocarConFicha(punto, escala);
-            if (capa == null || escala <= 0f || float.IsNaN(punto.X) || float.IsNaN(punto.Y)) return false;
-            var marcador = capa.MasCercano(new Vector2(punto.X * escala, punto.Y * escala));
-            if (marcador == null) return false;
+            if (escala <= 0f || float.IsNaN(punto.X) || float.IsNaN(punto.Y)) return false;
+            var marcador = capa?.MasCercano(new Vector2(punto.X * escala, punto.Y * escala));
+            if (marcador == null) return TocarPuntoInteres(punto, escala);
             AbrirFicha(marcador.Lugar);
             return true;
         }
@@ -1879,8 +1880,23 @@ namespace PriceMap.UI
                 AbrirFicha(marcador.Lugar);
                 return true;
             }
+            if (marcador == null && TocarPuntoInteres(punto, escala)) return true;
             CerrarFicha();
             return false;
+        }
+
+        bool TocarPuntoInteres(PuntoPantalla punto, float escala)
+        {
+            if (ficha == null || escala <= 0f || float.IsNaN(escala) || float.IsInfinity(escala)) return false;
+            var vista = capaPuntos?.MasCercano(new Vector2(punto.X * escala, punto.Y * escala));
+            if (vista == null) return false;
+            // Como con el marcador fijado, volver a tocar el mismo punto cierra su ficha.
+            if (FichaAbierta && ficha.Conocido?.Punto == vista.Punto) return false;
+            var p = vista.Punto;
+            var resultado = ResultadoBusqueda.DePunto(p, vista.Categoria, vista.SanidadPublica,
+                PuntoCercania().DistanciaMetros(p.Posicion), 0);
+            AbrirPunto(p.Posicion, resultado);
+            return true;
         }
 
         /// <summary>Abre la ficha del lugar con sus precios calculados con el "ahora" del Arranque.</summary>

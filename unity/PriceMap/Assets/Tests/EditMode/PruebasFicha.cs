@@ -408,15 +408,21 @@ namespace PriceMap.Tests.EditMode
         public void TocarOtroMarcadorCambiaDeFicha(bool desdeVelo, bool raton)
         {
             pantalla.ActualizarCapas(Escala);
-            Colocar("chemabarber", Punta + new Vector2(0f, 150f));
+            var anterior = Colocar("chemabarber", Punta + new Vector2(0f, 150f));
             var otro = Colocar("clinica-areas", Punta);
             pantalla.AbrirFicha(LugarId("chemabarber"));
+            Assert.IsTrue(anterior.Seleccionado);
+            Assert.AreEqual(42f, anterior.LadoDp);
             int centrados = mapa.centradosEn.Count;
             if (desdeVelo) TocarVelo(otro.ZonaDp.center, raton);
             else Assert.IsTrue(Tocar(otro.ZonaDp.center));
             Assert.IsTrue(pantalla.FichaAbierta);
             Assert.AreSame(otro.Lugar, pantalla.Ficha.Lugar);
             Assert.AreSame(otro, pantalla.Capa.Fijado);
+            Assert.IsTrue(otro.Seleccionado);
+            Assert.AreEqual(42f, otro.LadoDp);
+            Assert.IsFalse(anterior.Seleccionado);
+            Assert.AreEqual(32f, anterior.LadoDp);
             Assert.AreEqual(centrados + 1, mapa.centradosEn.Count, "Solo centra mediante AbrirFicha.");
             Assert.AreEqual(otro.Lugar.Posicion, mapa.centradosEn.Last().destino);
         }
@@ -462,7 +468,7 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
-        public void TocarUnPuntoDeInteresNoAbreNada()
+        public void TocarUnPuntoDeInteresAbreSuFicha()
         {
             // Un supermercado de OpenStreetMap en (60, 60) dp, lejos de todo marcador de lugar
             Colocar("clinica-areas", Punta);
@@ -475,8 +481,9 @@ namespace PriceMap.Tests.EditMode
             var vista = pantalla.CapaPuntos.Vistas.Single(v => v.Punto == poi);
             Assert.IsTrue(vista.Visible, "El punto de interés se ve justo donde se toca.");
 
-            Assert.IsFalse(Tocar(donde));
-            Assert.IsFalse(pantalla.FichaAbierta, "Tocar un punto de interés no abre nada (su ficha es de la épica 2).");
+            Assert.IsTrue(Tocar(donde));
+            Assert.IsTrue(pantalla.FichaAbierta, "Tocar un punto de interés abre su ficha (arreglo 8).");
+            Assert.AreEqual("Súper de prueba", pantalla.Ficha.Titulo.text);
         }
 
         [Test]

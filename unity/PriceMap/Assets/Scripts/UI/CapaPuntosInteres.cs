@@ -176,10 +176,12 @@ namespace PriceMap.UI
             foreach (var v in orden) v.OlvidarMedida();
         }
 
-        /// <summary>Menor rank primero; si empatan, menor id; después, nombre y posición (orden estable entre fotogramas).</summary>
+        /// <summary>Menor peso de categoría primero, luego menor rank; si empatan, menor id; después, nombre y posición (orden estable entre fotogramas).</summary>
         internal static int CompararImportancia(PuntoInteresVista a, PuntoInteresVista b)
         {
-            int c = a.Punto.Rank.CompareTo(b.Punto.Rank);
+            int c = ReglaPuntosInteres.PesoCategoria(a.Categoria).CompareTo(ReglaPuntosInteres.PesoCategoria(b.Categoria));
+            if (c != 0) return c;
+            c = a.Punto.Rank.CompareTo(b.Punto.Rank);
             if (c != 0) return c;
             c = a.Punto.Id.CompareTo(b.Punto.Id);
             if (c != 0) return c;
@@ -193,6 +195,27 @@ namespace PriceMap.UI
         public int OcultosPorRepetido { get; private set; }
         /// <summary>Puntos en pantalla ocultados en la última actualización por pisar a otro más importante.</summary>
         public int OcultosPorSolape { get; private set; }
+
+        /// <summary>
+        /// Punto visible más cercano a menos de radioDp del círculo dibujado, en dp del panel.
+        /// El nombre no amplía la zona de toque; en empate se conserva el orden de las vistas.
+        /// </summary>
+        public PuntoInteresVista MasCercano(Vector2 puntoDp, float radioDp = CapaMarcadores.RadioToqueDp)
+        {
+            if (float.IsNaN(puntoDp.x) || float.IsNaN(puntoDp.y)
+                || float.IsInfinity(puntoDp.x) || float.IsInfinity(puntoDp.y)) return null;
+            PuntoInteresVista mejor = null;
+            float distancia = radioDp;
+            foreach (var v in orden)
+            {
+                if (!v.Visible) continue;
+                float d = Mathf.Max(0f, Vector2.Distance(puntoDp, v.Posicion) - PuntoInteresVista.IconoDp / 2f);
+                if (!(d < distancia)) continue;
+                mejor = v;
+                distancia = d;
+            }
+            return mejor;
+        }
 
         /// <summary>Número de puntos que se ven ahora.</summary>
         public int Visibles

@@ -74,6 +74,38 @@ namespace PriceMap.Dominio
             return CategoriaPoi.Ninguna;
         }
 
+        /// <summary>Importancia de una categoría para decidir quién gana en un solape (menor = antes):
+        /// primero lo que se busca para ir, al final aparcamientos, pistas, parques, culto y transporte.</summary>
+        public static int PesoCategoria(CategoriaPoi categoria)
+        {
+            switch (categoria)
+            {
+                case CategoriaPoi.Tiendas: return 1;
+                case CategoriaPoi.Super: return 2;
+                case CategoriaPoi.Salud: return 3;
+                case CategoriaPoi.Farmacia: return 4;
+                case CategoriaPoi.Comer: return 5;
+                case CategoriaPoi.Rapida: return 6;
+                case CategoriaPoi.Cafe: return 7;
+                case CategoriaPoi.Bares: return 8;
+                case CategoriaPoi.Hoteles: return 9;
+                case CategoriaPoi.Cultura: return 10;
+                case CategoriaPoi.Gasolina: return 11;
+                case CategoriaPoi.Carga: return 12;
+                case CategoriaPoi.Bancos: return 13;
+                case CategoriaPoi.Belleza: return 14;
+                case CategoriaPoi.Talleres: return 15;
+                case CategoriaPoi.Educacion: return 16;
+                case CategoriaPoi.Publico: return 17;
+                case CategoriaPoi.Deporte: return 18;
+                case CategoriaPoi.Parques: return 19;
+                case CategoriaPoi.Parking: return 20;
+                case CategoriaPoi.Culto: return 21;
+                case CategoriaPoi.Transporte: return 22;
+                default: return 99;
+            }
+        }
+
         /// <summary>True si el punto se dibuja (tiene categoría).</summary>
         public static bool SeDibuja(string clase, string subclase) => Categoria(clase, subclase) != CategoriaPoi.Ninguna;
 

@@ -50,6 +50,13 @@ namespace PriceMap.Tests.EditMode
             public void Cambiar() => PuntosInteresCambiados?.Invoke();
         }
 
+        class RutasSinConexion : IRutas
+        {
+            public System.Threading.Tasks.Task<Resultado<Ruta>> Calcular(Coordenada origen, Coordenada destino, ModoViaje modo,
+                System.Threading.CancellationToken ct) =>
+                System.Threading.Tasks.Task.FromResult(Resultado<Ruta>.Fallo("sin conexión"));
+        }
+
         const float Ancho = 1080f, Alto = 1920f;
 
         static PuntoInteres Punto(string clase, string subclase, string nombre = "Punto", double lat = 36.7779, ulong id = 1) =>
@@ -524,6 +531,40 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
+        public void CadaCategoriaTienePesoYLasImportantesVanAntes()
+        {
+            var pesos = new HashSet<int>();
+            foreach (CategoriaPoi c in Enum.GetValues(typeof(CategoriaPoi)))
+            {
+                if (c == CategoriaPoi.Ninguna) continue;
+                Assert.IsTrue(pesos.Add(ReglaPuntosInteres.PesoCategoria(c)), "Peso repetido o sin definir: " + c);
+                Assert.Less(ReglaPuntosInteres.PesoCategoria(c), 99, c.ToString());
+            }
+            foreach (var alta in new[] { CategoriaPoi.Tiendas, CategoriaPoi.Super, CategoriaPoi.Salud, CategoriaPoi.Farmacia, CategoriaPoi.Comer })
+                foreach (var baja in new[] { CategoriaPoi.Parking, CategoriaPoi.Deporte, CategoriaPoi.Parques, CategoriaPoi.Culto, CategoriaPoi.Transporte })
+                    Assert.Less(ReglaPuntosInteres.PesoCategoria(alta), ReglaPuntosInteres.PesoCategoria(baja), alta + " < " + baja);
+        }
+
+        [Test]
+        public void EnUnSolapeGanaLaCategoriaImportanteAunqueTengaPeorRank()
+        {
+            var mall = new PuntoInteres(2, "Centro de Ocio", "shop", "mall", 10, new Coordenada(36.71, -6.35));
+            var parking = new PuntoInteres(1, "Aparcamiento", "parking", null, 1, new Coordenada(36.70, -6.35));
+            var (capa, mapa) = Capa(parking, mall);
+            mapa.proyecciones[parking.Posicion] = new PuntoPantalla(505f, 905f, 300f);
+            mapa.proyecciones[mall.Posicion] = new PuntoPantalla(500f, 900f, 300f);
+            capa.Actualizar(1f, Ancho, Alto);
+            Assert.AreEqual(CategoriaPoi.Tiendas, capa.Vistas.Single(v => v.Punto == mall).Categoria);
+            Assert.AreEqual(CategoriaPoi.Parking, capa.Vistas.Single(v => v.Punto == parking).Categoria);
+            Assert.IsTrue(capa.Vistas.Single(v => v.Punto == mall).Visible);
+            Assert.IsFalse(capa.Vistas.Single(v => v.Punto == parking).Visible);
+            // Estable entre fotogramas
+            capa.Actualizar(1f, Ancho, Alto);
+            Assert.IsTrue(capa.Vistas.Single(v => v.Punto == mall).Visible);
+            Assert.IsFalse(capa.Vistas.Single(v => v.Punto == parking).Visible);
+        }
+
+        [Test]
         public void SinSolapeSeVenLosDos()
         {
             var a = PuntoEn("Uno", new Coordenada(36.70, -6.35), rank: 3, id: 1);
@@ -689,6 +730,135 @@ namespace PriceMap.Tests.EditMode
             public Resultado<IReadOnlyList<Lugar>> Cargar() => Resultado<IReadOnlyList<Lugar>>.Exito(new[] { lugar });
         }
 
+        // ───────────────────────── Arreglo 8: tocar puntos de interés ─────────────────────────
+
+        static bool TocarPunto(PantallaMapa pantalla, Vector2 dp, float escala = 1f) =>
+            pantalla.TocarMapa(new PuntoPantalla(dp.x / escala, dp.y / escala, 1f), escala);
+
+        [TestCase("shop", "supermarket", "Supermercado", CategoriaPoi.Super, false)]
+        [TestCase("hospital", null, "Centro de Salud", CategoriaPoi.Salud, true)]
+        [TestCase("doctors", "veterinary", "Hospital Veterinario", CategoriaPoi.Salud, false)]
+        public void TocarPuntoVisibleAbreFichaConDatosEIr(string clase, string subclase, string nombre,
+            CategoriaPoi categoria, bool publica)
+        {
+            var mapa = new MapaFalso();
+            var lugar = LugarAbajo(mapa);
+            var punto = En(mapa, Punto(clase, subclase, nombre, 36.70), 200f, 300f);
+            var pantalla = PantallaConPuntos(mapa, lugar);
+            FotogramaPantalla(pantalla);
+
+            Assert.IsTrue(TocarPunto(pantalla, new Vector2(200f, 300f), 0.5f));
+            Assert.IsTrue(pantalla.FichaAbierta);
+            Assert.AreEqual(nombre, pantalla.Ficha.Titulo.text);
+            Assert.AreEqual(punto.Posicion, pantalla.PuntoAbierto);
+            var resultado = pantalla.Ficha.Conocido;
+            Assert.AreSame(punto, resultado.Punto);
+            Assert.AreEqual(categoria, resultado.Categoria);
+            Assert.AreEqual(publica, resultado.SanidadPublica);
+            Assert.AreEqual(pantalla.PuntoCercania().DistanciaMetros(punto.Posicion), resultado.Metros, 0.01);
+            Assert.IsTrue(pantalla.Ficha.AccionesVisibles);
+            Assert.AreEqual("Ir", pantalla.Ficha.Acciones.TextoIr.text);
+            Assert.IsNotNull(pantalla.Ficha.Acciones.Coche);
+            Assert.IsNotNull(pantalla.Ficha.Acciones.APie);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ConFichaDeLugarOPuntoTocarOtroPuntoCambia(bool desdePunto)
+        {
+            var mapa = new MapaFalso();
+            var lugar = LugarAbajo(mapa);
+            En(mapa, Punto("shop", "mall", "Centro comercial", 36.70), 200f, 300f);
+            var otro = En(mapa, Punto("grocery", "supermarket", "Supermercado", 36.71, 2), 500f, 300f);
+            var pantalla = PantallaConPuntos(mapa, lugar);
+            FotogramaPantalla(pantalla);
+            if (desdePunto) Assert.IsTrue(TocarPunto(pantalla, new Vector2(200f, 300f)));
+            else pantalla.AbrirFicha(lugar);
+
+            Assert.IsTrue(TocarPunto(pantalla, new Vector2(500f, 300f)));
+            Assert.AreSame(otro, pantalla.Ficha.Conocido.Punto);
+            Assert.AreEqual(otro.Nombre, pantalla.Ficha.Titulo.text);
+            Assert.IsNull(pantalla.Capa.Fijado);
+            Assert.IsFalse(TocarPunto(pantalla, new Vector2(500f, 300f)));
+            Assert.IsFalse(pantalla.FichaAbierta, "Volver a tocar el mismo punto cierra su ficha.");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MarcadorTienePrioridadAunqueElPuntoEsteMasCerca(bool fichaAbierta)
+        {
+            var mapa = new MapaFalso();
+            var lugar = LugarAbajo(mapa);
+            var punto = En(mapa, Punto("shop", "mall", "Centro", 36.70), 500f, 1500f);
+            var pantalla = PantallaConPuntos(mapa, lugar);
+            // Aislamos la prioridad de toque: las dos vistas visibles, sin aplicar la supresión por solape.
+            pantalla.Capa.Actualizar(1f, Ancho, Alto);
+            pantalla.CapaPuntos.Actualizar(1f, Ancho, Alto);
+            Assert.IsTrue(pantalla.CapaPuntos.Vistas.Single().Visible);
+            if (fichaAbierta) pantalla.AbrirPunto(punto.Posicion);
+            Assert.IsTrue(TocarPunto(pantalla, new Vector2(500f, 1500f)));
+            Assert.AreSame(lugar, pantalla.Ficha.Lugar);
+        }
+
+        [Test]
+        public void TocarLejosDeTodoNoAbreFicha()
+        {
+            var mapa = new MapaFalso();
+            var lugar = LugarAbajo(mapa);
+            En(mapa, Punto("shop", "mall"), 200f, 300f);
+            var pantalla = PantallaConPuntos(mapa, lugar);
+            FotogramaPantalla(pantalla);
+            Assert.IsFalse(TocarPunto(pantalla, new Vector2(800f, 800f)));
+            Assert.IsFalse(pantalla.FichaAbierta);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PuntoOcultoPorCategoriaOSolapeNoResponde(bool porCategoria)
+        {
+            var mapa = new MapaFalso();
+            var lugar = LugarAbajo(mapa);
+            // Latitud distinta de la del lugar: las proyecciones se indexan por coordenada y, con la misma, el punto
+            // reemplazaría la del marcador del lugar y lo taparía
+            En(mapa, Punto("shop", "mall", lat: 36.70), 200f, 300f);
+            var pantalla = PantallaConPuntos(mapa, lugar);
+            FotogramaPantalla(pantalla);
+            Assert.IsTrue(pantalla.CapaPuntos.Vistas.Single().Visible);
+            if (porCategoria) pantalla.CapaPuntos.Categoria = CategoriaPoi.Super;
+            pantalla.CapaPuntos.Actualizar(1f, Ancho, Alto, ocupadas: porCategoria ? null
+                : new[] { new Rect(190f, 290f, 40f, 40f) });
+            Assert.IsFalse(pantalla.CapaPuntos.Vistas.Single().Visible);
+            Assert.IsFalse(TocarPunto(pantalla, new Vector2(200f, 300f)));
+            Assert.IsFalse(pantalla.FichaAbierta);
+        }
+
+        [Test]
+        public void MasCercanoMideElMargenEstrictoDelIconoEnDp()
+        {
+            var (capa, mapa) = Capa(Punto("shop", "mall"));
+            mapa.porDefecto = new PuntoPantalla(200f, 300f, 100f);
+            capa.Actualizar(0.5f, Ancho, Alto);
+            var vista = capa.Vistas.Single();
+            float borde = vista.Posicion.x + PuntoInteresVista.IconoDp / 2f;
+            Assert.AreSame(vista, capa.MasCercano(new Vector2(borde + 23.9f, vista.Posicion.y)));
+            Assert.IsNull(capa.MasCercano(new Vector2(borde + 24f, vista.Posicion.y)));
+            Assert.IsNull(capa.MasCercano(new Vector2(float.NaN, vista.Posicion.y)));
+            Assert.IsNull(capa.MasCercano(vista.Posicion, 0f));
+        }
+
+        [Test]
+        public void EntreDosPuntosVisiblesSeEligeElMasCercano()
+        {
+            var a = Punto("shop", "mall", "", 36.70, 1);
+            var b = Punto("shop", "mall", "", 36.71, 2);
+            var (capa, mapa) = Capa(a, b);
+            mapa.proyecciones[a.Posicion] = new PuntoPantalla(200f, 300f, 100f);
+            mapa.proyecciones[b.Posicion] = new PuntoPantalla(250f, 300f, 100f);
+            capa.Actualizar(1f, Ancho, Alto);
+            Assert.AreEqual(2, capa.Visibles);
+            Assert.AreSame(b, capa.MasCercano(new Vector2(230f, 300f)).Punto);
+        }
+
         // ───────────────────────── Parte 3: TalkBack (matriz) ─────────────────────────
 
         /// <summary>Textos es-ES del generador (en EditMode Localization no carga la locale).</summary>
@@ -722,7 +892,9 @@ namespace PriceMap.Tests.EditMode
             lugares.Cargar();
             var prefs = new PreferenciasEnMemoria();
             var filtro = new ServicioFiltro(prefs);
-            pantalla.Inicializar(mapa, new ServicioTema(prefs, new SistemaClaro()), lugares, DateTime.UtcNow, arbol, filtro);
+            // Con servicio de rutas la ficha de un punto enseña su fila «Ir» (sin él no se ve nada)
+            pantalla.Inicializar(mapa, new ServicioTema(prefs, new SistemaClaro()), lugares, DateTime.UtcNow, arbol, filtro,
+                rutas: new ServicioRutas(new RutasSinConexion(), null, (_, __) => System.Threading.Tasks.Task.CompletedTask));
             filtro.Iniciar();
             filtro.Elegir(FiltroPrecios.Todos);
             return pantalla;
