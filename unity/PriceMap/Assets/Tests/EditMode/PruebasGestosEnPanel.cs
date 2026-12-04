@@ -91,6 +91,29 @@ namespace PriceMap.Tests.EditMode
 
         float YDe(float fraccion) => hoja.TopPlegada - fraccion * (hoja.TopPlegada - hoja.TopAbierta);
 
+        [Test]
+        public void PointerDownDuranteLaAnimacionLaCogeDondeSeVe()
+        {
+            hoja.RemoveFromClassList(HojaBuscador.ClaseSinTransicion);
+            Tocar(Campo);
+            Assert.AreEqual(1f, hoja.Fraccion);
+            hoja.AvanzarAnimacion(100);
+            Disponer();
+            float visual = hoja.FraccionVisual, top = hoja.style.top.value.value;
+            Assert.That(visual, Is.GreaterThan(0f).And.LessThan(1f));
+            var agarre = Tirador;
+            Dedo(EventType.MouseDown, agarre);
+            Assert.IsTrue(hoja.Fisica.Pulsado, "El PointerDown real llegó a la hoja.");
+            Assert.IsFalse(hoja.ClassListContains(HojaBuscador.ClaseAnimando));
+            Assert.AreEqual(visual, hoja.Fraccion, 0.001f);
+            hoja.AvanzarAnimacion(380);
+            Assert.AreEqual(top, hoja.style.top.value.value, 0.01f, "El reloj anterior ya no mueve la hoja.");
+            Dedo(EventType.MouseDrag, agarre + new Vector2(0f, 20f));
+            Assert.AreEqual(top + 20f, hoja.style.top.value.value, 0.01f, "Sigue al dedo desde el punto interrumpido.");
+            Dedo(EventType.MouseUp, agarre + new Vector2(0f, 20f));
+            hoja.TerminarAnimacion();
+        }
+
         Vector2 Campo => hoja.CajaCampo.worldBound.center;
         Vector2 Tirador => new Vector2(hoja.worldBound.center.x, hoja.worldBound.yMin + 10f);
 

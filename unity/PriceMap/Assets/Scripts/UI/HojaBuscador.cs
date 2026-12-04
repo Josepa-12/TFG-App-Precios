@@ -45,6 +45,7 @@ namespace PriceMap.UI
 
         public const string ClaseAbierta = "buscador--abierta";
         public const string ClaseArrastrando = "buscador--arrastrando";
+        public const string ClaseAnimando = "buscador--animando";
         /// <summary>"Quitar animaciones" del sistema (UX-DR19): la hoja cambia de altura sin transición.</summary>
         public const string ClaseSinTransicion = "buscador--sin-transicion";
 
@@ -57,6 +58,12 @@ namespace PriceMap.UI
         float altoPanel = float.NaN;     // alto del hueco (dp); NaN hasta la primera disposición
         float seguraArriba, seguraAbajo; // zonas seguras (dp) que pone PantallaMapa
         int puntero = -1;                // dedo del gesto en curso
+        IVisualElementScheduledItem relojAnimacion;
+        bool animando;
+        float fraccionVisual, origenAnimacion, destinoAnimacion;
+        double inicioAnimacionMs;
+        float duracionAnimacionMs;
+        internal float FraccionVisual => animando ? fraccionVisual : fisica.Fraccion;
 
         /// <summary>
         /// El usuario empieza a desplegar el buscador (toque o arrastre): PantallaMapa cierra la ficha y el menú
@@ -165,7 +172,11 @@ namespace PriceMap.UI
         public bool SinTransicion
         {
             get => ClassListContains(ClaseSinTransicion);
-            set => EnableInClassList(ClaseSinTransicion, value);
+            set
+            {
+                EnableInClassList(ClaseSinTransicion, value);
+                if (value) TerminarAnimacion();
+            }
         }
 
         /// <summary>Física de la hoja (fracción abierta y gesto en curso).</summary>
@@ -358,6 +369,7 @@ namespace PriceMap.UI
             // (56 dp) antes de los 6 dp del arrastre y aun así la hoja lo sigue y se entera de que se suelta
             gesto = new EscuchaGesto(AlMover, AlSoltar, AlCancelar);
             RegisterCallback<PointerDownEvent>(AlBajar, TrickleDown.TrickleDown);
+            RegisterCallback<DetachFromPanelEvent>(_ => TerminarAnimacion());
             // Con la fuente grande la línea crece: la cápsula plegada la sigue
             Linea.RegisterCallback<GeometryChangedEvent>(_ => MedirLinea());
 
@@ -428,14 +440,14 @@ namespace PriceMap.UI
         /// <summary>Pone la forma de la fracción actual: posición, márgenes, esquinas, relleno y clases.</summary>
         void Aplicar()
         {
-            float k = fisica.Fraccion, s = Mezcla(k);
+            float k = FraccionVisual, s = Mezcla(k);
             float capsula = AltoCapsula;
             style.left = MargenLado * (1f - s);
             style.right = MargenLado * (1f - s);
             style.bottom = (MargenAbajo + seguraAbajo) * (1f - s);
             if (Medida)
             {
-                style.top = Top;
+                style.top = TopPlegada - k * fisica.AltoUtil;
                 style.height = StyleKeyword.Null;
             }
             else
@@ -460,18 +472,84 @@ namespace PriceMap.UI
 
         // ───────────────────────── Abrir y plegar ─────────────────────────
 
+        /// <summary>Salida cúbica, sin sobrepasar la parada.</summary>
+        internal static float Curva(float t)
+        {
+            float resto = 1f - Mathf.Clamp01(t);
+            return 1f - resto * resto * resto;
+        }
+
+        /// <summary>Recorrido en fracción de hoja: entre 220 y 380 ms.</summary>
+        internal static float DuracionMs(float distancia) => 220f + 160f * Mathf.Clamp01(Mathf.Abs(distancia));
+
+        void AnimarHastaParada()
+        {
+            if (SinTransicion || Mathf.Approximately(fraccionVisual, fisica.Fraccion))
+            {
+                TerminarAnimacion();
+                return;
+            }
+            origenAnimacion = fraccionVisual;
+            destinoAnimacion = fisica.Fraccion;
+            duracionAnimacionMs = DuracionMs(destinoAnimacion - origenAnimacion);
+            inicioAnimacionMs = Time.realtimeSinceStartupAsDouble * 1000.0;
+            animando = true;
+            AddToClassList(ClaseAnimando);
+            Aplicar();
+            if (relojAnimacion == null) relojAnimacion = schedule.Execute(TickAnimacion).Every(16);
+            else relojAnimacion.Resume();
+        }
+
+        void TickAnimacion() => AvanzarAnimacion(Time.realtimeSinceStartupAsDouble * 1000.0 - inicioAnimacionMs);
+
+        /// <summary>Mismo paso del reloj, con tiempo transcurrido explícito para pruebas sin esperas.</summary>
+        internal void AvanzarAnimacion(double transcurridoMs)
+        {
+            if (!animando) return;
+            if (SinTransicion || transcurridoMs >= duracionAnimacionMs)
+            {
+                TerminarAnimacion();
+                return;
+            }
+            fraccionVisual = Mathf.Lerp(origenAnimacion, destinoAnimacion, Curva((float)(transcurridoMs / duracionAnimacionMs)));
+            Aplicar();
+        }
+
+        void DetenerAnimacion()
+        {
+            relojAnimacion?.Pause();
+            animando = false;
+            RemoveFromClassList(ClaseAnimando);
+        }
+
+        /// <summary>Dibuja la parada lógica y detiene el reloj; no repite eventos ni pide foco.</summary>
+        internal void TerminarAnimacion()
+        {
+            fraccionVisual = fisica.Fraccion;
+            Aplicar();
+            DetenerAnimacion();
+        }
+
+        void InterrumpirAnimacion()
+        {
+            if (!animando) return;
+            // Conserva exactamente lo último dibujado, sin avanzar el reloj al tocar.
+            fisica.Poner(fraccionVisual);
+            DetenerAnimacion();
+        }
+
         /// <summary>Abre la hoja del todo (sin gesto).</summary>
         public void Abrir()
         {
             fisica.Poner(1f);
-            Aplicar();
+            TerminarAnimacion();
         }
 
         /// <summary>Deja la hoja en esa fracción (sin gesto; la captura la deja a media altura).</summary>
         public void Poner(float fraccion)
         {
             fisica.Poner(fraccion);
-            Aplicar();
+            TerminarAnimacion();
         }
 
         /// <summary>
@@ -484,7 +562,7 @@ namespace PriceMap.UI
             fisica.Cancelar();
             fisica.Poner(0f);
             QuitarFoco();
-            Aplicar();
+            TerminarAnimacion();
         }
 
         // ───────────────────────── Búsqueda (historia 2.3) ─────────────────────────
@@ -681,7 +759,7 @@ namespace PriceMap.UI
             {
                 SoltarPuntero();
                 fisica.Cancelar(); // un gesto a medias no deja la hoja sin responder
-                Aplicar();
+                TerminarAnimacion();
             }
             style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         }
@@ -750,8 +828,11 @@ namespace PriceMap.UI
         // ───────────────────────── Gestos ─────────────────────────
 
         /// <summary>Baja el dedo en ese punto (dp del panel); <paramref name="enLista"/> si fue en la lista de la hoja.</summary>
-        public void Bajar(Vector2 punto, double ms, bool enLista = false) =>
+        public void Bajar(Vector2 punto, double ms, bool enLista = false)
+        {
+            InterrumpirAnimacion();
             fisica.Bajar(punto, ms, enLista, Panel.scrollOffset.y);
+        }
 
         /// <summary>Mueve el dedo; al pasar a arrastre quita el foco del campo y avisa de que se despliega.</summary>
         public void Mover(Vector2 punto, double ms)
@@ -772,7 +853,9 @@ namespace PriceMap.UI
         /// </summary>
         public FisicaHoja.Suelta Soltar(double ms)
         {
+            fraccionVisual = FraccionVisual;
             var r = fisica.Soltar(ms);
+            if (r.EsToque || r.FueArrastre) AnimarHastaParada();
             if (r.EsToque)
             {
                 Desplegando?.Invoke();
@@ -791,7 +874,9 @@ namespace PriceMap.UI
             if (raton && e.button != 0) return;
             var objetivo = e.target as VisualElement;
             // El avatar y la X (que se ve también en la cápsula plegada) no despliegan ni arrastran
+            // (y no frenan la animación: sin gesto que la termine, la hoja se quedaría a medias)
             if (Dentro(objetivo, Avatar) || Dentro(objetivo, Borrar)) return;
+            InterrumpirAnimacion();
             // Un gesto anterior que no llegó a soltarse (otro dedo o el mismo) no bloquea la hoja: empieza uno nuevo
             if (fisica.Pulsado) { SoltarPuntero(); fisica.Cancelar(); Aplicar(); }
             puntero = e.pointerId;

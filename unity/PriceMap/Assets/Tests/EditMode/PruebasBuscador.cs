@@ -476,6 +476,73 @@ namespace PriceMap.Tests.EditMode
             Assert.IsTrue(hoja.Panel.contentContainer.Contains(hoja.Cerca));
         }
 
+        [TestCase(1f)]
+        [TestCase(2f)]
+        public void EnPanelMovilLosChipsOcupanUnaSolaLinea(float escalaFuente)
+        {
+            var textura = new RenderTexture(1080, 2400, 0);
+            var ajustes = UnityEngine.Object.Instantiate(
+                AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/PanelSettings.asset"));
+            var movil = new GameObject("Buscador en móvil de 360 dp");
+            VisualElement raiz = null;
+            try
+            {
+                ajustes.targetTexture = textura;
+                ajustes.scaleMode = PanelScaleMode.ConstantPixelSize;
+                ajustes.scale = 3f;
+                movil.SetActive(false);
+                var documento = movil.AddComponent<UIDocument>();
+                documento.panelSettings = ajustes;
+                documento.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/PantallaMapa.uxml");
+                movil.SetActive(true);
+                raiz = documento.rootVisualElement;
+                void Disponer() => raiz.panel.GetType().GetMethod("ValidateLayout",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.NonPublic).Invoke(raiz.panel, null);
+
+                Disponer();
+                var hueco = raiz.Q("hueco-buscador");
+                var buscador = new HojaBuscador(T);
+                buscador.AddToClassList("buscador--sin-transicion");
+                hueco.Add(buscador);
+                buscador.Medir(hueco.layout.height);
+                buscador.Poner(1f);
+                Disponer();
+                EscalaFuente.Aplicar(raiz, escalaFuente);
+                Disponer();
+                Disponer(); // el ScrollView actualiza el ancho disponible tras disponer el contenido
+
+                Assert.That(raiz.layout.width, Is.EqualTo(360f).Within(0.5f));
+                var textos = buscador.Query<Label>("buscador-chip-texto").ToList();
+                Assert.That(textos.Count, Is.EqualTo(8));
+                float altoChip = textos[0].parent.layout.height;
+                foreach (var texto in textos)
+                {
+                    float altoLinea = texto.MeasureTextSize(texto.text, 0f, VisualElement.MeasureMode.Undefined,
+                        0f, VisualElement.MeasureMode.Undefined).y;
+                    Assert.That(altoLinea, Is.GreaterThan(0f), texto.text);
+                    Assert.That(texto.contentRect.height, Is.GreaterThan(0f), texto.text);
+                    Assert.That(texto.contentRect.height, Is.LessThan(2f * altoLinea),
+                        $"{texto.text}: no debe ocupar dos líneas al {escalaFuente * 100f} %.");
+                    var chip = texto.parent;
+                    Assert.That(chip.layout.height, Is.EqualTo(altoChip).Within(0.5f), texto.text);
+                    Assert.That(chip.worldBound.xMin, Is.GreaterThanOrEqualTo(buscador.FilaChips.worldBound.xMin - 0.5f), texto.text);
+                    Assert.That(chip.worldBound.xMax, Is.LessThanOrEqualTo(buscador.FilaChips.worldBound.xMax + 0.5f), texto.text);
+                    if (escalaFuente == 1f)
+                        Assert.IsFalse(texto.isElided, $"{texto.text}: a tamaño normal debe verse completo.");
+                }
+            }
+            finally
+            {
+                if (raiz != null) EscalaFuente.Olvidar(raiz);
+                UnityEngine.Object.DestroyImmediate(movil);
+                UnityEngine.Object.DestroyImmediate(ajustes);
+                textura.Release();
+                UnityEngine.Object.DestroyImmediate(textura);
+                TecladoAndroid.PasarToques(false);
+            }
+        }
+
         [Test]
         public void LosGlifosDelBuscadorSonVectoriales()
         {
@@ -520,6 +587,7 @@ namespace PriceMap.Tests.EditMode
             hoja.Soltar(5200.0);
             Assert.AreEqual(0.5f, hoja.Fraccion, 0.001f);
             Assert.AreEqual(hoja.TopPlegada - recorrido * 0.5f, hoja.Top, 0.01f);
+            hoja.TerminarAnimacion();
             Assert.AreEqual(hoja.Top, hoja.style.top.value.value, 0.01f, "La hoja se pone en su sitio.");
         }
 
@@ -580,6 +648,7 @@ namespace PriceMap.Tests.EditMode
                 hoja.Bajar(new Vector2(150f, y0), 0.0);
                 hoja.Mover(new Vector2(150f, y0 + dy), 20.0); // 1,5 dp/ms
                 hoja.Soltar(25.0);
+                hoja.TerminarAnimacion(); // el siguiente lanzamiento empieza desde la parada ya visible
             }
             Lanzar(-30f);
             Assert.AreEqual(0.5f, hoja.Fraccion, 0.0001f, "De cerrada, a la mitad.");
@@ -946,6 +1015,139 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
+        public void CurvaDeSueltaEsMonotonaYLaDuracionDependeDelRecorrido()
+        {
+            Assert.AreEqual(0f, HojaBuscador.Curva(0f));
+            Assert.AreEqual(1f, HojaBuscador.Curva(1f));
+            float anterior = 0f, duracionAnterior = 0f;
+            for (int i = 0; i <= 100; i++)
+            {
+                float t = i / 100f, valor = HojaBuscador.Curva(t);
+                Assert.That(valor, Is.InRange(anterior, 1f));
+                float duracion = HojaBuscador.DuracionMs(t);
+                Assert.That(duracion, Is.InRange(220f, 380f));
+                Assert.GreaterOrEqual(duracion, duracionAnterior);
+                anterior = valor;
+                duracionAnterior = duracion;
+            }
+            Assert.AreEqual(0f, HojaBuscador.Curva(-1f));
+            Assert.AreEqual(1f, HojaBuscador.Curva(2f));
+            Assert.AreEqual(380f, HojaBuscador.DuracionMs(-2f));
+        }
+
+        [TestCase(0.8f, 1f)]
+        [TestCase(0.4f, 0.5f)]
+        [TestCase(0.2f, 0f)]
+        public void AlSoltarLaLogicaLlegaYaPeroElDibujoViaja(float origen, float destino)
+        {
+            ArrastrarHojaHasta(origen);
+            Assert.AreEqual(destino, hoja.Fraccion);
+            Assert.AreEqual(hoja.TopPlegada - destino * hoja.Fisica.AltoUtil, hoja.Top, 0.01f);
+            Assert.AreEqual(origen, hoja.FraccionVisual, 0.001f, "Sale de donde estaba el dedo.");
+            Assert.IsTrue(hoja.ClassListContains(HojaBuscador.ClaseAnimando));
+            float duracion = HojaBuscador.DuracionMs(destino - origen);
+            hoja.AvanzarAnimacion(duracion / 2);
+            Assert.That(hoja.FraccionVisual, Is.GreaterThan(Mathf.Min(origen, destino)).And.LessThan(Mathf.Max(origen, destino)));
+            Assert.AreEqual(hoja.TopPlegada - hoja.FraccionVisual * hoja.Fisica.AltoUtil, hoja.style.top.value.value, 0.01f);
+            Assert.AreEqual(destino, hoja.Fraccion, "El tick no modifica la lógica.");
+            hoja.AvanzarAnimacion(duracion);
+            Assert.AreEqual(hoja.Top, hoja.style.top.value.value, 0.01f);
+            Assert.IsFalse(hoja.ClassListContains(HojaBuscador.ClaseAnimando));
+        }
+
+        [Test]
+        public void ToqueYLanzamientoRapidoTambienAniman()
+        {
+            int avisos = 0;
+            hoja.Desplegando += () => avisos++;
+            TocarCapsula();
+            Assert.IsTrue(hoja.AbiertaDelTodo);
+            Assert.IsTrue(hoja.TecladoPedido);
+            Assert.AreEqual(1, avisos);
+            Assert.AreEqual(0f, hoja.FraccionVisual);
+            hoja.AvanzarAnimacion(190);
+            Assert.That(hoja.FraccionVisual, Is.GreaterThan(0f).And.LessThan(1f));
+            hoja.AvanzarAnimacion(380);
+            Assert.AreEqual(1, avisos, "Terminar no repite Desplegando.");
+            hoja.Plegar();
+            var p = new Vector2(150f, hoja.TopPlegada + 20f);
+            hoja.Bajar(p, 0);
+            hoja.Mover(p + new Vector2(0f, -0.6f * hoja.Fisica.AltoUtil), 20);
+            Assert.AreEqual(DestinoHoja.Abierta, hoja.Soltar(25).Destino);
+            Assert.AreEqual(0.6f, hoja.FraccionVisual, 0.001f);
+            Assert.IsFalse(hoja.TecladoPedido);
+            hoja.AvanzarAnimacion(380);
+            Assert.AreEqual(hoja.TopAbierta, hoja.style.top.value.value, 0.01f);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SinAnimacionesSaltaDirectoPorClaseOPorSistema(bool porSistema)
+        {
+            if (porSistema)
+            {
+                sistema.AnimacionesQuitadas = true;
+                pantalla.LeerAccesibilidadSistema();
+            }
+            else hoja.AddToClassList(HojaBuscador.ClaseSinTransicion);
+            ArrastrarHojaHasta(0.8f);
+            Assert.AreEqual(hoja.Top, hoja.style.top.value.value, 0.01f);
+            Assert.IsFalse(hoja.ClassListContains(HojaBuscador.ClaseAnimando));
+            hoja.Plegar();
+            TocarCapsula();
+            Assert.AreEqual(1f, hoja.FraccionVisual);
+        }
+
+        [Test]
+        public void QuitarAnimacionesDuranteElViajeTerminaEnLaParada()
+        {
+            TocarCapsula();
+            hoja.AvanzarAnimacion(100);
+            sistema.AnimacionesQuitadas = true;
+            pantalla.LeerAccesibilidadSistema();
+            Assert.AreEqual(hoja.Top, hoja.style.top.value.value, 0.01f);
+            Assert.IsFalse(hoja.ClassListContains(HojaBuscador.ClaseAnimando));
+        }
+
+        [Test]
+        public void BajarDuranteLaAnimacionDetieneElRelojYSigueDesdeLaPosicionVisual()
+        {
+            ArrastrarHojaHasta(0.8f);
+            hoja.AvanzarAnimacion(100);
+            float visual = hoja.FraccionVisual, top = hoja.style.top.value.value;
+            var p = new Vector2(150f, top + 10f);
+            hoja.Bajar(p, 6000);
+            Assert.AreEqual(visual, hoja.Fraccion);
+            Assert.IsFalse(hoja.ClassListContains(HojaBuscador.ClaseAnimando));
+            hoja.AvanzarAnimacion(380);
+            Assert.AreEqual(top, hoja.style.top.value.value);
+            hoja.Mover(p + new Vector2(0f, 20f), 6020);
+            Assert.AreEqual(top + 20f, hoja.style.top.value.value, 0.01f);
+        }
+
+        [TestCase("abrir", 1f)]
+        [TestCase("poner", 0.5f)]
+        [TestCase("plegar", 0f)]
+        [TestCase("ocultar", 1f)]
+        public void OperacionesDirectasDetienenLaAnimacion(string operacion, float destino)
+        {
+            TocarCapsula();
+            hoja.AvanzarAnimacion(100);
+            switch (operacion)
+            {
+                case "abrir": hoja.Abrir(); break;
+                case "poner": hoja.Poner(0.5f); break;
+                case "plegar": hoja.Plegar(); break;
+                case "ocultar": hoja.Mostrar(false); break;
+            }
+            Assert.AreEqual(destino, hoja.FraccionVisual);
+            Assert.AreEqual(hoja.Top, hoja.style.top.value.value, 0.01f);
+            hoja.AvanzarAnimacion(380);
+            Assert.AreEqual(destino, hoja.FraccionVisual);
+            Assert.IsFalse(hoja.ClassListContains(HojaBuscador.ClaseAnimando));
+        }
+
+        [Test]
         public void ConAnimacionesNormalesLaHojaTieneTransicion()
         {
             Assert.IsFalse(hoja.SinTransicion);
@@ -954,6 +1156,8 @@ namespace PriceMap.Tests.EditMode
             var buscador = System.Text.RegularExpressions.Regex.Match(uss, @"\n\.buscador\s*\{(?<c>[^}]*)\}").Groups["c"].Value;
             StringAssert.Contains("transition-duration: 0.32s", buscador);
             Assert.AreEqual(0.32f, HojaBuscador.Transicion);
+            var animando = System.Text.RegularExpressions.Regex.Match(uss, @"\.buscador--animando\s*\{(?<c>[^}]*)\}").Groups["c"].Value;
+            StringAssert.Contains("transition-duration: 0s", animando);
         }
 
         [Test]
