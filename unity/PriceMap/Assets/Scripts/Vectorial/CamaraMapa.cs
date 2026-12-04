@@ -380,7 +380,7 @@ namespace PriceMap.Vectorial
             else if (gesto == TipoGesto.ZoomGiro)
             {
                 if (distDedosAnterior > 1f) distancia *= distDedosAnterior / Mathf.Max(1f, dist);
-                giro -= Mathf.DeltaAngle(anguloDedosAnterior, ang);
+                giro += GestoDosDedos.CambioDeGiro(anguloDedosAnterior, ang);
             }
             distDedosAnterior = dist; anguloDedosAnterior = ang;
         }

@@ -15,6 +15,13 @@ namespace PriceMap.Vectorial
         public const float MinimoVertical = 2f;
 
         /// <summary>
+        /// Cambio de rumbo por el lado corto. Los ángulos de Input crecen contra las agujas;
+        /// aumentar el rumbo también hace girar el mapa contra las agujas en pantalla.
+        /// </summary>
+        public static float CambioDeGiro(float anguloAntes, float anguloAhora) =>
+            Mathf.DeltaAngle(anguloAntes, anguloAhora);
+
+        /// <summary>
         /// Clasifica el gesto. <paramref name="dy"/> es el desplazamiento vertical medio (positivo = hacia arriba),
         /// solo válido si el resultado es <see cref="TipoGesto.Inclinar"/>.
         /// </summary>

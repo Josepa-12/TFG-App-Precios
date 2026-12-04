@@ -39,6 +39,52 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(TipoGesto.ZoomGiro, g);
         }
 
+        [TestCase(0f, 10f, 10f)]
+        [TestCase(0f, -10f, -10f)]
+        [TestCase(179f, -179f, 2f)]
+        [TestCase(-179f, 179f, -2f)]
+        public void CambioDeGiroSigueLosDedosPorElLadoCorto(float antes, float ahora, float esperado)
+        {
+            Assert.AreEqual(esperado, GestoDosDedos.CambioDeGiro(antes, ahora), 1e-4f);
+        }
+
+        [TestCase(10f)]
+        [TestCase(-10f)]
+        public void GiroPositivoSubeElEsteEnPantallaYNegativoLoBaja(float giro)
+        {
+            var objeto = new GameObject("Cámara de prueba del giro", typeof(Camera));
+            try
+            {
+                var camara = objeto.AddComponent<CamaraMapa>();
+                var cam = objeto.GetComponent<Camera>();
+                cam.orthographic = false;
+                cam.fieldOfView = 60f;
+                cam.aspect = 1f;
+                camara.distancia = 900f;
+                camara.inclinacion = 50f;
+                camara.giro = 0f;
+                // CentrarEn aplica la transformación real sin ejecutar Update ni leer Input.
+                camara.CentrarEn(Geo.LatitudOrigen, Geo.LongitudOrigen);
+                var este = camara.pivote + Vector3.right * 100f;
+                // Viewport tiene Y hacia arriba, como pantalla, y no depende de su resolución.
+                var antes = cam.WorldToViewportPoint(este);
+                Assert.Greater(antes.z, 0f);
+                Assert.Greater(antes.x, 0.5f, "El este empieza a la derecha del centro.");
+                Assert.AreEqual(0.5f, antes.y, 1e-4f);
+
+                camara.giro = giro;
+                camara.CentrarEn(Geo.LatitudOrigen, Geo.LongitudOrigen);
+                var despues = cam.WorldToViewportPoint(este);
+                Assert.Greater(despues.z, 0f);
+                Assert.Greater(despues.x, 0.5f);
+                if (giro > 0f)
+                    Assert.Greater(despues.y, antes.y + 1e-3f, "Subir giro mueve el este hacia arriba: antihorario.");
+                else
+                    Assert.Less(despues.y, antes.y - 1e-3f, "Bajar giro mueve el este hacia abajo: horario.");
+            }
+            finally { Object.DestroyImmediate(objeto); }
+        }
+
         [Test]
         public void DedosEnVerticalPeroEnSentidosOpuestosNoInclinan()
         {
