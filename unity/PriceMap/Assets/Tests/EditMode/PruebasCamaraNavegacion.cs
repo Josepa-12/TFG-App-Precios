@@ -887,6 +887,18 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
+        public void Pantalla_CocheAMasDeQuinceMetrosDeLaRuta_LaFlechaVaEnLaPosicionReal()
+        {
+            IrAAreas();
+            PasarEspera();
+            Ir(M(150, 0), 30);
+            Ir(M(150, 25));
+            pantalla.ActualizarCapas(Escala, 1); // Completar el tramo visual hacia la lectura nueva.
+            Assert.IsFalse(nav.Estado.FueraDeRuta, "A menos de 40 m aún no es desvío por distancia.");
+            Assert.AreEqual(M(150, 25), pantalla.PosicionMostrada, "Pasados 15 m, no se pega a la línea.");
+        }
+
+        [Test]
         public void Pantalla_APieEnRuta_PuntoEnLaPosicionReal()
         {
             IrAAreas(ModoViaje.APie);

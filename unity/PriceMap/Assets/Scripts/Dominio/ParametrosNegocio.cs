@@ -155,6 +155,18 @@ namespace PriceMap.Dominio
         public const double NavegacionDesvioMetros = 40.0;
         /// <summary>Segundos seguidos desviado a partir de los cuales se recalcula la ruta.</summary>
         public const double NavegacionDesvioSegundos = 5.0;
+        /// <summary>
+        /// Metros a la ruta hasta los que, en coche, la flecha se pega a la línea; más allá se dibuja en la posición real
+        /// (aunque aún no cuente como desvío): así no se queda clavada en la ruta al coger una calle paralela.
+        /// </summary>
+        public const double NavegacionPegarMetros = 15.0;
+        /// <summary>Metros recorridos en línea recta entre dos comprobaciones de si se avanza por la ruta.</summary>
+        public const double NavegacionVentanaAvanceMetros = 30.0;
+        /// <summary>
+        /// Fracción mínima de esos metros que tiene que avanzar el punto proyectado por la línea; por debajo, se va por
+        /// otra calle (paralela, o en sentido contrario) aunque se esté a menos de NavegacionDesvioMetros.
+        /// </summary>
+        public const double NavegacionAvanceMinimo = 0.4;
         /// <summary>Segundos que se espera para volver a intentar un recálculo que ha fallado.</summary>
         public const double NavegacionReintentoSegundos = 10.0;
         /// <summary>

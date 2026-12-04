@@ -456,6 +456,34 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
+        public void Servicio_OtraCalleADeMenosDeCuarentaMetros_SinAvanzarPorLaRuta_Recalcula()
+        {
+            Empezar();
+            Ir(M(150, 0));
+            Ir(M(150, 10));
+            Ir(M(150, 20));
+            Ir(M(150, 32)); // 32 m recorridos y el avance por la línea no se mueve, a 32 m de ella
+            Assert.IsFalse(nav.Estado.FueraDeRuta, "A menos de 40 m no es desvío por distancia.");
+            Assert.IsTrue(nav.Desviado);
+            Ir(M(150, 34), 3);
+            Assert.AreEqual(1, valhalla.Peticiones.Count, "Recalcula aunque no pase de 40 m.");
+            Assert.AreEqual(M(150, 34), valhalla.Peticiones[0].Origen);
+            var nueva = new Ruta(new[] { M(150, 34), M(300, 34) }, 150, 90, null);
+            valhalla.Peticiones[0].Responder(nueva);
+            Assert.AreSame(nueva, nav.Ruta, "La respuesta no se descarta por estar a menos de 40 m.");
+            Assert.IsFalse(nav.Desviado);
+        }
+
+        [Test]
+        public void Servicio_AvanzandoPorLaRuta_NoCuentaComoDesvio()
+        {
+            Empezar();
+            for (int x = 0; x <= 200; x += 10) Ir(M(x, 5));
+            Assert.IsFalse(nav.Desviado);
+            Assert.IsEmpty(valhalla.Peticiones);
+        }
+
+        [Test]
         public void Servicio_RecalculoFalla_AvisaYReintentaALosDiezSegundos()
         {
             Empezar();

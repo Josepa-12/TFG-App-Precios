@@ -56,6 +56,10 @@ namespace PriceMap.Aplicacion
         int lecturasVistas;     // IUbicacion.Lecturas la última vez que se miró
         DateTime ultimaComprobacion; // la última llamada a Comprobar (o Empezar)
         DateTime horaLlegada;        // con Llegado: cuándo (la ruta se cierra sola al minuto)
+        Coordenada? anclaPosicion;   // posición y avance al empezar la ventana de «¿avanzo por la ruta?»
+        double anclaAvance;
+        DateTime anclaHora;
+        bool sinAvanzar;             // se mueve pero no avanza por la línea: va por otra calle aunque esté a < 40 m
 
         /// <param name="ubicacion">Posiciones del usuario y GPS de fondo (IniciarRuta, ActualizarNotificacion, TerminarRuta).</param>
         /// <param name="rutas">Recálculo (Calcular: servicios y, sin conexión, la aproximada).</param>
@@ -109,6 +113,12 @@ namespace PriceMap.Aplicacion
         /// "Buscando señal GPS" y no se recalcula. Vuelve a false con la primera lectura nueva o al terminar.
         /// </summary>
         public bool SinSenal { get; private set; }
+
+        /// <summary>
+        /// Se ha salido de la ruta: a más de 40 m, o a menos pero recorriendo calle sin avanzar por la línea (una calle
+        /// paralela o el sentido contrario). Con esto se recalcula.
+        /// </summary>
+        public bool Desviado => Activa && Estado != null && (Estado.FueraDeRuta || (sinAvanzar && Estado.DistanciaRuta > ParametrosNegocio.NavegacionPegarMetros));
 
         /// <summary>Se ha llegado al destino y la ruta aún no ha terminado (historia 2.9).</summary>
         public bool Llegado { get; private set; }
@@ -164,6 +174,7 @@ namespace PriceMap.Aplicacion
             ultimaPosicion = ubicacion.Posicion;
             origenRuta = ultimaPosicion;
             Estado = regla.Seguir(ultimaPosicion ?? (ruta.Puntos.Count > 0 ? ruta.Puntos[0] : destino));
+            ReiniciarAvance();
             ultimoMinuto = Estado.MinutosRestantes;
             var r = ubicacion.IniciarRuta(Notificacion(ultimoMinuto));
             GpsDeFondo = r.Ok && r.Valor;
@@ -192,6 +203,8 @@ namespace PriceMap.Aplicacion
             desvioDesde = null;
             ultimaPosicion = null;
             origenRuta = null;
+            anclaPosicion = null;
+            sinAvanzar = false;
             SinSenal = false; // sin aviso: la pantalla quita la pastilla al terminar
             Llegado = false;
             GpsDeFondo = false;
@@ -249,7 +262,33 @@ namespace PriceMap.Aplicacion
             if (!SinSenal) return;
             SinSenal = false;
             desvioDesde = null;
+            anclaPosicion = null; // la ventana de avance empieza otra vez con la primera posición nueva
+            sinAvanzar = false;
             SenalCambiada?.Invoke();
+        }
+
+        // La ventana de avance empieza en la posición actual (si la hay) y con el estado de ahora
+        void ReiniciarAvance()
+        {
+            sinAvanzar = false;
+            anclaPosicion = ultimaPosicion;
+            anclaAvance = Estado?.Avance ?? 0;
+            anclaHora = reloj();
+        }
+
+        // Cada NavegacionVentanaAvanceMetros en línea recta: si por la línea ha avanzado menos del NavegacionAvanceMinimo de
+        // eso, va por otra calle (paralela o al revés) y cuenta como desvío desde que empezó la ventana
+        void ComprobarAvance(Coordenada posicion, DateTime ahora)
+        {
+            if (!anclaPosicion.HasValue) { anclaPosicion = posicion; anclaAvance = Estado.Avance; anclaHora = ahora; return; }
+            double movido = anclaPosicion.Value.DistanciaMetros(posicion);
+            if (movido < ParametrosNegocio.NavegacionVentanaAvanceMetros) return;
+            bool sin = Estado.Avance - anclaAvance < movido * ParametrosNegocio.NavegacionAvanceMinimo;
+            if (sin && !sinAvanzar && !desvioDesde.HasValue && !Estado.FueraDeRuta) desvioDesde = anclaHora;
+            sinAvanzar = sin;
+            anclaPosicion = posicion;
+            anclaAvance = Estado.Avance;
+            anclaHora = ahora;
         }
 
         void Seguir(Coordenada posicion)
@@ -259,7 +298,8 @@ namespace PriceMap.Aplicacion
             Estado = regla.Seguir(posicion, Estado);
             if (Llegar(posicion)) return;
             var ahora = reloj();
-            if (Estado.FueraDeRuta)
+            ComprobarAvance(posicion, ahora);
+            if (Desviado)
             {
                 if (!desvioDesde.HasValue || ahora < desvioDesde.Value) desvioDesde = ahora;
                 // Lejos de una calle (la ruta empieza a más de 40 m): desde el mismo sitio saldría la misma ruta otra vez
@@ -323,7 +363,7 @@ namespace PriceMap.Aplicacion
                     Recalculando = false; // se perdió la señal mientras se pedía: se descarta en silencio y se espera a que vuelva
                     return;
                 }
-                if (Estado != null && !Estado.FueraDeRuta)
+                if (Estado != null && !Desviado)
                 {
                     Recalculando = false; // ha vuelto a la ruta mientras se pedía: se sigue con la de antes
                     return;
@@ -335,6 +375,7 @@ namespace PriceMap.Aplicacion
                     origenRuta = desde;
                     regla = new ReglaNavegacion(r.Valor);
                     Estado = regla.Seguir(ultimaPosicion ?? desde);
+                    ReiniciarAvance();
                     RutaCambiada?.Invoke();
                     if (!ReferenceEquals(s, sesion)) return; // terminada desde el aviso
                     if (Llegar(ultimaPosicion ?? desde)) return; // la línea nueva acaba donde ya está
@@ -356,7 +397,7 @@ namespace PriceMap.Aplicacion
                     return;
                 }
                 if (s.IsCancellationRequested || !ReferenceEquals(s, sesion)) return;
-                if (Estado == null || !Estado.FueraDeRuta || SinSenal || desvioDesde == null || desvioDesde != desvioAntes)
+                if (Estado == null || !Desviado || SinSenal || desvioDesde == null || desvioDesde != desvioAntes)
                 {
                     // Ha vuelto a la ruta (ya no hace falta), no hay señal o se perdió y volvió (el desvío cuenta desde cero)
                     Recalculando = false;

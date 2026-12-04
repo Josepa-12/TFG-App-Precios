@@ -2938,7 +2938,7 @@ namespace PriceMap.UI
         public EstadoSeguimiento EstadoCamara => seguimiento != null ? seguimiento.Estado : EstadoSeguimiento.Apagado;
 
         /// <summary>
-        /// Punto de posición que se ve al navegar: en coche y a ≤ 40 m de la ruta, el proyectado sobre la línea; fuera de
+        /// Punto de posición que se ve al navegar: en coche y a ≤ 15 m de la ruta (y sin desvío), el proyectado sobre la línea; fuera de
         /// ruta, a pie o ya en el destino, la posición real. Sin navegación, la posición real (null sin ella).
         /// </summary>
         public Coordenada? PosicionMostrada
@@ -2972,7 +2972,8 @@ namespace PriceMap.UI
 
         // El punto que se ve es el proyectado sobre la línea
         bool VaEnLinea => Navegando && navegacion.Modo == ModoViaje.Coche && !navegacion.Llegado
-            && navegacion.Estado != null && !navegacion.Estado.FueraDeRuta;
+            && navegacion.Estado != null && !navegacion.Desviado
+            && navegacion.Estado.DistanciaRuta <= ParametrosNegocio.NavegacionPegarMetros;
 
         /// <summary>
         /// Rumbo que va arriba al seguir: a pie la brújula; en coche (o sin brújula) el de la marcha; sin él aún, el de la

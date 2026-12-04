@@ -814,6 +814,7 @@ namespace PriceMap.Tests.EditMode
             int dibujadas = mapa.dibujadas, peticiones = servicio.Peticiones.Count;
             Ir(D(60, 0), 10);
             Ir(D(120, 0), 10);
+            pantalla.ActualizarCapas(Escala, 1); // completa el tramo visual de la flecha
             Assert.IsTrue(pantalla.LlegadaVisible);
             Assert.AreEqual(D(120, 0), pantalla.PosicionMostrada);
             Assert.AreEqual(D(120, 0), mapa.seguidos.Last().posicion);
@@ -832,6 +833,7 @@ namespace PriceMap.Tests.EditMode
             Ir(D(0, -40), 5);
             Assert.AreEqual(90f, mapa.seguidos.Last().giro, 1f);
             Ir(D(-24, -15), 1); // 24 m a la derecha de la línea: ha llegado
+            pantalla.ActualizarCapas(Escala, 1);
             Assert.IsTrue(pantalla.LlegadaVisible);
             Assert.AreEqual(D(-24, -15), mapa.seguidos.Last().posicion);
             Assert.AreEqual(90f, mapa.seguidos.Last().giro, 1f, "El salto de la línea al sitio real no es un rumbo.");
