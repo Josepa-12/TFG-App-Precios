@@ -171,11 +171,21 @@
     --menu-precios-ancho: 220px;
     --menu-precios-relleno: 6px;
     --zona-tactil-min: 48px;
+    /* Grande: seleccionado; sin-precio: base de todos los marcadores. */
     --marcador: 42px;
     --marcador-sin-precio: 32px;
     --marcador-logo: 22px;
     --marcador-logo-sin-precio: 17px;
     --marcador-insignia: 18px;
+    --marcador-insignia-pequena: 12px;
+    --marcador-insignia-interior: 0px;
+    --marcador-insignia-exterior: -7px;
+    --marcador-borde: 2.5px;
+    --marcador-borde-pequeno: 2px;
+    --marcador-punta-ancho: 12px;
+    --marcador-punta-alto: 8px;
+    --marcador-punta-ancho-pequeno: 10px;
+    --marcador-punta-alto-pequeno: 6px;
     --poi-icono: 24px;
     --poi-glifo: 13px;
     --poi-nombre-ancho: 96px; /* 8 em de 12 sp, como text-max-width del prototipo */

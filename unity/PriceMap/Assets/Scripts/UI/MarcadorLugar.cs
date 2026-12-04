@@ -8,7 +8,7 @@ namespace PriceMap.UI
     /// <summary>
     /// Marcador de un lugar encima del mapa (como el prototipo, styles.css · .pin): cuadrado con el color
     /// de su plantilla, borde blanco, logo del tipo de negocio, punta abajo e insignia € si tiene precio;
-    /// sin precio, más pequeño y atenuado. El elemento mide 0×0 y está justo en la coordenada: la punta
+    /// grande al seleccionarlo; sin precio, atenuado. El elemento mide 0×0 y está justo en la coordenada: la punta
     /// cae ahí y el resto cuelga hacia arriba (PantallaMapa.uss). No captura toques: el mapa sigue
     /// moviéndose al arrastrar encima; el toque que abre la ficha lo resuelve PantallaMapa con DistanciaDp.
     /// </summary>
@@ -16,6 +16,8 @@ namespace PriceMap.UI
     {
         public Lugar Lugar { get; }
         public bool TienePrecio { get; private set; }
+        /// <summary>El marcador de la ficha abierta: grande y sin atenuar, tenga o no precio.</summary>
+        public bool Seleccionado { get; private set; }
         public string Glifo { get; }
         /// <summary>Lo que lee TalkBack ("Clínica Areas, clínica privada, desde 20 €").</summary>
         public string Anuncio { get; private set; }
@@ -78,7 +80,7 @@ namespace PriceMap.UI
 
         /// <summary>
         /// Pone el resumen del precio (historia 4.10, parte 2: los aportes lo cambian sin rehacer el marcador): insignia €,
-        /// tamaño (con o sin precio) y anuncio de TalkBack. Un lugar público nunca tiene precio.
+        /// atenuación y anuncio de TalkBack. Un lugar público nunca tiene precio.
         /// </summary>
         public void CambiarResumen(ResumenLugar resumen)
         {
@@ -132,6 +134,7 @@ namespace PriceMap.UI
             if (numero < 0) numero = 0;
             if (numero == NumeroParada) return;
             NumeroParada = numero;
+            EnableInClassList("marcador--con-numero", numero > 0);
             if (numero == 0)
             {
                 Numero?.RemoveFromHierarchy();
@@ -185,9 +188,17 @@ namespace PriceMap.UI
         }
 
         /// <summary>Lado del cuerpo en dp (--marcador o --marcador-sin-precio de Tokens.uss).</summary>
-        public float LadoDp => TienePrecio ? 42f : 32f;
+        public float LadoDp => Seleccionado ? 42f : 32f;
         /// <summary>Alto de la punta en dp (.marcador__punta de PantallaMapa.uss).</summary>
-        public float PuntaDp => TienePrecio ? 8f : 6f;
+        public float PuntaDp => Seleccionado ? 8f : 6f;
+
+        /// <summary>Cambia el tamaño visual y la zona de toque sin depender del resumen del precio.</summary>
+        public void PonerSeleccionado(bool seleccionado)
+        {
+            if (Seleccionado == seleccionado) return;
+            Seleccionado = seleccionado;
+            EnableInClassList("marcador--seleccionado", seleccionado);
+        }
 
         /// <summary>Rectángulo (dp del panel) que ocupan el cuerpo y la punta, que cuelgan hacia arriba de Posicion.</summary>
         public Rect ZonaDp => new Rect(Posicion.x - LadoDp / 2f, Posicion.y - PuntaDp - LadoDp, LadoDp, LadoDp + PuntaDp);

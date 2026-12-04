@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using PriceMap.Adaptadores.Datos;
@@ -98,6 +99,74 @@ namespace PriceMap.Tests.EditMode
 
         void Disponer() =>
             raiz.panel.GetType().GetMethod("ValidateLayout", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Invoke(raiz.panel, null);
+
+        [TestCase(false, 1f)]
+        [TestCase(false, 2f)]
+        [TestCase(true, 1f)]
+        [TestCase(true, 2f)]
+        public void LaFichaTraspasaElTamanoDelMarcadorYConservaLasInsignias(bool oscuro, float fuente)
+        {
+            EscalaFuente.Forzada = () => fuente;
+            raiz.Q(className: "pm-raiz").EnableInClassList("tema-oscuro", oscuro);
+            var a = pantalla.Capa.Marcadores.Single(m => m.Lugar.Id == "clinica-areas");
+            var b = pantalla.Capa.Marcadores.Single(m => m.Lugar.Id == "chemabarber");
+            Assert.IsTrue(a.TienePrecio);
+            Assert.IsFalse(b.TienePrecio);
+            a.CambiarOferta(true);
+            a.PonerNumero(8); // un plan tiene como mucho 8 paradas: un solo dígito
+            b.CambiarOferta(true);
+            b.PonerNumero(2);
+
+            void DisponerMarcadores()
+            {
+                // El mapa falso no proyecta; aquí interesa la geometría resuelta del panel.
+                a.style.display = b.style.display = DisplayStyle.Flex;
+                Disponer(); Disponer();
+                EscalaFuente.Aplicar(raiz, fuente);
+                Disponer();
+            }
+            void Medir(MarcadorLugar m, float lado, float punta, float opacidad)
+            {
+                // El panel de prueba va a 2,75 px por dp: el diseño ajusta a píxeles enteros (42 dp = 115,5 px)
+                float tol = 0.5f / m.Punta.panel.scaledPixelsPerPoint + 0.01f;
+                Assert.AreEqual(lado, m.Cuerpo.resolvedStyle.width, tol);
+                Assert.AreEqual(lado, m.Cuerpo.resolvedStyle.height, tol);
+                Assert.AreEqual(punta, m.Punta.resolvedStyle.height, tol);
+                Assert.AreEqual(lado, m.ZonaDp.width);
+                Assert.AreEqual(lado + punta, m.ZonaDp.height);
+                Assert.AreEqual(opacidad, m.resolvedStyle.opacity, 0.01f);
+                Assert.AreEqual(11f, m.Numero.resolvedStyle.fontSize, 0.01f);
+                Assert.IsFalse(m.Numero.worldBound.Overlaps(m.EtiquetaOferta.worldBound));
+                if (m.Insignia != null)
+                {
+                    Assert.IsFalse(m.Insignia.worldBound.Overlaps(m.Numero.worldBound));
+                    Assert.IsFalse(m.Insignia.worldBound.Overlaps(m.EtiquetaOferta.worldBound));
+                    if (!m.Seleccionado)
+                    {
+                        var cuerpo = m.Cuerpo.worldBound; var euro = m.Insignia.worldBound;
+                        Assert.GreaterOrEqual(euro.xMin, cuerpo.xMin);
+                        Assert.GreaterOrEqual(euro.yMin, cuerpo.yMin);
+                        Assert.LessOrEqual(euro.xMax, cuerpo.xMax);
+                        Assert.LessOrEqual(euro.yMax, cuerpo.yMax);
+                    }
+                }
+            }
+
+            DisponerMarcadores();
+            Medir(a, 32f, 6f, 1f); Medir(b, 32f, 6f, 0.7f);
+            pantalla.AbrirFicha(a.Lugar);
+            DisponerMarcadores();
+            Assert.AreSame(a, pantalla.Capa.Fijado);
+            Medir(a, 42f, 8f, 1f); Medir(b, 32f, 6f, 0.7f);
+            pantalla.AbrirFicha(b.Lugar);
+            DisponerMarcadores();
+            Assert.AreSame(b, pantalla.Capa.Fijado);
+            Medir(a, 32f, 6f, 1f); Medir(b, 42f, 8f, 1f);
+            pantalla.CerrarFicha();
+            DisponerMarcadores();
+            Assert.IsNull(pantalla.Capa.Fijado);
+            Medir(a, 32f, 6f, 1f); Medir(b, 32f, 6f, 0.7f);
+        }
 
         [Test]
         public void ConLaFichaDesplazadaLlegarAportesNoLaMueve()

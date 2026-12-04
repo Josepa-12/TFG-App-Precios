@@ -177,11 +177,24 @@ namespace PriceMap.UI
         readonly List<Rect> zonasVisibles = new List<Rect>();
         readonly Prioridad prioridad = new Prioridad(); // un solo comparador: ordenar no asigna memoria
 
+        MarcadorLugar fijado;
+
         /// <summary>
         /// Marcador del lugar de la ficha abierta (lo pone PantallaMapa): nunca se oculta por solapes ni por controles
-        /// y gana a cualquier otro que lo pise. Null sin ficha.
+        /// y gana a cualquier otro que lo pise. Se dibuja grande y encima de los demás. Null sin ficha.
         /// </summary>
-        public MarcadorLugar Fijado { get; set; }
+        public MarcadorLugar Fijado
+        {
+            get => fijado;
+            set
+            {
+                if (fijado == value) return;
+                fijado?.PonerSeleccionado(false);
+                fijado = value;
+                fijado?.PonerSeleccionado(true);
+                fijado?.BringToFront();
+            }
+        }
 
         /// <summary>El fijado se ve aunque no entre en el filtro: el destino mientras se elige su ruta («Cómo llegar»).</summary>
         public bool FijadoSiempre { get; set; }
@@ -214,21 +227,24 @@ namespace PriceMap.UI
         /// <summary>Marcadores en pantalla ocultados en la última actualización por pisar a otro que gana o un control.</summary>
         public int OcultosPorSolape { get; private set; }
 
-        /// <summary>True si los visibles ya van del más lejano al más cercano (el último se pinta encima).</summary>
+        /// <summary>True si los visibles van del más lejano al más cercano, con el seleccionado al final, encima.</summary>
         bool EnOrden()
         {
             // Los ocultos pueden quedar entre los visibles: no se pintan, así que no obligan a reordenar
             float anterior = float.PositiveInfinity;
+            bool seleccionadoVisto = false;
             foreach (var hijo in contenedor.Children())
             {
                 if (!(hijo is MarcadorLugar m) || !m.Visible) continue;
+                if (seleccionadoVisto) return false;
+                if (m.Seleccionado) { seleccionadoVisto = true; continue; }
                 if (m.Profundidad > anterior) return false;
                 anterior = m.Profundidad;
             }
             return true;
         }
 
-        /// <summary>Más lejanos primero; los ocultos, al principio; a igual distancia, por orden de llegada.</summary>
+        /// <summary>Ocultos primero; visibles por profundidad y llegada; seleccionado al final, encima.</summary>
         static int Comparar(VisualElement a, VisualElement b)
         {
             var ma = a as MarcadorLugar; var mb = b as MarcadorLugar;
@@ -236,6 +252,7 @@ namespace PriceMap.UI
             if (ma.Visible != mb.Visible) return ma.Visible ? 1 : -1;
             if (ma.Visible)
             {
+                if (ma.Seleccionado != mb.Seleccionado) return ma.Seleccionado ? 1 : -1;
                 int c = mb.Profundidad.CompareTo(ma.Profundidad);
                 if (c != 0) return c;
             }

@@ -84,7 +84,7 @@ namespace PriceMap.Tests.EditMode
             var m = Marcador(Real("clinica-areas"));
             Assert.IsTrue(m.TienePrecio);
             Assert.IsTrue(m.ClassListContains("marcador--servicio"));
-            Assert.IsFalse(m.ClassListContains("marcador--sin-precio"), "Con precio: 42 dp, sin atenuar.");
+            Assert.IsFalse(m.ClassListContains("marcador--sin-precio"), "Con precio: pequeño sin selección, sin atenuar.");
             Assert.AreEqual("cross", m.Glifo);
             Assert.IsNotNull(m.Insignia, "Con precio lleva la insignia €.");
             Assert.AreEqual(m.Cuerpo, m.Insignia.parent);
@@ -224,16 +224,31 @@ namespace PriceMap.Tests.EditMode
             }
             float lado = Px(claro, @"--marcador:\s*(?<v>[\d.]+)px");
             float ladoSinPrecio = Px(claro, @"--marcador-sin-precio:\s*(?<v>[\d.]+)px");
-            float punta = Px(uss, @"(?m)^\.marcador__punta\s*\{[^}]*?height:\s*(?<v>[\d.]+)px");
-            float puntaSinPrecio = Px(uss, @"\.marcador--sin-precio\s+\.marcador__punta\s*\{[^}]*?height:\s*(?<v>[\d.]+)px");
+            float punta = Px(claro, @"--marcador-punta-alto:\s*(?<v>[\d.]+)px");
+            float puntaSinPrecio = Px(claro, @"--marcador-punta-alto-pequeno:\s*(?<v>[\d.]+)px");
+            StringAssert.Contains("height: var(--marcador-punta-alto-pequeno)", uss);
+            StringAssert.Contains("height: var(--marcador-punta-alto)", uss);
 
             var conPrecio = Marcador(Real("clinica-areas"));
             var sinPrecio = Marcador(Real("bar-cachon"));
             Assert.IsTrue(conPrecio.TienePrecio);
-            Assert.AreEqual(lado, conPrecio.LadoDp);
-            Assert.AreEqual(punta, conPrecio.PuntaDp);
+            Assert.AreEqual(ladoSinPrecio, conPrecio.LadoDp);
+            Assert.AreEqual(puntaSinPrecio, conPrecio.PuntaDp);
             Assert.AreEqual(ladoSinPrecio, sinPrecio.LadoDp);
             Assert.AreEqual(puntaSinPrecio, sinPrecio.PuntaDp);
+            foreach (var m in new[] { conPrecio, sinPrecio })
+            {
+                m.PonerSeleccionado(true);
+                Assert.AreEqual(lado, m.LadoDp);
+                Assert.AreEqual(punta, m.PuntaDp);
+                Assert.AreEqual(lado, m.ZonaDp.width);
+                Assert.AreEqual(lado + punta, m.ZonaDp.height);
+                var esquinaGrande = new Vector2(m.ZonaDp.xMin, m.ZonaDp.yMin);
+                Assert.AreEqual(0f, m.DistanciaDp(esquinaGrande));
+                m.PonerSeleccionado(false);
+                Assert.AreEqual(ladoSinPrecio, m.ZonaDp.width);
+                Assert.Greater(m.DistanciaDp(esquinaGrande), 0f);
+            }
         }
 
         static string Token(string bloque, string nombre) =>
@@ -363,6 +378,63 @@ namespace PriceMap.Tests.EditMode
                 conceptos: new[] { new Concepto("sesion", "", "Sesión", "sesión", new FuentesPrecio(Plantilla.ServicioLocal, web)) });
         }
 
+        [Test]
+        public void SeleccionarTraspasaTamanoYConservaPrimerPlanoAlReordenar()
+        {
+            var a = ConPrecio("a", 36.70);
+            var b = Sintetico("b", "Bar", lat: 36.71);
+            var (capa, mapa) = Capa(a, b);
+            mapa.puntos[a.Posicion] = new PuntoPantalla(100f, 200f, 900f);
+            mapa.puntos[b.Posicion] = new PuntoPantalla(300f, 200f, 100f);
+            var primero = capa.Marcadores[0]; var segundo = capa.Marcadores[1];
+            capa.Actualizar(Escala, AnchoPx, AltoPx);
+            capa.Fijado = primero;
+            capa.Fijado = primero; // repetir no pierde el estado
+            capa.Actualizar(Escala, AnchoPx, AltoPx);
+            Assert.IsTrue(primero.Seleccionado);
+            Assert.IsTrue(primero.ClassListContains("marcador--seleccionado"));
+            Assert.AreEqual(42f, primero.LadoDp);
+            Assert.AreEqual(32f, segundo.LadoDp);
+            CollectionAssert.AreEqual(new[] { "b", "a" }, Orden(capa));
+            // Una alteración del orden obliga a pasar por el comparador de dibujo.
+            segundo.BringToFront();
+            capa.Actualizar(Escala, AnchoPx, AltoPx);
+            CollectionAssert.AreEqual(new[] { "b", "a" }, Orden(capa));
+            primero.CambiarResumen(ResumenLugar.SinPrecio);
+            Assert.AreEqual(42f, primero.LadoDp, "Cambiar el resumen no pierde la selección.");
+            capa.Fijado = segundo;
+            Assert.IsFalse(primero.Seleccionado);
+            Assert.AreEqual(32f, primero.LadoDp);
+            Assert.IsTrue(segundo.Seleccionado);
+            Assert.AreEqual(42f, segundo.LadoDp);
+            capa.Fijado = null;
+            capa.Actualizar(Escala, AnchoPx, AltoPx);
+            Assert.IsFalse(segundo.Seleccionado);
+            Assert.AreEqual(32f, segundo.LadoDp);
+            CollectionAssert.AreEqual(new[] { "a", "b" }, Orden(capa));
+            capa.Fijado = segundo;
+            capa.Quitar(b.Id);
+            Assert.IsNull(capa.Fijado);
+            Assert.IsFalse(segundo.Seleccionado);
+        }
+
+        [Test]
+        public void AlSeleccionarLaZonaGrandeOcultaAlVecinoYAlCerrarLoRecupera()
+        {
+            var a = ConPrecio("a", 36.70); var b = ConPrecio("b", 36.71);
+            var (capa, mapa) = Capa(a, b);
+            mapa.puntos[a.Posicion] = new PuntoPantalla(200f, 300f, 900f);
+            mapa.puntos[b.Posicion] = new PuntoPantalla(270f, 300f, 100f); // 35 dp: solo se pisan al crecer
+            capa.Actualizar(Escala, AnchoPx, AltoPx);
+            Assert.IsTrue(capa.Marcadores.All(m => m.Visible));
+            capa.Fijado = capa.Marcadores[0];
+            capa.Actualizar(Escala, AnchoPx, AltoPx);
+            CollectionAssert.AreEqual(new[] { true, false }, capa.Marcadores.Select(m => m.Visible));
+            capa.Fijado = null;
+            capa.Actualizar(Escala, AnchoPx, AltoPx);
+            Assert.IsTrue(capa.Marcadores.All(m => m.Visible));
+        }
+
         /// <summary>Fila "Dos marcadores con precio": si se pisan solo se ve el más cercano; al acercar hasta que no se pisan, los dos.</summary>
         [Test]
         public void DeDosConPrecioQueSePisanSoloSeVeElMasCercanoYAlAcercarLosDos()
@@ -371,7 +443,7 @@ namespace PriceMap.Tests.EditMode
             var (capa, mapa) = Capa(lejos, cerca);
             capa.Filtro = FiltroPrecios.Todos;
             mapa.puntos[lejos.Posicion] = new PuntoPantalla(400f, 600f, 900f);
-            mapa.puntos[cerca.Posicion] = new PuntoPantalla(430f, 610f, 300f); // 15 dp al lado: las zonas de 42 dp se pisan
+            mapa.puntos[cerca.Posicion] = new PuntoPantalla(430f, 610f, 300f); // 15 dp al lado: las zonas de 32 dp se pisan
             Assert.IsTrue(capa.Marcadores.All(m => m.TienePrecio));
             Assert.IsTrue(capa.Actualizar(Escala, AnchoPx, AltoPx));
             CollectionAssert.AreEqual(new[] { false, true }, capa.Marcadores.Select(m => m.Visible), "Solo el más cercano a la cámara.");
@@ -614,7 +686,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreSame(m.Cuerpo, m.Insignia.parent);
             Assert.IsFalse(m.ClassListContains("marcador--sin-precio"));
             Assert.AreEqual(MarcadorLugar.TextoAnuncio(lugar, conPrecio, TextosEs), m.Anuncio);
-            Assert.AreEqual(42f, m.LadoDp);
+            Assert.AreEqual(32f, m.LadoDp);
 
             m.CambiarResumen(ResumenLugar.SinPrecio);
             Assert.IsFalse(m.TienePrecio);
