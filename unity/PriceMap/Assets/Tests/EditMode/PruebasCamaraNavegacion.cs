@@ -615,6 +615,75 @@ namespace PriceMap.Tests.EditMode
         BotonRedondo BotonUbicacion => pantalla.BotonUbicacion;
 
         [Test]
+        public void Pantalla_Suavizado_MarcadorYCamaraAMitadTrasMedioSegundo()
+        {
+            IrAAreas();
+            PasarEspera();
+            Ir(M(14, 8)); // El destino visual es la proyección, no los 8 m laterales del GPS.
+            Assert.Less(M(0, 0).DistanciaMetros(pantalla.PosicionSuave.Value), 0.01);
+            Assert.Less(M(14, 0).DistanciaMetros(pantalla.PosicionMostrada.Value), 0.01);
+            mapa.proyectadas.Clear();
+            for (int i = 0; i < 30; i++) pantalla.ActualizarCapas(Escala, 1.0 / 60);
+            var mitad = pantalla.PosicionSuave.Value;
+            Assert.Less(M(7, 0).DistanciaMetros(mitad), 0.01);
+            Assert.Contains(mitad, mapa.proyectadas.ToList(), "El marcador recibe el punto suave.");
+            Assert.AreEqual(mitad, mapa.seguidos.Last().posicion);
+            pantalla.ActualizarCapas(Escala, 0.5);
+            Assert.Less(M(14, 0).DistanciaMetros(pantalla.PosicionSuave.Value), 0.01);
+        }
+
+        [Test]
+        public void Pantalla_Suavizado_RecuperarSenalSaltaInclusoAMenosDe100Metros()
+        {
+            IrAAreas();
+            PasarEspera();
+            Ir(M(14, 0));
+            pantalla.ActualizarCapas(Escala, 1);
+            // De medio en medio segundo: un hueco de más de 1 s entre comprobaciones cuenta como segundo plano, no como sin señal
+            for (int i = 0; i < 22; i++)
+            {
+                reloj = reloj.AddSeconds(0.5);
+                pantalla.ActualizarCapas(Escala, 0.5);
+            }
+            Assert.IsTrue(nav.SinSenal);
+            Ir(M(28, 8));
+            Assert.IsFalse(nav.SinSenal);
+            Assert.AreEqual(pantalla.PosicionMostrada, pantalla.PosicionSuave);
+            Assert.Less(M(28, 0).DistanciaMetros(pantalla.PosicionSuave.Value), 0.01);
+            Assert.AreEqual(pantalla.PosicionSuave.Value, mapa.seguidos.Last().posicion);
+            Ir(M(42, 0));
+            pantalla.ActualizarCapas(Escala, 0.5);
+            Assert.Less(M(35, 0).DistanciaMetros(pantalla.PosicionSuave.Value), 0.01, "El salto se consume una sola vez.");
+        }
+
+        [Test]
+        public void Pantalla_Suavizado_AccesibilidadYFueraDeNavegacionNoInterpolan()
+        {
+            sistema.AnimacionesQuitadas = true;
+            IrAAreas();
+            Ir(M(14, 8));
+            Assert.AreEqual(pantalla.PosicionMostrada, pantalla.PosicionSuave);
+            Assert.AreEqual(pantalla.PosicionSuave.Value, mapa.seguidos.Last().posicion);
+            pantalla.QuitarRuta();
+            gps.Mover(M(28, 8));
+            pantalla.ActualizarCapas(Escala, 0);
+            Assert.AreEqual(M(28, 8), pantalla.PosicionSuave.Value);
+        }
+
+        [Test]
+        public void Pantalla_Suavizado_CamaraSueltaNoSiguePeroElMarcadorAvanza()
+        {
+            IrAAreas();
+            PasarEspera();
+            mapa.Gesto();
+            int seguidos = mapa.seguidos.Count;
+            Ir(M(14, 0));
+            pantalla.ActualizarCapas(Escala, 0.5);
+            Assert.Less(M(7, 0).DistanciaMetros(pantalla.PosicionSuave.Value), 0.01);
+            Assert.AreEqual(seguidos, mapa.seguidos.Count);
+        }
+
+        [Test]
         public void Pantalla_Iniciar_LaCamaraVaAlUsuarioA45Y350mYAlLlegarEmpieza()
         {
             giroMapa = 77f;
@@ -812,6 +881,7 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(proyectado, pantalla.PosicionMostrada, "El punto va sobre la línea.");
             Assert.AreEqual(proyectado, mapa.seguidos.Last().posicion, "La cámara sigue al punto que se ve.");
             Ir(M(150, 45));
+            pantalla.ActualizarCapas(Escala, 1); // Completar el tramo visual hacia la lectura nueva.
             Assert.AreEqual(M(150, 45), pantalla.PosicionMostrada, "Fuera de ruta, la posición real.");
             Assert.AreEqual(M(150, 45), mapa.seguidos.Last().posicion);
         }

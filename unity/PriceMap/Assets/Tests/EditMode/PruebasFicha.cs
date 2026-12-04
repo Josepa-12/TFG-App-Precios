@@ -148,6 +148,14 @@ namespace PriceMap.Tests.EditMode
         /// <summary>Toque del mapa (como lo lanza MapaVectorial: px con origen arriba a la izquierda) en un punto en dp.</summary>
         bool Tocar(Vector2 dp) => pantalla.TocarMapa(new PuntoPantalla(dp.x / Escala, dp.y / Escala, 1f), Escala);
 
+        // Invoca el mismo callback de Clickable con un evento en coordenadas del panel, sin necesitar disposición.
+        void TocarVelo(Vector2 dp, bool raton = false)
+        {
+            var sistema = new Event { type = EventType.MouseUp, mousePosition = dp, button = 0 };
+            using (EventBase evento = raton ? (EventBase)MouseUpEvent.GetPooled(sistema) : PointerUpEvent.GetPooled(sistema))
+                pantalla.Ficha.TocarVelo(evento);
+        }
+
         static readonly Vector2 Punta = new Vector2(270f, 600f);
 
         // ── Tocar un marcador ──
@@ -376,32 +384,79 @@ namespace PriceMap.Tests.EditMode
             Assert.IsFalse(pantalla.FichaAbierta);
         }
 
-        [Test]
-        public void TocarElMapaFueraDeLaFichaLaCierraSinMoverlo()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TocarElMapaFueraDeLaFichaLaCierraSinMoverlo(bool desdeVelo)
         {
-            var m = Colocar("clinica-areas", Punta);
+            Colocar("clinica-areas", Punta);
             pantalla.AbrirFicha(LugarId("chemabarber"));
             // Con la ficha abierta todo el mapa cuenta como tapado: el gesto no lo mueve
             Assert.IsTrue(pantalla.TapaPunto(new Vector2(10f, AltoPx - 10f)));
             Assert.AreEqual(PickingMode.Position, pantalla.Ficha.Velo.pickingMode);
-            pantalla.Ficha.TocarFuera(); // lo que hace el velo al soltar
+            int centrados = mapa.centradosEn.Count;
+            var vacio = new Vector2(30f, 30f);
+            if (desdeVelo) TocarVelo(vacio);
+            else Assert.IsFalse(Tocar(vacio));
             Assert.IsFalse(pantalla.FichaAbierta);
+            Assert.AreEqual(centrados, mapa.centradosEn.Count, "Cerrar no mueve la cámara.");
             Assert.IsFalse(pantalla.TapaPunto(new Vector2(10f, AltoPx - 10f)), "Cerrada, el mapa vuelve a moverse.");
+        }
 
-            // Y si el toque llegara al mapa (camino del puerto), tampoco abre otra ficha: solo cierra
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void TocarOtroMarcadorCambiaDeFicha(bool desdeVelo, bool raton)
+        {
+            pantalla.ActualizarCapas(Escala);
+            Colocar("chemabarber", Punta + new Vector2(0f, 150f));
+            var otro = Colocar("clinica-areas", Punta);
             pantalla.AbrirFicha(LugarId("chemabarber"));
-            Assert.IsFalse(Tocar(m.ZonaDp.center));
+            int centrados = mapa.centradosEn.Count;
+            if (desdeVelo) TocarVelo(otro.ZonaDp.center, raton);
+            else Assert.IsTrue(Tocar(otro.ZonaDp.center));
+            Assert.IsTrue(pantalla.FichaAbierta);
+            Assert.AreSame(otro.Lugar, pantalla.Ficha.Lugar);
+            Assert.AreSame(otro, pantalla.Capa.Fijado);
+            Assert.AreEqual(centrados + 1, mapa.centradosEn.Count, "Solo centra mediante AbrirFicha.");
+            Assert.AreEqual(otro.Lugar.Posicion, mapa.centradosEn.Last().destino);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TocarElMarcadorDeLaFichaActualLaCierra(bool desdeVelo)
+        {
+            var actual = Colocar("clinica-areas", Punta);
+            pantalla.AbrirFicha(actual.Lugar);
+            int centrados = mapa.centradosEn.Count;
+            if (desdeVelo) TocarVelo(actual.ZonaDp.center);
+            else Assert.IsFalse(Tocar(actual.ZonaDp.center));
             Assert.IsFalse(pantalla.FichaAbierta);
+            Assert.IsNull(pantalla.Capa.Fijado);
+            Assert.AreEqual(centrados, mapa.centradosEn.Count);
         }
 
         [Test]
-        public void ConElMenuAbiertoElToqueSoloLoCierra()
+        public void ElVeloSinSuscriptorConservaElCierre()
+        {
+            int cierres = 0;
+            var ficha = new FichaLugar(() => cierres++);
+            using var evento = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = Punta, button = 0 });
+            ficha.TocarVelo(evento);
+            Assert.AreEqual(1, cierres);
+            ficha.TocarFuera();
+            Assert.AreEqual(2, cierres, "Sin posición también conserva el cierre.");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ConElMenuAbiertoElToqueSoloLoCierra(bool desdeVelo)
         {
             var m = Colocar("clinica-areas", Punta);
             pantalla.AlternarMenu();
             Assert.IsTrue(pantalla.MenuAbierto);
             Assert.IsTrue(pantalla.TapaPunto(new Vector2(10f, 10f)), "Con el menú abierto el gesto no llega al mapa.");
-            Assert.IsFalse(Tocar(m.ZonaDp.center));
+            if (desdeVelo) TocarVelo(m.ZonaDp.center);
+            else Assert.IsFalse(Tocar(m.ZonaDp.center));
             Assert.IsFalse(pantalla.MenuAbierto, "El toque cierra el menú.");
             Assert.IsFalse(pantalla.FichaAbierta, "Y no abre la ficha.");
         }
@@ -886,15 +941,18 @@ namespace PriceMap.Tests.EditMode
             Assert.IsNull(Acc.Enfocado);
         }
 
-        [Test]
-        public void AbrirOtraFichaSoloDejaLosNodosDeLaNueva()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AbrirOtraFichaSoloDejaLosNodosDeLaNueva(bool desdeVelo)
         {
             Colocar("clinica-areas", Punta);
             var chema = Colocar("chemabarber", Punta + new Vector2(0f, 150f));
             ConLector();
             int controles = Acc.Controles;
             pantalla.AbrirFicha(LugarId("clinica-areas"));
-            pantalla.AbrirFicha(LugarId("chemabarber"));
+            if (desdeVelo) TocarVelo(chema.ZonaDp.center);
+            else Assert.IsTrue(Tocar(chema.ZonaDp.center));
+            Assert.AreSame(chema.Lugar, pantalla.Ficha.Lugar);
             Assert.IsTrue(Acc.Modal);
             Assert.AreSame(pantalla.Ficha.Titulo, Acc.Enfocado);
             CollectionAssert.AreEqual(RecorridoDeLaFicha(), Etiquetas(), "Solo los nodos de ChemaBarber.");

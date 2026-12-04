@@ -13,8 +13,8 @@ namespace PriceMap.UI
     /// reservada (vacía y sin alto hasta que otras épicas la rellenen, FR-10) y los conceptos agrupados por área
     /// en el orden de los datos, con su precio, origen y frescura (FilaConcepto). Sin precios: "Aún no tiene precio".
     ///
-    /// Detrás de la hoja hay un velo transparente a pantalla completa: tocar fuera de la hoja la cierra y ese toque
-    /// no llega al mapa. La abre y cierra PantallaMapa; nada se guarda (AD-3).
+    /// Detrás de la hoja hay un velo transparente a pantalla completa: avisa del toque fuera de la hoja para
+    /// cambiar de ficha o cerrarla. El gesto no llega al mapa. La abre y cierra PantallaMapa; nada se guarda (AD-3).
     ///
     /// La misma hoja sirve de ficha de punto libre (historia 2.5, AbrirPunto): título con la dirección o las
     /// coordenadas, "Punto en el mapa" y la localidad; sin muestra ni precios. También la de una dirección o un punto
@@ -28,6 +28,8 @@ namespace PriceMap.UI
         readonly List<FilaConcepto> filas = new List<FilaConcepto>();
 
         public VisualElement Velo { get; }
+        /// <summary>Toque fuera de la hoja, en coordenadas del panel (dp). Sin suscriptor, cierra.</summary>
+        public event Action<Vector2> ToqueFuera;
         public VisualElement Hoja { get; }
         public Label Titulo { get; }
         /// <summary>Muestra del color de la plantilla (--color-pin-*), junto al tipo.</summary>
@@ -242,10 +244,10 @@ namespace PriceMap.UI
             AddToClassList("ficha");
             pickingMode = PickingMode.Ignore;
 
-            // Velo debajo de la hoja: un toque fuera (al soltar) solo cierra la ficha
+            // Velo debajo de la hoja: conserva el toque al soltar y comunica su posición en el panel
             Velo = new VisualElement { name = "ficha-velo", pickingMode = PickingMode.Position };
             Velo.AddToClassList("ficha__velo");
-            Velo.AddManipulator(new Clickable(TocarFuera));
+            Velo.AddManipulator(new Clickable(TocarVelo));
             Add(Velo);
 
             Hoja = new VisualElement { name = "ficha-hoja", pickingMode = PickingMode.Position };
@@ -705,7 +707,15 @@ namespace PriceMap.UI
         /// <summary>Fila del concepto con ese id; null si no se muestra.</summary>
         public FilaConcepto Fila(string idConcepto) => filas.Find(f => f.Concepto.Id == idConcepto);
 
-        /// <summary>Lo que hace un toque en el velo (fuera de la hoja): cerrar.</summary>
+        internal void TocarVelo(EventBase evento)
+        {
+            if (ToqueFuera == null) { Cerrar(); return; }
+            if (evento is IPointerEvent puntero) ToqueFuera.Invoke(puntero.position);
+            else if (evento is IMouseEvent raton) ToqueFuera.Invoke(raton.mousePosition);
+            else Cerrar();
+        }
+
+        /// <summary>Sin posición de toque, conserva el cierre de la ficha.</summary>
         public void TocarFuera() => Cerrar();
 
         void Cerrar() => alCerrar?.Invoke();

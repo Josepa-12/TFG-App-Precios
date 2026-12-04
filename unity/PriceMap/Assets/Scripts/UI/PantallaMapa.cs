@@ -100,6 +100,8 @@ namespace PriceMap.UI
         SeguimientoCamara seguimiento;         // acercando → siguiendo → suelto; apagado sin navegación
         ReglaRumbo rumboMarcha;                // rumbo de la marcha sacado de las posiciones
         bool animacionesQuitadas;              // "quitar animaciones" del sistema (leído al arrancar y al volver delante)
+        readonly SuavizadoPosicion suavizadoPosicion = new SuavizadoPosicion();
+        bool saltarPosicion = true;
         float giroSeguido;                     // último giro pedido a la cámara al seguir (la brújula a pie se compara con él)
         // Pantalla de inicio (spec pantalla-de-inicio)
         ServicioInicio inicio;                 // null = sin pantalla de inicio (PC, editor, captura, pruebas)
@@ -301,6 +303,7 @@ namespace PriceMap.UI
 
             // Ficha del lugar (historia 1.8): se abre al tocar un marcador, encima de los controles del mapa
             ficha = new FichaLugar(CerrarFicha);
+            ficha.ToqueFuera += AlTocarVeloFicha;
             (raiz.Q("hueco-ficha") ?? raiz).Add(ficha);
             // Con la fuente grande: la ficha se dispone al abrirla, entonces se le aplica la escala
             ficha.RegisterCallback<GeometryChangedEvent>(_ => EscalaFuente.Aplicar(raiz, EscalaFuente.Sistema));
@@ -1718,6 +1721,11 @@ namespace PriceMap.UI
         {
             // También la cámara que sigue al navegar (historia 2.7, parte 2b): sin transición al iniciar ni al seguir
             animacionesQuitadas = AnimacionesQuitadasAhora();
+            if (animacionesQuitadas && RutaEnCamara)
+            {
+                ActualizarPosicionSuave(0);
+                SeguirCamara();
+            }
             bienvenida?.Refrescar(); // al volver de los Ajustes del móvil, los permisos pueden haber cambiado
             tema?.ReleerSistema();   // con el tema «Sistema», el modo oscuro del móvil puede haber cambiado (historia 3.5b)
             vistaAjustes?.Actualizar();
@@ -1834,10 +1842,17 @@ namespace PriceMap.UI
         // El mapa avisa de un toque (CamaraMapa: menos de 6 dp de movimiento y fuera de la interfaz)
         void AlTocarMapa(PuntoPantalla punto) => TocarMapa(punto, EscalaDp > 0f ? EscalaDp : ultimaEscala);
 
+        void AlTocarVeloFicha(Vector2 puntoDp)
+        {
+            // El velo entrega dp del panel; el puerto del mapa espera px. Así se conservan sus prioridades.
+            float escala = EscalaDp > 0f ? EscalaDp : ultimaEscala > 0f ? ultimaEscala : 1f;
+            TocarMapa(new PuntoPantalla(puntoDp.x / escala, puntoDp.y / escala, 1f), escala);
+        }
+
         /// <summary>
         /// Toque en el mapa (px de pantalla, origen arriba a la izquierda) con la escala px → dp dada. Con el menú
         /// "Precios" abierto solo lo cierra y con una ventana de ubicación no hace nada; con «Cómo llegar» abierta solo
-        /// elige la ruta de la línea tocada; con la ficha abierta la cierra. Si no, abre la ficha del marcador visible más cercano a menos de 24 dp (tocar un punto de
+        /// elige la ruta de la línea tocada; con la ficha abierta cambia a otro marcador o la cierra. Si no, abre la ficha del marcador visible más cercano a menos de 24 dp (tocar un punto de
         /// interés en el mapa no abre nada: su ficha se abre desde el buscador). Devuelve true si ha abierto una ficha.
         /// </summary>
         public bool TocarMapa(PuntoPantalla punto, float escala)
@@ -1847,12 +1862,25 @@ namespace PriceMap.UI
             if (EligiendoRuta) { TocarOpciones(punto, escala); return false; } // solo se eligen sus líneas (parte 5b)
             if (FilaVozAbierta) { CerrarFilaVoz(); return false; } // historia 2.8: el toque solo cierra la fila
             if (MenuAbierto) { CerrarMenu(); return false; }
-            if (FichaAbierta) { CerrarFicha(); return false; }
+            if (FichaAbierta) return TocarConFicha(punto, escala);
             if (capa == null || escala <= 0f || float.IsNaN(punto.X) || float.IsNaN(punto.Y)) return false;
             var marcador = capa.MasCercano(new Vector2(punto.X * escala, punto.Y * escala));
             if (marcador == null) return false;
             AbrirFicha(marcador.Lugar);
             return true;
+        }
+
+        bool TocarConFicha(PuntoPantalla punto, float escala)
+        {
+            var marcador = capa != null && escala > 0f && !float.IsNaN(punto.X) && !float.IsNaN(punto.Y)
+                ? capa.MasCercano(new Vector2(punto.X * escala, punto.Y * escala)) : null;
+            if (marcador != null && marcador != capa.Fijado && marcador.Lugar.Id != ficha.Lugar?.Id)
+            {
+                AbrirFicha(marcador.Lugar);
+                return true;
+            }
+            CerrarFicha();
+            return false;
         }
 
         /// <summary>Abre la ficha del lugar con sus precios calculados con el "ahora" del Arranque.</summary>
@@ -2483,6 +2511,8 @@ namespace PriceMap.UI
             rutaActiva = true;
             rutaDibujada = ruta;
             if (navegacion != null) seguimiento.Empezar(alMomento: animacionesQuitadas || ubicacion?.Posicion == null);
+            saltarPosicion = true;
+            ActualizarPosicionSuave(0);
             DejarDeElegir(); // con su línea, ya la de la ruta activa
             tarjetaManiobra.MostrarRuta(ruta, nombreRuta);
             tarjetaRuta.MostrarRuta(ruta, RelojLocal());
@@ -2607,6 +2637,8 @@ namespace PriceMap.UI
             {
                 if (!Navegando) return;
                 Debug.Log(navegacion.SinSenal ? "PriceMap: sin señal del GPS; no se recalcula hasta que vuelva." : "PriceMap: señal del GPS recuperada.");
+                // El aviso llega antes de actualizar la proyección: consumir el salto después, en AlNavegar/capas.
+                if (!navegacion.SinSenal) saltarPosicion = true;
                 ActualizarPastillaSenal();
                 AccesibilidadPantalla.Anunciar(Textos.T(navegacion.SinSenal ? ClavesTexto.SenalBuscando : ClavesTexto.SenalRecuperada));
             }
@@ -2631,6 +2663,7 @@ namespace PriceMap.UI
             anuncioLlegada = null;
             vistoEnLinea = false;
             empezandoNavegacion = true;
+            saltarPosicion = true;
             try { navegacion.Empezar(ruta, destinoRuta.Value, nombreRuta, modoRuta, lugarRuta); } // la cámara ya sigue (IniciarRuta)
             finally { empezandoNavegacion = false; }
             ActualizarBotonUbicacion();
@@ -2905,6 +2938,22 @@ namespace PriceMap.UI
             }
         }
 
+        /// <summary>Punto de dibujo y seguimiento; las reglas siguen usando PosicionMostrada.</summary>
+        public Coordenada? PosicionSuave => RutaEnCamara && !animacionesQuitadas
+            ? suavizadoPosicion.Posicion ?? PosicionMostrada : PosicionMostrada;
+
+        void ActualizarPosicionSuave(double dt)
+        {
+            var objetivo = PosicionMostrada;
+            if (!RutaEnCamara || !objetivo.HasValue)
+            {
+                saltarPosicion = true;
+                return;
+            }
+            suavizadoPosicion.Actualizar(objetivo.Value, dt, saltarPosicion || animacionesQuitadas);
+            saltarPosicion = false;
+        }
+
         // El punto que se ve es el proyectado sobre la línea
         bool VaEnLinea => Navegando && navegacion.Modo == ModoViaje.Coche && !navegacion.Llegado
             && navegacion.Estado != null && !navegacion.Estado.FueraDeRuta;
@@ -2950,7 +2999,7 @@ namespace PriceMap.UI
         void SeguirCamara()
         {
             if (!RutaEnCamara || !seguimiento.Siguiendo || FichaAbierta) return;
-            var punto = PosicionMostrada;
+            var punto = PosicionSuave;
             if (!punto.HasValue) return;
             float giro = RumboCamara ?? mapa.Giro;
             float distancia = modoRuta == ModoViaje.APie
@@ -3061,6 +3110,7 @@ namespace PriceMap.UI
             var visto = PosicionMostrada;
             vistoEnLinea = VaEnLinea;
             if (visto.HasValue) rumboMarcha.Nueva(visto.Value);
+            ActualizarPosicionSuave(0); // Registrar la lectura sin avanzar dos veces el reloj del dibujo.
             SeguirCamara();
         }
 
@@ -3664,6 +3714,7 @@ namespace PriceMap.UI
             if (inicio != null) inicio.Terminada -= AlTerminarInicio;
             OlvidarBienvenida();
             OlvidarCuenta();
+            if (ficha != null) ficha.ToqueFuera -= AlTocarVeloFicha;
             if (ficha != null && mapa != null)
             {
                 mapa.Toque -= AlTocarMapa;
@@ -3959,7 +4010,10 @@ namespace PriceMap.UI
         /// Lo que se hace cada fotograma: recoloca puntos de interés y marcadores con la escala dada
         /// (píxeles de pantalla → dp; 0 mientras no hay disposición) y mantiene TalkBack al día.
         /// </summary>
-        internal void ActualizarCapas(float escala)
+        internal void ActualizarCapas(float escala) => ActualizarCapas(escala, Time.unscaledDeltaTime);
+
+        // dt explícito para verificar fotogramas sin depender del reloj de Unity.
+        internal void ActualizarCapas(float escala, double dt)
         {
             CentrarAlAbrir();
             ComprobarInicio();
@@ -3967,6 +4021,9 @@ namespace PriceMap.UI
             // Ya en el destino: ¿ha pasado el minuto? (historia 2.9)
             if (Navegando) navegacion.Comprobar();
             ActualizarPastillaSenal();
+            var suaveAnterior = PosicionSuave;
+            ActualizarPosicionSuave(dt);
+            if (PosicionSuave != suaveAnterior) SeguirCamara();
             // «Iniciar» (parte 5b): la cámara ha llegado al usuario y empieza la navegación
             if (AcercandoCamara && seguimiento.Llegar()) LlegarCamara();
             // A pie y parado no llegan posiciones nuevas: la cámara sigue a la brújula si se ha movido 2° o más
@@ -3998,7 +4055,7 @@ namespace PriceMap.UI
             {
                 // También con la cámara de camino tras «Iniciar» (parte 5b): no cambia de aspecto al llegar
                 bool flecha = RutaEnCamara && modoRuta == ModoViaje.Coche;
-                marcadorPosicion.Actualizar(mapa, PosicionMostrada, ubicacion.Rumbo, escala,
+                marcadorPosicion.Actualizar(mapa, PosicionSuave, ubicacion.Rumbo, escala,
                     flecha, flecha ? RumboCamara : null, Navegando && navegacion.SinSenal);
             }
             // La chincheta del punto libre sigue a su coordenada mientras su ficha está abierta (o es el destino de la ruta)
