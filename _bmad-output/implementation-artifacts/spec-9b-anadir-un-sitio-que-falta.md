@@ -107,6 +107,8 @@ Revisión 06/12/2026 (8 revisores: ciega, casos límite, huecos de verificación
 
 - 06/12/2026 (revisión): decisión de Claude, pendiente de visto bueno: **Oculto prevalece sobre Confirmado** (un sitio creado ya confirmado también se oculta con `no ≥ 3` y `no > si`; el empate no oculta). La explicación y la fila «Sí existe / No existe» van dentro del contenido que se desplaza (no fijas bajo la etiqueta): al 200 % no dejaban alto al área de precios. Sin sesión no se ven los sitios (solo se escucha con cuenta, 6a): contradice «lo ve todo el mundo», por decidir.
 
+- 06/12/2026: **visto bueno del usuario** a las decisiones de Claude: «Oculto» prevalece sobre «Confirmado» y la explicación y los votos se desplazan con la ficha; sin sesión no se ven los sitios (decisión de Claude: se queda como está, lectura con sesión como en la 8.2; leerlos sin cuenta, en `deferred-work`).
+
 ## Verification
 
 **Commands:**
