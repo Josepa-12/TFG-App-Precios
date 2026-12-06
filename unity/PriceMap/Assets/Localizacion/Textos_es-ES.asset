@@ -2605,16 +2605,8 @@ MonoBehaviour:
     m_Localized: "Visita tur\xEDstica"
     m_Metadata:
       m_Items: []
-  - m_Id: 5808740644151324
-    m_Localized: Dar de alta mi local
-    m_Metadata:
-      m_Items: []
   - m_Id: 5808740644151325
     m_Localized: Tu negocio
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5808740644151326
-    m_Localized: "Aparecer\xE1 en el mapa de todos"
     m_Metadata:
       m_Items: []
   - m_Id: 5808740644151327
@@ -2661,14 +2653,6 @@ MonoBehaviour:
     m_Localized: "Direcci\xF3n"
     m_Metadata:
       m_Items: []
-  - m_Id: 5808740644151338
-    m_Localized: Correo del local
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5808740644151339
-    m_Localized: Dar de alta
-    m_Metadata:
-      m_Items: []
   - m_Id: 5808740644151340
     m_Localized: Cerrar
     m_Metadata:
@@ -2679,10 +2663,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5808740644151342
     m_Localized: "Confirmar ubicaci\xF3n"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5808740644151343
-    m_Localized: Toca el mapa para marcar tu local
     m_Metadata:
       m_Items: []
   - m_Id: 5808740644151344
@@ -2709,32 +2689,12 @@ MonoBehaviour:
     m_Localized: "La ubicaci\xF3n tiene que estar en Sanl\xFAcar"
     m_Metadata:
       m_Items: []
-  - m_Id: 5808740644151350
-    m_Localized: "Elige la ubicaci\xF3n del local"
-    m_Metadata:
-      m_Items: []
   - m_Id: 5808740644151351
     m_Localized: "La direcci\xF3n no puede superar 200 caracteres"
     m_Metadata:
       m_Items: []
-  - m_Id: 5808740644151352
-    m_Localized: "Escribe un correo v\xE1lido"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5808740644151353
-    m_Localized: Ya diste de alta un local
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5808740644151354
-    m_Localized: No se pudo dar de alta el local
-    m_Metadata:
-      m_Items: []
   - m_Id: 5808740644151355
     m_Localized: Reintentar
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5808740644151356
-    m_Localized: Pendiente de verificar
     m_Metadata:
       m_Items: []
   - m_Id: 5808740644151357
@@ -3180,7 +3140,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5837046873579530
-    m_Localized: Reclama el tuyo desde su ficha o dalo de alta.
+    m_Localized: "Reclama el tuyo desde su ficha o a\xF1ade el sitio desde el buscador."
     m_Metadata:
       m_Items: []
   - m_Id: 5837046873579531
@@ -3662,6 +3622,128 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5888339608592407
     m_Localized: Cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426083872768
+    m_Localized: "A\xF1adir un sitio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038592
+    m_Localized: "Lo ver\xE1 todo el mundo en el mapa. Puede quedar sin confirmar
+      hasta que otras personas lo confirmen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038593
+    m_Localized: Comunidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038594
+    m_Localized: "A\xF1adir sitio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038595
+    m_Localized: Toca el mapa para marcar el sitio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038596
+    m_Localized: "Elige la ubicaci\xF3n del sitio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038597
+    m_Localized: "No se pudo a\xF1adir el sitio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038598
+    m_Localized: "Hoy ya a\xF1adiste {0} sitios"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038599
+    m_Localized: "Has llegado al m\xE1ximo de {0} sitios a\xF1adidos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038600
+    m_Localized: "Hoy puedes a\xF1adir {0} sitios m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038601
+    m_Localized: "Hoy puedes a\xF1adir 1 sitio m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038602
+    m_Localized: "El sitio no ser\xE1 tuyo. Si eres el due\xF1o podr\xE1s reclamarlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038603
+    m_Localized: "\xBFEs este?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038604
+    m_Localized: "{0} \xB7 a {1} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038605
+    m_Localized: Ver ficha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038606
+    m_Localized: No, es otro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038607
+    m_Localized: "\xBFNo encuentras el sitio?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038608
+    m_Localized: "A\xF1adir un sitio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038609
+    m_Localized: "A\xF1adir un sitio aqu\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232896
+    m_Localized: "Con este punto como ubicaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232897
+    m_Localized: Sin confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232898
+    m_Localized: "A\xFAn no lo han confirmado otras personas. Si pasas por aqu\xED,
+      di si existe o no."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232900
+    m_Localized: "S\xED existe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232901
+    m_Localized: No existe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232902
+    m_Localized: Gracias, ya votaste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232903
+    m_Localized: "Lo a\xF1adiste t\xFA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232904
+    m_Localized: No se pudo registrar tu voto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232905
+    m_Localized: Queda sin confirmar hasta que dos personas lo confirmen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232906
+    m_Localized: "Sitio a\xF1adido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232907
+    m_Localized: sin confirmar
     m_Metadata:
       m_Items: []
   references:

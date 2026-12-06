@@ -131,6 +131,30 @@ namespace PriceMap.UI
         public VisualElement FilaSinResultados { get; }
         /// <summary>Botón "Buscar como dirección" (historia 2.3, parte 2), junto a "No hay resultados".</summary>
         public VisualElement BuscarDireccion { get; }
+        /// <summary>Cuadro «¿No encuentras el sitio? Añadir un sitio» (historia 6b), al pie de la lista con texto escrito.</summary>
+        public VisualElement CuadroSitio { get; }
+        public Label TextoSitio { get; }
+        public Button BotonSitio { get; }
+        /// <summary>Se pulsó «Añadir un sitio».</summary>
+        public event Action AnadirSitioPedido;
+        bool sitioOfrecido; string sitioTope;
+        public bool SitioVisible { get; private set; }
+        /// <summary>«Añadir un sitio» a la vista (con texto escrito y resultados o sin ellos).</summary>
+        public bool AnadirSitioVisible => SitioVisible && BotonSitio.style.display != DisplayStyle.None;
+        public void PulsarAnadirSitio() { if (AnadirSitioVisible) AnadirSitioPedido?.Invoke(); }
+        /// <summary>Ofrece el cuadro (o no). Con <paramref name="tope"/> el cuadro solo dice que ya no quedan sitios hoy.</summary>
+        public void PonerSitio(bool ofrecer, string tope = null)
+        {
+            sitioOfrecido = ofrecer; sitioTope = tope;
+            PintarSitio();
+        }
+        void PintarSitio()
+        {
+            SitioVisible = MostrandoResultados && !MostrandoCerca && sitioOfrecido;
+            TextoSitio.text = sitioTope ?? textos(ClavesTexto.SitioCuadro);
+            BotonSitio.style.display = sitioTope == null ? DisplayStyle.Flex : DisplayStyle.None;
+            CuadroSitio.style.display = SitioVisible ? DisplayStyle.Flex : DisplayStyle.None;
+        }
         /// <summary>"Las direcciones necesitan conexión", bajo la lista.</summary>
         public Label AvisoDirecciones { get; }
         /// <summary>Se ve "Buscar como dirección".</summary>
@@ -360,6 +384,15 @@ namespace PriceMap.UI
             AvisoDirecciones.AddToClassList("buscador__aviso-direcciones");
             AvisoDirecciones.AddToClassList("t-caption");
             Panel.Add(AvisoDirecciones);
+            CuadroSitio = Nuevo("buscador-sitio", "buscador__sitio");
+            TextoSitio = new Label(this.textos(ClavesTexto.SitioCuadro)) { name = "buscador-sitio-texto", pickingMode = PickingMode.Ignore };
+            TextoSitio.AddToClassList("buscador__sitio-texto"); TextoSitio.AddToClassList("t-body");
+            CuadroSitio.Add(TextoSitio);
+            BotonSitio = new Button(PulsarAnadirSitio) { name = "buscador-sitio-boton", text = this.textos(ClavesTexto.SitioCuadroAccion) };
+            BotonSitio.AddToClassList("buscador__sitio-boton"); BotonSitio.AddToClassList("t-label");
+            CuadroSitio.Add(BotonSitio);
+            CuadroSitio.style.display = DisplayStyle.None;
+            Panel.Add(CuadroSitio);
             // Las filas se crean al buscar: la escala de fuente se les aplica al disponerse
             Resultados.RegisterCallback<GeometryChangedEvent>(_ => EscalaFuente.Aplicar(Resultados, EscalaFuente.Sistema));
             MostrarResultados(null);
@@ -698,6 +731,7 @@ namespace PriceMap.UI
             SinResultados.style.display = SinResultadosVisible ? DisplayStyle.Flex : DisplayStyle.None;
             BuscarDireccion.style.display = BuscarDireccionVisible ? DisplayStyle.Flex : DisplayStyle.None;
             AvisoDirecciones.style.display = AvisoDireccionesVisible ? DisplayStyle.Flex : DisplayStyle.None;
+            PintarSitio();
             Borrar.style.display = HayTexto ? DisplayStyle.Flex : DisplayStyle.None;
         }
 

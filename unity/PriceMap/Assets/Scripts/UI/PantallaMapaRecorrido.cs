@@ -55,7 +55,7 @@ namespace PriceMap.UI
         }
 
         // Los locales dados de alta llegan del servidor: hasta su primera lectura, un lugar que falta puede no estar aún
-        bool CargandoLugares => cuentas?.Altas != null && !cuentas.Altas.EsperarLectura().IsCompleted;
+        bool CargandoLugares => cuentas?.Sitios != null && !cuentas.Sitios.EsperarLectura().IsCompleted;
 
         bool EsHuerfana(Parada p) => !p.EsPunto && !CargandoLugares && lugaresPreguntas?.BuscarConAportes(p.Id) == null;
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using PriceMap.Aplicacion;
@@ -13,51 +14,69 @@ namespace PriceMap.UI
         public HojaAlta AltaVista { get; private set; }
         public bool AltaAbierta => AltaVista != null;
         public bool EligiendoLocal { get; private set; }
-        public bool AltaDisponible => cuentas?.Altas?.Puede == true && !cuentas.Altas.YaDioDeAlta;
-        ServicioAltas servicioAlta;
+        /// <summary>Historia 6b: «Añadir un sitio» lo puede abrir cualquier cuenta con sesión (cliente o negocio).</summary>
+        public bool AltaDisponible => cuentas?.Usuario != null && servicioAlta != null;
+        ServicioSitios servicioAlta;
         BuscadorDirecciones direccionesAlta;
         CancellationTokenSource inversaAlta;
         Coordenada? puntoLocal;
         VisualElement selectorLocal;
         Button confirmarLocal;
-        string uidAlta, idAltaEnviada, uidAltaEnviada, direccionAutomaticaAlta;
+        string uidAlta, direccionAutomaticaAlta;
         bool esperandoPosicionAlta;
 
         void CrearAlta()
         {
-            entradasPerfil.Add(new EntradaPerfil(ClavesTexto.AltaSeccion, 400, GlifoBienvenida.Alta, ClavesTexto.AltaTitulo,
-                _ => AbrirAlta(), soloNegocio: true, disponible: () => AltaDisponible));
-            servicioAlta = cuentas?.Altas;
+            entradasPerfil.Add(new EntradaPerfil(ClavesTexto.SitioSeccion, 400, GlifoBienvenida.Alta, ClavesTexto.SitioTitulo,
+                _ => AbrirAlta(), disponible: () => AltaDisponible));
+            servicioAlta = cuentas?.Sitios;
             if (servicioAlta != null) { servicioAlta.Rechazada += RechazoAlta; servicioAlta.Cambiado += RefrescarFilaAlta; }
             if (cuentas != null) { cuentas.SesionCambiada += SesionAlta; cuentas.TipoCambiado += SesionAlta; }
+            CrearSitios();
         }
         void OlvidarAlta()
         {
+            OlvidarSitios();
             CerrarAlta();
             if (servicioAlta != null) { servicioAlta.Rechazada -= RechazoAlta; servicioAlta.Cambiado -= RefrescarFilaAlta; }
             if (cuentas != null) { cuentas.SesionCambiada -= SesionAlta; cuentas.TipoCambiado -= SesionAlta; }
         }
-        void RefrescarFilaAlta() { vistaPerfil?.Actualizar(); accesibilidad?.Reconstruir(); }
+        void RefrescarFilaAlta()
+        {
+            vistaPerfil?.Actualizar(); accesibilidad?.Reconstruir();
+            AltaVista?.PonerRestantes(servicioAlta?.RestantesHoy ?? 0);
+            RefrescarSitiosFicha(); PonerCuadroSitio();
+        }
         void RechazoAlta(string error)
         {
-            idAltaEnviada = uidAltaEnviada = null;
             if (ficha?.Lugar != null && ReglaAlta.EsIdAlta(ficha.Lugar.Id) && lugaresAltas?.Buscar(ficha.Lugar.Id) == null) CerrarFicha();
-            MostrarToast(Textos.T(ClavesTexto.AltaError));
+            MostrarToast(Textos.T(ClavesTexto.SitioError));
         }
         void SesionAlta()
         {
-            if (AltaAbierta && (cuentas?.Usuario?.Uid != uidAlta || cuentas?.Altas?.Puede != true)) CerrarAlta();
-            if (cuentas?.Usuario?.Uid != uidAltaEnviada) idAltaEnviada = uidAltaEnviada = null;
+            if (AltaAbierta && (cuentas?.Usuario?.Uid != uidAlta || cuentas?.Sitios == null)) CerrarAlta();
             RefrescarFilaAlta();
         }
-        public void AbrirAlta()
+        /// <summary>
+        /// Abre «Añadir un sitio» (historia 6b). Sin sesión pide cuenta y vuelve; con el límite del día alcanzado solo lo dice.
+        /// </summary>
+        /// <param name="punto">Ubicación ya elegida (pulsación larga en el mapa); null: se elige en el formulario.</param>
+        /// <param name="nombre">Nombre sugerido (lo buscado en el buscador); null: vacío.</param>
+        public void AbrirAlta(Coordenada? punto = null, string nombre = null)
         {
-            if (AltaAbierta || !AltaDisponible) return;
+            if (AltaAbierta || cuentas == null || servicioAlta == null) return;
+            if (cuentas.Usuario == null) { cuentas.ExigirCuenta(() => AbrirAlta(punto, nombre)); return; }
+            if (servicioAlta.TopeTotalAlcanzado)
+            { MostrarToast(Textos.T(ClavesTexto.SitioTopeTotal, ParametrosNegocio.SitiosTotal)); return; }
+            if (servicioAlta.RestantesHoy == 0)
+            { MostrarToast(Textos.T(ClavesTexto.SitioTopeDiario, ParametrosNegocio.SitiosPorDia)); return; }
             CerrarPerfil(false); CerrarFicha(); CerrarComoLlegar(); PlegarBuscadorPorOtraVentana();
             uidAlta = cuentas.Usuario.Uid; direccionAutomaticaAlta = null;
             var v = AltaVista = new HojaAlta(CerrarAlta, () => { _ = EnviarAlta(); }, UsarPosicionAlta, ElegirLocalEnMapa);
             (raiz.Q("hueco-alta") ?? raiz).Add(v);
             v.Cambiado += DeclararAlta;
+            v.Revisar += RevisarParecidos;
+            v.PonerRestantes(servicioAlta.RestantesHoy);
             v.RegisterCallback<GeometryChangedEvent>(_ => EscalaFuente.Aplicar(v, EscalaFuente.Sistema));
             if (geocodificador != null)
             {
@@ -65,7 +84,26 @@ namespace PriceMap.UI
                 v.Buscar += BuscarDireccionAlta;
                 direccionesAlta.Cambiado += ResultadoDireccionAlta;
             }
-            accesibilidad.Exclusivo = v; ModalNuevo(); DeclararAlta(); accesibilidad.PedirFoco(v.Titulo);
+            accesibilidad.Exclusivo = v; ModalNuevo();
+            if (!string.IsNullOrWhiteSpace(nombre)) { var t = nombre.Trim(); v.Nombre.value = t.Length > ReglaAlta.NombreMaximo ? t.Substring(0, ReglaAlta.NombreMaximo) : t; }
+            RevisarParecidos();
+            if (punto.HasValue) FijarPuntoAlta(punto.Value);
+            DeclararAlta(); accesibilidad.PedirFoco(v.Titulo);
+        }
+        // «¿Es este?»: sitios a menos de 50 m con nombre parecido (ReglaSitio.Parecidos), con su distancia
+        void RevisarParecidos()
+        {
+            var v = AltaVista; if (v == null) return;
+            var lista = new List<(Lugar, int)>();
+            var todos = (lugaresAltas ?? lugaresAportes)?.Lugares;
+            if (v.Posicion.HasValue && todos != null)
+                foreach (var l in ReglaSitio.Parecidos(v.Nombre.value, v.Posicion.Value, todos))
+                    lista.Add((l, (int)Math.Round(v.Posicion.Value.DistanciaMetros(l.Posicion))));
+            v.PonerParecidos(lista, VerParecido);
+        }
+        void VerParecido(Lugar lugar)
+        {
+            CerrarAlta(); mapa.Centrar(lugar.Posicion); AbrirFicha(lugar);
         }
         void DeclararAlta()
         {
@@ -102,18 +140,25 @@ namespace PriceMap.UI
             v.PonerOcupada(true);
             try
             {
-                var r = await cuentas.Altas.Crear(v.Nombre.value, v.Tipo, v.Posicion.Value, v.Direccion.value, v.Correo.value);
+                var r = await cuentas.Sitios.Crear(v.Nombre.value, v.Tipo, v.Posicion.Value, v.Direccion.value);
                 if (AltaVista != v || cuentas.Usuario?.Uid != uidAlta) return;
-                if (r.Estado == EstadoAlta.Creada || r.Estado == EstadoAlta.EnCola)
+                if (r.Estado == ResultadoCrearSitio.Creado || r.Estado == ResultadoCrearSitio.EnCola)
                 {
+                    // Una cuenta Nueva (menos de 5 aportes) lo deja sin confirmar; Fiable o Experta lo publica ya confirmado
+                    var estado = servicioAlta.Estado(r.Id);
+                    bool espera = estado.HasValue ? estado.Value != EstadoSitio.Confirmado
+                        : !servicioAlta.EsFiable;
                     // El listener puede llegar después del resultado: la ficha ya puede mostrar los datos enviados.
                     var lugar = lugaresAltas?.Buscar(r.Id) ?? new Lugar(r.Id, v.Nombre.value.Trim(), v.Tipo,
                         ReglaAlta.PlantillaDe(v.Tipo).Value, v.Posicion.Value, v.Direccion.value.Trim());
-                    idAltaEnviada = r.Id; uidAltaEnviada = uidAlta;
+                    sitiosCreados.Add(uidAlta + "|" + r.Id);
                     CerrarAlta(); mapa.Centrar(lugar.Posicion); AbrirFicha(lugar); RefrescarNegocio();
+                    MostrarToast(Textos.T(espera ? ClavesTexto.SitioEspera : ClavesTexto.SitioAnadido));
                 }
-                else if (r.Estado == EstadoAlta.Invalida) v.MostrarErrores(r.Errores);
-                else v.Fallar(r.Estado == EstadoAlta.TopeAlcanzado);
+                else if (r.Estado == ResultadoCrearSitio.Invalido || r.Estado == ResultadoCrearSitio.FueraDeZona)
+                    v.MostrarErrores(ReglaSitio.Validar(v.Nombre.value, v.Tipo, v.Posicion.Value, v.Direccion.value));
+                else v.Fallar(r.Estado == ResultadoCrearSitio.TopeTotal ? HojaAlta.FalloSitio.TopeTotal
+                    : r.Estado == ResultadoCrearSitio.TopeDiario ? HojaAlta.FalloSitio.TopeDiario : HojaAlta.FalloSitio.Generico);
             }
             catch { if (AltaVista == v) v.Fallar(); }
             finally { v.PonerOcupada(false); }
@@ -190,7 +235,7 @@ namespace PriceMap.UI
             v.style.display = DisplayStyle.None; buscador?.Mostrar(false);
             raiz.AddToClassList("eligiendo-local"); centrarAlAbrir = false; mapa.DejarDeSeguir();
             selectorLocal = new VisualElement { pickingMode = PickingMode.Ignore }; selectorLocal.AddToClassList("alta-selector");
-            var titulo = HojaPregunta.Texto(Textos.T(ClavesTexto.AltaElegir), "t-title"); titulo.AddToClassList("alta-instruccion"); selectorLocal.Add(titulo);
+            var titulo = HojaPregunta.Texto(Textos.T(ClavesTexto.SitioElegir), "t-title"); titulo.AddToClassList("alta-instruccion"); selectorLocal.Add(titulo);
             var pie = new VisualElement(); pie.AddToClassList("alta-pie"); selectorLocal.Add(pie);
             var cancelar = v.Boton(ClavesTexto.AltaCancelar, () => VolverAlta(false));
             confirmarLocal = v.Boton(ClavesTexto.AltaConfirmar, () => VolverAlta(true), true);
@@ -222,7 +267,7 @@ namespace PriceMap.UI
             var v = AltaVista; if (v == null) return;
             if (EligiendoLocal) VolverAlta(false);
             AltaVista = null; esperandoPosicionAlta = false; inversaAlta?.Cancel(); direccionesAlta?.Cancelar(); direccionesAlta = null;
-            v.Cambiado -= DeclararAlta; v.Buscar -= BuscarDireccionAlta;
+            v.Cambiado -= DeclararAlta; v.Revisar -= RevisarParecidos; v.Buscar -= BuscarDireccionAlta;
             TecladoAndroid.PasarToques(false); EscalaFuente.Olvidar(v); v.RemoveFromHierarchy(); accesibilidad.QuitarControles(v);
             accesibilidad.Exclusivo = null; accesibilidad.Modal = ModalUbicacionAbierta || FichaAbierta;
             buscador?.Mostrar(!FichaAbierta); accesibilidad.Reconstruir();

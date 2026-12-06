@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using PriceMap.Dominio;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -37,6 +38,13 @@ namespace PriceMap.UI
         public Label Numero { get; private set; }
         /// <summary>Número de parada que enseña (1…); 0 sin número.</summary>
         public int NumeroParada { get; private set; }
+
+        /// <summary>El sitio lo añadió la comunidad y aún no está confirmado (historia 6b): borde discontinuo y punto ámbar.</summary>
+        public bool SinConfirmar { get; private set; }
+        /// <summary>Anillo discontinuo que sustituye al borde blanco; null si está confirmado.</summary>
+        public VisualElement BordeDiscontinuo { get; private set; }
+        /// <summary>Punto ámbar de la esquina inferior derecha; null si está confirmado.</summary>
+        public VisualElement PuntoSinConfirmar { get; private set; }
 
         /// <summary>Si se ve ahora (delante de la cámara y dentro de la pantalla con margen).</summary>
         public bool Visible { get; private set; }
@@ -154,7 +162,79 @@ namespace PriceMap.UI
             Anuncio = AnuncioCompleto();
         }
 
-        string AnuncioCompleto() => TextoAnuncio(Lugar, Resumen, textos) + (ConOferta ? ", " + textos(ClavesTexto.MarcadorConOferta) : "")
+        /// <summary>
+        /// Historia 6b: pone o quita el borde discontinuo y el punto ámbar de un sitio sin confirmar, y «sin confirmar» al anuncio
+        /// de TalkBack. Los USS no dibujan bordes discontinuos: el anillo es un vector (Painter2D) bajo el borde, que pasa a transparente.
+        /// </summary>
+        public void PonerSinConfirmar(bool sin)
+        {
+            if (sin == SinConfirmar) return;
+            SinConfirmar = sin;
+            EnableInClassList("marcador--sin-confirmar", sin);
+            if (sin)
+            {
+                BordeDiscontinuo = Nuevo("marcador__discontinuo");
+                BordeDiscontinuo.generateVisualContent += DibujarDiscontinuo;
+                Cuerpo.Insert(0, BordeDiscontinuo);
+                PuntoSinConfirmar = Nuevo("marcador__sin-confirmar");
+                Cuerpo.Add(PuntoSinConfirmar);
+            }
+            else
+            {
+                BordeDiscontinuo?.RemoveFromHierarchy(); BordeDiscontinuo = null;
+                PuntoSinConfirmar?.RemoveFromHierarchy(); PuntoSinConfirmar = null;
+            }
+            Anuncio = AnuncioCompleto();
+        }
+
+        // Rectángulo redondeado recorrido en trazos de 4 px con huecos de 3 px
+        void DibujarDiscontinuo(MeshGenerationContext mgc)
+        {
+            if (BordeDiscontinuo == null) return;
+            var r = BordeDiscontinuo.contentRect;
+            if (r.width <= 2f || r.height <= 2f) return;
+            const float grosor = 2f, trazo = 4f, hueco = 3f;
+            float radio = Mathf.Clamp(Cuerpo.resolvedStyle.borderTopLeftRadius - 1f, 0f, Mathf.Min(r.width, r.height) / 2f - grosor / 2f);
+            var rr = new Rect(r.x + grosor / 2f, r.y + grosor / 2f, r.width - grosor, r.height - grosor);
+            var puntos = new List<Vector2>();
+            void Esquina(Vector2 centro, float desde)
+            {
+                for (int i = 0; i <= 6; i++)
+                {
+                    float a = (desde + 90f * i / 6f) * Mathf.Deg2Rad;
+                    puntos.Add(centro + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radio);
+                }
+            }
+            Esquina(new Vector2(rr.xMax - radio, rr.yMin + radio), -90f);
+            Esquina(new Vector2(rr.xMax - radio, rr.yMax - radio), 0f);
+            Esquina(new Vector2(rr.xMin + radio, rr.yMax - radio), 90f);
+            Esquina(new Vector2(rr.xMin + radio, rr.yMin + radio), 180f);
+            puntos.Add(puntos[0]);
+            var p = mgc.painter2D;
+            p.strokeColor = BordeDiscontinuo.resolvedStyle.color; p.lineWidth = grosor; p.lineCap = LineCap.Butt;
+            float resto = trazo; bool pintando = true;
+            p.BeginPath(); p.MoveTo(puntos[0]);
+            for (int i = 1; i < puntos.Count; i++)
+            {
+                var desde = puntos[i - 1]; var hasta = puntos[i];
+                float largo = Vector2.Distance(desde, hasta), recorrido = 0f;
+                while (largo - recorrido > 0.001f)
+                {
+                    float paso = Mathf.Min(resto, largo - recorrido);
+                    recorrido += paso; resto -= paso;
+                    var punto = Vector2.Lerp(desde, hasta, recorrido / largo);
+                    if (pintando) p.LineTo(punto); else p.MoveTo(punto);
+                    if (resto <= 0.001f)
+                    {
+                        pintando = !pintando; resto = pintando ? trazo : hueco;
+                        if (pintando) p.MoveTo(punto);
+                    }
+                }
+            }
+            p.Stroke();
+        }
+
+        string AnuncioCompleto() => TextoAnuncio(Lugar, Resumen, textos) + (SinConfirmar ? ", " + textos(ClavesTexto.SitioMarcador) : "") + (ConOferta ? ", " + textos(ClavesTexto.MarcadorConOferta) : "")
             + (NumeroParada > 0 ? ", " + Textos.Formatear(textos(ClavesTexto.PlanMarcadorParada), NumeroParada) : "");
 
         static VisualElement Nuevo(string clase)
@@ -240,6 +320,7 @@ namespace PriceMap.UI
             Punta.MarkDirtyRepaint();
             Insignia?.MarkDirtyRepaint();
             EtiquetaOferta?.MarkDirtyRepaint();
+            BordeDiscontinuo?.MarkDirtyRepaint();
         }
 
         void DibujarLogo(MeshGenerationContext mgc) =>

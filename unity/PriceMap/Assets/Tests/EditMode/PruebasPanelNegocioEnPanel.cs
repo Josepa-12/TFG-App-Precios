@@ -81,7 +81,7 @@ namespace PriceMap.Tests.EditMode
         ServicioDeclaraciones declaraciones;
         ServicioOfertas ofertas;
         ServicioAportesLugares aportes;
-        ServicioAltas altas;
+        ServicioSitios sitios;
         ServicioLugares lugares;
         SynchronizationContext anterior;
 
@@ -106,6 +106,7 @@ namespace PriceMap.Tests.EditMode
         public void Limpiar()
         {
             AccesibilidadPantalla.LectorForzado = null;
+            sitios?.Dispose(); sitios = null;
             negocio?.Dispose(); negocio = null;
             Object.DestroyImmediate(objeto);
             Object.DestroyImmediate(ajustes); textura.Release(); Object.DestroyImmediate(textura);
@@ -146,7 +147,7 @@ namespace PriceMap.Tests.EditMode
             ofertas = new ServicioOfertas(puertoOfertas ?? new OfertasFirestore(almacen), new AvisosPublicosAlmacen(almacen), cuentas);
             aportes = new ServicioAportesLugares(new AportesPublicosAlmacen(almacen), lugares, declaraciones: declaraciones, ofertas: ofertas);
             new ServicioRevision(new AvisosPublicosAlmacen(almacen), aportes);
-            altas = new ServicioAltas(cuentas, new LugaresFirestore(almacen), lugares);
+            sitios = new ServicioSitios(cuentas, new SitiosFirestore(almacen), lugares);
             var tema = new ServicioTema(new PreferenciasFalsas(), new SistemaClaro());
             pantalla.Inicializar(new MapaFalso(), tema, lugares, DateTime.UtcNow, raiz, cuentas: cuentas, aportesLugares: aportes);
             tema.Iniciar(); Disponer();
@@ -211,7 +212,7 @@ namespace PriceMap.Tests.EditMode
             var perfil = pantalla.Perfil;
             Assert.IsTrue(SeVe(perfil.FilaDe(ClavesTexto.PanelFila)));
             var orden = perfil.Query<FilaPerfil>().ToList();
-            Assert.Less(orden.IndexOf(perfil.FilaDe(ClavesTexto.PanelFila)), orden.IndexOf(perfil.FilaDe(ClavesTexto.AltaTitulo)));
+            Assert.Less(orden.IndexOf(perfil.FilaDe(ClavesTexto.PanelFila)), orden.IndexOf(perfil.FilaDe(ClavesTexto.SitioTitulo)));
         }
 
         [Test] public void Abre_EncimaDelPerfil_ConElFocoEnSuTitulo_YAtrasVuelveAlPerfil()
@@ -229,9 +230,17 @@ namespace PriceMap.Tests.EditMode
         [Test] public void CerrarElPerfil_CierraElPanel()
         {
             Montar("negocio", (Lugar1, "verificada"));
-            AbrirPanel();
-            pantalla.AbrirAlta();
+            var panel = AbrirPanel();
+            var perfil = pantalla.Perfil;
+            Assert.IsTrue(pantalla.PerfilAbierto);
+            // Cierra el propio perfil: AbrirAlta ya no es una vía de cierre (entrada retirada en 6a).
+            // PantallaMapa.Atras cerraría solo el panel, que es lo que comprueba la prueba anterior.
+            Assert.IsTrue(perfil.Atras());
+            Disponer();
+            Assert.IsFalse(pantalla.PerfilAbierto);
             Assert.IsFalse(pantalla.PanelNegocioAbierto);
+            Assert.IsNull(perfil.parent);
+            Assert.IsNull(panel.parent);
         }
 
         // ---- Local verificado
@@ -474,15 +483,18 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("Por seguridad, vuelve a entrar con tu cuenta y repite este paso.", pantalla.Toast.Texto.text);
         }
 
-        [Test] public void SinLocal_Explica_YOfreceDarDeAlta()
+        [Test] public void SinLocal_Explica_YNoOfreceElAltaRetirada()
         {
             Montar("negocio");
             var panel = AbrirPanel();
             Assert.AreEqual("Aún no tienes un local", panel.Aviso.text);
-            Assert.AreEqual("Reclama el tuyo desde su ficha o dalo de alta.", panel.AvisoDetalle.text);
-            Assert.IsNotNull(panel.Alta); Assert.IsNull(panel.Pestanas);
-            panel.Pulsar(panel.Alta); Disponer();
-            Assert.IsTrue(pantalla.AltaAbierta); Assert.IsFalse(pantalla.PanelNegocioAbierto); Assert.IsFalse(pantalla.PerfilAbierto);
+            Assert.AreEqual("Reclama el tuyo desde su ficha o añade el sitio desde el buscador.", panel.AvisoDetalle.text);
+            // 6a retira «Dar de alta mi local»; 6b lo sustituye por «Añadir un sitio» en el perfil, no en el panel.
+            Assert.IsNull(panel.Alta);
+            Assert.IsNull(panel.Pestanas);
+            Assert.IsFalse(pantalla.AltaAbierta);
+            Assert.IsTrue(pantalla.PanelNegocioAbierto);
+            Assert.IsTrue(pantalla.PerfilAbierto);
         }
 
         [Test] public void VariosLocales_ChipsConSuEstado_YElPendienteSoloExplica()

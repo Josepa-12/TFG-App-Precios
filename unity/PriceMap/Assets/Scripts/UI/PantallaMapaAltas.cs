@@ -37,15 +37,19 @@ namespace PriceMap.UI
                 capa.Quitar(m.Lugar.Id);
                 accesibilidad?.QuitarMarcador(m.Cuerpo);
             }
+            // Historia 6b: los sitios sin confirmar llevan borde discontinuo y punto ámbar
+            foreach (var m in capa.Marcadores.Where(m => ReglaAlta.EsIdAlta(m.Lugar.Id))) m.PonerSinConfirmar(lugaresAltas.SinConfirmar(m.Lugar.Id));
             var existentes = new HashSet<string>(capa.Marcadores.Select(m => m.Lugar.Id));
             foreach (var lugar in lugaresAltas.Altas)
             {
                 if (existentes.Contains(lugar.Id)) continue;
                 var marcador = capa.Agregar(lugar, ResumenConAportes(lugar));
+                marcador.PonerSinConfirmar(lugaresAltas.SinConfirmar(lugar.Id));
                 // TalkBack: igual que los marcadores del arranque, el doble toque abre la ficha
                 accesibilidad?.Marcador(marcador.Cuerpo, () => marcador.Anuncio, () => marcador.Visible, () => marcador.Posicion,
                     alActivar: () => AbrirFicha(marcador.Lugar));
             }
+            RefrescarSitiosFicha();
         }
     }
 }

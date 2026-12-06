@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PriceMap.Dominio;
 
 namespace PriceMap.Aplicacion
@@ -62,6 +63,23 @@ namespace PriceMap.Aplicacion
             altas.Clear(); altas.AddRange(lista);
             Reconstruir();
             AltasCambiadas?.Invoke();
+        }
+
+        readonly Dictionary<string, EstadoSitio> estadosSitios = new Dictionary<string, EstadoSitio>();
+        public bool SinConfirmar(string id) => id != null && estadosSitios.TryGetValue(id, out var estado) && estado == EstadoSitio.SinConfirmar;
+        public void PonerSitios(IEnumerable<Sitio> sitios)
+        {
+            var anteriores = new Dictionary<string, EstadoSitio>(estadosSitios);
+            estadosSitios.Clear();
+            var visibles = new List<Lugar>();
+            if (sitios != null) foreach (var s in sitios) {
+                estadosSitios[s.Lugar.Id] = s.Estado;
+                if (s.Estado != EstadoSitio.Oculto) visibles.Add(s.Lugar);
+            }
+            bool mismaLista = visibles.Count == altas.Count && visibles.Select((l, i) => Igual(l, altas[i])).All(igual => igual);
+            bool cambiaEstado = anteriores.Count != estadosSitios.Count || anteriores.Any(p => !estadosSitios.TryGetValue(p.Key, out var e) || p.Value != e);
+            PonerAltas(visibles);
+            if (mismaLista && cambiaEstado) AltasCambiadas?.Invoke();
         }
 
         static bool Igual(Lugar a, Lugar b) => a.Id == b.Id && a.Nombre == b.Nombre && a.Tipo == b.Tipo && a.Plantilla == b.Plantilla

@@ -839,9 +839,37 @@ namespace PriceMap.UI
             ["Recinto deportivo"] = AltaTipoRecintoDeportivo,
             ["Visita turística"] = AltaTipoVisitaTuristica,
         };
-        public const string AltaTitulo = "alta.titulo";
         public const string AltaSeccion = "alta.seccion";
-        public const string AltaDetalle = "alta.detalle";
+        public const string SitioTitulo = "sitio.titulo";
+        public const string SitioDetalle = "sitio.detalle";
+        public const string SitioSeccion = "sitio.seccion";
+        public const string SitioCrear = "sitio.crear";
+        public const string SitioElegir = "sitio.elegir";
+        public const string SitioSinUbicacion = "sitio.sinUbicacion";
+        public const string SitioError = "sitio.error";
+        public const string SitioTopeDiario = "sitio.topeDiario";
+        public const string SitioTopeTotal = "sitio.topeTotal";
+        public const string SitioRestantes = "sitio.restantes";
+        public const string SitioRestantesUno = "sitio.restantesUno";
+        public const string SitioNota = "sitio.nota";
+        public const string SitioParecido = "sitio.parecido";
+        public const string SitioParecidoDistancia = "sitio.parecidoDistancia";
+        public const string SitioVerFicha = "sitio.verFicha";
+        public const string SitioEsOtro = "sitio.esOtro";
+        public const string SitioCuadro = "sitio.cuadro";
+        public const string SitioCuadroAccion = "sitio.cuadroAccion";
+        public const string SitioAqui = "sitio.aqui";
+        public const string SitioAquiAyuda = "sitio.aquiAyuda";
+        public const string SitioSinConfirmar = "sitio.sinConfirmar";
+        public const string SitioExplicacion = "sitio.explicacion";
+        public const string SitioVotoSi = "sitio.votoSi";
+        public const string SitioVotoNo = "sitio.votoNo";
+        public const string SitioVotado = "sitio.votado";
+        public const string SitioPropio = "sitio.propio";
+        public const string SitioVotoError = "sitio.votoError";
+        public const string SitioEspera = "sitio.espera";
+        public const string SitioAnadido = "sitio.anadido";
+        public const string SitioMarcador = "sitio.marcador";
         public const string AltaNombre = "alta.nombre";
         public const string AltaTipo = "alta.tipo";
         public const string AltaHosteleria = "alta.hosteleria";
@@ -853,25 +881,17 @@ namespace PriceMap.UI
         public const string AltaBuscar = "alta.buscar";
         public const string AltaMapa = "alta.mapa";
         public const string AltaDireccion = "alta.direccion";
-        public const string AltaCorreo = "alta.correo";
-        public const string AltaCrear = "alta.crear";
         public const string AltaCerrar = "alta.cerrar";
         public const string AltaCancelar = "alta.cancelar";
         public const string AltaConfirmar = "alta.confirmar";
-        public const string AltaElegir = "alta.elegir";
         public const string AltaFijada = "alta.fijada";
         public const string AltaContador = "alta.contador";
         public const string AltaNombreCorto = "alta.nombreCorto";
         public const string AltaNombreLargo = "alta.nombreLargo";
         public const string AltaTipoNoValido = "alta.tipoNoValido";
         public const string AltaFueraDeZona = "alta.fueraDeZona";
-        public const string AltaSinUbicacion = "alta.sinUbicacion";
         public const string AltaDireccionLarga = "alta.direccionLarga";
-        public const string AltaCorreoNoValido = "alta.correoNoValido";
-        public const string AltaTope = "alta.tope";
-        public const string AltaError = "alta.error";
         public const string AltaReintentar = "alta.reintentar";
-        public const string AltaPendiente = "alta.pendiente";
         public const string AltaSinResultados = "alta.sinResultados";
         public const string AltaErrorBusqueda = "alta.errorBusqueda";
 
@@ -1283,7 +1303,7 @@ namespace PriceMap.UI
             PoiBelleza, PoiTalleres, PoiTransporte, PoiEducacion, PoiPublico, PoiCulto,
             ActividadSeccion, ActividadFila, ActividadTitulo, ActividadPendientes, ActividadAportes, ActividadFavoritos, ActividadPendientesN, ActividadResponder, ActividadAnuncioPendiente, ActividadVacioPendientes, ActividadVacioAportes, ActividadVacioFavoritos, ActividadVerMas, ActividadTipoConfirmacion, ActividadTipoDistinto, ActividadTipoPionero, ActividadPorEnviar, ActividadValorPorUnidad, ActividadTramoHablado, ActividadTramoAbiertoHablado,
             AltaTipoBarberia, AltaTipoCentroDeBelleza, AltaTipoClinicaDental, AltaTipoClinicaMedica, AltaTipoClinicaPrivada, AltaTipoFisioterapia, AltaTipoLavanderia, AltaTipoPeluqueria, AltaTipoTaller, AltaTipoVeterinario, AltaTipoBar, AltaTipoCafeteria, AltaTipoComidaRapida, AltaTipoDiscoteca, AltaTipoHeladeria, AltaTipoPub, AltaTipoRestaurante, AltaTipoTaberna, AltaTipoAparcamiento, AltaTipoCampoDeFutbol, AltaTipoCentroDeportivo, AltaTipoCine, AltaTipoClubDeGolf, AltaTipoClubNautico, AltaTipoMonumento, AltaTipoPiscina, AltaTipoPistaDePadel, AltaTipoRecintoDeportivo, AltaTipoVisitaTuristica,
-            AltaTitulo, AltaSeccion, AltaDetalle, AltaNombre, AltaTipo, AltaHosteleria, AltaServicio, AltaOcio, AltaOtrosTipos, AltaUbicacion, AltaPosicion, AltaBuscar, AltaMapa, AltaDireccion, AltaCorreo, AltaCrear, AltaCerrar, AltaCancelar, AltaConfirmar, AltaElegir, AltaFijada, AltaContador, AltaNombreCorto, AltaNombreLargo, AltaTipoNoValido, AltaFueraDeZona, AltaSinUbicacion, AltaDireccionLarga, AltaCorreoNoValido, AltaTope, AltaError, AltaReintentar, AltaPendiente, AltaSinResultados, AltaErrorBusqueda,
+            AltaSeccion, SitioTitulo, SitioDetalle, SitioSeccion, SitioCrear, SitioElegir, SitioSinUbicacion, SitioError, SitioTopeDiario, SitioTopeTotal, SitioRestantes, SitioRestantesUno, SitioNota, SitioParecido, SitioParecidoDistancia, SitioVerFicha, SitioEsOtro, SitioCuadro, SitioCuadroAccion, SitioAqui, SitioAquiAyuda, SitioSinConfirmar, SitioExplicacion, SitioVotoSi, SitioVotoNo, SitioVotado, SitioPropio, SitioVotoError, SitioEspera, SitioAnadido, SitioMarcador, AltaNombre, AltaTipo, AltaHosteleria, AltaServicio, AltaOcio, AltaOtrosTipos, AltaUbicacion, AltaPosicion, AltaBuscar, AltaMapa, AltaDireccion, AltaCerrar, AltaCancelar, AltaConfirmar, AltaFijada, AltaContador, AltaNombreCorto, AltaNombreLargo, AltaTipoNoValido, AltaFueraDeZona, AltaDireccionLarga, AltaReintentar, AltaSinResultados, AltaErrorBusqueda,
             NegocioEnlace, NegocioRevision, NegocioTitulo, NegocioDetalle, NegocioReclamar, NegocioAhoraNo, NegocioCliente, NegocioClienteDetalle, NegocioSalir, NegocioListo, NegocioListoDetalle, NegocioEntendido, NegocioDistinto, NegocioDistintoDetalle, NegocioOtro, NegocioEsperar, NegocioEnviada, NegocioEnviadaDetalle, NegocioConfirmar, NegocioConfirmarDetalle, NegocioVerificado, NegocioReenviar, NegocioCorreoTitulo, NegocioCorreoDetalle, NegocioCorreo, NegocioEnviar, NegocioCancelar, NegocioReclamado, NegocioReclamadoDetalle, NegocioSinConexion, NegocioSinConexionDetalle, NegocioReintentar, NegocioCerrar, NegocioError, NegocioInicioReciente, NegocioCorreoInvalido,
             AvisarBoton, AvisarTitulo, AvisarAnonimo, AvisarSobreQue, AvisarTodo, AvisarMotivo, AvisarPrecioCambiado, AvisarNoSeOfrece, AvisarCerrado, AvisarEnviar, AvisarCerrar, AvisarGracias, AvisarYaAvisado, AvisarError,
             RevisionEtiqueta, RevisionExplicacion, RevisionCierre, RevisionAnuncio, RevisionSigue, RevisionOtro,

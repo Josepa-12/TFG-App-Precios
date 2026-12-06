@@ -2563,16 +2563,8 @@ MonoBehaviour:
     m_Key: alta.tipo.VisitaTuristica
     m_Metadata:
       m_Items: []
-  - m_Id: 5808740644151324
-    m_Key: alta.titulo
-    m_Metadata:
-      m_Items: []
   - m_Id: 5808740644151325
     m_Key: alta.seccion
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5808740644151326
-    m_Key: alta.detalle
     m_Metadata:
       m_Items: []
   - m_Id: 5808740644151327
@@ -2619,14 +2611,6 @@ MonoBehaviour:
     m_Key: alta.direccion
     m_Metadata:
       m_Items: []
-  - m_Id: 5808740644151338
-    m_Key: alta.correo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5808740644151339
-    m_Key: alta.crear
-    m_Metadata:
-      m_Items: []
   - m_Id: 5808740644151340
     m_Key: alta.cerrar
     m_Metadata:
@@ -2637,10 +2621,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5808740644151342
     m_Key: alta.confirmar
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5808740644151343
-    m_Key: alta.elegir
     m_Metadata:
       m_Items: []
   - m_Id: 5808740644151344
@@ -2667,32 +2647,12 @@ MonoBehaviour:
     m_Key: alta.fueraDeZona
     m_Metadata:
       m_Items: []
-  - m_Id: 5808740644151350
-    m_Key: alta.sinUbicacion
-    m_Metadata:
-      m_Items: []
   - m_Id: 5808740644151351
     m_Key: alta.direccionLarga
     m_Metadata:
       m_Items: []
-  - m_Id: 5808740644151352
-    m_Key: alta.correoNoValido
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5808740644151353
-    m_Key: alta.tope
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5808740644151354
-    m_Key: alta.error
-    m_Metadata:
-      m_Items: []
   - m_Id: 5808740644151355
     m_Key: alta.reintentar
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5808740644151356
-    m_Key: alta.pendiente
     m_Metadata:
       m_Items: []
   - m_Id: 5808740644151357
@@ -3617,6 +3577,126 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5888339608592407
     m_Key: plan.terminadoCerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426083872768
+    m_Key: sitio.titulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038592
+    m_Key: sitio.detalle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038593
+    m_Key: sitio.seccion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038594
+    m_Key: sitio.crear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038595
+    m_Key: sitio.elegir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038596
+    m_Key: sitio.sinUbicacion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038597
+    m_Key: sitio.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038598
+    m_Key: sitio.topeDiario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038599
+    m_Key: sitio.topeTotal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038600
+    m_Key: sitio.restantes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038601
+    m_Key: sitio.restantesUno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038602
+    m_Key: sitio.nota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038603
+    m_Key: sitio.parecido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038604
+    m_Key: sitio.parecidoDistancia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038605
+    m_Key: sitio.verFicha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038606
+    m_Key: sitio.esOtro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038607
+    m_Key: sitio.cuadro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038608
+    m_Key: sitio.cuadroAccion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426109038609
+    m_Key: sitio.aqui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232896
+    m_Key: sitio.aquiAyuda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232897
+    m_Key: sitio.sinConfirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232898
+    m_Key: sitio.explicacion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232900
+    m_Key: sitio.votoSi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232901
+    m_Key: sitio.votoNo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232902
+    m_Key: sitio.votado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232903
+    m_Key: sitio.propio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232904
+    m_Key: sitio.votoError
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232905
+    m_Key: sitio.espera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232906
+    m_Key: sitio.anadido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6927426113232907
+    m_Key: sitio.marcador
     m_Metadata:
       m_Items: []
   m_Metadata:

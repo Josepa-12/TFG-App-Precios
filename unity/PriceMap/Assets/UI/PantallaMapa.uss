@@ -4958,12 +4958,14 @@
 /* Alta de un local: una sola hoja desplazable, también al 200 %. */
 .alta-hoja { max-height: 92%; }
 .alta-hoja .t-body, .alta-hoja .t-meta { white-space: normal; flex-shrink: 0; }
-.alta-hoja .pregunta-boton, .alta-selector .pregunta-boton { min-height: 48px; }
+/* 50 px: con la escala del panel 48 px quedan en 46,9 dp (como .editor-hoja) */
+.alta-hoja .pregunta-boton, .alta-selector .pregunta-boton { min-height: 50px; }
 .alta-hoja .preguntas-cabecera > .t-title { flex-grow: 1; flex-shrink: 1; white-space: normal; }
 .alta-cerrar { flex-shrink: 0; margin-left: 8px; min-width: var(--zona-tactil-min); }
 /* Más específico que «.editor-hoja .pregunta-boton» (48 px, que con la escala del panel queda en 46,9 dp) */
 .alta-hoja .pregunta-boton.alta-cerrar, .editor-hoja .pregunta-boton.alta-cerrar { min-height: 56px; }
-.alta-tipos { flex-direction: row; flex-wrap: wrap; }
+/* Sin encoger (como .aviso-chips): si la hoja es baja, la fila partida no recorta el alto de sus botones */
+.alta-tipos { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; }
 .alta-tipo { margin-right: 4px; max-width: 100%; }
 .alta-tipo--elegido { background-color: var(--color-accent); color: var(--color-accent-ink); }
 .alta-selector { position: absolute; top: 0; right: 0; bottom: 0; left: 0; justify-content: space-between; padding: 24px 16px; }
@@ -5620,3 +5622,42 @@
 .plan-terminado__botones > .plan-boton-ruta { flex-grow: 1; flex-basis: 0; margin-right: var(--espacio-2); }
 .plan-terminado__botones > .plan-boton-ruta:last-child { margin-right: 0; }
 .plan-terminado__nota { margin: var(--espacio-3) 0 0 0; -unity-text-align: middle-center; white-space: normal; color: var(--color-muted); }
+
+/* Añadir un sitio (6b): marcador sin confirmar, ficha con «Sí existe / No existe», tarjeta «¿Es este?» y cuadro del buscador. */
+.marcador--sin-confirmar .marcador__cuerpo { border-color: transparent; }
+.marcador__discontinuo { position: absolute; top: 0; right: 0; bottom: 0; left: 0; color: var(--color-pin-borde); }
+.marcador__sin-confirmar {
+    position: absolute; right: -3px; bottom: -3px; width: 10px; height: 10px;
+    border-radius: var(--radio-insignia); border-width: 1.5px; border-color: var(--color-pin-borde);
+    background-color: var(--color-aviso-borde);
+}
+.ficha__voto { flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 0; margin-top: var(--espacio-4); }
+/* La etiqueta lleva -8 dp de margen para su zona táctil: la explicación baja 16 dp para no pisar la pastilla al ampliar la fuente */
+.ficha__sitio-explicacion { margin-top: var(--espacio-4); }
+/* Con etiqueta y votos la cabecera de la ficha crece: la hoja puede subir más para que quede alto a los precios */
+.ficha--sitio .ficha__hoja { max-height: 92%; }
+.ficha__voto-boton, .ficha__voto-boton:hover, .ficha__voto-boton:active {
+    flex-grow: 1; flex-shrink: 1; min-height: 48px; margin: 0 var(--espacio-2) var(--espacio-2) 0; padding: 8px 12px;
+    border-width: 1px; border-color: var(--color-border); border-radius: var(--radio-md);
+    background-color: var(--color-surface); color: var(--color-text); white-space: normal; -unity-text-align: middle-center;
+}
+.ficha__voto-boton:focus { border-width: 2px; border-color: var(--color-focus); }
+.ficha__voto-estado { margin: 0; padding: var(--espacio-2) 0; white-space: normal; color: var(--color-muted); }
+.sitio-parecidos { flex-shrink: 0; }
+.sitio-parecido {
+    flex-shrink: 0; margin: 8px 0; padding: var(--espacio-3);
+    border-width: 1px; border-radius: var(--radio-md); border-color: var(--color-aviso-borde); background-color: var(--color-aviso-fondo);
+}
+.sitio-parecido .t-label, .sitio-parecido .t-body { white-space: normal; color: var(--color-aviso); flex-shrink: 0; }
+.sitio-parecido__acciones { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-top: 4px; }
+.sitio-parecido__acciones .pregunta-boton { flex-grow: 1; margin-right: 4px; }
+.sitio-nota { flex-shrink: 0; color: var(--color-muted); white-space: normal; margin: 4px 0; }
+.buscador__sitio {
+    flex-shrink: 0; margin: var(--espacio-3) 0; padding: var(--espacio-3);
+    border-width: 1px; border-radius: var(--radio-md); border-color: var(--color-border); background-color: var(--color-surface-2);
+}
+.buscador__sitio-texto { margin: 0 0 var(--espacio-2) 0; padding: 0; white-space: normal; color: var(--color-text); }
+.buscador__sitio-boton, .buscador__sitio-boton:hover, .buscador__sitio-boton:active {
+    min-height: 48px; margin: 0; padding: 0 var(--espacio-3); border-width: 0; border-radius: var(--radio-lg);
+    background-color: var(--color-accent); color: var(--color-accent-ink); white-space: normal; -unity-text-align: middle-center;
+}

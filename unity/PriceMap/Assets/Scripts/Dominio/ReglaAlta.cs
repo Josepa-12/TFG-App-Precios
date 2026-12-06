@@ -55,6 +55,14 @@ namespace PriceMap.Dominio
         /// <summary>Todos los errores del formulario a la vez (para ponerlos junto a cada campo); vacío si vale. Nombre y correo se recortan.</summary>
         public static IReadOnlyList<ErrorAlta> Validar(string nombre, string tipo, Coordenada posicion, string direccion, string correo)
         {
+            var errores = new List<ErrorAlta>(Validar(nombre, tipo, posicion, direccion));
+            if (!CorreoValido((correo ?? "").Trim())) errores.Add(ErrorAlta.CorreoNoValido);
+            return errores;
+        }
+
+        /// <summary>Campos del sitio comunitario: no necesita correo ni propietario.</summary>
+        public static IReadOnlyList<ErrorAlta> Validar(string nombre, string tipo, Coordenada posicion, string direccion)
+        {
             var errores = new List<ErrorAlta>();
             int largo = (nombre ?? "").Trim().Length;
             if (largo < NombreMinimo) errores.Add(ErrorAlta.NombreCorto);
@@ -62,7 +70,6 @@ namespace PriceMap.Dominio
             if (PlantillaDe(tipo) == null) errores.Add(ErrorAlta.TipoNoValido);
             if (double.IsNaN(posicion.Latitud) || double.IsNaN(posicion.Longitud) || !EnZona(posicion)) errores.Add(ErrorAlta.FueraDeZona);
             if ((direccion ?? "").Trim().Length > DireccionMaxima) errores.Add(ErrorAlta.DireccionLarga);
-            if (!CorreoValido((correo ?? "").Trim())) errores.Add(ErrorAlta.CorreoNoValido);
             return errores;
         }
 

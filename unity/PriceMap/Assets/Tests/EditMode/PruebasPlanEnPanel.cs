@@ -936,12 +936,18 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("Has recorrido 2 paradas", pantalla.PlanTerminadoVista.Resumen.text);
         }
 
-        sealed class AltasSinLeer : IAltas
+        SitiosSinLeer sitiosSinLeer;
+
+        sealed class SitiosSinLeer : ISitios
         {
-            public System.Action<Resultado<IReadOnlyList<LugarAlta>>> Aviso;
-            public System.Threading.Tasks.Task<Resultado<bool>> Crear(string uid, LugarAlta alta, string correo) =>
+            public System.Action<Resultado<IReadOnlyList<Sitio>>> Aviso;
+            public System.Threading.Tasks.Task<Resultado<bool>> Crear(string uid, Sitio sitio, string dia) =>
                 System.Threading.Tasks.Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.Desconocido));
-            public System.IDisposable Escuchar(System.Action<Resultado<IReadOnlyList<LugarAlta>>> alCambiar) { Aviso = alCambiar; return new Nada(); }
+            public System.Threading.Tasks.Task<Resultado<bool>> Votar(string uid, string lugarId, bool existe) =>
+                System.Threading.Tasks.Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.Desconocido));
+            public System.Threading.Tasks.Task<Resultado<bool>> Premiar(string uid, string lugarId) =>
+                System.Threading.Tasks.Task.FromResult(Resultado<bool>.Fallo(ErroresServidor.Desconocido));
+            public System.IDisposable Escuchar(System.Action<Resultado<IReadOnlyList<Sitio>>> alCambiar) { Aviso = alCambiar; return new Nada(); }
             sealed class Nada : System.IDisposable { public void Dispose() { } }
         }
 
@@ -949,16 +955,18 @@ namespace PriceMap.Tests.EditMode
         public void Recorrido_MientrasLosLugaresCargan_NoSeSaltaComoHuerfana()
         {
             using var plan = AbrirRecorrido(ParadaLugar("llega-despues"), ParadaLugar("bar-pepe"));
-            var falso = new AltasSinLeer();
-            using var altas = new ServicioAltas(cuentas, falso, lugaresPantalla);
-            Assert.IsFalse(altas.EsperarLectura().IsCompleted);
+            var falso = sitiosSinLeer;
+            using var sitios = new ServicioSitios(cuentas, falso, lugaresPantalla);
+            Assert.IsFalse(sitios.EsperarLectura().IsCompleted);
             pantalla.AbrirPlan();
             pantalla.PlanVista.PulsarEmpezar();
             Assert.AreEqual(EstadoParada.Ahora, pantalla.Recorrido.EstadoDe("llega-despues"), "No se salta: aún puede llegar.");
             Assert.IsFalse(pantalla.EligiendoRuta);
             Assert.IsTrue(pantalla.PlanAbierto, "No pasa nada: se vuelve a pulsar cuando carguen.");
-            Assert.IsNotNull(falso.Aviso, "El servicio de altas escucha.");
-            falso.Aviso(Resultado<IReadOnlyList<LugarAlta>>.Exito(new LugarAlta[0])); // terminó de cargar: ya no está
+            Assert.IsNotNull(falso.Aviso, "El servicio de sitios escucha.");
+            falso.Aviso(Resultado<IReadOnlyList<Sitio>>.Exito(new Sitio[0])); // terminó de cargar: ya no está
+            Assert.IsTrue(sitios.EsperarLectura().IsCompleted);
+            Assert.IsTrue(sitios.EsperarLectura().Result.Ok);
             pantalla.PlanVista.PulsarContinuar();
             Assert.AreEqual(EstadoParada.Saltada, pantalla.Recorrido.EstadoDe("llega-despues"));
             Assert.AreEqual("bar-pepe", pantalla.Ficha.Lugar.Id);

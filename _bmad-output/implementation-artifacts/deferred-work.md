@@ -572,3 +572,12 @@
 - source_spec: `spec-8-5-mi-panel-de-negocio.md`
   summary: El panel «Mi negocio» sigue en «Pendiente» si el dueño verifica el correo con el panel abierto, hasta cerrarlo y reabrirlo (recargar el usuario y volver a leer al volver a la app).
   evidence: Hallazgo del Edge Case Hunter (fila 11 del Review Triage Log), real pero de gravedad baja; se arregla solo al reabrir.
+
+
+## Cambio 6 «Añadir un sitio» (revisión 06/12/2026)
+- Premio por sitio confirmado con cuentas desechables (dos «sí» de cuentas Nuevas): decidir antes de publicar (antigüedad mínima o reputación para votar).
+- Voto en cola rechazado más tarde: la ficha sigue diciendo «Gracias, ya votaste» (falta un `Rechazada` de votos).
+- Sin sesión no se ven los sitios (`ServicioSitios` solo escucha con `uid`): decidir si se lee sin cuenta.
+- `dia` del tope lo manda el cliente (reloj desviado o alta en cola tras medianoche UTC): usar hora del servidor.
+- Limpieza de la 8.2: `soloNegocio` anulado en el panel, `ReglaAlta` con correo, `alta.seccion`.
+- Probar en el móvil con las reglas publicadas (reglas de `lugares`, `votos`, `sitios`, `sitiosDia` sin publicar el 06/12 al cerrar).

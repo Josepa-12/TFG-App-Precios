@@ -51,8 +51,6 @@ namespace PriceMap.UI
             catch { r = default; }
             if (lectura != lecturaNegocio || ficha?.Lugar != lugar || !FichaAbierta) return;
             var propiedad = r.Ok ? r.Valor : null;
-            if (propiedad == null && lugar.Id == idAltaEnviada && cuentas.Usuario?.Uid == uidAltaEnviada)
-                propiedad = new Propiedad(uidAltaEnviada, EstadoPropiedad.Pendiente);
             ficha.RefrescarNegocio(propiedad, cuentas.Usuario?.Uid, lugar.Id);
             DeclararFichaEnTalkBack(); accesibilidad.Reconstruir();
         }

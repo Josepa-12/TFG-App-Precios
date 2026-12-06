@@ -67,7 +67,7 @@ namespace PriceMap.UI
             CerrarTienda(enfocar: false);
             CerrarActividad(enfocar: false);
             var servicio = servicioPanel = new ServicioPanelNegocio(cuentas, lugaresPrecios, aportesLugares);
-            var vista = vistaPanel = new PantallaPanelNegocio(servicio, () => AltaDisponible, () => cuentas?.Negocio?.Puede == true);
+            var vista = vistaPanel = new PantallaPanelNegocio(servicio, () => false /* 6b: «Añadir un sitio» ya no es un alta propia del panel */, () => cuentas?.Negocio?.Puede == true);
             (vistaPerfil.parent ?? raiz).Add(vista); // encima del perfil
             vista.Volver += CerrarPanelNegocioPulsado;
             vista.PedirEditarPrecios += EditarPreciosDesdePanel;

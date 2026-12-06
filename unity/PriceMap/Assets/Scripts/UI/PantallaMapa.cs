@@ -1060,6 +1060,10 @@ namespace PriceMap.UI
                 () => enHoja() && buscador.SinResultadosVisible && !buscador.MostrandoCerca, enModal: true);
             accesibilidad.Boton(buscador.BuscarDireccion, () => Textos.T(ClavesTexto.BuscadorBuscarDireccion), BuscarComoDireccion,
                 visible: () => enHoja() && buscador.BuscarDireccionVisible, enModal: true);
+            // «¿No encuentras el sitio? Añadir un sitio» (historia 6b)
+            accesibilidad.Texto(buscador.TextoSitio, () => buscador.TextoSitio.text, () => enHoja() && buscador.SitioVisible, enModal: true);
+            accesibilidad.Boton(buscador.BotonSitio, () => buscador.BotonSitio.text, buscador.PulsarAnadirSitio,
+                visible: () => enHoja() && buscador.AnadirSitioVisible, enModal: true);
             // Las filas de los resultados se declaran al pintarlas (DeclararResultadosEnTalkBack), detrás de todo esto
         }
 
@@ -2112,6 +2116,15 @@ namespace PriceMap.UI
                     accesibilidad.Boton(e, () => texto, () => { if (ofertaAvisar.userData is Oferta o && ficha.Ofertas?.PuedeAvisar == true) ficha.Ofertas.Avisar(o); },
                         visible: () => FichaALaVista && ficha.Ofertas?.PuedeAvisar == true, enModal: true, grupo: ficha,
                         alEnfocar: () => ficha.DesplazarHasta(e));
+                else if (e == ficha.BotonSi || e == ficha.BotonNo)
+                {
+                    bool existe = e == ficha.BotonSi;
+                    accesibilidad.Boton(e, () => texto, () => ficha.TocarVoto(existe), visible: () => FichaALaVista && ficha.VotoVisible,
+                        enModal: true, grupo: ficha, alEnfocar: () => ficha.DesplazarHasta(e));
+                }
+                else if (e == ficha.AnadirSitio)
+                    accesibilidad.Boton(e, () => ficha.AnadirSitio.Anuncio, ficha.TocarAnadirSitio,
+                        visible: () => FichaALaVista && ficha.AnadirSitioVisible, enModal: true, grupo: ficha);
                 else if (e is EtiquetaRevision chip && chip.Pulsable)
                     accesibilidad.Boton(e, () => texto, chip.Pulsar, visible: () => FichaALaVista, enModal: true, grupo: ficha,
                         alEnfocar: () => ficha.DesplazarHasta(e));

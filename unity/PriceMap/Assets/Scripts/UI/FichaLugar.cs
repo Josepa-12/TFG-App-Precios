@@ -57,6 +57,66 @@ namespace PriceMap.UI
         /// <summary>Pastilla «Tu solicitud está en revisión» (8.1c), oculta salvo con una reclamación pendiente propia.</summary>
         public EtiquetaRevision EstadoNegocio { get; private set; }
         bool propiedadOculta, propiedadMia;
+
+        // Sitio añadido por la comunidad (historia 6b): etiqueta «Sin confirmar» (la misma de «En revisión»), su explicación y
+        // la fila «Sí existe / No existe»; y, con un punto libre, la fila «Añadir un sitio aquí»
+        /// <summary>Lo que se sabe de un sitio de la comunidad: su estado, si lo añadió esta cuenta y si ya votó.</summary>
+        public readonly struct SituacionSitio
+        {
+            public EstadoSitio Estado { get; }
+            public bool Propio { get; }
+            public bool Votado { get; }
+            public SituacionSitio(EstadoSitio estado, bool propio, bool votado) { Estado = estado; Propio = propio; Votado = votado; }
+        }
+        /// <summary>La situación del sitio con ese id; null si no es un sitio de la comunidad (o no se sabe).</summary>
+        public Func<string, SituacionSitio?> SitioDe { get; set; }
+        /// <summary>Lo que dice si se puede añadir un sitio (hay servicio). null: no.</summary>
+        public Func<bool> AnadirSitioDisponible { get; set; }
+        public EtiquetaRevision EtiquetaSitio { get; private set; }
+        public Label ExplicacionSitio { get; private set; }
+        public VisualElement FilaVoto { get; private set; }
+        public Button BotonSi { get; private set; }
+        public Button BotonNo { get; private set; }
+        public Label VotoEstado { get; private set; }
+        public VisualElement FilaAnadirSitio { get; private set; }
+        public BotonAnadirSitio AnadirSitio { get; private set; }
+        /// <summary>Se votó «Sí existe» (true) o «No existe» (false).</summary>
+        public event Action<bool> PedirVotar;
+        /// <summary>Se pulsó «Añadir un sitio aquí».</summary>
+        public event Action PedirAnadirSitio;
+        /// <summary>Se desplegó o plegó la explicación de «Sin confirmar» (la pantalla rehace el recorrido de TalkBack).</summary>
+        public event Action<EtiquetaRevision> SitioAlternado;
+        public bool SitioSinConfirmar { get; private set; }
+        public bool VotoVisible => SitioSinConfirmar && BotonSi.style.display != DisplayStyle.None;
+        public bool AnadirSitioVisible => Punto.HasValue && AnadirSitioDisponible != null && AnadirSitioDisponible();
+        string sitioVisto;
+        public void TocarVoto(bool existe) { if (VotoVisible) PedirVotar?.Invoke(existe); }
+        public void TocarAnadirSitio() { if (AnadirSitioVisible) PedirAnadirSitio?.Invoke(); }
+        public void TocarEtiquetaSitio()
+        {
+            if (!SitioSinConfirmar) return;
+            ExplicacionSitio.style.display = ExplicacionSitio.style.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None;
+            SitioAlternado?.Invoke(EtiquetaSitio);
+        }
+        /// <summary>Pone la etiqueta, la explicación y la fila de voto según el sitio que enseña la ficha (nada si no es un sitio).</summary>
+        public void RefrescarSitio()
+        {
+            if (EtiquetaSitio == null) return;
+            var situacion = Lugar != null ? SitioDe?.Invoke(Lugar.Id) : null;
+            SitioSinConfirmar = situacion.HasValue && situacion.Value.Estado == EstadoSitio.SinConfirmar;
+            EnableInClassList("ficha--sitio", SitioSinConfirmar);
+            string id = SitioSinConfirmar ? Lugar.Id : null;
+            if (id != sitioVisto) { sitioVisto = id; ExplicacionSitio.style.display = DisplayStyle.None; }
+            EtiquetaSitio.style.display = SitioSinConfirmar ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!SitioSinConfirmar) ExplicacionSitio.style.display = DisplayStyle.None;
+            bool propio = SitioSinConfirmar && situacion.Value.Propio, votado = SitioSinConfirmar && situacion.Value.Votado;
+            FilaVoto.style.display = SitioSinConfirmar ? DisplayStyle.Flex : DisplayStyle.None;
+            var botones = SitioSinConfirmar && !propio && !votado ? DisplayStyle.Flex : DisplayStyle.None;
+            BotonSi.style.display = botones; BotonNo.style.display = botones;
+            VotoEstado.text = propio ? textos(ClavesTexto.SitioPropio) : votado ? textos(ClavesTexto.SitioVotado) : "";
+            VotoEstado.style.display = propio || votado ? DisplayStyle.Flex : DisplayStyle.None;
+            if (FilaAnadirSitio != null) FilaAnadirSitio.style.display = AnadirSitioVisible ? DisplayStyle.Flex : DisplayStyle.None;
+        }
         /// <summary>Se pulsó «Editar precios» (historia 8.3).</summary>
         public event Action PedirEditarPrecios;
         /// <summary>«Editar precios» (historia 8.3), bajo las acciones: solo en un local propio con la propiedad verificada.</summary>
@@ -76,9 +136,16 @@ namespace PriceMap.UI
             propiedadMia = propiedad?.Estado == EstadoPropiedad.Verificada && uid != null && propiedad.Uid == uid && lugarId != null && lugarId == Lugar?.Id;
             if (BotonEditarPrecios != null) BotonEditarPrecios.style.display = EditarPreciosVisible ? DisplayStyle.Flex : DisplayStyle.None;
             BotonNegocio.style.display = NegocioVisible ? DisplayStyle.Flex : DisplayStyle.None;
-            bool ajena = Lugar != null && ReglaAlta.EsIdAlta(Lugar.Id) && propiedad?.Estado == EstadoPropiedad.Pendiente;
-            EstadoNegocio.Texto.text = textos(pendiente ? ClavesTexto.NegocioRevision : ClavesTexto.AltaPendiente);
-            EstadoNegocio.style.display = Lugar != null && !Lugar.Publico && (pendiente || ajena) ? DisplayStyle.Flex : DisplayStyle.None;
+            // «Pendiente de verificar» de las altas de la 8.2 ya no existe: un sitio de la comunidad no tiene propiedad pendiente
+            EstadoNegocio.Texto.text = textos(ClavesTexto.NegocioRevision);
+            EstadoNegocio.style.display = Lugar != null && !Lugar.Publico && pendiente ? DisplayStyle.Flex : DisplayStyle.None;
+            RefrescarSitio();
+        }
+        Button NuevoVoto(string nombre, string clave, bool existe)
+        {
+            var b = new Button(() => TocarVoto(existe)) { name = nombre, text = textos(clave) };
+            b.AddToClassList("ficha__voto-boton"); b.AddToClassList("t-label");
+            return b;
         }
         /// <summary>Pulsa el enlace de reclamar si está a la vista.</summary>
         public void TocarNegocio() { if (NegocioVisible) PedirReclamar?.Invoke(); }
@@ -302,6 +369,22 @@ namespace PriceMap.UI
             EstadoNegocio = new EtiquetaRevision(this.textos(ClavesTexto.NegocioRevision)) { name = "ficha-negocio-estado" };
             EstadoNegocio.AddToClassList("ficha__cierre");
             filaCierre.Add(EstadoNegocio);
+            EtiquetaSitio = new EtiquetaRevision(this.textos(ClavesTexto.SitioSinConfirmar), TocarEtiquetaSitio) { name = "ficha-sitio-estado" };
+            EtiquetaSitio.AddToClassList("ficha__cierre");
+            EtiquetaSitio.style.display = DisplayStyle.None;
+            filaCierre.Add(EtiquetaSitio);
+            ExplicacionSitio = new Label(this.textos(ClavesTexto.SitioExplicacion)) { name = "ficha-sitio-explicacion", pickingMode = PickingMode.Ignore };
+            ExplicacionSitio.AddToClassList("ficha__revision-texto"); ExplicacionSitio.AddToClassList("ficha__sitio-explicacion"); ExplicacionSitio.AddToClassList("t-meta");
+            ExplicacionSitio.style.display = DisplayStyle.None;
+            filaCierre.Add(ExplicacionSitio);
+            FilaVoto = Nuevo("ficha-fila-voto", "ficha__voto");
+            FilaVoto.style.display = DisplayStyle.None;
+            BotonSi = NuevoVoto("ficha-voto-si", ClavesTexto.SitioVotoSi, true); FilaVoto.Add(BotonSi);
+            BotonNo = NuevoVoto("ficha-voto-no", ClavesTexto.SitioVotoNo, false); FilaVoto.Add(BotonNo);
+            VotoEstado = Texto("ficha-voto-estado", "ficha__voto-estado", "t-meta");
+            VotoEstado.style.display = DisplayStyle.None;
+            FilaVoto.Add(VotoEstado);
+            filaCierre.Add(FilaVoto);
             BotonNegocio = new Button(TocarNegocio) { name = "ficha-negocio", text = this.textos(ClavesTexto.NegocioEnlace) };
             BotonNegocio.AddToClassList("ficha__negocio"); BotonNegocio.AddToClassList("t-meta-fuerte");
             RefrescarNegocio();
@@ -317,6 +400,13 @@ namespace PriceMap.UI
             FilaPlan.Add(AnadirPlan);
             FilaPlan.style.display = DisplayStyle.None;
             Hoja.Add(FilaPlan);
+
+            FilaAnadirSitio = Nuevo("fila-anadir-sitio", "ficha__plan");
+            AnadirSitio = new BotonAnadirSitio(() => PedirAnadirSitio?.Invoke(), this.textos);
+            FilaAnadirSitio.Add(AnadirSitio);
+            FilaAnadirSitio.style.display = DisplayStyle.None;
+            Hoja.Add(FilaAnadirSitio);
+            RefrescarSitio();
 
             FilaAvisame = Nuevo("fila-avisame", "ficha__avisame");
             Avisame = new BotonAvisame(() => PedirAvisame?.Invoke(), this.textos);
@@ -466,8 +556,20 @@ namespace PriceMap.UI
         void VaciarContenido()
         {
             BotonNegocio.RemoveFromHierarchy();
+            ExplicacionSitio.RemoveFromHierarchy(); // igual que el enlace: su tamaño base de letra se conserva
+            FilaVoto.RemoveFromHierarchy();
             EscalaFuente.Olvidar(Contenido);
             Contenido.Clear();
+        }
+
+        /// <summary>
+        /// La explicación y la fila de voto de un sitio sin confirmar van al principio del contenido que se desplaza: fijas
+        /// bajo la cabecera, al 200 % se comían el alto del ScrollView y las filas de debajo quedaban sin sitio.
+        /// </summary>
+        void ColocarSitio()
+        {
+            Contenido.contentContainer.Insert(0, ExplicacionSitio);
+            Contenido.contentContainer.Insert(1, FilaVoto);
         }
 
         void PintarConceptos(Lugar lugar, DateTime ahora)
@@ -534,6 +636,7 @@ namespace PriceMap.UI
                 Contenido.Add(SinPrecio);
             }
             Contenido.Add(BotonNegocio);
+            ColocarSitio();
         }
 
         /// <summary>Clase de la ficha con un punto libre (historia 2.5).</summary>
@@ -600,9 +703,11 @@ namespace PriceMap.UI
             areas.Clear();
             filas.Clear();
             SinPrecio = null;
+            ColocarSitio();
             PonerLineaDireccion(buscando, localidad);
             Acciones.Reiniciar(textos(ClavesTexto.FichaIrPunto));
             Contenido.scrollOffset = Vector2.zero;
+            RefrescarSitio(); // «Añadir un sitio aquí» (6b): Punto ya está puesto
             Mostrar(true);
         }
 
@@ -667,12 +772,24 @@ namespace PriceMap.UI
         public List<(VisualElement elemento, string texto)> TextosTalkBack()
         {
             // Punto libre (historia 2.5): título (con la localidad) y subtítulo; "Cerrar ficha" lo añade PantallaMapa
-            if (Punto != null) return new List<(VisualElement, string)> { (Titulo, AnuncioTituloPunto()), (Tipo, Tipo.text) };
+            if (Punto != null)
+            {
+                var punto = new List<(VisualElement, string)> { (Titulo, AnuncioTituloPunto()), (Tipo, Tipo.text) };
+                if (AnadirSitioVisible) punto.Add((AnadirSitio, AnadirSitio.Anuncio));
+                return punto;
+            }
             var r = new List<(VisualElement, string)> { (Titulo, Titulo.text), (Tipo, Tipo.text) };
             if (!string.IsNullOrWhiteSpace(Direccion.text)) // sin dirección, la línea está oculta (Abrir)
                 r.Add((Direccion, Direccion.text));
             if (Cierre.style.display != DisplayStyle.None) r.Add((Cierre, Cierre.Texto.text)); // historia 7.2
             if (EstadoNegocio.style.display != DisplayStyle.None) r.Add((EstadoNegocio, EstadoNegocio.Texto.text));
+            if (SitioSinConfirmar)
+            {
+                r.Add((EtiquetaSitio, EtiquetaSitio.Texto.text));
+                if (ExplicacionSitio.style.display != DisplayStyle.None) r.Add((ExplicacionSitio, ExplicacionSitio.text));
+                if (VotoVisible) { r.Add((BotonSi, BotonSi.text)); r.Add((BotonNo, BotonNo.text)); }
+                else if (VotoEstado.style.display != DisplayStyle.None) r.Add((VotoEstado, VotoEstado.text));
+            }
             foreach (var hijo in Contenido.Children())
             {
                 if (hijo is BloqueOfertas bloque) foreach (var par in bloque.TextosTalkBack) r.Add((par.elemento, par.texto));
@@ -683,7 +800,7 @@ namespace PriceMap.UI
                     // Historia 7.2: el chip es un botón (activarlo despliega la explicación, que va después como texto)
                     if (fila.Etiqueta != null) r.Add((fila.Etiqueta, textos(ClavesTexto.RevisionAnuncio)));
                 }
-                else if (hijo is Label texto) r.Add((texto, texto.text));
+                else if (hijo is Label texto && texto != ExplicacionSitio) r.Add((texto, texto.text));
             }
             return r;
         }

@@ -145,6 +145,7 @@ namespace PriceMap.Tests.EditMode
         [SetUp]
         public void Preparar()
         {
+            sitiosSinLeer = new SitiosSinLeer(); // Falso nuevo por prueba: no conserva la escucha anterior.
             contextoAntes = SynchronizationContext.Current;
             SynchronizationContext.SetSynchronizationContext(null); // las continuaciones, al momento
             Textos.Forzados = T;

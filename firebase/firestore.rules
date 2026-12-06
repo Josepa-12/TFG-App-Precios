@@ -33,7 +33,7 @@ service cloud.firestore {
         && (datos.tipo == 'cliente'
               ? datos.get('monedas', 0) == 0 && datos.get('xp', 0) == 0 && datos.get('aportes', 0) == 0
               : !('monedas' in datos) && !('xp' in datos) && !('aportes' in datos))
-        && !('compras' in datos) && !('equipados' in datos) && !('altas' in datos) && !('altaId' in datos) && !('plan' in datos)
+        && !('compras' in datos) && !('equipados' in datos) && !('altas' in datos) && !('altaId' in datos) && !('plan' in datos) && !('sitios' in datos) && !('sitioId' in datos)
         && ajustesValidos(datos);
     }
 
@@ -68,8 +68,8 @@ service cloud.firestore {
                 && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['compras'])))
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['equipados'])
             || equipadosValidos())
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['altas', 'altaId'])
-            || altaValida())
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['altas', 'altaId'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['sitios', 'sitioId']) || contadorSitiosValido(uid))
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['plan'])
             || planValido());
     }
@@ -128,16 +128,13 @@ service cloud.firestore {
         && (!('direccion' in p) || (p.direccion is string && p.direccion.size() <= 200));
     }
 
-    // Contador de altas (historia 8.2): solo un negocio, solo de 0 a 1 (un local nuevo por cuenta), con el «altaId» del
-    // lugar que nace en el mismo lote (la regla de lugares/{id} exige que sea el suyo) y sin tocar nada más.
-    function altaValida() {
-      let antes = resource.data;
+    // El puntero privado enlaza un único sitio nuevo con cada incremento; evita dos altas por un solo cupo.
+    function contadorSitiosValido(uid) {
       let d = request.resource.data;
-      return antes.get('tipo', null) == 'negocio'
-        && d.diff(antes).affectedKeys().hasOnly(['altas', 'altaId'])
-        && d.get('altas', 0) is int && d.altas == 1
-        && d.get('altaId', null) is string && d.altaId.matches('^alta-[a-z0-9]{20}$')
-        && antes.get('altas', 0) == 0;
+      return d.diff(resource.data).affectedKeys().hasOnly(['sitios', 'sitioId'])
+        && d.sitios is int && d.sitios == resource.data.get('sitios', 0) + 1 && d.sitios <= 50
+        && d.sitioId is string && d.sitioId.matches('^alta-[a-z0-9]{20}$')
+        && copiaNueva(uid, 'sitios', d.sitioId);
     }
 
     // Compra en la tienda (historia 5.1): un cliente cambia solo «monedas» y una clave nueva de
@@ -189,7 +186,7 @@ service cloud.firestore {
     // nunca solos (tienen que acompañar a una subida).
     function premioValido(uid) {
       let cambios = request.resource.data.diff(resource.data).affectedKeys();
-      return (!cambios.hasAny(['monedas', 'xp']) || recompensaValida(uid))
+      return (!cambios.hasAny(['monedas', 'xp']) || recompensaValida(uid) || premioSitioValido(uid))
         && (!cambios.hasAny(['aportes']) || contadorValido(uid))
         && (!cambios.hasAny(['recompensaColeccion', 'recompensaId']) || cambios.hasAny(['monedas', 'xp', 'aportes']));
     }
@@ -496,10 +493,8 @@ service cloud.firestore {
       allow update: if false;
     }
 
-    // Locales nuevos dados de alta por su dueño (historia 8.2a): «lugares/alta-<20 [a-z0-9]>». Los lugares de los datos base
-    // no están aquí (van empaquetados). Lectura con sesión; solo un negocio crea, una vez (altas 0 → 1 en el mismo lote), con
-    // su propiedad pendiente y su espejo en locales; nunca se edita ni se borra desde la app. La plantilla repite ReglaAlta
-    // (PruebasAlta.Reglas_IgualQueReglaAlta lo comprueba), igual que el rectángulo de Sanlúcar con margen.
+    // Sitios comunitarios: alta sin autor público ni propiedad. Los tipos y el rectángulo
+    // coinciden con ReglaAlta; los datos base empaquetados no se modifican.
     function plantillaDeTipo(tipo, plantilla) {
       return (plantilla == 'servicio' && tipo in ['Barbería', 'Centro de belleza', 'Clínica dental', 'Clínica médica', 'Clínica privada', 'Fisioterapia', 'Lavandería', 'Peluquería', 'Taller', 'Veterinario'])
         || (plantilla == 'hosteleria' && tipo in ['Bar', 'Cafetería', 'Comida rápida', 'Discoteca', 'Heladería', 'Pub', 'Restaurante', 'Taberna'])
@@ -510,7 +505,7 @@ service cloud.firestore {
       return e is string && e.size() <= 120 && e.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]+$');
     }
     function lugarAltaValido(d, id) {
-      let campos = ['nombre', 'tipo', 'plantilla', 'lat', 'lon', 'direccion', 'dueno', 'creado'];
+      let campos = ['nombre', 'tipo', 'plantilla', 'lat', 'lon', 'direccion', 'creado', 'confirmado', 'si', 'no'];
       return d.keys().hasAll(campos) && d.keys().hasOnly(campos)
         && id.matches('^alta-[a-z0-9]{20}$')
         && d.nombre is string && d.nombre.trim().size() >= 3 && d.nombre.size() <= 60
@@ -518,23 +513,100 @@ service cloud.firestore {
         && d.lat is number && d.lat >= 36.70 && d.lat <= 36.86
         && d.lon is number && d.lon >= -6.46 && d.lon <= -6.25
         && d.direccion is string && d.direccion.size() <= 200
-        && d.dueno == request.auth.uid
+        && d.confirmado is bool && d.si == 0 && d.no == 0 && d.si is int && d.no is int
+        && d.confirmado == (get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('aportes', 0) >= 5)
         && d.creado == request.time;
     }
     match /lugares/{lugarId} {
       allow read: if request.auth != null;
-      allow create: if esNegocio() && lugarAltaValido(request.resource.data, lugarId)
-        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('altas', 0) == 0
-        && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('altas', 0) == 1
-        && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('altaId', null) == lugarId
-        && existsAfter(/databases/$(database)/documents/propiedad/$(lugarId))
-        && getAfter(/databases/$(database)/documents/propiedad/$(lugarId)).data.uid == request.auth.uid
-        && getAfter(/databases/$(database)/documents/propiedad/$(lugarId)).data.estado == 'pendiente'
-        && existsAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/locales/$(lugarId))
-        && correoValido(getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/locales/$(lugarId)).data.get('email', null));
+      allow create: if request.auth != null && lugarAltaValido(request.resource.data, lugarId)
+        && copiaNueva(request.auth.uid, 'sitios', lugarId);
+      allow update: if request.auth != null && lugarId.matches('^alta-[a-z0-9]{20}$')
+        && votoContado(request.auth.uid, lugarId, resource.data, request.resource.data);
+      allow delete: if false;
+    }
+    function altaCruzada(uid, id, d) {
+      let u = /databases/$(database)/documents/usuarios/$(uid);
+      let dia = /databases/$(database)/documents/usuarios/$(uid)/sitiosDia/$(d.dia);
+      return id.matches('^alta-[a-z0-9]{20}$')
+        && d.keys().hasOnly(['creado', 'dia', 'premiado']) && d.keys().hasAll(['creado', 'dia', 'premiado'])
+        && d.creado == request.time && d.premiado == false && d.dia == fechaUTC(request.time)
+        && !exists(/databases/$(database)/documents/lugares/$(id))
+        && existsAfter(/databases/$(database)/documents/lugares/$(id))
+        && getAfter(u).data.sitioId == id && getAfter(u).data.sitios == get(u).data.get('sitios', 0) + 1
+        && getAfter(dia).data.sitioId == id
+        && getAfter(dia).data.n == (exists(dia) ? get(dia).data.n : 0) + 1;
+    }
+    match /usuarios/{uid}/sitios/{id} {
+      allow read: if esDueno(uid);
+      allow create: if esDueno(uid) && altaCruzada(uid, id, request.resource.data);
+      allow update: if esDueno(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['premiado'])
+        && resource.data.premiado == false && request.resource.data.premiado == true
+        && premioSitioCruzado(uid, id);
+      allow delete: if esDueno(uid) && !existsAfter(/databases/$(database)/documents/usuarios/$(uid));
+    }
+    match /usuarios/{uid}/sitiosDia/{dia} {
+      allow read: if esDueno(uid);
+      allow create, update: if esDueno(uid) && dia == fechaUTC(request.time)
+        && request.resource.data.keys().hasOnly(['n', 'sitioId'])
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 5
+        && request.resource.data.n == (resource == null ? 0 : resource.data.n) + 1
+        && copiaNueva(uid, 'sitios', request.resource.data.sitioId)
+        && getAfter(/databases/$(database)/documents/usuarios/$(uid)/sitios/$(request.resource.data.sitioId)).data.dia == dia;
+      allow delete: if esDueno(uid) && !existsAfter(/databases/$(database)/documents/usuarios/$(uid));
+    }
+    function votoContado(uid, id, antes, despues) {
+      let copia = /databases/$(database)/documents/usuarios/$(uid)/votos/$(id);
+      let voto = getAfter(copia).data.voto;
+      return !exists(copia) && existsAfter(copia)
+        && despues.diff(antes).affectedKeys().hasOnly([voto])
+        && despues[voto] is int && despues[voto] == antes[voto] + 1;
+    }
+    function votoPrivadoValido(uid, id, d) {
+      let publico = /databases/$(database)/documents/lugares/$(id)/votos/$(d.votoId);
+      let lugar = /databases/$(database)/documents/lugares/$(id);
+      return id.matches('^alta-[a-z0-9]{20}$')
+        && d.keys().hasOnly(['votoId', 'voto', 'creado']) && d.keys().hasAll(['votoId', 'voto', 'creado'])
+        && d.votoId is string && d.votoId.matches('^[a-z0-9]{20}$') && d.voto in ['si', 'no'] && d.creado == request.time
+        && !exists(/databases/$(database)/documents/usuarios/$(uid)/sitios/$(id))
+        && !existsAfter(/databases/$(database)/documents/usuarios/$(uid)/sitios/$(id))
+        && !exists(publico) && getAfter(publico).data.voto == d.voto
+        && getAfter(lugar).data[d.voto] == get(lugar).data[d.voto] + 1;
+    }
+    match /usuarios/{uid}/votos/{id} {
+      allow read: if esDueno(uid);
+      allow create: if esDueno(uid) && votoPrivadoValido(uid, id, request.resource.data);
       allow update: if false;
-      // Se borra con la cuenta de su dueño (RGPD, historia 3.5): solo si ya no existe «usuarios/<uid>», como las visitas
-      allow delete: if esDueno(resource.data.get('dueno', '')) && !existsAfter(/databases/$(database)/documents/usuarios/$(resource.data.dueno));
+      allow delete: if esDueno(uid) && !existsAfter(/databases/$(database)/documents/usuarios/$(uid));
+    }
+    match /lugares/{id}/votos/{votoId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && id.matches('^alta-[a-z0-9]{20}$') && votoId.matches('^[a-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['voto', 'creado']) && request.resource.data.keys().hasAll(['voto', 'creado'])
+        && request.resource.data.voto in ['si', 'no'] && request.resource.data.creado == request.time
+        && copiaNueva(request.auth.uid, 'votos', id)
+        && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/votos/$(id)).data.votoId == votoId
+        && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)/votos/$(id)).data.voto == request.resource.data.voto;
+      allow update, delete: if false;
+    }
+    function premioSitioCruzado(uid, id) {
+      let u = /databases/$(database)/documents/usuarios/$(uid);
+      let antes = get(u).data;
+      let despues = getAfter(u).data;
+      let l = get(/databases/$(database)/documents/lugares/$(id)).data;
+      return l.confirmado == false && l.si >= 2 && !(l.no >= 3 && l.no > l.si)
+        && despues.recompensaColeccion == 'sitios' && despues.recompensaId == id
+        && despues.monedas == antes.get('monedas', 0) + 25 && despues.xp == antes.get('xp', 0) + 30;
+    }
+    function premioSitioValido(uid) {
+      let d = request.resource.data;
+      let copia = /databases/$(database)/documents/usuarios/$(uid)/sitios/$(d.recompensaId);
+      return d.recompensaColeccion == 'sitios' && d.recompensaId.matches('^alta-[a-z0-9]{20}$')
+        && d.diff(resource.data).affectedKeys().hasOnly(['monedas', 'xp', 'recompensaColeccion', 'recompensaId'])
+        && d.monedas is int && d.xp is int
+        && get(copia).data.premiado == false && getAfter(copia).data.premiado == true
+        && premioSitioCruzado(uid, d.recompensaId);
     }
 
     // Declaraciones del negocio (historia 8.3): «lugares/<id>/declaraciones/<conceptoId>», un documento por concepto. Lectura

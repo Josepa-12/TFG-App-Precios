@@ -66,8 +66,8 @@ namespace PriceMap.Aplicacion
         public ServicioNegocio Negocio { get; internal set; }
         /// <summary>Preferencias del móvil (el panel del negocio guarda ahí el último local abierto, historia 8.5).</summary>
         public IPreferencias Preferencias => preferencias;
-        /// <summary>Alta de un local nuevo (historia 8.2); lo enlaza el propio servicio.</summary>
-        public ServicioAltas Altas { get; internal set; }
+        /// <summary>Sitios comunitarios (6a); lo enlaza el propio servicio.</summary>
+        public ServicioSitios Sitios { get; internal set; }
         /// <summary>Declaraciones de precios del negocio (historia 8.3); lo enlaza el propio servicio.</summary>
         public ServicioDeclaraciones Declaraciones { get; internal set; }
         /// <summary>Ofertas del negocio (historia 8.4); lo enlaza el propio servicio.</summary>
@@ -465,10 +465,10 @@ namespace PriceMap.Aplicacion
         /// <summary>
         /// Los documentos que se borran con la cuenta: «usuarios/&lt;uid&gt;» y los de sus subcolecciones conocidas
         /// (favoritos, vigilados y visitas, incluidos los documentos mal formados). Los favoritos y los vigilados van antes que
-        /// el documento del usuario (los borra su dueño); las visitas y el local dado de alta, después (solo se borran sin él).
+        /// el documento del usuario (los borra su dueño); las visitas y las copias privadas de sitios, después (solo se borran sin él).
         /// </summary>
         public static IReadOnlyList<string> DocumentosDe(string uid, IReadOnlyList<string> favoritos = null,
-            IReadOnlyList<string> visitas = null, IReadOnlyList<string> vigilados = null, IReadOnlyList<string> locales = null, IReadOnlyList<string> altas = null)
+            IReadOnlyList<string> visitas = null, IReadOnlyList<string> vigilados = null, IReadOnlyList<string> locales = null, IReadOnlyList<string> sitios = null)
         {
             var rutas = new List<string>();
             if (favoritos != null) foreach (var f in favoritos) rutas.Add(ServicioFavoritos.Coleccion(uid) + "/" + f);
@@ -480,8 +480,7 @@ namespace PriceMap.Aplicacion
             }
             rutas.Add(RutaUsuario(uid));
             if (visitas != null) foreach (var v in visitas) rutas.Add(ServicioVisitas.Coleccion(uid) + "/" + v);
-            // El local dado de alta (historia 8.2): solo se borra sin «usuarios/<uid>», como las visitas
-            if (altas != null) rutas.AddRange(altas);
+            if (sitios != null) rutas.AddRange(sitios);
             return rutas;
         }
 
@@ -597,11 +596,11 @@ namespace PriceMap.Aplicacion
                 if (ct.IsCancellationRequested || Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
                 if (!lectura.Ok) return DeServidor(lectura.Error);
             }
-            if (Altas != null && Tipo == TipoCuenta.Negocio)
+            if (Sitios != null)
             {
-                var lectura = await ConPlazo(Altas.EsperarLectura());
+                var lecturaSitios = await ConPlazo(Sitios.EsperarLectura());
                 if (ct.IsCancellationRequested || Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
-                if (!lectura.Ok) return DeServidor(lectura.Error);
+                if (!lecturaSitios.Ok) return DeServidor(lecturaSitios.Error);
             }
             if (Visitas != null)
             {
@@ -616,7 +615,7 @@ namespace PriceMap.Aplicacion
             {
                 // 2. Sus documentos, antes que la cuenta: sin ella, las reglas ya no dejarían borrarlos
                 if (almacen != null)
-                    foreach (var ruta in DocumentosDe(usuario.Uid, Favoritos?.Documentos, Visitas?.Documentos, Vigilancia?.Documentos, Negocio?.Documentos, Altas?.Documentos))
+                    foreach (var ruta in DocumentosDe(usuario.Uid, Favoritos?.Documentos, Visitas?.Documentos, Vigilancia?.Documentos, Negocio?.Documentos, Sitios?.Documentos))
                     {
                         if (Usuario?.Uid != usuario.Uid) return ErroresCuenta.Cancelado;
                         var r = await ConPlazo(almacen.Borrar(ruta));

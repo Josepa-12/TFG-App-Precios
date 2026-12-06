@@ -6,6 +6,10 @@ namespace PriceMap.Dominio
     /// </summary>
     public static class ParametrosNegocio
     {
+        public const int SitiosPorDia = 5, SitiosTotal = 50, SitiosSiConfirmar = 2, SitiosNoOcultar = 3;
+        public const int SitiosAportesConfirmado = 5;
+        public const double SitiosDistanciaDuplicado = 50;
+        public const int SitiosDistanciaNombre = 2;
         public const int PrecioInicialCent = 1000;
         public const int AporteMaximoCent = 10000000;
         public const int AporteEsperaSegundos = 8;

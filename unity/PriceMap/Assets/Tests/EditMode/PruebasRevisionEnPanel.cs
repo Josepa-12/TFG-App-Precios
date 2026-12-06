@@ -271,7 +271,8 @@ namespace PriceMap.Tests.EditMode
             var ficha = Abrir();
             Assert.IsTrue(ficha.Filas.All(f => f.Etiqueta == null));
             Assert.AreNotEqual(DisplayStyle.Flex, ficha.Cierre.style.display.value);
-            Assert.IsNull(ficha.Contenido.Q<Label>(className: "ficha__revision-texto"));
+            Assert.IsFalse(ficha.Contenido.Query<Label>(className: "ficha__revision-texto").ToList().Any(l => l.style.display != DisplayStyle.None),
+                "Solo cuenta lo que se ve: la explicación de «Sin confirmar» vive oculta en el contenido (6b).");
         }
 
         [Test]
