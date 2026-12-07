@@ -62,6 +62,10 @@ MonoBehaviour:
     m_Localized: Alejar
     m_Metadata:
       m_Items: []
+  - m_Id: 443539461
+    m_Localized: Créditos del mapa
+    m_Metadata:
+      m_Items: []
   - m_Id: 443539460
     m_Localized: "OpenFreeMap \xA9 OpenMapTiles \xB7 Datos \xA9 colaboradores de
       OpenStreetMap"

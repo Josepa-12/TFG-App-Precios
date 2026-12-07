@@ -188,6 +188,7 @@ namespace PriceMap.UI
         public const string TemaOscuro = "tema.oscuro";
         public const string MapaAcercar = "mapa.acercar";
         public const string MapaAlejar = "mapa.alejar";
+        public const string MapaCreditos = "mapa.creditos";
         public const string MapaAtribucion = "mapa.atribucion";
 
         /// <summary>TalkBack de un marcador con precio: {0} nombre, {1} tipo en minúsculas, {2} precio.</summary>
@@ -1293,7 +1294,7 @@ namespace PriceMap.UI
             UbicacionCentrar, UbicacionExplicacion, UbicacionPermitir, UbicacionAhoraNo,
             UbicacionNorte, UbicacionBuscando, UbicacionDesactivada,
             UbicacionAvisoDenegado, UbicacionAvisoApagada, UbicacionAbrirAjustes, UbicacionCerrar, UbicacionAvisoNotificaciones,
-            TemaCambiar, TemaClaro, TemaOscuro, MapaAcercar, MapaAlejar, MapaAtribucion,
+            TemaCambiar, TemaClaro, TemaOscuro, MapaAcercar, MapaAlejar, MapaAtribucion, MapaCreditos,
             MarcadorConPrecio, MarcadorSinPrecio,
             PreciosControl, PreciosVer, PreciosTodos, PreciosTitulo,
             PreciosOpcionNinguno, PreciosOpcionTodos, PreciosOpcionServicios, PreciosOpcionHosteleria, PreciosOpcionOcio,

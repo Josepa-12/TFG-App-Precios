@@ -1421,3 +1421,9 @@ Estado verificado el 07/12 — EditMode: 601/601 pruebas filtradas; reglas:
 Se aplica la especificación aprobada: coche suelto de 64 dp, precio 200, solo navegación
 en coche, mismo aspecto en ambos temas y concesión administrativa documentada. La
 inclinación visual permanece a 45° aunque se incline manualmente el mapa.
+
+### 07/12/2026 — Créditos del mapa tras una «i» [Redactado]
+
+- La atribución de OpenFreeMap y OpenStreetMap se ve entera al abrir y, a los 5 s o al mover el mapa, se recoge en una «i» abajo a la derecha que la vuelve a mostrar (elegida entre dos maquetas: izquierda o derecha).
+- Motivo: libera mapa en pantallas pequeñas sin quitar los créditos, que la licencia obliga a ofrecer.
+- Comprobado con 799 pruebas filtradas y captura de PC; sin probar en móvil. Pendiente: enlace a la licencia.

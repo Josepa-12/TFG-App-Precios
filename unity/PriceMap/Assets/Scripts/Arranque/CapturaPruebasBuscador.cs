@@ -41,7 +41,18 @@ namespace PriceMap.Arranque
                 Debug.Log($"PriceMap: cápsula del buscador {capsula} ({buscador.AltoCapsula:F1} dp de alto); atribución {atribucion?.worldBound}; " +
                           $"campo \"{buscador.Campo.textEdition.placeholder}\"");
                 if (capsula.height < HojaBuscador.AltoCapsulaMin - 0.5f) Debug.LogError($"PriceMap: la cápsula mide {capsula.height:F1} dp de alto (mínimo 56).");
-                SinSolape("la cápsula", capsula, ("la atribución", atribucion), ("la columna de controles", columna), ("la píldora", pantalla.Pildora));
+                SinSolape("la cápsula", capsula, ("la atribución", atribucion), ("el botón de créditos", raiz?.Q("boton-creditos")), ("la columna de controles", columna), ("la píldora", pantalla.Pildora));
+
+                // Créditos del mapa: abiertos con la «i» (a los 5 s ya se han recogido), en claro y en oscuro
+                if (atribucion != null && atribucion.resolvedStyle.display == DisplayStyle.None) pantalla.AlternarAtribucion();
+                yield return new WaitForSeconds(0.3f);
+                yield return new WaitForEndOfFrame();
+                SinSolape("el texto de los créditos", atribucion.worldBound, ("el botón de créditos", raiz.Q("boton-creditos")), ("la cápsula", buscador), ("la columna de controles", columna));
+                if (tema.Actual != Tema.Claro) { tema.Alternar(); yield return new WaitForSeconds(0.5f); }
+                yield return Capturar("creditos");
+                tema.Alternar();
+                yield return new WaitForSeconds(0.5f);
+                yield return Capturar("creditos-oscuro");
 
                 buscador.Poner(0.5f);
                 yield return new WaitForSeconds(1f); // la transición dura 0,32 s

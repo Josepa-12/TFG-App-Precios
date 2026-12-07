@@ -581,3 +581,7 @@
 - `dia` del tope lo manda el cliente (reloj desviado o alta en cola tras medianoche UTC): usar hora del servidor.
 - Limpieza de la 8.2: `soloNegocio` anulado en el panel, `ReglaAlta` con correo, `alta.seccion`.
 - Probar en el móvil con las reglas publicadas (reglas de `lugares`, `votos`, `sitios`, `sitiosDia` sin publicar el 06/12 al cerrar).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-creditos-del-mapa-tras-una-i.md`
+  summary: El texto de créditos del mapa no enlaza a openstreetmap.org/copyright.
+  evidence: Las pautas de atribución de OpenStreetMap recomiendan el enlace; ya faltaba antes de recoger el texto tras la «i».

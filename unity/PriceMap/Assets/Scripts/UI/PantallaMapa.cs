@@ -252,6 +252,7 @@ namespace PriceMap.UI
             foreach (var columna in raiz.Query(className: "columna-controles").ToList()) SombraSuave.Poner(columna, conBorde: true);
 
             accesibilidad = new AccesibilidadPantalla(raiz);
+            InicializarAtribucion();
             // Avisos breves, encima del buscador y de la ficha (la ruta y la cuenta)
             zonaSeguraToast = raiz.Q("zona-segura-toast");
             toast = new Toast();
@@ -278,6 +279,7 @@ namespace PriceMap.UI
             accesibilidad.Boton(botonAlejar, () => Textos.T(ClavesTexto.MapaAlejar), Alejar, visible: () => AccesibilidadPantalla.LectorActivo);
             // La tarjeta de la ruta (abajo) y su X, detrás de los botones del mapa
             if (tarjetaRuta != null) DeclararTarjetaRutaEnTalkBack();
+            DeclararAtribucionEnTalkBack();
 
             // Puntos de interés de OpenStreetMap, por debajo de los marcadores de lugar
             var contenedorPuntos = raiz.Q("capa-puntos");
@@ -1815,7 +1817,7 @@ namespace PriceMap.UI
         void ColocarAtribucion()
         {
             if (buscador == null || atribucion == null || rutaActiva || EligiendoRuta) return; // con ruta, encima de su tarjeta (ColocarControlesRuta)
-            atribucion.style.bottom = buscador.AltoCapsula + HojaBuscador.MargenAbajo + 8f + (BotonPreguntasVisible ? BotonPendientes.Hueco : 0f);
+            PosicionarAtribucion(buscador.AltoCapsula + HojaBuscador.MargenAbajo + 8f + (BotonPreguntasVisible ? BotonPendientes.Hueco : 0f));
         }
 
         // El usuario empieza a desplegar el buscador: la ficha y el menú nunca están abiertos a la vez que la hoja
@@ -2894,6 +2896,7 @@ namespace PriceMap.UI
         {
             if (!BotonVozVisible) return;
             if (FilaVozAbierta) { CerrarFilaVoz(); return; }
+            MostrarAtribucion(false); // la fila sale por donde el texto de los créditos
             filaVoz.Marcar(voz.Modo);
             filaVoz.Abrir();
             botonVoz.AddToClassList(ClaseBotonVozAbierto);
@@ -3059,6 +3062,7 @@ namespace PriceMap.UI
         {
             try
             {
+                if (!InicioALaVista && !BienvenidaAbierta) MostrarAtribucion(false);
                 centrarAlAbrir = false;
                 encuadreSuelto = true;
                 SoltarCamara();
@@ -3070,8 +3074,8 @@ namespace PriceMap.UI
         }
 
         // Botones de zoom (y su versión de TalkBack): anulan el centrado al abrir y, navegando, sueltan la cámara
-        void Acercar() { centrarAlAbrir = false; SoltarCamara(); mapa.Acercar(); }
-        void Alejar() { centrarAlAbrir = false; SoltarCamara(); mapa.Alejar(); }
+        void Acercar() { MostrarAtribucion(false); centrarAlAbrir = false; SoltarCamara(); mapa.Acercar(); }
+        void Alejar() { MostrarAtribucion(false); centrarAlAbrir = false; SoltarCamara(); mapa.Alejar(); }
 
         /// <summary>Icono del botón de ubicación: recentrar con la cámara suelta; si no, el de siempre. Su etiqueta, al día.</summary>
         void ActualizarBotonUbicacion()
@@ -3391,7 +3395,7 @@ namespace PriceMap.UI
             if (pilaDerecha == null) return;
             if (EligiendoRuta) // sin columnas (clase eligiendo-ruta): solo la atribución, encima de la hoja
             {
-                if (atribucion != null) atribucion.style.bottom = SobreLaHoja(hojaComoLlegar, 0f);
+                PosicionarAtribucion(SobreLaHoja(hojaComoLlegar, 0f));
                 return;
             }
             if (!rutaActiva)
@@ -3408,7 +3412,7 @@ namespace PriceMap.UI
             pilaDerecha.style.right = StyleKeyword.Auto;
             pilaDerecha.style.left = EspacioSobreTarjetaDp;
             pilaDerecha.style.bottom = abajo;
-            if (atribucion != null) atribucion.style.bottom = abajo;
+            PosicionarAtribucion(abajo);
         }
 
         // Margen de abajo (dp, en la zona segura) que queda 12 dp por encima de una hoja anclada abajo; sin medida, del alto supuesto
@@ -3707,6 +3711,7 @@ namespace PriceMap.UI
 
         void Update()
         {
+            AvanzarTiempoAtribucion(Mathf.Min(Time.unscaledDeltaTime, 0.25f));
             ColocarBotonPreguntas();
             ActualizarBotonPlan(); // historia 9.1: oculto con una ruta en curso o eligiéndose
             if (Input.GetKeyDown(KeyCode.Escape)) TeclaAtras();
@@ -4002,6 +4007,7 @@ namespace PriceMap.UI
             Ocupar(pildora);
             if (MenuAbierto) Ocupar(menu);
             if (BotonPreguntasVisible) Ocupar(BotonPreguntas);
+            Ocupar(botonCreditos);
             Ocupar(columnaControles); // tema y ubicación
             if (zoom != null && zoom.ClassListContains("visible")) Ocupar(zoom);
             Ocupar(buscador); // la cápsula (o lo que cubre la hoja desplegada)

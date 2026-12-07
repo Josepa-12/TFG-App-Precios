@@ -17,6 +17,8 @@ namespace PriceMap.Tests.EditMode
     {
         class MapaFalso : IMapa
         {
+            public event System.Action GestoUsuario;
+            public void Mover() => GestoUsuario?.Invoke();
             public int acercar, alejar;
             public void Centrar(Coordenada destino) { }
             public void Centrar(Coordenada destino, PuntoPantalla enPantalla) { }
@@ -52,6 +54,7 @@ namespace PriceMap.Tests.EditMode
         PantallaMapa pantalla;
         VisualElement arbol;
         ServicioTema tema;
+        MapaFalso mapa;
 
         [SetUp]
         public void Preparar()
@@ -60,7 +63,8 @@ namespace PriceMap.Tests.EditMode
             pantalla = objeto.AddComponent<PantallaMapa>();
             arbol = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/PantallaMapa.uxml").Instantiate();
             tema = new ServicioTema(new PreferenciasFalsas(), new SistemaClaro());
-            pantalla.Inicializar(new MapaFalso(), tema, null, System.DateTime.UtcNow, arbol);
+            mapa = new MapaFalso();
+            pantalla.Inicializar(mapa, tema, null, System.DateTime.UtcNow, arbol);
             tema.Iniciar(); // como en el Arranque
         }
 
@@ -91,10 +95,67 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
+        public void CreditosVisiblesAlAbrirYSeRecogenALosCincoSegundos()
+        {
+            Assert.IsTrue(pantalla.AtribucionVisible);
+            pantalla.AvanzarTiempoAtribucion(4.9f);
+            Assert.IsTrue(pantalla.AtribucionVisible);
+            pantalla.AvanzarTiempoAtribucion(.1f);
+            Assert.IsFalse(pantalla.AtribucionVisible);
+            Assert.AreNotEqual(DisplayStyle.None, arbol.Q("boton-creditos").style.display.value);
+            Assert.IsNotEmpty(arbol.Q<Label>("atribucion").text);
+        }
+
+        [Test]
+        public void CreditosAlternanYAlReabrirReinicianElPlazo()
+        {
+            pantalla.AvanzarTiempoAtribucion(4f);
+            pantalla.AlternarAtribucion();
+            Assert.IsFalse(pantalla.AtribucionVisible);
+            pantalla.AlternarAtribucion();
+            pantalla.AvanzarTiempoAtribucion(4f);
+            Assert.IsTrue(pantalla.AtribucionVisible);
+            pantalla.AvanzarTiempoAtribucion(1f);
+            Assert.IsFalse(pantalla.AtribucionVisible);
+        }
+
+        [Test]
+        public void GestoRecogeLosCreditosTambienTrasReabrir()
+        {
+            mapa.Mover();
+            Assert.IsFalse(pantalla.AtribucionVisible);
+            pantalla.AlternarAtribucion();
+            Assert.IsTrue(pantalla.AtribucionVisible);
+            mapa.Mover();
+            mapa.Mover(); // El evento llega en cada fotograma.
+            Assert.IsFalse(pantalla.AtribucionVisible);
+        }
+
+        [Test]
+        public void ConLectorLosCreditosNoCaducanPeroSePuedenCerrar()
+        {
+            var anterior = AccesibilidadPantalla.LectorForzado;
+            try
+            {
+                AccesibilidadPantalla.LectorForzado = () => true;
+                pantalla.AvanzarTiempoAtribucion(60f);
+                Assert.IsTrue(pantalla.AtribucionVisible);
+                pantalla.AlternarAtribucion();
+                Assert.IsFalse(pantalla.AtribucionVisible);
+                pantalla.AlternarAtribucion();
+                pantalla.AvanzarTiempoAtribucion(60f);
+                Assert.IsTrue(pantalla.AtribucionVisible);
+            }
+            finally { AccesibilidadPantalla.LectorForzado = anterior; }
+        }
+
+        [Test]
         public void SoloLosControlesBloqueanElMapa()
         {
             var raiz = arbol.Q("raiz");
             Assert.IsTrue(PantallaMapa.EsControl(raiz, pantalla.BotonTema), "El botón de tema es un control.");
+            Assert.IsTrue(PantallaMapa.EsControl(raiz, arbol.Q("boton-creditos")));
+            Assert.IsTrue(PantallaMapa.EsControl(raiz, arbol.Q(className: "creditos-icono")));
             Assert.IsFalse(PantallaMapa.EsControl(raiz, raiz), "La raíz no debe tapar el mapa.");
             Assert.IsFalse(PantallaMapa.EsControl(raiz, arbol.Q("zona-segura")), "Los contenedores no tapan el mapa.");
             Assert.IsFalse(PantallaMapa.EsControl(raiz, arbol.Q("atribucion")), "La atribución no tapa el mapa.");

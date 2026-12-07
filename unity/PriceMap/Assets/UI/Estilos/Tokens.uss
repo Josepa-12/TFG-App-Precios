@@ -136,6 +136,12 @@
     --color-google-texto: #1F1F1F;
     --color-google-pulsado: #E8E8E8;
 
+    /* Créditos del mapa: círculo y zona táctil independientes del tamaño de letra. */
+    --creditos-toque: 44px;
+    --creditos-circulo: 28px;
+    --creditos-radio: 14px;
+    --creditos-letra: 20px;
+    --creditos-texto-derecha: 56px;
     /* Espaciado (4 / 8 / 12 / 16 / 24 / 32) */
     --espacio-1: 4px;
     --espacio-2: 8px;

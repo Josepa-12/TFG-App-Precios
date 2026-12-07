@@ -59,6 +59,10 @@ MonoBehaviour:
     m_Key: mapa.alejar
     m_Metadata:
       m_Items: []
+  - m_Id: 443539461
+    m_Key: mapa.creditos
+    m_Metadata:
+      m_Items: []
   - m_Id: 443539460
     m_Key: mapa.atribucion
     m_Metadata:

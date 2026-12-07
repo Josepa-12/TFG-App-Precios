@@ -28,6 +28,9 @@
                 <ui:VisualElement name="zoom" class="columna-controles zoom" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:Label name="atribucion" class="atribucion t-caption" picking-mode="Ignore" />
+            <ui:VisualElement name="boton-creditos" class="boton-creditos" focusable="true">
+                <ui:Label text="i" class="creditos-icono escala-fija" picking-mode="Position" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <!-- Ruta (historia 2.6, parte 2a): la tarjeta de acciones arriba, en su zona segura (márgenes de PantallaMapa), y la
              tarjeta de la ruta anclada abajo; debajo del velo del menú "Precios" (con ruta no hay píldora ni menú) y

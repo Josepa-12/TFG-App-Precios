@@ -588,6 +588,8 @@ namespace PriceMap.Tests.EditMode
             var b = Abrir(new ServicioInicio(nativa, () => reloj));
             Assert.IsNotNull(b, "Ya puesta debajo: al fundirse se ve ella.");
             Assert.IsTrue(pantalla.InicioALaVista);
+            pantalla.AvanzarTiempoAtribucion(10f);
+            Assert.IsTrue(pantalla.AtribucionVisible);
             void Fotograma(double s) { reloj += s; if (nativa.Segundos.HasValue) nativa.Segundos += s; pantalla.ActualizarCapas(1f); }
             Fotograma(0.9);
             Assert.IsEmpty(nativa.Idas, "El pin aún cae.");
@@ -599,6 +601,8 @@ namespace PriceMap.Tests.EditMode
             Fotograma(0.5);
             Assert.IsFalse(pantalla.InicioALaVista);
             Assert.IsTrue(pantalla.BienvenidaAbierta);
+            pantalla.AvanzarTiempoAtribucion(10f);
+            Assert.IsTrue(pantalla.AtribucionVisible);
             Assert.AreSame(b.Titulo, pantalla.Accesibilidad.Enfocado);
         }
 

@@ -278,6 +278,7 @@ namespace PriceMap.EditorTools
             [ClavesTexto.TemaOscuro] = "Tema oscuro",
             [ClavesTexto.MapaAcercar] = "Acercar",
             [ClavesTexto.MapaAlejar] = "Alejar",
+            [ClavesTexto.MapaCreditos] = "Créditos del mapa",
             [ClavesTexto.MapaAtribucion] = "OpenFreeMap © OpenMapTiles · Datos © colaboradores de OpenStreetMap",
             [ClavesTexto.MarcadorConPrecio] = "{0}, {1}, desde {2}",
             [ClavesTexto.MarcadorSinPrecio] = "{0}, {1}, aún no tiene precio",

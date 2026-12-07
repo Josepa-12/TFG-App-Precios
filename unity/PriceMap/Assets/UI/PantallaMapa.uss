@@ -244,18 +244,46 @@
     display: flex;
 }
 
-/* Atribución obligatoria de OpenFreeMap y OpenStreetMap: pequeña, abajo a la derecha */
+/* Atribución obligatoria de OpenFreeMap y OpenStreetMap: pequeña, abajo a la derecha,
+   a la izquierda de la «i» que la recoge */
 .atribucion {
     position: absolute;
-    right: var(--espacio-2);
     bottom: var(--espacio-2);
-    max-width: 90%;
-    padding: 2px var(--espacio-2);
+    max-width: 80%;
+    right: var(--creditos-texto-derecha);
+    padding: var(--espacio-1) var(--espacio-2);
     border-radius: var(--radio-xs);
     background-color: var(--color-glass);
     color: var(--color-muted);
     white-space: normal;
     -unity-text-align: middle-right;
+}
+.atribucion.atribucion--ruta { max-width: 64%; }
+
+.boton-creditos {
+    position: absolute;
+    right: var(--espacio-2);
+    bottom: var(--espacio-2);
+    width: var(--creditos-toque);
+    height: var(--creditos-toque);
+    align-items: center;
+    justify-content: center;
+}
+.creditos-icono {
+    width: var(--creditos-circulo);
+    height: var(--creditos-circulo);
+    margin: 0;
+    padding: 0;
+    border-radius: var(--creditos-radio);
+    background-color: var(--color-glass);
+    color: var(--color-text);
+    -unity-font-style: bold;
+    font-size: var(--creditos-letra);
+    -unity-text-align: middle-center;
+}
+.boton-creditos:focus .creditos-icono {
+    border-width: 2px;
+    border-color: var(--color-focus);
 }
 
 /* Marcadores de los lugares (prototipo: styles.css · .pin). Cada .marcador mide 0×0 y está justo en

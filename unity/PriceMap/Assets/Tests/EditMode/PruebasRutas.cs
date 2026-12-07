@@ -1473,6 +1473,8 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(StyleKeyword.Auto, pila.style.top.keyword);
             Assert.AreEqual(StyleKeyword.Auto, pila.style.right.keyword);
             Assert.AreEqual(encima, atribucion.style.bottom.value.value, 0.01f);
+            Assert.AreEqual(atribucion.style.bottom, raizArbol.Q("boton-creditos").style.bottom);
+            Assert.IsTrue(atribucion.ClassListContains("atribucion--ruta"));
 
             Abajo.Desplegar();
             Abajo.PulsarFinalizar();
@@ -1485,6 +1487,8 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(StyleKeyword.Null, pila.style.top.keyword);
             Assert.AreEqual(StyleKeyword.Null, pila.style.right.keyword);
             Assert.AreEqual(pantalla.Buscador.AltoCapsula + HojaBuscador.MargenAbajo + 8f, atribucion.style.bottom.value.value, 0.01f);
+            Assert.AreEqual(atribucion.style.bottom, raizArbol.Q("boton-creditos").style.bottom);
+            Assert.IsFalse(atribucion.ClassListContains("atribucion--ruta"));
         }
 
         [Test]

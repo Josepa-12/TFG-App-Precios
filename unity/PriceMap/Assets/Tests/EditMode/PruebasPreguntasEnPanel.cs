@@ -1250,11 +1250,13 @@ namespace PriceMap.Tests.EditMode
             float Llano() => buscador.AltoCapsula + HojaBuscador.MargenAbajo + 8f; // la cápsula oculta mide su mínimo
             Poner(1); Assert.IsTrue(pantalla.BotonPreguntasVisible);
             Assert.AreEqual(Llano() + BotonPendientes.Hueco, atribucion.style.bottom.value.value, .01f);
+            Assert.AreEqual(atribucion.style.bottom, raiz.Q("boton-creditos").style.bottom);
             pantalla.ZonasControles();
             CollectionAssert.Contains(pantalla.ZonasOcupadas, pantalla.BotonPreguntas.worldBound);
             pantalla.AbrirFicha(new Lugar("uno", "Uno", "Bar", Plantilla.Hosteleria, Punto(600))); Disponer();
             Assert.IsFalse(pantalla.BotonPreguntasVisible);
             Assert.AreEqual(Llano(), atribucion.style.bottom.value.value, .01f);
+            Assert.AreEqual(atribucion.style.bottom, raiz.Q("boton-creditos").style.bottom);
         }
         [TestCase(0)] [TestCase(1)] [TestCase(2)] public void Lista_SeCierraConAtrasVeloYX(int como)
         {
