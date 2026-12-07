@@ -20,7 +20,8 @@ namespace PriceMap.UI
     ///
     /// Historia 5.2: el cosmético de posición equipado (<see cref="PonerAspecto"/>) cambia el color del punto, el cono y la
     /// flecha (dorada o neón; la neón con un halo bajo el punto o el disco). El disco blanco, la sombra y el atenuado sin
-    /// señal siguen igual.
+    /// señal siguen igual. El coche usa un atlas de rumbos sin disco ni flecha, solo al navegar en coche;
+    /// sin señal se atenúa entero y a pie conserva el punto clásico.
     /// </summary>
     public class MarcadorPosicion : VisualElement
     {
@@ -44,6 +45,8 @@ namespace PriceMap.UI
         public VisualElement Flecha { get; }
         /// <summary>Halo del cosmético neón (historia 5.2), bajo el punto o bajo el disco de la flecha; sin neón no se ve.</summary>
         public VisualElement Halo { get; }
+        public ImagenCoche Coche { get; }
+        public bool CocheVisible { get; private set; }
 
         /// <summary>Clases del cosmético de posición en la raíz (historia 5.2): colores del punto, el cono y la flecha.</summary>
         public const string ClaseDorada = "marcador-posicion--dorada", ClaseNeon = "marcador-posicion--neon";
@@ -59,7 +62,7 @@ namespace PriceMap.UI
         public bool ConoVisible { get; private set; }
         /// <summary>Ángulo del cono en pantalla (grados, sentido horario desde arriba): rumbo − giro del mapa.</summary>
         public float AnguloCono { get; private set; }
-        /// <summary>Si la flecha se ve (visible y en modo flecha): entonces no se ven ni el círculo ni el cono.</summary>
+        /// <summary>Si se ve la flecha (navegación en coche sin el cosmético coche): sin círculo ni cono.</summary>
         public bool FlechaVisible { get; private set; }
         /// <summary>Ángulo de la flecha en pantalla (grados, sentido horario desde arriba): rumbo − giro del mapa.</summary>
         public float AnguloFlecha { get; private set; }
@@ -106,6 +109,10 @@ namespace PriceMap.UI
             Flecha.RegisterCallback<GeometryChangedEvent>(_ => Flecha.MarkDirtyRepaint());
             Flecha.style.display = DisplayStyle.None;
             Add(Flecha);
+            Coche = new ImagenCoche { name = "marcador-posicion-coche" };
+            Coche.AddToClassList("marcador-posicion__coche");
+            Coche.style.display = DisplayStyle.None;
+            Add(Coche);
         }
 
         /// <summary>Ángulo en pantalla de un rumbo real con el mapa girado: (rumbo − giro) en [0, 360).</summary>
@@ -147,7 +154,11 @@ namespace PriceMap.UI
             }
 
             // Con la flecha solo se atenúa el disco (los dos a la vez se confundían en oscuro); sin ella, todo
-            bool conFlecha = ver && flecha;
+            bool conCoche = ver && flecha && Aspecto == CatalogoCosmeticos.PosicionCoche;
+            bool conFlecha = ver && flecha && !conCoche;
+            CocheVisible = conCoche;
+            Coche.Mostrar(conCoche);
+            if (conCoche) Coche.Rumbo = AnguloEnPantalla(rumboFlecha ?? 0f, mapa.Giro);
             Atenuado = atenuado;
             Atenuar(this, atenuado && !conFlecha, OpacidadSinSenal);
             Atenuar(Disco, atenuado && conFlecha, OpacidadDiscoSinSenal);
@@ -172,10 +183,10 @@ namespace PriceMap.UI
                 FlechaVisible = conFlecha;
                 Flecha.style.display = conFlecha ? DisplayStyle.Flex : DisplayStyle.None;
                 Disco.style.display = conFlecha ? DisplayStyle.Flex : DisplayStyle.None;
-                Punto.style.display = conFlecha ? DisplayStyle.None : DisplayStyle.Flex;
                 EnableInClassList(ClaseConFlecha, conFlecha);
             }
 
+            Punto.style.display = ver && !flecha ? DisplayStyle.Flex : DisplayStyle.None;
             bool cono = ver && !flecha && rumbo.HasValue;
             if (cono)
             {
@@ -202,11 +213,12 @@ namespace PriceMap.UI
 
         /// <summary>
         /// Cosmético de posición (historia 5.2): dorada o neón cambian el punto, el cono y la flecha (la neón con halo);
-        /// otro id o null, la clásica. Al momento, sin animar.
+        /// coche sustituye la flecha por imágenes durante la navegación en coche; otro id o null, la clásica.
+        /// Al momento, sin animar.
         /// </summary>
         public void PonerAspecto(string id)
         {
-            var nuevo = id == CatalogoCosmeticos.PosicionDorada || id == CatalogoCosmeticos.PosicionNeon ? id : CatalogoCosmeticos.PosicionClasica;
+            var nuevo = id == CatalogoCosmeticos.PosicionDorada || id == CatalogoCosmeticos.PosicionNeon || id == CatalogoCosmeticos.PosicionCoche ? id : CatalogoCosmeticos.PosicionClasica;
             if (nuevo == Aspecto) return;
             Aspecto = nuevo;
             EnableInClassList(ClaseDorada, nuevo == CatalogoCosmeticos.PosicionDorada);

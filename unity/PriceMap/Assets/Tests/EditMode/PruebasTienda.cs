@@ -15,12 +15,12 @@ namespace PriceMap.Tests.EditMode
     {
         // ── Catálogo ──
 
-        [Test] public void Catalogo_SeisCosmeticos_ConSusPrecios()
+        [Test] public void Catalogo_SieteCosmeticos_ConSusPrecios()
         {
             var precios = CatalogoCosmeticos.Todos.ToDictionary(c => c.Id, c => c.Precio);
             CollectionAssert.AreEquivalent(new Dictionary<string, int>
             {
-                ["posicion/clasica"] = 0, ["posicion/dorada"] = 150, ["posicion/neon"] = 200,
+                ["posicion/clasica"] = 0, ["posicion/dorada"] = 150, ["posicion/neon"] = 200, ["posicion/coche"] = 200,
                 ["ruta/clasica"] = 0, ["ruta/discontinua"] = 100, ["ruta/dorada"] = 250,
             }, precios);
             Assert.AreEqual("posicion/clasica", CatalogoCosmeticos.Clasica(TipoCosmetico.Posicion).Id);
@@ -50,6 +50,11 @@ namespace PriceMap.Tests.EditMode
             int finEq = reglas.IndexOf("\n    }", eq, StringComparison.Ordinal);
             Assert.Greater(finEq, eq);
             var equipar = reglas.Substring(eq, finEq - eq);
+            var evaluacion = System.Text.RegularExpressions.Regex.Match(reglas,
+                @"d\.cosmeticoId in \[([^\]]+)\]");
+            Assert.True(evaluacion.Success, "Falta el catálogo de eventoEvaluacionValido.");
+            var idsEvaluacion = evaluacion.Groups[1].Value.Split(',').Select(id => id.Trim().Trim('\''));
+            CollectionAssert.AreEquivalent(CatalogoCosmeticos.Todos.Where(c => !c.Gratis).Select(c => c.Id), idsEvaluacion);
             foreach (TipoCosmetico tipo in Enum.GetValues(typeof(TipoCosmetico)))
             {
                 var clave = CatalogoCosmeticos.Clave(tipo);
@@ -148,6 +153,24 @@ namespace PriceMap.Tests.EditMode
         AccionCosmetico Accion(string id) => progreso.Estado(id).Value.Accion;
         IReadOnlyDictionary<string, object> Guardado() => almacen.Leer(Usuario).Result.Valor.Campos;
 
+        [Test] public void Coche_SinSaldo_NoEscribe()
+        {
+            Abrir(199);
+            int antes = almacen.Escrituras.Count;
+            Assert.AreEqual(new EstadoCosmetico(AccionCosmetico.Faltan, 1), progreso.Estado("posicion/coche"));
+            Assert.False(progreso.Comprar("posicion/coche"));
+            Assert.AreEqual(antes, almacen.Escrituras.Count);
+        }
+
+        [Test] public void Coche_ComprarYEquipar()
+        {
+            Abrir(200);
+            Assert.True(progreso.Comprar("posicion/coche"));
+            Assert.AreEqual(0, progreso.Monedas);
+            progreso.Equipar("posicion/coche");
+            Assert.AreEqual("posicion/coche", progreso.Equipados[TipoCosmetico.Posicion]);
+        }
+
         [Test] public void Servicio_Abrir_120SinNada()
         {
             Abrir(120);
@@ -244,24 +267,24 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(50, progreso.Monedas);
         }
 
-        [Test] public void Servicio_Rechazo_SaldoYEstadoVuelven_YCompraRechazada()
+        [TestCase("ruta/discontinua", 100)] [TestCase("posicion/coche", 200)] public void Servicio_Rechazo_SaldoYEstadoVuelven_YCompraRechazada(string id, int precio)
         {
-            Abrir(120);
+            Abrir(precio + 20);
             var respuesta = new TaskCompletionSource<Resultado<bool>>();
             almacen.ResponderEscritura = (_, __) => respuesta.Task;
             var rechazadas = new List<string>(); var comprados = new List<string>();
             progreso.CompraRechazada += rechazadas.Add; progreso.Comprado += comprados.Add;
             int avisos = 0; progreso.Cambiado += () => avisos++;
-            Assert.True(progreso.Comprar("ruta/discontinua"));
+            Assert.True(progreso.Comprar(id));
             Assert.AreEqual(20, progreso.Monedas);
             respuesta.SetResult(Resultado<bool>.Fallo(ErroresServidor.SinPermiso));
-            Assert.AreEqual(120, progreso.Monedas);
-            Assert.AreEqual(AccionCosmetico.Comprar, Accion("ruta/discontinua"));
+            Assert.AreEqual(precio + 20, progreso.Monedas);
+            Assert.AreEqual(AccionCosmetico.Comprar, Accion(id));
             Assert.IsEmpty(progreso.Compras);
-            CollectionAssert.AreEqual(new[] { "ruta/discontinua" }, rechazadas);
+            CollectionAssert.AreEqual(new[] { id }, rechazadas);
             Assert.IsEmpty(comprados);
             Assert.AreEqual(2, avisos, "Al comprar y al deshacerlo.");
-            Assert.AreEqual(120L, Guardado()["monedas"]);
+            Assert.AreEqual((long)precio + 20, Guardado()["monedas"]);
         }
 
         [Test] public void Servicio_EquiparRechazado_SeDeshace()

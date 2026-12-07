@@ -117,7 +117,7 @@ namespace PriceMap.Tests.EditMode
             Abrir(120);
             Assert.AreEqual("120", vista.SaldoTexto.text);
             Assert.AreEqual("120 monedas", vista.SaldoLector);
-            Assert.AreEqual(6, vista.Tarjetas.Count);
+            Assert.AreEqual(7, vista.Tarjetas.Count);
             foreach (var id in new[] { CatalogoCosmeticos.PosicionClasica, CatalogoCosmeticos.RutaClasica })
             {
                 var t = Tarjeta(id);
@@ -253,15 +253,21 @@ namespace PriceMap.Tests.EditMode
         // ───────────────────────── Medidas ─────────────────────────
 
         [TestCase(false)] [TestCase(true)]
-        public void TresPorFila_Botones48_YLaHoja(bool oscuro)
+        public void PosicionDosPorFila_RutaTres_Botones48_YLaHoja(bool oscuro)
         {
             Abrir(120);
             Oscuro(oscuro);
             foreach (var tipo in new[] { TipoCosmetico.Posicion, TipoCosmetico.Ruta })
             {
                 var fila = vista.Tarjetas.Where(t => t.Cosmetico.Tipo == tipo).ToList();
-                Assert.AreEqual(3, fila.Count);
-                Assert.AreEqual(fila[0].worldBound.y, fila[2].worldBound.y, .5f, "Las tres en la misma fila.");
+                Assert.AreEqual(tipo == TipoCosmetico.Posicion ? 4 : 3, fila.Count);
+                Assert.AreEqual(fila[0].worldBound.y, fila[1].worldBound.y, .5f);
+                if (tipo == TipoCosmetico.Posicion)
+                {
+                    Assert.Greater(fila[2].worldBound.y, fila[0].worldBound.yMax);
+                    Assert.AreEqual(fila[2].worldBound.y, fila[3].worldBound.y, .5f);
+                }
+                else Assert.AreEqual(fila[0].worldBound.y, fila[2].worldBound.y, .5f);
                 Assert.Less(fila[0].worldBound.xMax, fila[1].worldBound.xMin + .5f);
             }
             foreach (var t in vista.Tarjetas)
@@ -288,6 +294,10 @@ namespace PriceMap.Tests.EditMode
             EscalaFuente.Aplicar(vista, 2f);
             Disponer();
             Disponer();
+            var posiciones = vista.Tarjetas.Where(t => t.Cosmetico.Tipo == TipoCosmetico.Posicion).ToList();
+            float hueco = posiciones[1].worldBound.yMin - posiciones[0].worldBound.yMax;
+            for (int i = 2; i < posiciones.Count; i++)
+                Assert.AreEqual(hueco, posiciones[i].worldBound.yMin - posiciones[i - 1].worldBound.yMax, .5f);
             var fila = vista.Tarjetas.Where(t => t.Cosmetico.Tipo == TipoCosmetico.Ruta).ToList();
             Assert.Greater(fila[1].worldBound.y, fila[0].worldBound.yMax - .5f, "Una debajo de otra.");
             float ancho = fila[0].parent.worldBound.width;
@@ -331,6 +341,38 @@ namespace PriceMap.Tests.EditMode
         }
 
         [Test]
+        public void Coche_ImagenEnTarjetaYConfirmacion_CentradaYAdaptada()
+        {
+            Abrir(500);
+            var previa = Tarjeta(CatalogoCosmeticos.PosicionCoche).Vista;
+            var imagen = previa.Q<ImagenCoche>();
+            Assert.NotNull(imagen.image);
+            Assert.AreEqual(DisplayStyle.Flex, imagen.resolvedStyle.display);
+            Assert.AreEqual(previa.worldBound.center.x, imagen.worldBound.center.x, .05f);
+            Assert.AreEqual(previa.worldBound.center.y, imagen.worldBound.center.y, .05f);
+            float altoTarjeta = imagen.resolvedStyle.height;
+            foreach (var tarjeta in vista.Tarjetas.Where(t => t.Cosmetico.Id != CatalogoCosmeticos.PosicionCoche))
+            {
+                var oculta = tarjeta.Vista.Q<ImagenCoche>();
+                Assert.AreEqual(DisplayStyle.None, oculta.resolvedStyle.display);
+                Assert.IsNull(oculta.image);
+            }
+            vista.Pulsar(CatalogoCosmeticos.PosicionCoche);
+            Disponer();
+            var confirmar = vista.VistaConfirmar.Q<ImagenCoche>();
+            Assert.AreSame(imagen.image, confirmar.image);
+            Assert.AreEqual(DisplayStyle.Flex, confirmar.resolvedStyle.display);
+            Assert.AreEqual(vista.VistaConfirmar.worldBound.center.x, confirmar.worldBound.center.x, .05f);
+            Assert.AreEqual(vista.VistaConfirmar.worldBound.center.y, confirmar.worldBound.center.y, .05f);
+            Assert.AreEqual(vista.VistaConfirmar.resolvedStyle.height, confirmar.resolvedStyle.height, .05f);
+            Assert.Greater(confirmar.resolvedStyle.height, altoTarjeta);
+            vista.Cancelar();
+            vista.Pulsar(CatalogoCosmeticos.PosicionDorada);
+            Disponer();
+            Assert.AreEqual(DisplayStyle.None, confirmar.resolvedStyle.display);
+        }
+
+        [Test]
         public void TalkBack_Recorrido_TituloSaldoSeccionesTarjetasYAtras()
         {
             Abrir(240);
@@ -339,10 +381,10 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual("240 monedas", etiquetas[1]);
             Assert.AreEqual("Tu posición", etiquetas[2]);
             Assert.AreEqual("Dorada, cosmético de posición, 150 monedas, comprar", etiquetas[4]);
-            Assert.AreEqual("Línea de la ruta", etiquetas[6]);
-            Assert.AreEqual("Dorada, cosmético de ruta, 250 monedas, te faltan 10 monedas, desactivado", etiquetas[9]);
+            Assert.AreEqual("Línea de la ruta", etiquetas[7]);
+            Assert.AreEqual("Dorada, cosmético de ruta, 250 monedas, te faltan 10 monedas, desactivado", etiquetas[10]);
             Assert.AreEqual(T(ClavesTexto.BienvenidaAtras), etiquetas.Last());
-            Assert.AreEqual(11, etiquetas.Count);
+            Assert.AreEqual(12, etiquetas.Count);
             vista.Pulsar(CatalogoCosmeticos.PosicionDorada);
             var hoja = vista.Controles().Where(c => c.Visible()).Select(c => c.Etiqueta()).ToList();
             CollectionAssert.AreEqual(new[] { "¿Comprar Dorada por 150 monedas?", "Te quedarán 90 monedas.", "Comprar", "Cancelar" }, hoja);

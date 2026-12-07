@@ -52,6 +52,7 @@ namespace PriceMap.EditorTools
             [ClavesTexto.TiendaTipoRuta] = "cosmético de ruta",
             [ClavesTexto.TiendaNombreClasica] = "Clásica",
             [ClavesTexto.TiendaNombreDorada] = "Dorada",
+            [ClavesTexto.TiendaNombreCoche] = "Coche",
             [ClavesTexto.TiendaNombreNeon] = "Neón",
             [ClavesTexto.TiendaNombreDiscontinua] = "Discontinua",
             [ClavesTexto.TiendaGratis] = "Gratis",

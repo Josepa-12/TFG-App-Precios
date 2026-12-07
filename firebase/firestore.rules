@@ -156,6 +156,7 @@ service cloud.firestore {
         && d.get('monedas', 0) >= 0
         && (compraDe(nuevas, compras, 'posicion/dorada', 150)
             || compraDe(nuevas, compras, 'posicion/neon', 200)
+            || compraDe(nuevas, compras, 'posicion/coche', 200)
             || compraDe(nuevas, compras, 'ruta/discontinua', 100)
             || compraDe(nuevas, compras, 'ruta/dorada', 250));
     }
@@ -176,7 +177,7 @@ service cloud.firestore {
         && e is map && compras is map
         && e.keys().hasOnly(['posicion', 'ruta'])
         && (!('posicion' in e) || e.posicion == 'posicion/clasica'
-            || (e.posicion in ['posicion/dorada', 'posicion/neon'] && e.posicion in compras))
+            || (e.posicion in ['posicion/dorada', 'posicion/neon', 'posicion/coche'] && e.posicion in compras))
         && (!('ruta' in e) || e.ruta == 'ruta/clasica'
             || (e.ruta in ['ruta/discontinua', 'ruta/dorada'] && e.ruta in compras));
     }
@@ -732,7 +733,7 @@ service cloud.firestore {
         && d.keys().hasAll(campos) && d.keys().hasOnly(campos)
         && d.creado == request.time
         && (d.nombre == 'compra_tienda'
-          ? d.cosmeticoId in ['posicion/dorada', 'posicion/neon', 'ruta/dorada', 'ruta/discontinua']
+          ? d.cosmeticoId in ['posicion/dorada', 'posicion/neon', 'posicion/coche', 'ruta/dorada', 'ruta/discontinua']
           : d.plantilla in ['servicio_local', 'hosteleria', 'ocio'])
         && (!(d.nombre in ['aporte_creado', 'confirmacion'])
           || d.frescura in ['al_dia', 'podria_haber_cambiado', 'antiguo', 'sin_precio'])

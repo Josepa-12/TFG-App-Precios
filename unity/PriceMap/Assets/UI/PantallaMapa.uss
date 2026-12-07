@@ -4437,7 +4437,7 @@
 
 /* ───────── Tienda (historia 5.1, parte 2; maqueta A del 02/12/2026) ─────────
    Encima del perfil, con su misma página («‹», título y lo demás se desplaza) y el saldo en una pastilla con su moneda.
-   Dos secciones con una rejilla de tres tarjetas (con el texto grande, una por fila); la equipada, con borde de acento.
+   Posición en dos filas de dos y ruta en tres tarjetas (con texto grande, una por fila); la equipada, con borde de acento.
    Comprar abre una hoja como «¿Cerrar sesión?». Nada se anima. */
 .tienda Label {
     white-space: normal;
@@ -4608,6 +4608,10 @@
 /* Con el texto grande, una tarjeta debajo de otra, a todo lo ancho */
 .tienda--grande .tienda__rejilla {
     flex-direction: column;
+}
+
+.tienda--grande #tienda-rejilla-posicion {
+    margin-bottom: 0;
 }
 
 .tienda--grande .tienda__tarjeta,
@@ -5660,4 +5664,13 @@
 .buscador__sitio-boton, .buscador__sitio-boton:hover, .buscador__sitio-boton:active {
     min-height: 48px; margin: 0; padding: 0 var(--espacio-3); border-width: 0; border-radius: var(--radio-lg);
     background-color: var(--color-accent); color: var(--color-accent-ink); white-space: normal; -unity-text-align: middle-center;
+}
+
+/* 64 dp de carroceria (84,7 % del fotograma), borde y sombra en el atlas. */
+.marcador-posicion__coche {
+    position: absolute;
+    width: 75.56px;
+    height: 75.56px;
+    left: -37.78px;
+    top: -37.78px;
 }

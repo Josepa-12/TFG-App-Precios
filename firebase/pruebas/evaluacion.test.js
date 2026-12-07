@@ -20,6 +20,9 @@ before(async () => {
 beforeEach(async () => entorno.clearFirestore());
 after(async () => entorno.cleanup());
 const nombres = ['visita_verificada', 'pregunta_respondida', 'pregunta_aplazada', 'aporte_creado', 'confirmacion', 'compra_tienda'];
+for (const cosmeticoId of ['posicion/dorada', 'posicion/neon', 'posicion/coche', 'ruta/discontinua', 'ruta/dorada'])
+  test(`compra_tienda: admite ${cosmeticoId}`, async () =>
+    assertSucceeds(base().collection(ruta).add({ ...datos('compra_tienda'), cosmeticoId })));
 for (const nombre of nombres) {
   test(`${nombre}: crear sin sesión`, async () => assertSucceeds(base().collection(ruta).add(datos(nombre))));
   for (const campo of ['uid', 'lugarId', 'latitud', 'longitud', 'coordenadas', 'otro'])

@@ -27,6 +27,44 @@ namespace PriceMap.Tests.EditMode
     /// </summary>
     public class PruebasCosmeticosMapa
     {
+        [TestCase(0f, 0)] [TestCase(2.49f, 0)] [TestCase(2.5f, 1)]
+        [TestCase(90f, 18)] [TestCase(180f, 36)] [TestCase(270f, 54)]
+        [TestCase(359f, 0)] [TestCase(-5f, 71)] [TestCase(720f, 0)]
+        [TestCase(-2.500001f, 0)]
+        public void Coche_RumboMasCercano(float rumbo, int indice) => Assert.AreEqual(indice, ImagenCoche.Indice(rumbo));
+
+        [Test] public void Coche_AtlasSinCompresion_YResolucionTriple()
+        {
+            var textura = Resources.Load<Texture2D>("CocheAtlas");
+            Assert.NotNull(textura);
+            Assert.AreEqual(3072, textura.width); Assert.AreEqual(1536, textura.height);
+            var importador = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(textura));
+            Assert.AreEqual(TextureImporterCompression.Uncompressed, importador.textureCompression);
+            Assert.False(importador.mipmapEnabled);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void Coche_Navegacion_SinRumbo_SinSenal_YVolverAlPunto(bool sinSenal)
+        {
+            var m = new MarcadorPosicion();
+            var mapa = new MapaFalso();
+            m.PonerAspecto(CatalogoCosmeticos.PosicionCoche);
+            m.Actualizar(mapa, Cabildo, null, 1, Screen.width, Screen.height, true, null, sinSenal);
+            Assert.True(m.CocheVisible); Assert.False(m.FlechaVisible); Assert.False(m.ConoVisible);
+            Assert.AreEqual(DisplayStyle.None, m.Disco.style.display.value);
+            Assert.AreEqual(DisplayStyle.None, m.Punto.style.display.value);
+            Assert.AreEqual(0, m.Coche.Fotograma);
+            if (sinSenal) Assert.AreEqual(MarcadorPosicion.OpacidadSinSenal, m.style.opacity.value);
+            var posicion = m.Posicion;
+            m.Actualizar(mapa, Cabildo, null, 1, Screen.width, Screen.height, true, 92, sinSenal);
+            Assert.AreEqual(18, m.Coche.Fotograma); Assert.AreEqual(posicion, m.Posicion);
+            m.Actualizar(mapa, Cabildo, null, 1, Screen.width, Screen.height);
+            Assert.False(m.CocheVisible); Assert.AreEqual(DisplayStyle.Flex, m.Punto.style.display.value);
+            m.PonerAspecto(CatalogoCosmeticos.PosicionClasica);
+            m.Actualizar(mapa, Cabildo, null, 1, Screen.width, Screen.height, true);
+            Assert.True(m.FlechaVisible); Assert.False(m.CocheVisible);
+        }
+
         static readonly DateTime Ahora = new DateTime(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc);
         static readonly Coordenada Cabildo = new Coordenada(36.7779, -6.3528);
         static readonly Coordenada Destino = new Coordenada(36.78060, -6.34945);
@@ -89,7 +127,7 @@ namespace PriceMap.Tests.EditMode
             public IReadOnlyList<PuntoInteres> PuntosInteres => Array.Empty<PuntoInteres>();
             public event Action PuntosInteresCambiados { add { } remove { } }
             public float DistanciaCamara => 900f;
-            public float Giro => 0f;
+            public float Giro { get; set; }
             public Coordenada Centro => default;
             public void OrientarNorte() { }
             public event Action<PuntoPantalla> Toque { add { } remove { } }
@@ -220,6 +258,37 @@ namespace PriceMap.Tests.EditMode
         void Disponer() => raizPanel.panel.GetType().GetMethod("ValidateLayout", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Invoke(raizPanel.panel, null);
 
         void Oscuro(bool oscuro) { raizPanel.Q(className: "pm-raiz").EnableInClassList("tema-oscuro", oscuro); Disponer(); }
+
+        [TestCase(false)] [TestCase(true)]
+        public void Coche_EnPanel_TamanoCentroImagenYGiro(bool oscuro)
+        {
+            var m = MarcadorEnPanel(CatalogoCosmeticos.PosicionCoche);
+            Assert.IsNull(m.Coche.image, "Equipar sin mostrar no carga la imagen.");
+            Poner(m, false);
+            Assert.IsNull(m.Coche.image, "A pie tampoco se carga.");
+            m.Actualizar(new MapaFalso { Giro = 90f }, Cabildo, null, 1f, 4000f, 4000f, true, 90f);
+            Oscuro(oscuro);
+            Assert.AreEqual(0, m.Coche.Fotograma);
+            Assert.NotNull(m.Coche.image);
+            Assert.AreEqual(75.56f, m.Coche.resolvedStyle.width, .5f);
+            Assert.AreEqual(75.56f, m.Coche.resolvedStyle.height, .5f);
+            var origen = m.LocalToWorld(Vector2.zero);
+            Assert.AreEqual(origen.x, m.Coche.worldBound.center.x, .5f);
+            Assert.AreEqual(origen.y, m.Coche.worldBound.center.y, .5f);
+        }
+
+        [TestCase(0f, 0f, 5f / 6f)]
+        [TestCase(90f, .5f, 4f / 6f)]
+        [TestCase(355f, 11f / 12f, 0f)]
+        public void Coche_UvDelRumbo(float rumbo, float x, float y)
+        {
+            var imagen = new ImagenCoche { Rumbo = rumbo };
+            Assert.IsNull(imagen.image);
+            Assert.AreEqual(x, imagen.uv.x, .00001f);
+            Assert.AreEqual(y, imagen.uv.y, .00001f);
+            Assert.AreEqual(1f / 12f, imagen.uv.width, .00001f);
+            Assert.AreEqual(1f / 6f, imagen.uv.height, .00001f);
+        }
 
         static void Poner(MarcadorPosicion m, bool flecha, bool atenuado = false) =>
             m.Actualizar(new MapaFalso(), Cabildo, 30f, 1f, 4000f, 4000f, flecha, 0f, atenuado);
@@ -560,6 +629,7 @@ namespace PriceMap.Tests.EditMode
         static Dictionary<string, object> Todo => new Dictionary<string, object>
         {
             [CatalogoCosmeticos.PosicionDorada] = Ahora, [CatalogoCosmeticos.PosicionNeon] = Ahora,
+            [CatalogoCosmeticos.PosicionCoche] = Ahora,
             [CatalogoCosmeticos.RutaDorada] = Ahora, [CatalogoCosmeticos.RutaDiscontinua] = Ahora,
         };
 
@@ -641,31 +711,32 @@ namespace PriceMap.Tests.EditMode
             Assert.AreEqual(CatalogoCosmeticos.RutaDiscontinua, mapa.Aspecto);
         }
 
-        [Test]
-        public void CerrarSesion_Clasicas_YAlVolverLasSuyas()
+        [TestCase(CatalogoCosmeticos.PosicionDorada)] [TestCase(CatalogoCosmeticos.PosicionCoche)]
+        public void CerrarSesion_Clasicas_YAlVolverLasSuyas(string posicion)
         {
-            CrearPantalla(CatalogoCosmeticos.PosicionDorada, CatalogoCosmeticos.RutaDorada);
-            Assert.AreEqual(CatalogoCosmeticos.PosicionDorada, Marcador.Aspecto);
+            CrearPantalla(posicion, CatalogoCosmeticos.RutaDorada);
+            Assert.AreEqual(posicion, Marcador.Aspecto);
             auth.Poner(null);
             Assert.AreEqual(CatalogoCosmeticos.PosicionClasica, Marcador.Aspecto, "Sin sesión, la clásica.");
             Assert.AreEqual(CatalogoCosmeticos.RutaClasica, mapa.Aspecto);
             auth.Poner(CuentasFalsas.Ana);
-            Assert.AreEqual(CatalogoCosmeticos.PosicionDorada, Marcador.Aspecto, "Otra vez con sesión, lo suyo.");
+            Assert.AreEqual(posicion, Marcador.Aspecto, "Otra vez con sesión, lo suyo.");
             Assert.AreEqual(CatalogoCosmeticos.RutaDorada, mapa.Aspecto);
         }
 
-        [Test]
-        public void Negocio_Clasicas()
+        [TestCase(CatalogoCosmeticos.PosicionDorada)] [TestCase(CatalogoCosmeticos.PosicionCoche)]
+        public void Negocio_Clasicas(string posicion)
         {
-            CrearPantalla(CatalogoCosmeticos.PosicionDorada, CatalogoCosmeticos.RutaDorada, tipo: "negocio");
+            CrearPantalla(posicion, CatalogoCosmeticos.RutaDorada, tipo: "negocio");
             Assert.AreEqual(CatalogoCosmeticos.PosicionClasica, Marcador.Aspecto);
             Assert.AreEqual(CatalogoCosmeticos.RutaClasica, mapa.Aspecto);
         }
 
-        [Test]
-        public void NoComprado_Clasicas()
+        [TestCase(CatalogoCosmeticos.PosicionNeon)] [TestCase(CatalogoCosmeticos.PosicionCoche)]
+        public void NoComprado_Clasicas(string posicion)
         {
-            CrearPantalla(CatalogoCosmeticos.PosicionNeon, CatalogoCosmeticos.RutaDiscontinua, comprado: false);
+            CrearPantalla(posicion, CatalogoCosmeticos.RutaDiscontinua, comprado: false);
+            Assert.IsEmpty(progreso.Compras, "El caso sin comprar no debe recibir las compras del fixture.");
             Assert.AreEqual(CatalogoCosmeticos.PosicionClasica, Marcador.Aspecto);
             Assert.AreEqual(CatalogoCosmeticos.RutaClasica, mapa.Aspecto);
         }

@@ -32,6 +32,7 @@ namespace PriceMap.Dominio
     {
         public const string PosicionClasica = "posicion/clasica";
         public const string PosicionDorada = "posicion/dorada";
+        public const string PosicionCoche = "posicion/coche";
         public const string PosicionNeon = "posicion/neon";
         public const string RutaClasica = "ruta/clasica";
         public const string RutaDiscontinua = "ruta/discontinua";
@@ -43,6 +44,7 @@ namespace PriceMap.Dominio
             new Cosmetico(PosicionClasica, TipoCosmetico.Posicion, 0),
             new Cosmetico(PosicionDorada, TipoCosmetico.Posicion, ParametrosNegocio.PrecioPosicionDorada),
             new Cosmetico(PosicionNeon, TipoCosmetico.Posicion, ParametrosNegocio.PrecioPosicionNeon),
+            new Cosmetico(PosicionCoche, TipoCosmetico.Posicion, ParametrosNegocio.PrecioPosicionCoche),
             new Cosmetico(RutaClasica, TipoCosmetico.Ruta, 0),
             new Cosmetico(RutaDiscontinua, TipoCosmetico.Ruta, ParametrosNegocio.PrecioRutaDiscontinua),
             new Cosmetico(RutaDorada, TipoCosmetico.Ruta, ParametrosNegocio.PrecioRutaDorada),

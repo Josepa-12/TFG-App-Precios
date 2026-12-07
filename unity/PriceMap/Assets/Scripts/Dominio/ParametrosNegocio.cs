@@ -65,6 +65,7 @@ namespace PriceMap.Dominio
         public const int PrecioPosicionDorada = 150;
         /// <summary>Posición neón, en monedas.</summary>
         public const int PrecioPosicionNeon = 200;
+        public const int PrecioPosicionCoche = 200;
         /// <summary>Línea de la ruta discontinua, en monedas.</summary>
         public const int PrecioRutaDiscontinua = 100;
         /// <summary>Línea de la ruta dorada, en monedas.</summary>

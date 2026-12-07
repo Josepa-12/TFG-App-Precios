@@ -109,6 +109,7 @@ namespace PriceMap.UI
         public const string TiendaNombre = "tienda.nombre.";
         public const string TiendaNombreClasica = "tienda.nombre.clasica";
         public const string TiendaNombreDorada = "tienda.nombre.dorada";
+        public const string TiendaNombreCoche = "tienda.nombre.coche";
         public const string TiendaNombreNeon = "tienda.nombre.neon";
         public const string TiendaNombreDiscontinua = "tienda.nombre.discontinua";
         /// <summary>Precio y botón de la tarjeta ({0} monedas).</summary>
@@ -1219,7 +1220,7 @@ namespace PriceMap.UI
             PreguntasTitulo, PreguntasSubtitulo, PreguntasCaducan, PreguntasAnuncio, PreguntasNinguna, PreguntasCerrar, PreguntasHoy, PreguntasAyer, PreguntaHoy, PreguntaAyer, PreguntaVisita, PreguntaMasTarde,
             RecompensaGracias, RecompensaPionero, RecompensaPrimero, RecompensaMonedas, RecompensaNivel, RecompensaXp, RecompensaSubes, RecompensaPendiente, RecompensaVolver, RecompensaAnuncio, RecompensaTienda,
             TiendaSeccion, TiendaFila, TiendaTitulo, TiendaPosicion, TiendaRuta, TiendaTipoPosicion, TiendaTipoRuta,
-            TiendaNombreClasica, TiendaNombreDorada, TiendaNombreNeon, TiendaNombreDiscontinua, TiendaGratis, TiendaTuya,
+            TiendaNombreClasica, TiendaNombreDorada, TiendaNombreNeon, TiendaNombreCoche, TiendaNombreDiscontinua, TiendaGratis, TiendaTuya,
             TiendaEquipado, TiendaEquipar, TiendaComprar, TiendaFaltan, TiendaFalta, TiendaMonedas, TiendaMoneda,
             TiendaLectorComprar, TiendaLectorFaltan, TiendaLectorFalta, TiendaLectorDesactivado, TiendaConfirmarTitulo,
             TiendaQuedaran, TiendaQuedara, TiendaConfirmarComprar, TiendaCancelar, TiendaRechazada,

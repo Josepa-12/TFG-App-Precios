@@ -37,6 +37,20 @@ beforeEach(async () => {
 });
 after(async () => { if (entorno) await entorno.cleanup(); });
 
+test('coche: compra por 200 y equipo; sin compra, saldo o precio correcto se rechaza', async () => {
+  await assertFails(equipar({ posicion: 'posicion/coche' }, 'R'));
+  await assertFails(comprar('posicion/coche', 200));
+  await assertFails(comprar('posicion/coche', 199, { uid: 'R' }));
+  await assertFails(comprar('posicion/coche', 201, { uid: 'R' }));
+  await assertSucceeds(comprar('posicion/coche', 200, { uid: 'R' }));
+  await assertSucceeds(equipar({ posicion: 'posicion/coche' }, 'R'));
+  assert.equal((await leer('R')).monedas, 800);
+  await assertFails(comprar('posicion/coche', 200, { uid: 'R' }));
+  await assertFails(comprar('posicion/coche', 200, { uid: 'B' }));
+  await assertFails(entorno.unauthenticatedContext().firestore().doc('usuarios/R')
+    .set({ equipados: { posicion: 'posicion/coche' } }, { merge: true }));
+});
+
 test('comprar la discontinua con 120: permitido, quedan 20 y es suya', async () => {
   await assertSucceeds(comprar('ruta/discontinua', 100));
   const d = await leer();
@@ -49,9 +63,9 @@ test('comprar con el saldo justo (queda 0): permitido', async () => {
   assert.equal((await leer('P')).monedas, 0);
 });
 test('cada precio del catálogo: permitido', async () => {
-  for (const [id, precio] of [['posicion/dorada', 150], ['posicion/neon', 200], ['ruta/discontinua', 100], ['ruta/dorada', 250]])
+  for (const [id, precio] of [['posicion/dorada', 150], ['posicion/neon', 200], ['posicion/coche', 200], ['ruta/discontinua', 100], ['ruta/dorada', 250]])
     await assertSucceeds(comprar(id, precio, { uid: 'R' }));
-  assert.equal((await leer('R')).monedas, 300);
+  assert.equal((await leer('R')).monedas, 100);
 });
 test('precio falso (−1 por la dorada): denegado', async () => {
   await assertFails(comprar('posicion/dorada', 1, { uid: 'R' }));

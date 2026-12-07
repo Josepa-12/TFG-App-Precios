@@ -1396,3 +1396,28 @@ Actualización 06/12/2026 — retirada de compatibilidad 8.2 [Parcial]: eliminad
 
 
 Revisión de pruebas del panel (06/12/2026): tras el resultado del usuario (675 pasan, 28 ignoradas, 2 fallos), se actualizan dos expectativas de `PruebasPanelNegocioEnPanel`. Sin local se comprueba la explicación de reclamación y la ausencia del alta retirada. El cierre del perfil se acciona con `Perfil.Atras`, verificando también la retirada del panel del árbol visual: la prueba anterior llamaba a `AbrirAlta`, que ahora retorna sin cerrar el perfil porque está deshabilitada. No se detecta dependencia del orden para ese fallo; no se añaden pruebas ignoradas. Unity no ejecutado, pendiente de verificación por el usuario; sin cambios de producción ni commits.
+
+
+## Cosmético de navegación: coche 3D — 07/12/2026 [Parcial]
+
+El modelo propio de Blender se incorpora como cosmético de posición por 200 monedas.
+La interfaz utiliza un atlas RGBA de 3072 × 1536 con 72 imágenes a 45°, separadas por
+5° de rumbo, con borde claro y sombra radial suave. La textura se comparte y se carga
+solo cuando se muestra el coche. El rumbo mostrado descuenta el giro del mapa.
+Solo sustituye la flecha durante una ruta en coche; a pie se mantiene el punto clásico.
+No hay un objeto 3D en el mapa y el modelo original no se modifica.
+
+La tienda presenta cuatro opciones de posición en dos filas de dos. La vista previa
+se adapta a la tarjeta y a la confirmación. El catálogo y las reglas locales incluyen
+compra, equipamiento y eventos de evaluación. La cuenta de demostración se prepara
+manualmente con `docs/cuenta-demostracion-cosmeticos.md`, sin guardar datos personales
+ni añadir privilegios a la aplicación.
+
+Estado comunicado por el usuario — EditMode: 601/601 pruebas filtradas; reglas:
+613/613; captura de PC correcta. Pendiente: probar en un teléfono y publicar las reglas.
+
+### Anexo de decisiones — 07/12/2026 [Redactado]
+
+Se aplica la especificación aprobada: coche suelto de 64 dp, precio 200, solo navegación
+en coche, mismo aspecto en ambos temas y concesión administrativa documentada. La
+inclinación visual permanece a 45° aunque se incline manualmente el mapa.

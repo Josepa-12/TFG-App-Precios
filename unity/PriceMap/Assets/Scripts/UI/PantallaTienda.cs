@@ -14,7 +14,7 @@ namespace PriceMap.UI
     /// <summary>
     /// La tienda de cosméticos (historia 5.1, parte 2; FR50; maqueta A del 02/12/2026), encima del perfil: barra con «‹»,
     /// «Tienda» y el saldo en una pastilla con su moneda; secciones «Tu posición» y «Línea de la ruta», cada una con una
-    /// rejilla de tres tarjetas (vista previa dibujada, nombre, precio y un botón con su estado). Comprar pide confirmación en
+    /// rejilla de dos por dos para posición y tres para ruta (vista previa, nombre, precio y estado). Comprar pide confirmación en
     /// una hoja; equipar, no. Todo sale de ServicioProgreso y se repinta con su Cambiado. La pone, la sigue y la quita
     /// PantallaMapa. Nada se anima.
     /// </summary>
@@ -153,9 +153,11 @@ namespace PriceMap.UI
             var deTipo = CatalogoCosmeticos.DeTipo(tipo).ToList();
             for (int i = 0; i < deTipo.Count; i++)
             {
+                if (tipo == TipoCosmetico.Posicion && i == 2)
+                    rejilla = Nuevo(Contenido, "tienda-rejilla-posicion-segunda", "tienda__rejilla");
                 var c = deTipo[i];
                 var tarjeta = new TarjetaCosmetico(c, Nombre(c), () => Pulsar(c.Id));
-                tarjeta.EnableInClassList("tienda__tarjeta--ultima", i == deTipo.Count - 1);
+                tarjeta.EnableInClassList("tienda__tarjeta--ultima", i == deTipo.Count - 1 || (tipo == TipoCosmetico.Posicion && i == 1));
                 rejilla.Add(tarjeta);
                 tarjetas.Add(tarjeta);
             }
@@ -452,7 +454,7 @@ namespace PriceMap.UI
     }
 
     /// <summary>
-    /// Vista previa dibujada de un cosmético (Painter2D, sin imágenes), en un viewBox de 60 × 44 que se ajusta a su caja:
+    /// Vista previa de un cosmético (Painter2D o atlas para el coche), en un viewBox de 60 × 44 que se ajusta a su caja:
     /// la posición, un disco blanco con el punto de su color (neón con un halo); la ruta, una curva con borde (clásica y
     /// dorada) o discontinua. Colores de --vista-* (cambian con el tema).
     /// </summary>
@@ -479,14 +481,24 @@ namespace PriceMap.UI
         public Cosmetico Cosmetico
         {
             get => cosmetico;
-            set { if (value == null || value == cosmetico) return; cosmetico = value; MarkDirtyRepaint(); }
+            set { if (value == null || value == cosmetico) return; cosmetico = value; ActualizarCoche(); MarkDirtyRepaint(); }
         }
+
+        readonly ImagenCoche coche = new ImagenCoche();
+
+        void ActualizarCoche() => coche.Mostrar(cosmetico.Id == CatalogoCosmeticos.PosicionCoche);
 
         public VistaPreviaCosmetico(Cosmetico cosmetico)
         {
             this.cosmetico = cosmetico ?? throw new ArgumentNullException(nameof(cosmetico));
             AddToClassList("tienda__vista");
             pickingMode = PickingMode.Ignore;
+            coche.style.position = Position.Absolute;
+            coche.style.width = Length.Percent(100); coche.style.height = Length.Percent(100);
+            coche.style.left = 0; coche.style.top = 0;
+            coche.Rumbo = 35;
+            Add(coche);
+            ActualizarCoche();
             generateVisualContent += Dibujar;
             RegisterCallback<CustomStyleResolvedEvent>(_ => MarkDirtyRepaint());
         }
@@ -517,6 +529,7 @@ namespace PriceMap.UI
 
         void Dibujar(MeshGenerationContext mgc)
         {
+            if (cosmetico.Id == CatalogoCosmeticos.PosicionCoche) return;
             var r = contentRect;
             if (r.width <= 0f || r.height <= 0f) return;
             float s = Mathf.Min(r.width / Ancho, r.height / Alto);

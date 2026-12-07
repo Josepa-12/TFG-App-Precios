@@ -138,7 +138,7 @@ namespace PriceMap.Arranque
             var ana = PriceMap.Adaptadores.Firebase.CuentasFalsas.Ana;
             var rutaUsuario = ServicioCuentas.RutaUsuario(ana.Uid);
             var compras = new Dictionary<string, object>();
-            foreach (var id in new[] { CatalogoCosmeticos.PosicionDorada, CatalogoCosmeticos.PosicionNeon, CatalogoCosmeticos.RutaDorada, CatalogoCosmeticos.RutaDiscontinua })
+            foreach (var id in new[] { CatalogoCosmeticos.PosicionCoche, CatalogoCosmeticos.PosicionDorada, CatalogoCosmeticos.PosicionNeon, CatalogoCosmeticos.RutaDorada, CatalogoCosmeticos.RutaDiscontinua })
                 compras[id] = DateTime.UtcNow;
             // Como desde otro dispositivo: cambia el documento de la cuenta
             void Equipar(string posicion, string ruta) =>
@@ -205,6 +205,15 @@ namespace PriceMap.Arranque
                 yield return Capturar("cosmetico-coche-oscuro");
                 tema.Alternar();
 
+                Equipar(CatalogoCosmeticos.PosicionCoche, CatalogoCosmeticos.RutaClasica);
+                yield return new WaitForSeconds(1.5f);
+                yield return new WaitForEndOfFrame();
+                if (!marcador.CocheVisible || marcador.FlechaVisible) Debug.LogError("PriceMap: no se ve el coche 3D.");
+                yield return Capturar("cosmetico-coche3d");
+                tema.Alternar();
+                yield return new WaitForSeconds(1.5f);
+                yield return Capturar("cosmetico-coche3d-oscuro");
+                tema.Alternar();
                 var ruta = nav.Ruta;
                 Equipar(CatalogoCosmeticos.PosicionClasica, CatalogoCosmeticos.RutaDorada);
                 yield return new WaitForSeconds(1.5f);

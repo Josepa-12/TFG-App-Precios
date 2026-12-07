@@ -1928,6 +1928,10 @@ MonoBehaviour:
     m_Localized: Dorada
     m_Metadata:
       m_Items: []
+  - m_Id: 5472548341999001
+    m_Localized: Coche
+    m_Metadata:
+      m_Items: []
   - m_Id: 5472548341932041
     m_Localized: "Ne\xF3n"
     m_Metadata:
