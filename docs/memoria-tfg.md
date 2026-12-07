@@ -1413,7 +1413,7 @@ compra, equipamiento y eventos de evaluación. La cuenta de demostración se pre
 manualmente con `docs/cuenta-demostracion-cosmeticos.md`, sin guardar datos personales
 ni añadir privilegios a la aplicación.
 
-Estado comunicado por el usuario — EditMode: 601/601 pruebas filtradas; reglas:
+Estado verificado el 07/12 — EditMode: 601/601 pruebas filtradas; reglas:
 613/613; captura de PC correcta. Pendiente: probar en un teléfono y publicar las reglas.
 
 ### Anexo de decisiones — 07/12/2026 [Redactado]
