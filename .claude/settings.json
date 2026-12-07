@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(mkdir -p *)",
+      "Bash(npm test)",
+      "Bash(\"C:/Program Files/Unity/Hub/Editor/6000.3.28f1/Editor/Unity.exe\" *)"
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reclamar mi local, capturas</title>
+<style>
+:root{--tx:#1b2150;--tx2:#5f6670;--bd:#e3e6ea;--fondo:#eef0f3;--azul:#2f5de8;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--fondo);color:var(--tx);padding:24px 16px}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 10px}
+p{color:var(--tx2);font-size:14px;margin:0 0 12px;max-width:720px}
+ul{color:var(--tx2);font-size:14px;max-width:720px;padding-left:20px}
+.fila{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;width:230px}figure img{width:100%;height:auto;border-radius:14px;border:1px solid var(--bd);display:block;background:#fff}
+figcaption{font-size:12.5px;color:var(--tx2);margin-top:6px}
+</style></head><body>
+<h1>Historia 8.1 · Reclamar mi local</h1>
+<p>Capturas reales de la build de PC, a tamaño móvil. Entrada con la opción A: un enlace «¿Es tu negocio? Reclámalo» al pie de la ficha, que abre una hoja modal.</p>
+<ul>
+<li>8.1a: sembrado de correos de contacto y reglas de Firestore para <code>contactosLugares</code> y <code>propiedad</code>.</li>
+<li>8.1b: servicio de propiedad, correo verificado y borrado de locales con la cuenta.</li>
+<li>8.1c: hoja de reclamar con todos sus estados y la pastilla «Tu solicitud está en revisión».</li>
+</ul>
+
+<h2>Reclamar, claro y oscuro</h2>
+<div class="fila">
+<figure><img src="img/negocio-reclamar.png" alt="Hoja Reclamar en claro"><figcaption>Reclamar, claro</figcaption></figure>
+<figure><img src="img/negocio-reclamar-oscuro.png" alt="Hoja Reclamar en oscuro"><figcaption>Reclamar, oscuro</figcaption></figure>
+<figure><img src="img/negocio-distinto.png" alt="Correo distinto en claro"><figcaption>Correo distinto, claro</figcaption></figure>
+<figure><img src="img/negocio-distinto-oscuro.png" alt="Correo distinto en oscuro"><figcaption>Correo distinto, oscuro</figcaption></figure>
+</div>
+
+<h2>Cada estado de la hoja</h2>
+<div class="fila">
+<figure><img src="img/negocio-cliente.png" alt="Cuenta de cliente"><figcaption>Cuenta de cliente</figcaption></figure>
+<figure><img src="img/negocio-listo.png" alt="Verificada"><figcaption>Verificada</figcaption></figure>
+<figure><img src="img/negocio-enviada.png" alt="Sin correo público"><figcaption>Sin correo público</figcaption></figure>
+<figure><img src="img/negocio-confirmar.png" alt="Confirma tu correo"><figcaption>Correo sin verificar</figcaption></figure>
+<figure><img src="img/negocio-correo.png" alt="Usar otro correo"><figcaption>Usar otro correo</figcaption></figure>
+<figure><img src="img/negocio-reclamado.png" alt="Ya reclamado"><figcaption>Ya reclamado</figcaption></figure>
+<figure><img src="img/negocio-sin-conexion.png" alt="Sin conexión"><figcaption>Sin conexión</figcaption></figure>
+</div>
+
+<h2>Ficha, con el enlace y en revisión</h2>
+<div class="fila">
+<figure><img src="img/negocio-ficha.png" alt="Ficha con el enlace"><figcaption>Ficha, claro (el enlace está al pie, tras los precios)</figcaption></figure>
+<figure><img src="img/negocio-ficha-oscuro.png" alt="Ficha con el enlace en oscuro"><figcaption>Ficha, oscuro</figcaption></figure>
+<figure><img src="img/negocio-revision.png" alt="Ficha en revisión"><figcaption>Solicitud en revisión, claro</figcaption></figure>
+<figure><img src="img/negocio-revision-oscuro.png" alt="Ficha en revisión en oscuro"><figcaption>Solicitud en revisión, oscuro</figcaption></figure>
+</div>
+
+<h2>Fuente al 200 %</h2>
+<div class="fila">
+<figure><img src="img/negocio-200.png" alt="Correo distinto al 200 %"><figcaption>Correo distinto, 200 %</figcaption></figure>
+<figure><img src="img/negocio-revision-200.png" alt="Ficha en revisión al 200 %"><figcaption>En revisión, 200 %</figcaption></figure>
+</div>
+</body></html>
